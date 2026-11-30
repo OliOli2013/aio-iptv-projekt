@@ -235,6 +235,19 @@
       "summary": "Aplikacja Android do edycji list kanałów i bukietów Enigma2 przez OpenWebif. Warianty Free / Pro.",
       "tested": "Android; funkcje i dostępność zależą od wersji Free / Pro oraz konfiguracji tunera.",
       "next": "Szczegóły wersji i pobieranie na stronie projektu."
+    },
+    {
+      "id": "aio-hub-radio",
+      "name": "AIO HUB Radio",
+      "version": "2.2.0 RC3 PL",
+      "page": "aio-hub-radio.html",
+      "category": "Radio",
+      "status": "active",
+      "statusLabel": "Wydanie testowe RC3",
+      "updated": "2026-11-30",
+      "summary": "Polskie alternatywne oprogramowanie iRadio UV98 Plus / RT-880: Triple Watch A/B/C, HF/VHF/UHF, radio FM z RDS, skanowanie, widmo i dedykowany instalator Windows x64. Wydanie testowe RC3.",
+      "tested": "Firmware: egzemplarz autora; instalator Windows: kompilacja i testy jednostkowe odczytu, bez testu sprzętowego. Inne rewizje niepotwierdzone.",
+      "next": "Testy zgodności rewizji, instalatora i zgłoszeń użytkowników."
     }
   ],
   "files": [
@@ -1203,6 +1216,27 @@
       "access": "konto_AIO",
       "published_at": "2026-11-22",
       "verified_at": null
+    },
+    {
+      "title": "AIO HUB Radio 2.2.0 RC3 PL — instalator Windows x64",
+      "href": "pliki/AIO_HUB_Radio_2.2.0_RC3_Installer_PL_20261130.zip",
+      "category": "Windows",
+      "platform": "Windows",
+      "version": "2.2.0 RC3 PL",
+      "date": "2026-11-30",
+      "status": "Aktualna",
+      "sourcePage": "aio-hub-radio.html",
+      "sourceTitle": "AIO HUB Radio",
+      "kind": "ZIP",
+      "size": "2.91 MiB",
+      "sha256": "09189b4d1c9fe8d1e60cc60db6370392bf2204e60047009828cefa10448c4100",
+      "official": "Wydanie testowe autora · chronione pobieranie AIO",
+      "project_id": "aio-hub-radio",
+      "release_id": "aio-hub-radio-2-2-0-rc3",
+      "origin": "aio_v1",
+      "access": "konto_AIO",
+      "published_at": "2026-11-30",
+      "verified_at": null
     }
   ],
   "releases": [
@@ -1971,12 +2005,29 @@
       ],
       "published_at": "2026-11-22",
       "verified_at": null
+    },
+    {
+      "id": "aio-hub-radio-2-2-0-rc3",
+      "project_id": "aio-hub-radio",
+      "project_name": "AIO HUB Radio",
+      "version": "2.2.0 RC3 PL",
+      "date": "2026-11-30",
+      "title": "AIO HUB Radio 2.2.0 RC3 PL — iRadio UV98 Plus / RT-880",
+      "summary": "Polskie alternatywne oprogramowanie iRadio UV98 Plus / RT-880: Triple Watch A/B/C, HF/VHF/UHF, radio FM z RDS, skanowanie, widmo i dedykowany instalator Windows x64. Wydanie testowe RC3.",
+      "page": "aio-hub-radio.html",
+      "channel": "rc",
+      "origin": "aio_v1",
+      "files": [
+        "pliki/AIO_HUB_Radio_2.2.0_RC3_Installer_PL_20261130.zip"
+      ],
+      "published_at": "2026-11-30",
+      "verified_at": null
     }
   ],
   "counts": {
-    "projects": 18,
-    "files": 46,
-    "releases": 45,
-    "new_publications": 1
+    "projects": 19,
+    "files": 47,
+    "releases": 46,
+    "new_publications": 2
   }
 }

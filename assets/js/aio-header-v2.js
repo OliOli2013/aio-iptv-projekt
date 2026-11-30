@@ -63,6 +63,7 @@
     '<a href="index.html">Start</a>'+
     '<a href="downloads.html">Pobieranie</a>'+
     '<a href="projects-aio.html">Projekty AIO</a>'+
+    '<a href="aio-hub-radio.html" aria-label="AIO HUB Radio — iRadio UV98 Plus / RT-880">AIO Radio</a>'+
     '<a href="systems-multiclick.html" aria-label="Systemy Multi-Click — gotowe obrazy Enigma2">Multi-Click</a>'+
     '<a class="aio-nav-latest" href="latest-posts.html">Nowe posty</a>'+
     '<a href="guides.html">Poradniki</a>'+
@@ -135,7 +136,7 @@
 
   /* AIO Design V4: disable V3's emoji/card injection, preserve V2 structural styles. */
   const d4page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
-  const d4public=/^(?:index|downloads|projects-aio|systems-multiclick|systems|plugins|channel-lists|guides|latest-posts|community|news|updates|android-apps|windows-apps|ecosystem|start-here|compatibility|errors|one-liner|project-status|studio|ai-chat|assistant|community-chat|post|pro|support|contact|report-error)(?:\.html)?$/.test(d4page)
+  const d4public=/^(?:index|downloads|projects-aio|aio-hub-radio|systems-multiclick|systems|plugins|channel-lists|guides|latest-posts|community|news|updates|android-apps|windows-apps|ecosystem|start-here|compatibility|errors|one-liner|project-status|studio|ai-chat|assistant|community-chat|post|pro|support|contact|report-error)(?:\.html)?$/.test(d4page)
     || /^(?:plugin|app|skin|guide|help)-[a-z0-9-]+(?:\.html)?$/.test(d4page);
   if(d4public){
     body.classList.add('aio-design-v4');
@@ -150,13 +151,14 @@
   /* AIO NAV & HOME V2: shared presentation layer for public pages. */
   if(d4public && !d.querySelector('link[data-aio-navigation-home-v2]')){
     const css=d.createElement('link');css.rel='stylesheet';
-    css.href='/assets/css/aio-navigation-home-v1.css?v=20261111-navhome-v2';
+    css.href='/assets/css/aio-navigation-home-v1.css?v=20261130-radio-v1';
     css.setAttribute('data-aio-navigation-home-v2','');d.head.appendChild(css);
   }
 
   /* Active section. */
   const current=(location.pathname.split('/').pop()||'index.html').toLowerCase();
   let section=current;
+  if(current==='aio-hub-radio'||current==='aio-hub-radio.html') section='aio-hub-radio.html';
   if(/^plugin-|^skin-/.test(current) || current==='plugins.html') section='projects-aio.html';
   else if(/^guide-|^help-/.test(current)) section='guides.html';
   else if(/^app-/.test(current)) section='projects-aio.html';
@@ -167,6 +169,7 @@
   nav.querySelectorAll(':scope > a[href]').forEach(a=>{
     const href=(a.getAttribute('href')||'').split('?')[0].toLowerCase();
     a.classList.toggle('is-active',href===section);
+    if(href==='aio-hub-radio.html'&&href===section)a.setAttribute('aria-current','page');
   });
 
   nav.querySelectorAll(':scope > a[href]').forEach(a=>a.addEventListener('click',()=>setMenu(false)));

@@ -1,5 +1,5 @@
 /* AIO Projects Hub V1 — data/projects.json is canonical; no duplicate content DB. */
-import {PROJECT_CATEGORIES, projectCategory, isAioProject, safePage, latestProjectFirst} from './aio-ia-core-v1.mjs';
+import {PROJECT_CATEGORIES, projectCategory, isAioProject, safePage, latestProjectFirst} from './aio-ia-core-v1.mjs?v=20261130-radio-v1';
 const root=document.getElementById('aio-projects-grid');
 const counter=document.getElementById('aio-projects-count');
 const tabs=document.getElementById('aio-projects-tabs');
@@ -25,7 +25,7 @@ if(root && tabs && search && counter){
     const card=el('article','aio-ia-project-card');
     card.dataset.type=projectCategory(p.category);
     const type=projectCategory(p.category);
-    const visuals={'Wtyczki':['◈','ENIGMA2'],'Skórki':['✦','FHD SKIN'],'Android':['▣','ANDROID'],'Windows':['▦','WINDOWS'],'Listy kanałów':['≋','AIO TEAM']};
+    const visuals={'Wtyczki':['◈','ENIGMA2'],'Skórki':['✦','FHD SKIN'],'Android':['▣','ANDROID'],'Windows':['▦','WINDOWS'],'Radio':['◉','RADIO'],'Listy kanałów':['≋','AIO TEAM']};
     const [mark,tag]=visuals[type]||['◉','AIO'];
     const art=el('div','aio-v2-project-art');art.setAttribute('aria-hidden','true');
     art.append(el('strong','',mark),el('em','',tag));card.append(art);

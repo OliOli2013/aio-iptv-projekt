@@ -232,5 +232,18 @@
     "summary": "Aplikacja Android do edycji list kanałów i bukietów Enigma2 przez OpenWebif. Warianty Free / Pro.",
     "tested": "Android; funkcje i dostępność zależą od wersji Free / Pro oraz konfiguracji tunera.",
     "next": "Szczegóły wersji i pobieranie na stronie projektu."
+  },
+  {
+    "id": "aio-hub-radio",
+    "name": "AIO HUB Radio",
+    "version": "2.2.0 RC3 PL",
+    "page": "aio-hub-radio.html",
+    "category": "Radio",
+    "status": "active",
+    "statusLabel": "Wydanie testowe RC3",
+    "updated": "30.11.2026",
+    "summary": "Polskie alternatywne oprogramowanie iRadio UV98 Plus / RT-880: Triple Watch A/B/C, HF/VHF/UHF, radio FM z RDS, skanowanie, widmo i dedykowany instalator Windows x64. Wydanie testowe RC3.",
+    "tested": "Firmware: egzemplarz autora; instalator Windows: kompilacja i testy jednostkowe odczytu, bez testu sprzętowego. Inne rewizje niepotwierdzone.",
+    "next": "Testy zgodności rewizji, instalatora i zgłoszeń użytkowników."
   }
 ]

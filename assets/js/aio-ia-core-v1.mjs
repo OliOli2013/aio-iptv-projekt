@@ -1,7 +1,7 @@
 /* AIO IA V1 — pure catalog helpers, usable by browser and Node tests. */
 export const PROJECT_CATEGORIES = [
   ['all','Wszystkie'],['Wtyczki','Wtyczki Enigma2'],['Skórki','Skórki'],
-  ['Android','Android'],['Windows','Windows'],['Listy kanałów','Listy AIO Team']
+  ['Android','Android'],['Windows','Windows'],['Radio','Radio'],['Listy kanałów','Listy AIO Team']
 ];
 export const DOWNLOAD_CATEGORIES = [
   ['Systemy','Systemy'],['Wtyczki','Wtyczki'],['Skórki','Skórki'],
@@ -12,7 +12,7 @@ export const DOWNLOAD_CATEGORIES = [
 export const AIO_PROJECT_IDS = new Set([
   'e2-security','aio-panel','aiohd-next','iptv-dream','pp-channel-sync',
   'e2-doctor','aio-channel-editor','aio-remote','cambridge-android','cambridge-windows',
-  'picon-updater','neoradio','opencamview','simple-iptv-epg','channel-lists'
+  'picon-updater','neoradio','opencamview','simple-iptv-epg','channel-lists','aio-hub-radio'
 ]);
 export function projectCategory(raw) {
   switch (String(raw || '')) {
@@ -20,6 +20,7 @@ export function projectCategory(raw) {
     case 'Skin Enigma2': return 'Skórki';
     case 'Android': return 'Android';
     case 'Windows': return 'Windows';
+    case 'Radio': return 'Radio';
     case 'Listy kanałów': return 'Listy kanałów';
     case 'Systemy': return 'Systemy';
     default: return 'Inne';

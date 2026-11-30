@@ -1091,5 +1091,29 @@
       "aktualności",
       "AIO TunerHub"
     ]
+  },
+  {
+    "title": "AIO HUB Radio 2.2.0 RC3 PL — iRadio UV98 Plus / RT-880",
+    "desc": "Polskie alternatywne oprogramowanie iRadio UV98 Plus / RT-880: Triple Watch A/B/C, HF/VHF/UHF, radio FM z RDS, skanowanie, widmo i dedykowany instalator Windows x64. Wydanie testowe RC3.",
+    "url": "aio-hub-radio.html",
+    "tags": [
+      "AIO HUB Radio",
+      "AIO Radio",
+      "iRadio",
+      "UV98 Plus",
+      "UV-98",
+      "RT-880",
+      "AT32F423",
+      "RC3",
+      "firmware",
+      "nasłuch",
+      "HF",
+      "VHF",
+      "UHF",
+      "Triple Watch",
+      "RDS",
+      "Windows",
+      "instalator"
+    ]
   }
 ]

@@ -162,3 +162,10 @@ body.aio-design-v4.aio-home-v3 .aio-v2-projects > a:focus-visible {
 @media(prefers-reduced-motion:reduce) {
   body.aio-design-v4.aio-header-v4 .main-nav > .nav-more > summary::after {transition:none}
 }
+
+/* AIO RADIO NAV V1: retain existing tabs, wrap only if width is insufficient. */
+@media (min-width:761px){
+  html body.aio-design-v4.aio-header-v4 .site-header .main-nav:has(>a[href="aio-hub-radio.html"]){flex-wrap:wrap!important}
+  html body.aio-design-v4.aio-header-v4 .site-header .main-nav:has(>a[href="aio-hub-radio.html"])>.nav-more>summary{min-width:0!important}
+}
+body.aio-design-v4.aio-header-v4 .main-nav>a[href="aio-hub-radio.html"]{--d4-icon:url('/assets/icons/aio-v4/satellite.svg')}
