@@ -53,8 +53,23 @@ CREATE TABLE aio_ip_policy_denials_v10(last_user_id TEXT,last_at TEXT,kind TEXT,
   db.c.execute('INSERT INTO community_user_ips VALUES (?,?)',(A,'192.0.2.1'))
   db.c.execute('INSERT INTO community_moderation_log VALUES (?,?,?,?,?,?)',('old',None,'deleted','owner_archive_no_ip_v1',PAST,archive('Nowy')['metadata']))
   db.c.execute('INSERT INTO aio_vpn_guard_signups_v1 VALUES (?,?)',('deny',RECENT))
-  before=db.query('SELECT * FROM community_profiles ORDER BY id');m.run(db,OWNER,'preview');r=json.loads(db.query('SELECT payload FROM aio_security_intelligence_report_v1')[0]['payload']);self.assertEqual(r['metrics']['profiles'],3);self.assertEqual(r['metrics']['vpn_denials_24h'],1);self.assertEqual({x['kind'] for x in r['cases']},{'network','history_v2','archive_name'});self.assertEqual(before,db.query('SELECT * FROM community_profiles ORDER BY id'));self.assertEqual(r['warnings'],[])
+  db.c.executemany('INSERT INTO aio_security_journal VALUES (?,?,?,?,?,?)',[
+   ('denial-ok',None,m.fingerprint('192.0.2.1'),'anti_abuse_signup_denied_v2',RECENT,f'peer:{B};event:login_ok;evidence:b'),
+   ('denial-bad',None,'','anti_abuse_signup_denied_v2',RECENT,'changed format'),
+   ('denial-missing',None,'','anti_abuse_signup_denied_v2',RECENT,f'peer:{D};event:login_ok;evidence:missing')])
+  before=db.query('SELECT * FROM community_profiles ORDER BY id');m.run(db,OWNER,'preview');r=json.loads(db.query('SELECT payload FROM aio_security_intelligence_report_v1')[0]['payload']);self.assertEqual(r['metrics']['profiles'],3);self.assertEqual(r['metrics']['vpn_denials_24h'],1);self.assertEqual({x['kind'] for x in r['cases']},{'network','history_v2','archive_name','anti_abuse_denials'});self.assertEqual(before,db.query('SELECT * FROM community_profiles ORDER BY id'))
+  self.assertEqual(r['metrics']['activity_windows']['30']['anti_abuse_signup_denied_v2'],3)
+  self.assertEqual(r['metrics']['anti_abuse_correlated_30d'],1)
+  self.assertEqual(r['metrics']['anti_abuse_malformed_30d'],1)
+  self.assertEqual(r['metrics']['anti_abuse_missing_peer_30d'],1)
+  case=next(x for x in r['cases'] if x['kind']=='anti_abuse_denials');self.assertEqual(case['users'][0]['id'],B)
+  self.assertEqual(len(r['warnings']),2);self.assertTrue(any('bez poprawnego identyfikatora peer' in w for w in r['warnings']));self.assertTrue(any('profilu niedostępnego' in w for w in r['warnings']))
   with self.assertRaises(RuntimeError):m.run(db,A,'preview')
+ def test_all_denials_unparseable(self):
+  r=audit([p(A)],js=[dict(user_id=None,event='anti_abuse_signup_denied_v2',created_at=RECENT,detail='',ip_fingerprint='')])
+  self.assertEqual(r['metrics']['anti_abuse_correlated_30d'],0)
+  self.assertEqual(r['metrics']['anti_abuse_malformed_30d'],1)
+  self.assertEqual(r['cases'],[]);self.assertTrue(any('korelacja niepełna' in w for w in r['warnings']))
  def test_blocked_strict_hold(self):
   r=audit([p(A,ban=FUTURE),p(OWNER,role='admin')],checks={'strict_hold':[dict(user_id=A,at=RECENT),dict(user_id=OWNER,at=RECENT)]})
   self.assertEqual(len(r['cases']),1)

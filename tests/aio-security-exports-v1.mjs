@@ -1,6 +1,7 @@
 /* Node 22+ integration-like tests without network access or real D1 mutations. */
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 
@@ -51,7 +52,39 @@ const t=await third.json();assert.equal(t.rows.length,3);assert.equal(t.has_more
 const badPost=await api.onRequestPost();assert.equal(badPost.status,405);
 for(const [k,s] of Object.entries(api.SOURCES)){
  assert.ok(s.columns?.length>=2 && /^(SELECT |WITH )/.test(s.sql||''),k);
+ assert.equal((s.sql.match(/\?/g)||[]).length,(s.params?s.params(new Date().toISOString(),{}):[]).length,k+' SQL bind count');
  assert.ok(!/SELECT \*/.test(s.sql),k);
  assert.ok(!/(password_hash|password_salt|token_hash|ip_address|api_key|community_auth)/i.test(s.sql),k);
 }
-console.log('AIO Security Exports V1: 19 assertions/groups OK');
+// Live queries use a reference time but never claim an event cutoff.
+assert.equal(f.cutoff,null);assert.equal(f.snapshot_complete,false);assert.equal(f.pagination,'offset');
+assert.equal(csv.headers.get('x-aio-cutoff'),null);assert.ok(csv.headers.get('x-aio-reference-at'));
+const sqlDb=new DatabaseSync(':memory:');
+sqlDb.exec(`CREATE TABLE community_profiles(id TEXT PRIMARY KEY,display_name TEXT);
+ CREATE TABLE aio_security_journal(id TEXT PRIMARY KEY,created_at TEXT,event TEXT,user_id TEXT,ip_fingerprint TEXT,device TEXT,detail TEXT)`);
+const at='2025-01-01T10:00:00.000Z',older='2025-01-01T09:00:00.000Z';
+const uid=i=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0');
+const insert=sqlDb.prepare('INSERT INTO aio_security_journal VALUES(?,?,?,?,?,?,?)');
+for(let i=1;i<=803;i++)insert.run(uid(i),at,'login_ok',null,'hash','device','');
+const sqlEnv={verified:true,COMMUNITY_DB:{prepare(sql){const stmt=sqlDb.prepare(sql);return {first:async()=>stmt.get(),bind(...args){return {all:async()=>({results:stmt.all(...args)})};}};}}};
+const getJournal=async(page,reference,cursor,format='json')=>{
+ const p=new URLSearchParams({kind:'security-events',page:String(page),format});
+ if(reference)p.set('reference_at',reference);if(cursor)p.set('cursor',cursor);
+ return api.onRequestGet({request:request('?'+p),env:sqlEnv});
+};
+const jp1=await getJournal(1),j1=await jp1.json();assert.equal(jp1.status,200);assert.equal(j1.rows.length,400);assert.equal(j1.rows[0].id,uid(803));assert.equal(j1.rows.at(-1).id,uid(404));assert.equal(j1.pagination,'keyset');assert.equal(j1.cutoff,j1.reference_at);assert.equal(j1.snapshot_complete,false);assert.ok(j1.next_cursor);
+// Insert a new record before and after the boundary. Deleting a previously seen row
+// would shift OFFSET and omit an unread record; keyset is unaffected.
+insert.run(uid(804),at,'login_ok',null,'hash','device','');insert.run(uid(805),older,'login_ok',null,'hash','device','');
+sqlDb.prepare('DELETE FROM aio_security_journal WHERE id=?').run(uid(803));
+const j2=await (await getJournal(2,j1.reference_at,j1.next_cursor)).json();assert.equal(j2.rows.length,400);assert.equal(j2.rows[0].id,uid(403));assert.equal(j2.rows.at(-1).id,uid(4));
+const j3=await (await getJournal(3,j1.reference_at,j2.next_cursor)).json();assert.deepEqual(j3.rows.map(x=>x.id),[uid(3),uid(2),uid(1)]);assert.equal(j3.has_more,false);assert.equal(j3.next_cursor,null);
+const allIds=[...j1.rows,...j2.rows,...j3.rows].map(x=>x.id);assert.equal(new Set(allIds).size,803);assert.ok(!allIds.includes(uid(804))&&!allIds.includes(uid(805)));
+for(const bad of [null,'[]','["bad","bad",0]',JSON.stringify([at,uid(1),-1])])assert.equal((await getJournal(2,j1.reference_at,bad)).status,400);
+assert.equal((await getJournal(2,null,j1.next_cursor)).status,400);
+assert.equal((await getJournal(1,j1.reference_at,j1.next_cursor)).status,400);
+const csvJournal=await getJournal(1,null,null,'csv');assert.equal(csvJournal.status,200);assert.ok(csvJournal.headers.get('x-aio-next-cursor'));assert.ok(csvJournal.headers.get('x-aio-cutoff'));assert.equal(csvJournal.headers.get('x-aio-snapshot-complete'),'false');
+const liveRef=new Date(Date.now()-10000).toISOString();const live=await (await api.onRequestGet({request:request('?kind=vpn-reviews&reference_at='+encodeURIComponent(liveRef)),env:makeEnv()})).json();assert.equal(live.reference_at,liveRef);assert.equal(live.cutoff,null);
+const liveWithCursor=await api.onRequestGet({request:request('?kind=vpn-reviews&cursor=abc'),env:makeEnv()});assert.equal(liveWithCursor.status,400);
+sqlDb.close();
+console.log('AIO Security Exports V2: owner policy, SQL bind counts, real SQLite keyset and export metadata OK');

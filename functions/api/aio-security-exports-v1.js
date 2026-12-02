@@ -6,6 +6,28 @@ import {requireAdmin} from '../_community.js';
 
 const PAGE_SIZE=400;
 const MAX_PAGES=100;
+// AIO_EXPORT_CONSISTENCY_V2: distinguish an actual event cutoff from a reference
+// time used in a live query. None of these exports is a transactional snapshot.
+const BOUNDED_EVENTS=new Set(['security-events','activity-comparison','anti-abuse-correlation']);
+const JOURNAL_ORDER=' ORDER BY j.created_at DESC,j.id DESC';
+const UTC_ISO=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const JOURNAL_ID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const validIso=s=>typeof s==='string'&&UTC_ISO.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString()===s;
+export function parseJournalCursor(raw,stamp){
+  if(typeof raw!=='string'||raw.length>180)return null;
+  try{
+    const v=JSON.parse(raw);
+    if(!Array.isArray(v)||v.length!==3||!validIso(v[0])||v[0]>stamp||typeof v[1]!=='string'||!JOURNAL_ID.test(v[1])||!Number.isSafeInteger(v[2])||v[2]<0)return null;
+    return {at:v[0],id:v[1],ceiling:v[2]};
+  }catch{return null;}
+}
+export function journalPageQuery(sql,stamp,ceiling,cursor){
+  if(!sql.endsWith(JOURNAL_ORDER)||!Number.isSafeInteger(ceiling)||ceiling<0)throw Error('Invalid journal pagination');
+  const base=sql.slice(0,-JOURNAL_ORDER.length)+' AND j.rowid<=?';
+  const args=[stamp,ceiling];
+  if(cursor)args.push(cursor.at,cursor.id);
+  return {sql:base+(cursor?' AND (j.created_at,j.id)<(?,?)':'')+JOURNAL_ORDER+' LIMIT ?',args:[...args,PAGE_SIZE+1]};
+}
 const COMMON={'cache-control':'private, no-store','vary':'Cookie','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow'};
 const respond=(body,code=200,headers={})=>new Response(body,{status:code,headers:{...COMMON,...headers}});
 const json=(data,code=200)=>respond(JSON.stringify(data),code,{'content-type':'application/json; charset=utf-8'});
@@ -176,26 +198,51 @@ export async function onRequestGet({request,env}){
   if(!Number.isSafeInteger(page)||page<1||page>MAX_PAGES)return json({ok:false,error:'Zakres stron 1–100.'},400);
   const source=SOURCES[kind],db=env.COMMUNITY_DB;
   if(!db?.prepare)return json({ok:false,error:'Baza D1 jest niedostępna.'},503);
-  const generated=new Date().toISOString();
-  const requested=u.searchParams.get('cutoff');
-  if(requested&&(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(requested)||!Number.isFinite(Date.parse(requested))||Date.parse(requested)>Date.now()||Date.now()-Date.parse(requested)>3600000))return json({ok:false,error:'Niepoprawny czas odcięcia eksportu.'},400);
-  const stamp=requested||generated,args=source.params?source.params(stamp,env):[];
-  let all;
+  const generated=new Date().toISOString(),bounded=BOUNDED_EVENTS.has(kind);
+  const requestedCutoff=u.searchParams.get('cutoff'),reference=u.searchParams.get('reference_at');
+  const requested=reference??requestedCutoff;
+  if((reference!==null&&requestedCutoff!==null&&reference!==requestedCutoff)||
+     (requested!==null&&(!validIso(requested)||requested>generated||Date.parse(generated)-Date.parse(requested)>3600000)))return json({ok:false,error:'Niepoprawny czas odniesienia eksportu.'},400);
+  const stamp=requested??generated,cutoff=bounded?stamp:null;
+  const journal=kind==='security-events',rawCursor=u.searchParams.get('cursor');
+  const cursor=rawCursor===null?null:parseJournalCursor(rawCursor,stamp);
+  if((!journal&&rawCursor!==null)||(journal&&((page===1&&rawCursor!==null)||(page>1&&(!cursor||requested===null)))))return json({ok:false,error:'Niepoprawny lub brakujący kursor dziennika. Rozpocznij eksport od strony 1.'},400);
+  const args=source.params?source.params(stamp,env):[];
+  let all,ceiling=null;
   try{
-    all=await db.prepare(source.sql+' LIMIT ? OFFSET ?').bind(...args,PAGE_SIZE+1,(page-1)*PAGE_SIZE).all();
+    if(journal){
+      // Freeze the insertion high-water mark, not a transaction: new ordinary
+      // rowids are excluded even when their timestamp is backdated. Deletion or
+      // rowid reuse and changes in joined profiles remain possible.
+      ceiling=cursor?cursor.ceiling:Number((await db.prepare('SELECT COALESCE(MAX(rowid),0) AS n FROM aio_security_journal').first())?.n);
+      const q=journalPageQuery(source.sql,stamp,ceiling,cursor);
+      all=await db.prepare(q.sql).bind(...q.args).all();
+    }else{
+      all=await db.prepare(source.sql+' LIMIT ? OFFSET ?').bind(...args,PAGE_SIZE+1,(page-1)*PAGE_SIZE).all();
+    }
   }catch(e){
     console.error('[AIO Security Exports V1] '+kind,String(e?.message||e).slice(0,140));
     return json({ok:false,error:'Źródło '+kind+' jest niedostępne lub ma niezgodny schemat. Nie wyeksportowano pustego raportu.'},503);
   }
-  const rows=all?.results||[],more=rows.length>PAGE_SIZE,part=rows.slice(0,PAGE_SIZE);
+  if(!Array.isArray(all?.results))return json({ok:false,error:'Niekompletna odpowiedź D1.'},503);
+  const rows=all.results,more=rows.length>PAGE_SIZE,part=rows.slice(0,PAGE_SIZE);
+  let nextCursor=null;
+  if(journal&&more){
+    const last=part[part.length-1];nextCursor=JSON.stringify([last.created_at,last.id,ceiling]);
+    if(!parseJournalCursor(nextCursor,stamp))return json({ok:false,error:'Niepoprawne klucze dziennika. Eksport przerwany.'},503);
+  }
+  const snapshotType=journal?'keyset; rowid and event-time bounded; live joined profiles':bounded?'event-time bounded; live non-transactional':'live non-transactional';
   if(format==='csv')return respond(toCsv(source.columns,part),200,{
     'content-type':'text/csv; charset=utf-8',
     'content-disposition':`attachment; filename="AIO-${kind}-${stamp.slice(0,10)}-p${page}.csv"`,
-    'x-aio-has-more':String(more),'x-aio-rows':String(part.length),'x-aio-cutoff':stamp});
+    'x-aio-has-more':String(more),'x-aio-rows':String(part.length),'x-aio-reference-at':stamp,
+    'x-aio-snapshot-complete':'false','x-aio-pagination':journal?'keyset':'offset',
+    ...(cutoff?{'x-aio-cutoff':cutoff}:{}),...(nextCursor?{'x-aio-next-cursor':nextCursor}:{})});
   return json({ok:true,version:'AIO_SECURITY_EXPORTS_V1',kind,title:source.title,
-    exported_at:stamp,generated_at:generated,cutoff:stamp,snapshot_type:kind==='security-events'?'time-bounded journal; live joined profiles':'live non-transactional',page,page_size:PAGE_SIZE,rows:part,columns:source.columns,
+    exported_at:stamp,generated_at:generated,reference_at:stamp,cutoff,snapshot_type:snapshotType,snapshot_complete:false,
+    pagination:journal?'keyset':'offset',next_cursor:nextCursor,page,page_size:PAGE_SIZE,rows:part,columns:source.columns,
     has_more:more,partial:more&&page===MAX_PAGES,
-    note:'Wyniki mogą obejmować ręczne decyzje administratora. Wspólny IP nie jest dowodem wspólnej osoby. Brak surowych IP i kluczy API.'});
+    note:'Odczyt nietransakcyjny: zmiany lub usunięcia danych podczas eksportu mogą wpływać na wynik. Wspólny IP nie jest dowodem wspólnej osoby. Brak surowych IP i kluczy API.'});
  }catch(e){
   const s=e?.status===401?401:e?.status===403?403:500;
   return json({ok:false,error:s===500?'Błąd eksportu.':'Dostęp tylko dla zweryfikowanego właściciela.'},s);

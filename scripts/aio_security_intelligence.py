@@ -80,6 +80,7 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
         if ip.version==6: groups[('v6',str(ipaddress.ip_network(f'{ip}/64',strict=False)))].add(u)
     day=now-dt.timedelta(days=1); metrics=Counter(); weak_groups=defaultdict(set)
     windows={d:Counter() for d in (7,14,30)}; denied_peers=defaultdict(list)
+    malformed_denials=0; missing_peer_denials=0
     for r in journal:
         u=r.get('user_id'); event=r['event']; t=moment(r['created_at']); h=str(r.get('ip_fingerprint') or '')
         if t and day<=t<=now: metrics[event]+=1
@@ -88,10 +89,16 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
                 if t>=now-dt.timedelta(days=days): bucket[event]+=1
             if event=='anti_abuse_signup_denied_v2' and t>=now-dt.timedelta(days=30):
                 peer=str(r.get('detail') or '')
-                if UUID.fullmatch(peer) and peer in p: denied_peers[peer].append(t)
+                if not UUID.fullmatch(peer): malformed_denials+=1
+                elif peer not in p: missing_peer_denials+=1
+                else: denied_peers[peer].append(t)
         if u not in p or not FULL.fullmatch(h): continue
         if evidence_event(r): groups[('hash',h)].add(u); covered.add(u)
         elif event=='login_failed': weak_groups[h].add(u)
+    if malformed_denials:
+        warnings.append(f'Anti-Abuse V2: {malformed_denials} odmów w 30 dni bez poprawnego identyfikatora peer; korelacja niepełna.')
+    if missing_peer_denials:
+        warnings.append(f'Anti-Abuse V2: {missing_peer_denials} odmów w 30 dni odnosi się do profilu niedostępnego w audycie; korelacja niepełna.')
     for peer,times in denied_peers.items():
         last=iso(max(times)); count=len(times)
         add('anti_abuse_denials','review',[peer],[peer,last,count],
@@ -161,7 +168,9 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
         'download_denied_24h':metrics['download_denied'],'failed_logins_24h':metrics['login_failed'],
         'paid_holds_24h':metrics['paid_account_sharing_hold'],
         'weak_failed_login_groups':weak_count,'closed_network_groups':closed,'total_cases':len(all_cases),
-        'activity_windows':{str(days):dict(counts) for days,counts in windows.items()}},
+        'activity_windows':{str(days):dict(counts) for days,counts in windows.items()},
+        'anti_abuse_correlated_30d':sum(map(len,denied_peers.values())),
+        'anti_abuse_malformed_30d':malformed_denials,'anti_abuse_missing_peer_30d':missing_peer_denials},
         'cases':all_cases[:MAX_CASES],'warnings':sorted(set(warnings))}
 
 CHECKS={
