@@ -9,8 +9,12 @@
     const guarded=/^[\s\uFEFF]*[=+@\-]/u.test(raw)?"'"+raw:raw;
     return '"'+guarded.replace(/"/g,'""')+'"';
   };
-  async function api(kind,page,cutoff=null){
-    const url=page?`${BASE}?kind=${encodeURIComponent(kind)}&format=json&page=${page}${cutoff?"&cutoff="+encodeURIComponent(cutoff):""}`:`${BASE}?kind=list`;
+  async function api(kind,page,reference=null,cursor=null){
+    const params=new URLSearchParams({kind});
+    if(page){params.set('format','json');params.set('page',String(page));}
+    if(reference)params.set('reference_at',reference);
+    if(cursor)params.set('cursor',cursor);
+    const url=BASE+'?'+params.toString();
     const res=await fetch(url,{method:'GET',credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
     const json=await res.json().catch(()=>({ok:false,error:'Nieprawidłowa odpowiedź serwera.'}));
     if(!res.ok||json.ok!==true)throw new Error(safe(json.error||'HTTP '+res.status));
@@ -24,29 +28,32 @@
   }
   async function save(kind,format){
     if(busy)return;busy=true;byId().forEach(x=>x.disabled=true);
-    const rows=[],ids=new Set();let columns=null,exportedAt=null,countPages=0,snapshotType=null;
+    const rows=[],ids=new Set();let columns=null,reference=null,cutoff=null,cursor=null,countPages=0,snapshotType=null,pagination=null;
     try{
       for(let page=1;page<=100;page++){
         status(`Eksport ${safe(kind)}: pobieram partię ${page}…`);
-        const data=await api(kind,page,exportedAt);
-        if(!Array.isArray(data.columns)||!Array.isArray(data.rows))throw new Error('Niekompletna odpowiedź źródła.');
-        if(!columns){columns=data.columns;exportedAt=data.cutoff||data.exported_at;snapshotType=data.snapshot_type||"live non-transactional";}
-        else if(data.cutoff&&data.cutoff!==exportedAt)throw new Error("Czas odcięcia zmienił się w trakcie eksportu.");
+        const data=await api(kind,page,reference,cursor);
+        if(!Array.isArray(data.columns)||!Array.isArray(data.rows)||data.page!==page||typeof data.has_more!=='boolean'||typeof data.reference_at!=='string'||!Object.hasOwn(data,'cutoff')||data.pagination!==(kind==='security-events'?'keyset':'offset'))throw new Error('Niezgodna odpowiedź źródła. Odśwież stronę.');
+        if(!columns){columns=data.columns;reference=data.reference_at;cutoff=data.cutoff;snapshotType=data.snapshot_type;pagination=data.pagination;}
+        else if(data.reference_at!==reference||data.cutoff!==cutoff||data.snapshot_type!==snapshotType||data.pagination!==pagination)throw new Error('Parametry eksportu zmieniły się.');
         else if(columns.join('|')!==data.columns.join('|'))throw new Error('Kolumny zmieniły się w trakcie eksportu.');
         if(kind==='security-events')for(const row of data.rows){if(!row.id||ids.has(row.id))throw new Error("Powtórzony lub brakujący identyfikator zdarzenia; powtórz eksport.");ids.add(row.id);}
+        if(data.has_more&&(!data.rows.length||(pagination==='keyset'&&(typeof data.next_cursor!=='string'||!data.next_cursor||data.next_cursor===cursor))))throw new Error('Brak postępu stronicowania.');
+        cursor=data.next_cursor??null;
         rows.push(...data.rows);countPages=page;
         if(!data.has_more)break;
         if(page===100)throw new Error('Raport przekracza 40 000 wierszy. Nie pobrano niepełnego pliku.');
       }
-      const stamp=(exportedAt||new Date().toISOString()).slice(0,10);
+      const stamp=reference.slice(0,10);
       if(format==='csv'){
         const text='\ufeff'+[columns.map(cell).join(','),...rows.map(r=>columns.map(k=>cell(r[k])).join(','))].join('\r\n')+'\r\n';
         download(`AIO-${kind}-${stamp}.csv`,text,'text/csv;charset=utf-8');
       }else{
         download(`AIO-${kind}-${stamp}.json`,JSON.stringify({ok:true,version:'AIO_SECURITY_EXPORTS_V1',kind,
-          exported_at:exportedAt,cutoff:exportedAt,snapshot_type:snapshotType,complete:true,pagination_complete:true,pages:countPages,records:rows.length,columns,rows},null,2), 'application/json;charset=utf-8');
+          exported_at:reference,reference_at:reference,cutoff,snapshot_type:snapshotType,
+          snapshot_complete:false,traversal_finished:true,pagination,pages:countPages,records:rows.length,columns,rows},null,2), 'application/json;charset=utf-8');
       }
-      status(`Gotowe: ${safe(kind)} · ${rows.length} wierszy w ${countPages} partiach · ${format.toUpperCase()}.`);
+      status(`Gotowe: ${safe(kind)} · ${rows.length} wierszy w ${countPages} partiach · ${format.toUpperCase()} · odczyt nietransakcyjny (nie jest migawką bazy).`);
     }catch(e){status('Eksport nie powiódł się: '+safe(e.message),true);}
     finally{busy=false;byId().forEach(x=>x.disabled=false);}
   }
