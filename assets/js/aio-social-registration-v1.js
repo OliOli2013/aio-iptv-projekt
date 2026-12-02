@@ -147,6 +147,7 @@
   }
   function showResult(){
     if(!pending||!Object.hasOwn(messages,pending))return;
+    if(['logged_in','logged_in_vpn','registered','registered_vpn','verify_email','verify_email_vpn'].includes(pending))window.alert("AIO TunerHub — zasady bezpieczeństwa\n\nObowiązuje zasada: jeden użytkownik — jedno konto. Obchodzenie zabezpieczeń i limitów, tworzenie lub używanie dodatkowych kont oraz korzystanie z VPN, proxy lub Tor w celu uzyskania dostępu do serwisu jest niedozwolone. W przypadku potwierdzonego naruszenia dostęp do konta zostanie zablokowany do czasu usunięcia naruszenia i wyjaśnienia sprawy z administracją.\n\nJeżeli połączenie zostało błędnie rozpoznane albo potrzebujesz pomocy, skorzystaj z formularza kontaktowego lub odwołania. Nie zakładaj kolejnego konta."); // AIO_SECURITY_AUDIT_20261202
     const note=el('div','aio-social-return',messages[pending]);note.setAttribute('role','status');
     if(pending==='vpn_connection'||pending==='network_retry')note.append(document.createTextNode(' '),link('Kontakt z AIO'));
     document.body.append(note);

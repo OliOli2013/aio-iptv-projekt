@@ -24,6 +24,12 @@
       ?'Dostawca gotowy · Nowe rejestracje: '+(c.mode==='enforce'?'blokowanie potwierdzonego VPN/proxy/Tor':'tylko obserwacja, bez blokad')
       :'Skanowanie nieaktywne. Uzupełnij w Cloudflare sekret AIO_VPN_GUARD_API_KEY oraz AIO_VPN_GUARD_HMAC_SECRET (lub istniejący AIO_MULTIKONTA_HMAC_SECRET).';
     box.append(p);
+    const budgetRatio=Number(data.budget_used)/Number(c.daily_budget);
+    if(Number.isFinite(budgetRatio)&&budgetRatio>=0.8){
+      const warning=document.createElement('p');warning.className='warning';
+      warning.textContent=(budgetRatio>=0.95?'PILNE: ':'Uwaga: ')+'wykorzystano '+Math.round(budgetRatio*100)+'% dziennego budżetu VPN Guard. Nie uruchamiaj zbędnych skanów; sprawdź dostępność weryfikacji logowania.';
+      box.append(warning);
+    }
     $('stats').replaceChildren(
       stat('Konta do kontroli',data.total_accounts),
       stat('VPN',data.review_counts.vpn||0),
@@ -46,7 +52,7 @@
   function appendResult(parent,r,stored=false){
     const row=document.createElement('tr');
     cell(row,r.name||r.id);const flag=cell(row,labels[r.kind]||r.kind);if(['tor','vpn','proxy'].includes(r.kind))flag.className='flag';else if(r.kind==='clean')flag.className='good';
-    if(stored){cell(row,formatDate(r.checked_at));cell(row,r.reviewed_at?'Sprawdzone: '+formatDate(r.reviewed_at):'Do przeglądu');}
+    if(stored){cell(row,formatDate(r.checked_at));cell(row,(r.profile_blocked?'Profil już zablokowany · ':'')+(r.reviewed_at?'Sprawdzone: '+formatDate(r.reviewed_at):'Do przeglądu'));}
     else{cell(row,r.samples+'/'+r.known_ips);cell(row,[r.service,...(r.flags||[])].filter(Boolean).join(' · ')||'—');}
     const controls=document.createElement('td');
     controls.append(makeButton('Skanuj dokładniej',()=>action('scan-one',r.id)));

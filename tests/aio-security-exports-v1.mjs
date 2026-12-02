@@ -15,14 +15,14 @@ const request=(q='')=>new Request('https://aio.example/api/aio-security-exports-
 const makeEnv=(rows=[],other={})=>({verified:true,authCalls:0,reads:[],COMMUNITY_DB:{prepare(sql){other.onPrepare?.(sql);
   return {bind(...args){return {all:async()=>({results:rows.slice(Number(args.at(-1)),Number(args.at(-1))+Number(args.at(-2)))})}}};}},...other});
 // Named test groups match on-page manifest.
-const allowed=api.getSourceManifest();assert.equal(allowed.length,15);
+const allowed=api.getSourceManifest();assert.equal(allowed.length,18);
 assert.ok(allowed.some(x=>x.kind==='vpn-reviews'));
 assert.ok(allowed.some(x=>x.kind==='security-events'));
 assert.ok(allowed.some(x=>x.kind==='profile-bans'));
 const denied=await api.onRequestGet({request:request('?kind=list'),env:makeEnv([],{verified:false})});
 assert.equal(denied.status,403);assert.match(await denied.text(),/właściciela/);
 const listed=await api.onRequestGet({request:request('?kind=list'),env:makeEnv()});
-assert.equal(listed.status,200);assert.equal((await listed.json()).sources.length,15);
+assert.equal(listed.status,200);assert.equal((await listed.json()).sources.length,18);
 for(const q of ['?kind=../user','?kind=vpn-reviews&format=html','?kind=vpn-reviews&page=0','?kind=vpn-reviews&page=101','?kind=vpn-reviews&page=1;DROP']){
  const ans=await api.onRequestGet({request:request(q),env:makeEnv()});assert.equal(ans.status,400,q);
 }
@@ -50,7 +50,7 @@ const third=await api.onRequestGet({request:request('?kind=vpn-reviews&page=3'),
 const t=await third.json();assert.equal(t.rows.length,3);assert.equal(t.has_more,false);
 const badPost=await api.onRequestPost();assert.equal(badPost.status,405);
 for(const [k,s] of Object.entries(api.SOURCES)){
- assert.ok(s.columns?.length>=2 && s.sql?.startsWith('SELECT '),k);
+ assert.ok(s.columns?.length>=2 && /^(SELECT |WITH )/.test(s.sql||''),k);
  assert.ok(!/SELECT \*/.test(s.sql),k);
  assert.ok(!/(password_hash|password_salt|token_hash|ip_address|api_key|community_auth)/i.test(s.sql),k);
 }

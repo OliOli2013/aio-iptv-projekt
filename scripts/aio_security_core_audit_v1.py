@@ -52,7 +52,7 @@ try:
              'if(!admission.allowed)return denied(admission)',
              'if(!freshAdmission.allowed)return denied(freshAdmission)',
              'verifyTicketSource(env,t,url.origin)', 'takeTicket(env,token,user.id)',
-             'claimSpeedLease(env,user.id)', 'speedResponse(asset,config,lease,context)',
+             'claimSpeedLease(env,user.id)', 'speedResponse(asset,config,lease,context,',
              'premiumOnly=isPaidFileHost(t.href)', 'if(premiumOnly && state.active!==true)', 'if(premiumOnly && fresh.active!==true)')
     if any(marker not in external for marker in markers):
         failures.append('Brak wymaganych kontroli w zewnetrznej bramce transferu')

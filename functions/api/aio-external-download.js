@@ -57,8 +57,10 @@ export async function onRequestGet(context){
       return new Response(null,{status:302,headers:{'Location':t.href,'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});
     }
     if(!latest.enabled||!await externalPolicy(env)){const permit=await consumeFree(env,user.id,fileKey,request);if(!permit.allowed)return denied(permit);
-      if(permit.reason==='free'&&(await speedConfig(env)).enabled&&await externalPolicy(env))return fail('Ustawienia zmieniły się podczas pobierania. Otwórz ponownie link.',409);
-      await record(env,user.id,t,permit.reason);return new Response(null,{status:302,headers:{Location:t.href,'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});}
+      if(permit.reason==='free'&&(await speedConfig(env,user.id)).enabled&&await externalPolicy(env))return fail('Ustawienia zmieniły się podczas pobierania. Otwórz ponownie link.',409);
+      await record(env,user.id,t,permit.reason);
+      await logSecurity(env,request,'external_link_handoff',user.id,'Zewnętrzne źródło – przekierowanie po autoryzacji').catch(()=>{});
+      return new Response(null,{status:302,headers:{Location:t.href,'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});}
     // If paid access expired or the limiter was enabled, never fall back to a raw URL.
     return fail('Uprawnienia lub ustawienia zmieniły się. Otwórz ponownie link, aby zastosować aktualną prędkość.',409);
   }
@@ -72,7 +74,8 @@ export async function onRequestGet(context){
   const permit=await consumeFree(env,user.id,fileKey,request);if(!permit.allowed)return denied(permit);
   const free=permit.reason==='free';let delivered=asset;
   // Use configuration captured at start of actual GET, just as local transfer snapshots.
-  if(free&&enforce){delivered=speedResponse(asset,config,lease,context);}
+  if(free&&enforce){await logSecurity(env,request,'download_transfer_started',user.id,'External paced').catch(()=>{});
+    delivered=speedResponse(asset,config,lease,context,({complete,bytes})=>logSecurity(env,request,complete?'download_transfer_server_complete':'download_transfer_incomplete',user.id,'External paced; bytes:'+bytes));}
   else{await lease.release();lease=null;}
   await record(env,user.id,t,permit.reason);
   await logSecurity(env,request,'external_link_handoff',user.id,'Kontrolowany transfer AIO').catch(()=>{});

@@ -35,21 +35,28 @@ export const SOURCES={
    }},
  'core-state':{
    title:'Security Core — liczniki blokad i limity',group:'Bezpieczeństwo Core',
-   columns:['generated_at','blocked_profiles','strict_v4','ip_v8','v6','monthly_free_limit','public_aio_panel_ipk'],
+   columns:['generated_at','blocked_profiles','strict_v4','ip_v8','v6','restricted_unique','monthly_free_limit','public_aio_panel_ipk'],
    sql:`SELECT ? generated_at,
      (SELECT COUNT(*) FROM community_profiles WHERE banned_until>?) blocked_profiles,
      (SELECT COUNT(DISTINCT user_id) FROM aio_strict_ip_holds_v4 WHERE status='active') strict_v4,
      (SELECT COUNT(DISTINCT user_id) FROM aio_ip_policy_holds_v8 WHERE status='active') ip_v8,
      (SELECT COUNT(DISTINCT user_id) FROM aio_v6_blocks WHERE status='active' AND expires_at>?) v6,
+     (SELECT COUNT(*) FROM (SELECT id AS user_id FROM community_profiles WHERE banned_until>?
+       UNION SELECT user_id FROM aio_strict_ip_holds_v4 WHERE status='active'
+       UNION SELECT user_id FROM aio_ip_policy_holds_v8 WHERE status='active'
+       UNION SELECT user_id FROM aio_v6_blocks WHERE status='active' AND expires_at>?
+       UNION SELECT user_id FROM aio_security_shared_holds WHERE status='active' AND expires_at>?
+       UNION SELECT user_id FROM aio_security_paid_holds WHERE status='active' AND expires_at>?)) restricted_unique,
      3 monthly_free_limit,1 public_aio_panel_ipk`,
-   params:now=>[now,now,now]},
+   params:now=>[now,now,now,now,now,now,now]},
  'vpn-reviews':{
    title:'VPN Guard — wyniki skanów kont',group:'VPN Guard',
-   columns:['user_id','account','kind','flags','service','samples','checked_at','reviewed_at','reviewed_by'],
+   columns:['user_id','account','kind','flags','service','samples','checked_at','reviewed_at','reviewed_by','profile_blocked'],
    sql:`SELECT r.user_id,COALESCE(p.display_name,'Konto usunięte') account,
-     r.verdict kind,r.flags,r.service,r.samples,r.checked_at,r.reviewed_at,r.reviewed_by
+     r.verdict kind,r.flags,r.service,r.samples,r.checked_at,r.reviewed_at,r.reviewed_by,
+     CASE WHEN datetime(p.banned_until)>datetime(?) THEN 1 ELSE 0 END profile_blocked
      FROM aio_vpn_guard_reviews_v1 r LEFT JOIN community_profiles p ON p.id=r.user_id
-     ORDER BY r.checked_at DESC,r.user_id DESC`},
+     ORDER BY r.checked_at DESC,r.user_id DESC`,params:now=>[now]},
  'vpn-signups':{
    title:'VPN Guard — wykryte podejrzane rejestracje (30 dni)',group:'VPN Guard',
    columns:['id','kind','decision','created_at'],
@@ -85,8 +92,9 @@ export const SOURCES={
      ORDER BY h.created_at DESC,h.user_id DESC`},
  'ip-denials':{
    title:'IP Policy V10 — próby dodatkowych kont',group:'Blokady',
-   columns:['kind','attempts','first_at','last_at','reviewed_at','last_account'],
+   columns:['kind','attempts','first_at','last_at','reviewed_at','activity_after_review','last_account'],
    sql:`SELECT d.kind,d.attempts,d.first_at,d.last_at,d.reviewed_at,
+     CASE WHEN d.reviewed_at IS NOT NULL AND d.last_at>d.reviewed_at THEN 1 ELSE 0 END activity_after_review,
      COALESCE(p.display_name,'—') last_account
      FROM aio_ip_policy_denials_v10 d LEFT JOIN community_profiles p ON p.id=d.last_user_id
      ORDER BY d.last_at DESC,d.kind DESC`},
@@ -117,6 +125,34 @@ export const SOURCES={
    columns:['id','created_at','requests','networks','window_seconds','reviewed_at'],
    sql:`SELECT id,created_at,requests,networks,window_seconds,reviewed_at
      FROM aio_distributed_file_incidents_v1 ORDER BY created_at DESC,id DESC`},
+ 'intelligence-cases':{
+   title:'Security Intelligence — sprawy z ostatniego raportu',group:'Weryfikacja',
+   columns:['checked_at','key','kind','severity','user_count','at','detail','users','reviewed_at'],
+   sql:`SELECT r.checked_at,json_extract(j.value,'$.key') key,json_extract(j.value,'$.kind') kind,
+     json_extract(j.value,'$.severity') severity,json_extract(j.value,'$.user_count') user_count,
+     json_extract(j.value,'$.at') at,json_extract(j.value,'$.detail') detail,
+     json_extract(j.value,'$.users') users,s.reviewed_at
+     FROM aio_security_intelligence_report_v1 r,json_each(r.payload,'$.cases') j
+     LEFT JOIN aio_security_intelligence_seen_v1 s ON s.case_key=json_extract(j.value,'$.key')
+     WHERE r.id=1 ORDER BY key`},
+ 'activity-comparison':{
+   title:'Aktywność 7 / 14 / 30 dni — według rodzaju zdarzenia',group:'Monitorowanie',
+   columns:['event','last_7d','previous_7d','last_14d','last_30d'],
+   sql:`SELECT event,SUM(CASE WHEN created_at>=? THEN 1 ELSE 0 END) last_7d,
+     SUM(CASE WHEN created_at>=? AND created_at<? THEN 1 ELSE 0 END) previous_7d,
+     SUM(CASE WHEN created_at>=? THEN 1 ELSE 0 END) last_14d,COUNT(*) last_30d
+     FROM aio_security_journal WHERE created_at>=? AND created_at<=? GROUP BY event ORDER BY event`,
+   params:now=>{const before=d=>new Date(Date.parse(now)-d*86400000).toISOString();return [before(7),before(14),before(7),before(14),before(30),now];}},
+ 'anti-abuse-correlation':{
+   title:'Anti-Abuse V2 — powiązania odmów z blokadami profili',group:'Weryfikacja',
+   columns:['peer_user_id','account','attempts','first_at','last_at','networks','profile_blocked'],
+   sql:`WITH e AS (SELECT substr(detail,6,instr(detail,';')-6) peer_user_id,created_at,ip_fingerprint
+     FROM aio_security_journal WHERE event='anti_abuse_signup_denied_v2' AND detail LIKE 'peer:%;event:%;evidence:%' AND created_at>=? AND created_at<=?)
+     SELECT e.peer_user_id,COALESCE(p.display_name,'Konto usunięte') account,COUNT(*) attempts,MIN(e.created_at) first_at,
+       MAX(e.created_at) last_at,COUNT(DISTINCT e.ip_fingerprint) networks,
+       CASE WHEN datetime(p.banned_until)>datetime(?) THEN 1 ELSE 0 END profile_blocked
+     FROM e LEFT JOIN community_profiles p ON p.id=e.peer_user_id GROUP BY e.peer_user_id ORDER BY last_at DESC,e.peer_user_id`,
+   params:now=>[new Date(Date.parse(now)-30*86400000).toISOString(),now,now]},
  'security-events':{
    title:'Dziennik zdarzeń bezpieczeństwa',group:'Monitorowanie',
    columns:['id','created_at','event','user_id','account','device','network_short','detail'],
@@ -124,7 +160,7 @@ export const SOURCES={
      COALESCE(p.display_name,'Nieznane/usunięte konto') account,j.device,
      substr(j.ip_fingerprint,1,10) network_short,substr(j.detail,1,500) detail
      FROM aio_security_journal j LEFT JOIN community_profiles p ON p.id=j.user_id
-     ORDER BY j.created_at DESC,j.id DESC`}
+     WHERE j.created_at<=? ORDER BY j.created_at DESC,j.id DESC`,params:now=>[now]}
 };
 
 export function getSourceManifest(){return Object.entries(SOURCES).map(([key,x])=>({kind:key,title:x.title,group:x.group}));}
@@ -140,7 +176,10 @@ export async function onRequestGet({request,env}){
   if(!Number.isSafeInteger(page)||page<1||page>MAX_PAGES)return json({ok:false,error:'Zakres stron 1–100.'},400);
   const source=SOURCES[kind],db=env.COMMUNITY_DB;
   if(!db?.prepare)return json({ok:false,error:'Baza D1 jest niedostępna.'},503);
-  const stamp=new Date().toISOString(),args=source.params?source.params(stamp,env):[];
+  const generated=new Date().toISOString();
+  const requested=u.searchParams.get('cutoff');
+  if(requested&&(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(requested)||!Number.isFinite(Date.parse(requested))||Date.parse(requested)>Date.now()||Date.now()-Date.parse(requested)>3600000))return json({ok:false,error:'Niepoprawny czas odcięcia eksportu.'},400);
+  const stamp=requested||generated,args=source.params?source.params(stamp,env):[];
   let all;
   try{
     all=await db.prepare(source.sql+' LIMIT ? OFFSET ?').bind(...args,PAGE_SIZE+1,(page-1)*PAGE_SIZE).all();
@@ -152,9 +191,9 @@ export async function onRequestGet({request,env}){
   if(format==='csv')return respond(toCsv(source.columns,part),200,{
     'content-type':'text/csv; charset=utf-8',
     'content-disposition':`attachment; filename="AIO-${kind}-${stamp.slice(0,10)}-p${page}.csv"`,
-    'x-aio-has-more':String(more),'x-aio-rows':String(part.length)});
+    'x-aio-has-more':String(more),'x-aio-rows':String(part.length),'x-aio-cutoff':stamp});
   return json({ok:true,version:'AIO_SECURITY_EXPORTS_V1',kind,title:source.title,
-    exported_at:stamp,page,page_size:PAGE_SIZE,rows:part,columns:source.columns,
+    exported_at:stamp,generated_at:generated,cutoff:stamp,snapshot_type:kind==='security-events'?'time-bounded journal; live joined profiles':'live non-transactional',page,page_size:PAGE_SIZE,rows:part,columns:source.columns,
     has_more:more,partial:more&&page===MAX_PAGES,
     note:'Wyniki mogą obejmować ręczne decyzje administratora. Wspólny IP nie jest dowodem wspólnej osoby. Brak surowych IP i kluczy API.'});
  }catch(e){

@@ -79,12 +79,23 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
         covered.add(u); groups[('ip',str(ip))].add(u); groups[('hash',fingerprint(raw))].add(u)
         if ip.version==6: groups[('v6',str(ipaddress.ip_network(f'{ip}/64',strict=False)))].add(u)
     day=now-dt.timedelta(days=1); metrics=Counter(); weak_groups=defaultdict(set)
+    windows={d:Counter() for d in (7,14,30)}; denied_peers=defaultdict(list)
     for r in journal:
         u=r.get('user_id'); event=r['event']; t=moment(r['created_at']); h=str(r.get('ip_fingerprint') or '')
         if t and day<=t<=now: metrics[event]+=1
+        if t and t<=now:
+            for days,bucket in windows.items():
+                if t>=now-dt.timedelta(days=days): bucket[event]+=1
+            if event=='anti_abuse_signup_denied_v2' and t>=now-dt.timedelta(days=30):
+                peer=str(r.get('detail') or '')
+                if UUID.fullmatch(peer) and peer in p: denied_peers[peer].append(t)
         if u not in p or not FULL.fullmatch(h): continue
         if evidence_event(r): groups[('hash',h)].add(u); covered.add(u)
         elif event=='login_failed': weak_groups[h].add(u)
+    for peer,times in denied_peers.items():
+        last=iso(max(times)); count=len(times)
+        add('anti_abuse_denials','review',[peer],[peer,last,count],
+            f'Anti-Abuse V2: {count} odmów rejestracji w 30 dni powiązanych z kontem; nie dowodzi to tożsamości osoby wykonującej próbę.',last)
     # Group equivalent account sets, so the exact IP and its SHA-256 are not counted twice.
     merged=defaultdict(set); weak_count=0; closed=0
     for (kind,key),members in groups.items():
@@ -121,7 +132,8 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
         for r in rows:
             u=r.get('user_id'); peer=r.get('peer_id'); at=r.get('at')
             if kind=='strict_hold' and u not in p: continue
-            if kind not in ('orphan_claim','banned_session','strict_hold') and u not in active: continue
+            if kind not in ('orphan_claim','banned_session','strict_hold','mobile_collision','ip_activity_after_review') and u not in active: continue
+            if kind in ('mobile_collision','ip_activity_after_review') and u not in p: continue
             if kind=='banned_session' and (u not in p or u in active): continue
             if kind=='orphan_claim':
                 add(kind,'review',[],[u,r.get('source')],f"Przypisanie sieci bez profilu: {u} ({r.get('source')}). Sprawdź, czy celowo zachowane.")
@@ -131,9 +143,11 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
                 continue
             labels={'banned_session':('high',f"Zablokowany profil ma {r.get('n')} niewygasłych zwykłych sesji. Nie oznacza to, że sesje mają dostęp."),
               'paid_hold':('high','Aktywna blokada współdzielenia VIP/7D.'), 'multi_pending':('high','Multikonta V2: oczekuje na decyzję.'),
-              'vpn_review':('review','Historyczny wynik VPN/Proxy/Tor bez przeglądu; nie potwierdza bieżącej sieci.'),
+              'vpn_review':('review','Historyczny wynik VPN/Proxy/Tor/Relay/Datacenter bez przeglądu; nie potwierdza bieżącej sieci ani naruszenia.'),
               'quota_invalid':('high','Niespójna struktura cyklu miesięcznego; nie zmieniono limitu.'),
-              'strict_hold':('review','Aktywna blokada Strict V4; sprawdź status, jeśli wymaga decyzji.')}
+              'strict_hold':('review','Aktywna blokada Strict V4; sprawdź status, jeśli wymaga decyzji.'),
+              'mobile_collision':('review','Powiązanie Strict V4 i historyczna klasyfikacja sieci mobilnej. Możliwy CGNAT; nie dowodzi multikonta.'),
+              'ip_activity_after_review':('review','Nowe odmowy IP po ostatnim przeglądzie. Sprawdź, czy powstało nowe naruszenie.')}
             severity,detail=labels[kind]; people=[u]+([peer] if peer in p else [])
             add(kind,severity,people,[u,peer,at,r.get('n'),r.get('source')],detail,at)
     seen=set(seen)
@@ -146,7 +160,8 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
         'registrations_24h':metrics['register_ok'],'denied_signups_v2_24h':metrics['anti_abuse_signup_denied_v2'],
         'download_denied_24h':metrics['download_denied'],'failed_logins_24h':metrics['login_failed'],
         'paid_holds_24h':metrics['paid_account_sharing_hold'],
-        'weak_failed_login_groups':weak_count,'closed_network_groups':closed,'total_cases':len(all_cases)},
+        'weak_failed_login_groups':weak_count,'closed_network_groups':closed,'total_cases':len(all_cases),
+        'activity_windows':{str(days):dict(counts) for days,counts in windows.items()}},
         'cases':all_cases[:MAX_CASES],'warnings':sorted(set(warnings))}
 
 CHECKS={
@@ -154,7 +169,9 @@ CHECKS={
  'paid_hold':("SELECT user_id,created_at AS at FROM aio_security_paid_holds WHERE status='active' AND datetime(expires_at)>datetime(?)",('aio_security_paid_holds',)),
  'multi_pending':("SELECT user_id,peer_user_id AS peer_id,created_at AS at FROM aio_multikonta_reviews_v2 WHERE status='pending'",('aio_multikonta_reviews_v2',)),
  'strict_hold':("SELECT user_id,primary_user_id AS peer_id,created_at AS at FROM aio_strict_ip_holds_v4 WHERE status='active'",('aio_strict_ip_holds_v4',)),
- 'vpn_review':("SELECT user_id,checked_at AS at,verdict AS source FROM aio_vpn_guard_reviews_v1 WHERE verdict IN ('vpn','proxy','tor') AND reviewed_at IS NULL",('aio_vpn_guard_reviews_v1',)),
+ 'vpn_review':("SELECT user_id,checked_at AS at,verdict AS source FROM aio_vpn_guard_reviews_v1 WHERE verdict IN ('vpn','proxy','tor','relay','datacenter') AND reviewed_at IS NULL",('aio_vpn_guard_reviews_v1',)),
+ 'mobile_collision':("SELECT h.user_id,h.primary_user_id AS peer_id,h.created_at AS at FROM aio_strict_ip_holds_v4 h JOIN aio_vpn_guard_reviews_v1 r ON r.user_id=h.user_id WHERE h.status='active' AND r.verdict='mobile'",('aio_strict_ip_holds_v4','aio_vpn_guard_reviews_v1')),
+ 'ip_activity_after_review':("SELECT last_user_id AS user_id,last_at AS at,kind AS source,attempts AS n FROM aio_ip_policy_denials_v10 WHERE reviewed_at IS NOT NULL AND last_at>reviewed_at AND last_user_id IS NOT NULL",('aio_ip_policy_denials_v10',)),
  'quota_invalid':("SELECT user_id,updated_at AS at,used AS n FROM aio_access_monthly_cycles WHERE used<0 OR used>3 OR (used=3 AND (third_ms<=0 OR resets_ms<=third_ms)) OR (used<3 AND (third_ms<>0 OR resets_ms<>0))",('aio_access_monthly_cycles',)),
  'orphan_claim':("SELECT DISTINCT c.user_id,'Strict V4' AS source FROM aio_strict_ip_claims_v4 c LEFT JOIN community_profiles p ON p.id=c.user_id WHERE p.id IS NULL UNION SELECT DISTINCT c.user_id,'IP Policy' AS source FROM aio_ip_policy_claims c LEFT JOIN community_profiles p ON p.id=c.user_id WHERE p.id IS NULL",('aio_strict_ip_claims_v4','aio_ip_policy_claims')),
 }
@@ -178,7 +195,7 @@ def run(db,owner,target):
     # Protect configured owner even if the source profile role changes during the scan.
     profiles=[{**r,'role':'admin'} if r['id']==owner else r for r in profiles]
     ips=db.scan('t.user_id,t.ip_address','community_user_ips t',"t.ip_address IS NOT NULL AND t.ip_address<>''")
-    journal=db.scan('t.user_id,t.ip_fingerprint,t.event,t.created_at,CASE WHEN t.event=\'download_denied\' AND lower(t.detail) LIKE \'limit%\' THEN \'limit\' ELSE \'\' END AS detail','aio_security_journal t')
+    journal=db.scan('t.user_id,t.ip_fingerprint,t.event,t.created_at,CASE WHEN t.event=\'download_denied\' AND lower(t.detail) LIKE \'limit%\' THEN \'limit\' WHEN t.event=\'anti_abuse_signup_denied_v2\' AND t.detail LIKE \'peer:%;event:%;evidence:%\' THEN substr(t.detail,6,instr(t.detail,\';\')-6) ELSE \'\' END AS detail','aio_security_journal t')
     sql=(ROOT/'scripts/aio-anti-abuse-v2-history-preview.sql').read_text(encoding='utf-8').strip().rstrip(';')
     marker="'__AIO_OWNER_USER_ID__'"; n=sql.count(marker)
     if n<3: raise RuntimeError('Nieoczekiwany wzorzec audytu historycznego')
@@ -201,6 +218,12 @@ def run(db,owner,target):
     if 'aio_vpn_guard_signups_v1' in tables:
         report['metrics']['vpn_denials_24h']=int(db.query("SELECT COUNT(*) AS n FROM aio_vpn_guard_signups_v1 WHERE decision='deny' AND datetime(created_at)>=datetime(?) AND datetime(created_at)<=datetime(?)",(iso(now-dt.timedelta(days=1)),stamp))[0]['n'])
     else: warnings.append('Brak źródła: decyzje VPN Guard')
+    if 'aio_vpn_guard_budget_v1' in tables:
+        usage=db.query("SELECT used FROM aio_vpn_guard_budget_v1 WHERE day=?",(stamp[:10],))
+        if usage:
+            used=int(usage[0]['used']); report['metrics']['vpn_budget_used_today']=used
+            if used>=855: warnings.append('VPN Guard: >=855 zapytań dzisiaj; sprawdź rzeczywisty skonfigurowany limit (maksimum 900).')
+            elif used>=720: warnings.append('VPN Guard: >=720 zapytań dzisiaj; sprawdź rzeczywisty skonfigurowany limit (maksimum 900).')
     report['warnings']=sorted(set(report['warnings']+warnings))
     # Clear output and fail rather than silently dropping data. Old report remains visible as stale.
     payload=json.dumps(report,ensure_ascii=False,separators=(',',':'))
