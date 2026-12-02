@@ -92,25 +92,23 @@ async function markHold(env,userId,primaryId,key){
   // No automatic hold on a mere rejected signup: prevents registration-based DoS.
   if(!userId)return false;
   const db=env.COMMUNITY_DB;
-  const r=await db.prepare(`INSERT INTO aio_strict_ip_holds_v4
-    (user_id,primary_user_id,network_key,reason,created_at,status) VALUES(?,?,?,?,?,'active')
-    ON CONFLICT(user_id) DO UPDATE SET reason=excluded.reason,
-    status='active',released_at=NULL,released_by=NULL WHERE status<>'active'`)
-    .bind(userId,primaryId,key,STRICT_NOTICE,now()).run();
-  // Mirror a strict hold into the standard profile ban fields so the owner
-  // account cards also display the suspension. Do NOT overwrite an active
-  // unrelated ban; it must survive release of the V4.2 IP collision.
   const stamp=now();
-  const updated=await db.prepare(`UPDATE community_profiles
-    SET banned_until='9999-12-31T23:59:59.000Z',
-        ban_reason=?,banned_at=?,updated_at=?
-    WHERE id=? AND role='user' AND
-      (banned_until IS NULL OR banned_until<=?)`)
-    .bind('AIO_IP_V42: '+STRICT_NOTICE,stamp,stamp,userId,stamp).run();
-  if(Number(r.meta?.changes||0)>0||Number(updated.meta?.changes||0)>0){
-    // Revoke old sessions; a valid password can issue only an appeal session.
-    await db.prepare('DELETE FROM community_sessions WHERE user_id=?').bind(userId).run();
-  }
+  // AIO_SECURITY_AUDIT_20261202: persist the hold, mirror the ban and revoke
+  // ordinary sessions atomically; preserve unrelated bans and appeal sessions.
+  const [r]=await db.batch([
+    db.prepare(`INSERT INTO aio_strict_ip_holds_v4
+      (user_id,primary_user_id,network_key,reason,created_at,status) VALUES(?,?,?,?,?,'active')
+      ON CONFLICT(user_id) DO UPDATE SET reason=excluded.reason,
+      status='active',created_at=excluded.created_at,primary_user_id=excluded.primary_user_id,network_key=excluded.network_key,
+      released_at=NULL,released_by=NULL WHERE status<>'active'`)
+      .bind(userId,primaryId,key,STRICT_NOTICE,stamp),
+    db.prepare(`UPDATE community_profiles
+      SET banned_until='9999-12-31T23:59:59.000Z',ban_reason=?,banned_at=?,updated_at=?
+      WHERE id=? AND role='user' AND (banned_until IS NULL OR banned_until<=?)`)
+      .bind('AIO_IP_V42: '+STRICT_NOTICE,stamp,stamp,userId,stamp),
+    db.prepare(`DELETE FROM community_sessions WHERE user_id=? AND EXISTS(
+      SELECT 1 FROM aio_strict_ip_holds_v4 WHERE user_id=? AND status='active')`).bind(userId,userId)
+  ]);
   return Number(r.meta?.changes||0)>0;
 }
 function holdView(row){return {ip_key:row.network_key,reason:STRICT_NOTICE,

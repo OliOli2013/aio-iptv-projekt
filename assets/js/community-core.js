@@ -288,7 +288,8 @@
             this.user=d.user;this.profile=d.user;
             this.emailVerified=!d.email_verification_required;
             this.renderAccountBars();
-            if(d.security_warning)window.alert("AIO — informacja o dostępie\n"+d.security_warning);
+            // AIO_SECURITY_AUDIT_20261202: show once per explicit successful authentication, not per page visit.
+            window.alert("AIO TunerHub — zasady bezpieczeństwa\n\nObowiązuje zasada: jeden użytkownik — jedno konto. Obchodzenie zabezpieczeń i limitów, tworzenie lub używanie dodatkowych kont oraz korzystanie z VPN, proxy lub Tor w celu uzyskania dostępu do serwisu jest niedozwolone. W przypadku potwierdzonego naruszenia dostęp do konta zostanie zablokowany do czasu usunięcia naruszenia i wyjaśnienia sprawy z administracją.\n\nJeżeli połączenie zostało błędnie rozpoznane albo potrzebujesz pomocy, skorzystaj z formularza kontaktowego lub odwołania. Nie zakładaj kolejnego konta."+(d.security_warning?"\n\nInformacja o dostępie: "+d.security_warning:""));
             // AIO_USERNAME_PROTECTION_V1_2_20261118: od razu po zalogowaniu pokaż obowiązkową zmianę nazwy.
             if(d.username_rename_required===true){
               try{dialog.close();}catch(_){/* kolejny modal otworzy skrypt nazw */}
@@ -683,6 +684,6 @@
 (function(){
   if(document.querySelector('script[src*="aio-social-registration-v1.js"]'))return;
   const s=document.createElement('script');
-  s.src='/assets/js/aio-social-registration-v1.js?v=20261122-ops1';
+  s.src='/assets/js/aio-social-registration-v1.js?v=20261202-security-audit';
   s.async=true;document.head.appendChild(s);
 })();

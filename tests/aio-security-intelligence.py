@@ -45,7 +45,8 @@ CREATE TABLE aio_strict_ip_holds_v4(user_id TEXT,primary_user_id TEXT,status TEX
 CREATE TABLE aio_vpn_guard_reviews_v1(user_id TEXT,verdict TEXT,checked_at TEXT,reviewed_at TEXT);
 CREATE TABLE aio_access_monthly_cycles(user_id TEXT,updated_at TEXT,used INT,third_ms INT,resets_ms INT);
 CREATE TABLE aio_strict_ip_claims_v4(user_id TEXT); CREATE TABLE aio_ip_policy_claims(user_id TEXT);
-CREATE TABLE aio_vpn_guard_signups_v1(decision TEXT,created_at TEXT);''')
+CREATE TABLE aio_vpn_guard_signups_v1(decision TEXT,created_at TEXT);
+CREATE TABLE aio_ip_policy_denials_v10(last_user_id TEXT,last_at TEXT,kind TEXT,attempts INT,reviewed_at TEXT);''')
   db.c.executescript((ROOT/'scripts/aio-security-intelligence-v1.sql').read_text())
   db.c.executemany('INSERT INTO community_profiles VALUES (?,?,?,?,?,?)',[(OWNER,'admin','Owner',OLD,None,None),(A,'user','Nowy',RECENT,None,None),(B,'user','Stary',OLD,FUTURE,None)])
   db.c.executemany('INSERT INTO aio_security_journal VALUES (?,?,?,?,?,?)',[('a',A,m.fingerprint('192.0.2.1'),'register_ok',RECENT,''),('b',B,m.fingerprint('192.0.2.1'),'login_ok',PAST,'')])

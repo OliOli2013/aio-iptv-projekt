@@ -160,7 +160,10 @@ async function handle(context){
       queueIssuedFileAudit(context,user.id,(permit.reason==='grant'||permit.reason==='vip')?'account_7d':'account_free',issued,permit.reason);
       await logSecurity(env,request,"download_issued",user.id,permit.reason);
     }
-    const delivered=free&&speed?.enabled?speedResponse(issued,speed,speedLease,context):issued;
+    const transferKind=issued.status===206?'R2 fragment 206':'R2 200';
+    const paced=free&&speed?.enabled;
+    if(paced)await logSecurity(env,request,'download_transfer_started',user.id,transferKind).catch(()=>{});
+    const delivered=paced?speedResponse(issued,speed,speedLease,context,({complete,bytes})=>logSecurity(env,request,complete?'download_transfer_server_complete':'download_transfer_incomplete',user.id,transferKind+'; bytes:'+bytes)):issued;
     handedOff=true;
     return delivered;
   }catch(error){

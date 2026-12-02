@@ -311,9 +311,9 @@ export async function vpnGuardDashboard(env){
     db.prepare("SELECT COUNT(*) n FROM community_profiles WHERE role='user'").first(),
     db.prepare(`SELECT verdict,COUNT(*) n FROM aio_vpn_guard_reviews_v1 GROUP BY verdict`).all(),
     db.prepare(`SELECT r.user_id,r.verdict,r.flags,r.service,r.samples,r.checked_at,r.reviewed_at,
-         p.display_name FROM aio_vpn_guard_reviews_v1 r JOIN community_profiles p ON p.id=r.user_id AND p.role='user'
+         p.display_name,p.banned_until FROM aio_vpn_guard_reviews_v1 r JOIN community_profiles p ON p.id=r.user_id AND p.role='user'
        WHERE r.verdict IN ('vpn','proxy','tor','datacenter','relay')
-       ORDER BY CASE WHEN r.reviewed_at IS NULL THEN 0 ELSE 1 END,r.checked_at DESC LIMIT 150`).all(),
+       ORDER BY CASE WHEN datetime(p.banned_until)>datetime('now') THEN 2 WHEN r.reviewed_at IS NULL THEN 0 ELSE 1 END,r.checked_at DESC LIMIT 150`).all(),
     db.prepare('SELECT kind,decision,COUNT(*) n FROM aio_vpn_guard_signups_v1 WHERE created_at>=? GROUP BY kind,decision')
       .bind(day+'T00:00:00.000Z').all()
   ]);
@@ -326,6 +326,6 @@ export async function vpnGuardDashboard(env){
       let flags=[];try{const f=JSON.parse(x.flags||'[]');flags=Array.isArray(f)?f.filter(y=>typeof y==='string').slice(0,8):[];}catch{}
       return {id:x.user_id,name:txt(x.display_name,70),kind:x.verdict,
         service:txt(x.service,60),flags,samples:x.samples,
-        checked_at:x.checked_at,reviewed_at:x.reviewed_at};
+        checked_at:x.checked_at,reviewed_at:x.reviewed_at,profile_blocked:Boolean(x.banned_until&&Date.parse(x.banned_until)>Date.now())};
     })};
 }

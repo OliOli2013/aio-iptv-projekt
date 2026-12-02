@@ -44,16 +44,17 @@ export async function claimSpeedLease(env,userId){
 const sleep=ms=>new Promise(resolve=>globalThis.setTimeout(resolve,ms));
 // Backpressure-aware, no accumulated credits: every piece waits before delivery.
 // A 200ms piece is small even at 25 KB/s. No full-file buffering.
-export function pacedStream(body,bytesPerSecond,lease,{delay=sleep}={}){
+export function pacedStream(body,bytesPerSecond,lease,{delay=sleep,onFinish=null}={}){
   const unlimited=bytesPerSecond===null;
   if(!unlimited&&(!Number.isFinite(bytesPerSecond)||bytesPerSecond<=0))throw new Error('Invalid speed');
   const reader=body.getReader(),maxChunk=unlimited?Infinity:Math.max(1,Math.floor(bytesPerSecond/5));
-  let pending=null,offset=0,closed=false;
+  let pending=null,offset=0,closed=false,bytes=0;
   async function finish(reason,cancel){
     if(closed)return;closed=true;
     if(cancel){try{await reader.cancel(reason);}catch{}}
     try{reader.releaseLock();}catch{}
     try{await lease.release();}catch(e){console.error('AIO speed lease release',String(e?.message||e).slice(0,100));}
+    if(typeof onFinish==='function'){try{onFinish({complete:!cancel,bytes});}catch{}}
   }
   return new ReadableStream({
     async pull(controller){
@@ -68,18 +69,21 @@ export function pacedStream(body,bytesPerSecond,lease,{delay=sleep}={}){
         if(!unlimited)await delay(Math.ceil(n*1000/bytesPerSecond));
         if(closed)return;
         await lease.check();if(closed)return;
-        controller.enqueue(pending.subarray(offset,offset+n));offset+=n;
+        controller.enqueue(pending.subarray(offset,offset+n));offset+=n;bytes+=n;
       }catch(e){if(!closed){await finish(e,true);controller.error(e);}}
     },
     async cancel(reason){await finish(reason,true);}
   },{highWaterMark:0});
 }
 export function speedBusy(){return new Response('Trwa już pobieranie FREE dla tego konta lub potwierdzonej grupy kont. Zakończ je i spróbuj ponownie.',{status:429,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store','Retry-After':'15'}});}
-export function speedResponse(asset,config,lease,context){
+export function speedResponse(asset,config,lease,context,onFinish=null){
   const headers=new Headers(asset.headers);headers.set('Cache-Control','private, no-store');if(config.kbps!==null)headers.set('X-AIO-Download-Limit-KBps',String(config.kbps));else headers.delete('X-AIO-Download-Limit-KBps');headers.set('X-AIO-Download-Speed',config.kbps===null?'free-unlimited':'free');
   // Preserve lengths for R2 200/206 using Cloudflare's FixedLengthStream where available.
   const length=Number(headers.get('Content-Length'));
-  let body=pacedStream(asset.body,config.kbps===null?null:config.kbps*1000,lease);
+  let body=pacedStream(asset.body,config.kbps===null?null:config.kbps*1000,lease,{onFinish:typeof onFinish==='function'?result=>{
+    const task=Promise.resolve().then(()=>onFinish(result)).catch(()=>{});
+    try{if(typeof context.waitUntil==='function')context.waitUntil(task);}catch{}
+  }:null});
   if(typeof FixedLengthStream==='function' && Number.isSafeInteger(length)&&length>=0 && headers.has('Content-Length')){
     const fixed=new FixedLengthStream(length);
     const pumping=body.pipeTo(fixed.writable).catch(e=>{console.error('AIO speed stream',String(e?.message||e).slice(0,100));});
