@@ -30,6 +30,8 @@
       // Owner-only presentation. API permissions are verified independently on the server.
       const ownerView=authorized&&session.user?.is_owner===true&&session.email_verified===true&&!session.email_verification_required;
       document.body.classList.toggle('aio-owner-clean',ownerView);
+      document.body.classList.toggle('aio-account-authenticated',authorized);
+      document.body.classList.add('aio-account-auth-checked');
       login.hidden=authorized;resend.hidden=true;downloads.hidden=true;profile.hidden=true;
       if(!authorized){
         show({title:'Nie jesteś zalogowany',description:'Zaloguj się na dotychczasowe konto AIO lub utwórz nowe. Po zalogowaniu pokażemy status weryfikacji i dostęp do plików.',icon:'👤'});
@@ -54,7 +56,7 @@
       else if(access.active){description='Aktywny dostęp po zatwierdzonym wsparciu — bez limitu pobierania.';more=ends?'Dostęp do: '+ends:'';}
       else{description='Pozostało '+Math.max(0,Number(access.free_remaining)||0)+' z 3 darmowych pobrań. Każde pobranie, także ponowne tego samego pliku, zużywa limit.';more=access.free_resets_at?'Odnowienie limitu: '+formatDate(access.free_resets_at):'Odliczanie miesiąca rozpocznie się od trzeciego darmowego pobrania.';}
       show({title:'Witaj, '+name+' — e-mail potwierdzony',description,more,icon:'✓',state:'verified'});
-    }catch(error){document.body.classList.remove('aio-owner-clean');show({title:'Nie udało się sprawdzić konta',description:'Sprawdź połączenie ze stroną i spróbuj ponownie.',more:'Spróbuj ponownie później.',icon:'!'});}
+    }catch(error){document.body.classList.remove('aio-owner-clean','aio-account-authenticated');document.body.classList.add('aio-account-auth-checked');show({title:'Nie udało się sprawdzić konta',description:'Sprawdź połączenie ze stroną i spróbuj ponownie.',more:'Spróbuj ponownie później.',icon:'!'});}
     finally{busy=false;if(pending){pending=false;refresh();}}
   }
   resend.addEventListener('click',async()=>{
@@ -84,6 +86,8 @@
     dialog.dataset.aioAccountObserved='1';dialog.addEventListener('close',()=>refresh());
   });
   observer.observe(document.body,{childList:true,subtree:true});
-  document.addEventListener('DOMContentLoaded',refresh,{once:true});
+  function revealAnchor(){const id=location.hash.slice(1);const target=id&&document.getElementById(id);if(!target)return;const fold=target.closest('details');if(fold){fold.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));}}
+  window.addEventListener('hashchange',revealAnchor);
+  document.addEventListener('DOMContentLoaded',()=>{refresh();revealAnchor();},{once:true});
   if(document.readyState!=='loading')refresh();
 })();

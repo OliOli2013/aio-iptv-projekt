@@ -1,0 +1,22 @@
+name: AIO Account Clean V1
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python3 tests/aio-account-clean-v1.py
+      - run: python3 scripts/aio_rodo_validate.py
+      - run: |
+          node --input-type=module --check < functions/_aio_post_notifications.js
+          for f in assets/js/aio-{owner-messages-account,post-notify-account,account-rights,account-contact,moje-konto}-v1.js; do node --check "$f" || exit 1; done
