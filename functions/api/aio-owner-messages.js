@@ -48,17 +48,20 @@ async function registeredAt(db,userId){
   if(!p)fail(401,'Konto nie jest dostępne.');
   return p.created_at;
 }
-async function unreadCount(db,userId,createdAt){
+async function unreadMailCount(db,userId,createdAt){
   const q=await db.prepare(`SELECT COUNT(*) n FROM aio_owner_messages m
     LEFT JOIN aio_owner_message_reads r ON r.message_id=m.id AND r.user_id=?
     WHERE m.revoked_at IS NULL AND r.message_id IS NULL
       AND (m.recipient_user_id=? OR (m.audience='all' AND m.created_at>=?))`)
     .bind(userId,userId,createdAt).first();
-  const postCount=await unreadPostCount(db,userId,createdAt).catch(e=>{console.error('[AIO post notify] unread',String(e?.message||e).slice(0,90));return 0;});
-  return Number(q?.n||0)+postCount;
+  return Number(q?.n||0);
 }
-async function inbox(db,userId,createdAt,offset){
-  const limit=offset+40;
+async function unreadCount(db,userId,createdAt){
+  const mailCount=await unreadMailCount(db,userId,createdAt);
+  const postCount=await unreadPostCount(db,userId,createdAt).catch(e=>{console.error('[AIO post notify] unread',String(e?.message||e).slice(0,90));return 0;});
+  return mailCount+postCount;
+}
+async function mailRows(db,userId,createdAt,limit,offset=0){
   const q=await db.prepare(`SELECT m.id,m.subject,m.created_at,m.audience,r.read_at,
       COALESCE(p.display_name,'Administracja AIO') sender_name
     FROM aio_owner_messages m
@@ -66,10 +69,15 @@ async function inbox(db,userId,createdAt,offset){
     LEFT JOIN community_profiles p ON p.id=m.sender_user_id
     WHERE m.revoked_at IS NULL
       AND (m.recipient_user_id=? OR (m.audience='all' AND m.created_at>=?))
-    ORDER BY m.created_at DESC,m.id DESC LIMIT ?`)
-    .bind(userId,userId,createdAt,limit).all();
+    ORDER BY m.created_at DESC,m.id DESC LIMIT ? OFFSET ?`)
+    .bind(userId,userId,createdAt,limit,offset).all();
+  return q.results||[];
+}
+async function inbox(db,userId,createdAt,offset){
+  const limit=offset+40;
+  const mail=await mailRows(db,userId,createdAt,limit);
   const notices=await postInboxRows(db,userId,createdAt,limit).catch(e=>{console.error('[AIO post notify] inbox',String(e?.message||e).slice(0,90));return [];});
-  return [...(q.results||[]),...notices].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))||String(b.id).localeCompare(String(a.id))).slice(offset,offset+40);
+  return [...mail,...notices].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))||String(b.id).localeCompare(String(a.id))).slice(offset,offset+40);
 }
 // This reminder is a normal private mailbox message. It is created lazily while the
 // recipient visits AIO during the final 24h. A stable request_id prevents duplicates.
@@ -142,10 +150,21 @@ export async function onRequestGet({request,env}){
         ORDER BY m.created_at DESC LIMIT 40`).all();
       return respond({ok:true,rows:q.results||[]});
     }
-    if(!['unread','inbox'].includes(view))fail(400,'Nieznany widok.');
+    if(!['unread','inbox','account_dashboard'].includes(view))fail(400,'Nieznany widok.');
     await ensurePostNotifySchema(env).catch(e=>console.error('[AIO post notify] schema',String(e?.message||e).slice(0,100)));
     await syncMembershipReminder(env,s.user.id);
     const createdAt=await registeredAt(db,s.user.id);
+    if(view==='account_dashboard'){
+      // Independent, server-authorized pages; no mixed pagination or other account IDs.
+      const pageOffset=key=>Math.min(100000,Math.max(0,Number.parseInt(url.searchParams.get(key)||'0',10)||0));
+      const mo=pageOffset('mail_offset'),po=pageOffset('post_offset'),uid=s.user.id;
+      const [mail,posts,mail_unread,post_unread]=await Promise.all([
+        mailRows(db,uid,createdAt,11,mo),postInboxRows(db,uid,createdAt,11,po),
+        unreadMailCount(db,uid,createdAt),unreadPostCount(db,uid,createdAt)
+      ]);
+      return respond({ok:true,mail_rows:mail.slice(0,10),post_rows:posts.slice(0,10),mail_unread,post_unread,
+        mail_has_more:mail.length>10&&mo<100000,post_has_more:posts.length>10&&po<100000});
+    }
     const unread=await unreadCount(db,s.user.id,createdAt);
     if(view==='unread')return respond({ok:true,unread});
     const offset=Math.min(400,Math.max(0,Number.parseInt(url.searchParams.get('offset')||'0',10)||0));

@@ -94,7 +94,7 @@
    section=el('section','aac1-root');section.id='aio-contact-admin';section.hidden=true;
    section.setAttribute('aria-labelledby','aac1-title');
    const head=el('div','aac1-heading');
-   const left=el('div','');left.append(el('p','aac1-kicker','KONTAKT PRYWATNY'),el('h2','', '✉ Napisz do administratora'),el('p','aac1-description','Masz pytanie o konto, dostęp, pliki lub działanie strony? Napisz bezpośrednio do właściciela AIO. Odpowiedź pojawi się tutaj.'));
+   const left=el('div','');left.append(el('p','aac1-kicker','KONTAKT PRYWATNY'),el('h2','', '✉ Napisz do administratora'),el('p','aac1-description','Napisz do administratora. Odpowiedź zobaczysz poniżej.'));
    head.append(left);section.append(head);
    form=el('form','aac1-form');form.hidden=true;form.noValidate=true;
    const labelSubject=el('label','aac1-field');labelSubject.append(el('span','', 'Temat wiadomości'));
@@ -110,11 +110,11 @@
    appealLink.href='/contact.html#odwolanie-od-blokady';
    const appealHint=el('p','aac1-hint','Masz zablokowane konto?');
    appealHint.append(' ',appealLink);section.append(appealHint);
-   const histHeader=el('div','aac1-history-head');historyTitle=el('h3','', 'Moje wiadomości');refreshButton=el('button','aac1-refresh','↻ Odśwież');refreshButton.type='button';refreshButton.addEventListener('click',()=>{if(authorized)void loadHistory(true);else void verifyAccount();});histHeader.append(historyTitle,refreshButton);
+   const histHeader=el('div','aac1-history-head');historyTitle=el('h3','', 'Twoja korespondencja');refreshButton=el('button','aac1-refresh','↻ Odśwież');refreshButton.type='button';refreshButton.addEventListener('click',()=>{if(authorized)void loadHistory(true);else void verifyAccount();});histHeader.append(historyTitle,refreshButton);
    history=el('div','aac1-history');section.append(histHeader,history);
    const slot=host.querySelector('#aio-account-contact-slot');const before=host.querySelector('.aio-account-panels');if(slot)slot.append(section);else if(before)before.before(section);else host.append(section);
    const toolbar=host.querySelector('.aio-account-actions');
-   if(toolbar&&!toolbar.querySelector('[data-account-contact]')){
+   if(toolbar&&!host.classList.contains('a2-main')&&!toolbar.querySelector('[data-account-contact]')){
      const jump=el('a','aio-account-secondary','✉ Napisz do administratora');jump.href='#aio-contact-admin';jump.dataset.accountContact='1';toolbar.append(jump);
    }
    document.addEventListener('aio-community-ready',verifyAccount);

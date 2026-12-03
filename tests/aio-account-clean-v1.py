@@ -15,7 +15,7 @@ for i in ('a','b','author'):con.execute('INSERT INTO community_profiles VALUES(?
 for pid,status,kind,author,date in [('old','published','official','author','2026-10-01'),('read','published','community','author','2026-12-01'),('new','published','official','author','2026-12-02'),('mine','published','community','a','2026-12-02'),('hidden','hidden','official','author','2026-12-02'),('other','published','other','author','2026-12-02')]:
     con.execute('INSERT INTO community_posts VALUES(?,?,?,?,?,?,?)',(pid,pid,status,kind,author,date,date))
 con.execute("INSERT INTO aio_post_notify_reads VALUES('a','read','2026-12-02')")
-def rows(uid,limit=40):return {r[0] for r in con.execute(query,(uid,uid,'2026-11-01',limit))}
+def rows(uid,limit=40):return {r[0] for r in con.execute(query,(uid,uid,'2026-11-01',limit,0))}
 assert rows('a')=={'p_new'}, rows('a')
 assert rows('b')=={'p_mine','p_read','p_new'},rows('b')
 con.execute("INSERT INTO aio_post_notify_reads VALUES('a','new','2026-12-03')")
@@ -56,5 +56,5 @@ assert any(href == 'https://uodo.gov.pl/' for href in links.links)
 account=(R/'konto.html').read_text()
 for id in ('aio-account-inbox-slot','aio-account-contact-slot','aio-account-settings','aio-my-support-history'):
     assert account.count(f'id="{id}"')==1,id
-assert 'aio-account-clean-v1.css' in account and '/rodo-rights.html#centrum-praw' in account
+assert 'aio-moje-konto-v2.css' in account and 'data-account-inline' in account
 print('AIO ACCOUNT CLEAN V1: PASS — SQL read isolation, post visibility, admin retention, account layout and rights shortcuts')

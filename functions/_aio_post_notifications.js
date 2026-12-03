@@ -75,10 +75,11 @@ export async function unreadPostCount(db,userId,userCreated){
     .bind(userId,opt.since,userId).first();
   return Number(r?.n||0);
 }
-export async function postInboxRows(db,userId,userCreated,limit=40){
+export async function postInboxRows(db,userId,userCreated,limit=40,offset=0){
   const opt=await inboxInfo(db,userId,userCreated);
   if(!opt.enabled)return [];
-  const n=Math.min(440,Math.max(1,Number(limit)||40));
+  const n=Math.min(440,Math.max(1,Math.trunc(Number(limit)||40)));
+  const skip=Math.min(100000,Math.max(0,Math.trunc(Number(offset)||0)));
   const result=await db.prepare(`SELECT 'p_'||p.id id,p.title subject,
      COALESCE(p.published_at,p.created_at) created_at,'post' audience,
      x.read_at,COALESCE(a.display_name,'Społeczność AIO') sender_name,
@@ -88,8 +89,8 @@ export async function postInboxRows(db,userId,userCreated,limit=40){
     LEFT JOIN community_profiles a ON a.id=p.author_id
     WHERE x.post_id IS NULL AND p.status='published' AND p.kind IN ('official','community') AND p.author_id<>?
       AND julianday(COALESCE(p.published_at,p.created_at))>julianday(?)
-    ORDER BY COALESCE(p.published_at,p.created_at) DESC,p.id DESC LIMIT ?`)
-    .bind(userId,userId,opt.since,n).all();
+    ORDER BY COALESCE(p.published_at,p.created_at) DESC,p.id DESC LIMIT ? OFFSET ?`)
+    .bind(userId,userId,opt.since,n,skip).all();
   return result.results||[];
 }
 export async function openPostNotice(db,userId,userCreated,noticeId){

@@ -3,6 +3,13 @@
   'use strict';
   const q=(s,c=document)=>c.querySelector(s);
   let post=null,comments=[],replyTo=null;
+  const seenNotices=new Set();
+  function markSeen(post){
+    const user=AIOCommunity.user;
+    if(!user?.id||!post||post.teaser||!post.id||! /^[a-z0-9_-]{8,100}$/i.test(post.id))return;
+    const key=user.id+":"+post.id;if(seenNotices.has(key))return;seenNotices.add(key);
+    fetch("/api/aio-owner-messages",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"content-type":"application/json"},body:JSON.stringify({action:"open",id:"p_"+post.id})}).then(r=>{if(r.ok)document.dispatchEvent(new Event("aio-owner-messages-updated"));else if(r.status!==404)seenNotices.delete(key);}).catch(()=>seenNotices.delete(key));
+  }
 
   function boot(){if(!window.AIOCommunity)return;if(AIOCommunity.ready)init();else document.addEventListener('aio-community-ready',init,{once:true});}
 
@@ -29,7 +36,7 @@
     try{
       const d=await AIOCommunity.apiGet('post',{id});
       post=d.post;comments=d.comments||[];
-      renderPost();renderComments();renderForm();
+      renderPost();renderComments();renderForm();markSeen(post);
     }catch(err){
       const msg=AIOCommunity.friendlyError(err);
       if(/Zaloguj/i.test(msg)&&!AIOCommunity.user){

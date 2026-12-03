@@ -9,15 +9,15 @@
    if(busy)return;
    try{
      const response=await fetch(API,{credentials:'include',cache:'no-store'});
-     if(response.status===401||response.status===403){root.hidden=true;return;}
+     if(response.status===401||response.status===403){root.hidden=false;email.disabled=true;inbox.disabled=true;save.disabled=true;show('Zaloguj się i potwierdź e-mail.');return;}
      if(!response.ok)throw Error('API');
      const d=await response.json();if(!d.ok)throw Error('API');
      const s=d.settings||{};root.hidden=false;
-     inbox.checked=s.inbox_enabled!==false;email.checked=s.email_enabled===true;
+     inbox.disabled=false;inbox.checked=s.inbox_enabled!==false;email.checked=s.email_enabled===true;
      email.disabled=(!s.email_verified||!s.email_delivery_available)&&!email.checked;
      if(!s.email_verified)help.textContent='Aby włączyć e-mail, najpierw potwierdź adres przypisany do konta.';
      else if(!s.email_delivery_available)help.textContent='Powiadomienia e-mail są chwilowo niedostępne. Powiadomienia na koncie działają niezależnie.';
-     else help.textContent='Zestawienie wysyłamy na potwierdzony adres Twojego konta, najwyżej raz na 24 godziny, tylko gdy pojawią się nowe posty. Możesz wyłączyć je w każdej chwili.';
+     else help.textContent='E-mail z nowymi postami najwyżej raz na dobę.';
      save.disabled=false;show('');
    }catch(e){root.hidden=false;show('Nie udało się odczytać ustawień. Spróbuj ponownie później.',true);email.disabled=true;save.disabled=true;}
  }
@@ -38,21 +38,20 @@
    finally{busy=false;save.disabled=false;}
  }
  function init(){
-   const inboxBox=document.getElementById('aio-messages');if(!inboxBox)return;
-   root=el('details',undefined,'apn-settings aio-account-fold');root.id='aio-post-notify-settings';root.hidden=true;
-   const header=el('summary','Ustawienia powiadomień','apn-title');
+   const inboxBox=document.getElementById('aio-account-notify-slot');if(!inboxBox)return;
+   root=el('section',undefined,'apn-settings');root.id='aio-post-notify-settings';root.hidden=true;
    const form=el('form',undefined,'apn-form');
-   const line1=el('label',undefined,'apn-toggle');inbox=el('input');inbox.type='checkbox';inbox.name='inbox_enabled';line1.append(inbox,el('span','Powiadomienia w Moich wiadomościach (domyślnie włączone)'));
-   const line2=el('label',undefined,'apn-toggle');email=el('input');email.type='checkbox';email.name='email_enabled';line2.append(email,el('span','Powiadomienia e-mail — dobrowolne zestawienie nowych postów'));
+   const line1=el('label',undefined,'apn-toggle');inbox=el('input');inbox.type='checkbox';inbox.name='inbox_enabled';line1.append(inbox,el('span','Nowe posty w Moim koncie'));
+   const line2=el('label',undefined,'apn-toggle');email=el('input');email.type='checkbox';email.name='email_enabled';line2.append(email,el('span','Zestawienie nowych postów przez e-mail'));
    help=el('p','Wiadomości e-mail są domyślnie wyłączone.','apn-note');
    save=el('button','Zapisz ustawienia','apn-save');save.type='submit';
    status=el('p','', 'apn-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-   form.append(line1,line2,help,save,status);root.append(header,form);
-   inboxBox.insertBefore(root,inboxBox.querySelector('.aom1-list'));
+   form.append(line1,line2,help,save,status);root.append(form);
+   inboxBox.append(root);
    form.addEventListener('submit',submit);
    document.addEventListener('aio-community-auth',()=>void load());
    void load();
-   if(location.hash==='#aio-post-notify-settings'){root.open=true;setTimeout(()=>root.scrollIntoView({behavior:'smooth',block:'start'}),400);}
+   
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
