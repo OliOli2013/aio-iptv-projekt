@@ -34,9 +34,13 @@
 .aod3-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:17px;padding-top:14px;border-top:1px solid #376274}
 .aod3-health{font-size:.8rem;color:#9fdbd5;margin:0}
 .aod3-link.aod3-secondary{background:#0f5569}
-body.aio-account-page.aio-owner-dashboard-v3-active #aio-messages,
-body.aio-account-page.aio-owner-clean #aio-messages{display:none!important}
+/* Owner personal mailbox is visible in the ordinary account view. */
+body.aio-account-page.aio-owner-dashboard-v3-active #aio-messages{display:none!important}
 body.aio-account-page.aio-owner-clean .aio-account-actions>a[href="community.html"]{display:none!important}
 @media(max-width:780px){.aod3-counters{grid-template-columns:repeat(2,minmax(0,1fr))}.aod3-grid{grid-template-columns:1fr}.aod3-section[data-aod-section="messages"]{grid-column:auto}}
 @media(max-width:540px){.aod3{padding:14px;margin:15px 0 20px}.aod3-head{gap:13px}.aod3-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.aod3-counters{gap:8px;margin:14px 0}.aod3-counter{padding:10px}.aod3-section{padding:12px}.aod3-item{flex-wrap:wrap;gap:8px}.aod3-arrow{margin-left:auto}.aod3-link.aod3-secondary{width:100%}.aod3-footer{align-items:stretch}}
 @media(max-width:350px){.aod3-actions{grid-template-columns:1fr}}
+
+/* The explicit alert view is separate from the personal dashboard. */
+body.aio-account-page.aio-owner-dashboard-v3-active .a2-main > :is(.a2-heading,.a2-status,.a2-metrics,.a2-actions,.a2-tabs,.a2-panel,.aio-account-notice){display:none!important}
+body.aio-account-page.aio-owner-dashboard-v3-active .a2-main > #aio-owner-attention-panel{display:block!important}

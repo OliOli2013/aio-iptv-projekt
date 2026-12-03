@@ -36,3 +36,9 @@ body.aio-header-v4 .portal-topbar-links a.aio-owner-bell::after{content:none!imp
 @media(max-width:390px){
   body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-owner-bell{margin:0 1px!important}
 }
+
+/* Inline owner bell counter — same accessible layout as the personal mailbox. */
+body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-owner-bell.aio-bell-inline{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:36px!important;height:auto!important;min-height:36px!important;padding:6px 9px!important;gap:6px!important;margin:0!important;background:#3b321f!important;border-color:#8f7942!important}
+.aio-owner-bell.aio-bell-inline .aob1-count{position:static!important;box-shadow:none;flex:none}
+.aio-owner-bell.aio-bell-inline .aob1-label{font-size:12px;font-weight:750;color:#ffe1a3}
+@media(max-width:760px){body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-owner-bell.aio-bell-inline{min-height:44px!important;padding:5px 8px!important}.aio-owner-bell.aio-bell-inline .aob1-label{display:none}}

@@ -1,7 +1,5 @@
 /* AIO messages V1: page-scoped mailbox + navigation envelope */
 .aio-nav-account,.aio-topbar-account{position:relative}
-.aom1-envelope{display:flex;position:absolute;top:-9px;right:0;min-width:22px;height:21px;padding:0 4px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.8);border-radius:999px;background:#ed4658;color:#fff;box-shadow:0 3px 9px rgba(0,0,0,.28);font-size:15px;font-weight:800;line-height:1;z-index:5;pointer-events:none}
-.aio-nav-account[data-aom-unread]::after,.aio-topbar-account[data-aom-unread]::after{content:attr(data-aom-unread);position:absolute;top:-17px;right:-8px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 2px;background:#ffe6a5;color:#3b2315;border-radius:999px;font-size:10px;font-weight:800;line-height:1;pointer-events:none;z-index:6}
 .aom1-root{box-sizing:border-box;margin:20px 0;padding:clamp(16px,3vw,26px);border:1px solid #317fa1;border-radius:18px;background:linear-gradient(130deg,#092c43,#061c30);color:#ecf8ff;box-shadow:0 10px 28px rgba(0,0,0,.15)}
 .aom1-root *{box-sizing:border-box}
 .aom1-root h2{color:#fff;font-size:clamp(1.24rem,2vw,1.55rem);margin:3px 0 9px}.aom1-root h3{color:#fff;font-size:1.13rem;margin:24px 0 12px}
@@ -20,7 +18,7 @@
 .aom1-input:focus-visible{outline:2px solid #73dcf1}.aom1-textarea{resize:vertical;min-height:145px}.aom1-recipient{display:grid;gap:7px}
 .aom1-search-results{display:grid;gap:5px;max-height:205px;overflow:auto}.aom1-search-result{background:#0d3852;text-align:left;color:#f0f9ff;font:inherit;font-size:.85rem;cursor:pointer;border:1px solid #416b81;border-radius:8px;padding:9px;overflow-wrap:anywhere}.aom1-search-result:hover{background:#21526e}
 .aom1-all-confirm{display:flex;align-items:flex-start;gap:9px;padding:12px;border:1px solid #ffbc75;border-radius:10px;background:#56381e;color:#fff}.aom1-all-confirm[hidden],.aom1-recipient[hidden]{display:none!important}.aom1-all-confirm input{width:18px;height:18px;flex:none}
-@media(max-width:650px){.aom1-root{margin:15px 0;padding:15px}.aom1-top{align-items:flex-start}.aom1-item-head time{white-space:normal}.aom1-search-results{max-height:260px}.aom1-envelope{right:4px;top:-5px}}
+@media(max-width:650px){.aom1-root{margin:15px 0;padding:15px}.aom1-top{align-items:flex-start}.aom1-item-head time{white-space:normal}.aom1-search-results{max-height:260px}}
 /* On phones the normal navigation is collapsed and the old top bar hides all
    links except Support. Keep 'Moje konto' visible so the envelope is visible
    without opening the mobile menu. */
@@ -31,7 +29,26 @@
 @media(max-width:390px){
   body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-account{font-size:10px!important;padding:4px 5px!important}
 }
+
+/* Account Navigation V1: controls and counters stay in normal layout, never above the bar. */
+body.aio-header-v4 .portal-topbar{flex-wrap:wrap!important;gap:6px 12px!important;overflow:visible!important}
+body.aio-header-v4 .portal-topbar .portal-topbar-brand{flex:1 1 auto;min-width:0}
+body.aio-header-v4 .portal-topbar .portal-topbar-links{flex:0 1 auto!important;flex-wrap:wrap!important;min-width:0;max-width:100%;margin-left:auto;justify-content:flex-end;gap:5px!important}
+body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-messages,
+body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-account{display:inline-flex!important;align-items:center!important;justify-content:center;gap:6px!important;box-sizing:border-box;min-height:36px!important;flex:none;padding:6px 10px!important;border:1px solid #477f98!important;border-radius:8px!important;background:#143d52!important;color:#e9faff!important;text-decoration:none!important;white-space:nowrap;line-height:1.2}
+body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-account{background:#123d38!important;border-color:#40877b!important}
+body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-messages:hover,
+body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-account:hover{background:#21596b!important;color:#fff!important}
+body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-messages:focus-visible,
+body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-account:focus-visible{outline:2px solid #b2f3ff;outline-offset:2px}
+.aio-topbar-messages .aom1-nav-icon{display:inline-flex;font-size:19px;line-height:1;color:#a6e9ff}
+.aio-topbar-messages .aom1-nav-label{font-size:12px;font-weight:750}
+.aio-topbar-messages .aom1-nav-count{position:static;display:inline-flex;align-items:center;justify-content:center;min-width:20px;min-height:20px;padding:2px 5px;border-radius:999px;background:#a82d43;color:#fff;font:750 11px/1 system-ui;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.aio-topbar-messages .aom1-nav-count[hidden]{display:none!important}
 @media(max-width:760px){
-  body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-account .aom1-envelope{top:-4px;right:1px}
-  body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-account[data-aom-unread]::after{top:-5px;right:-2px}
+ body.aio-header-v4 .portal-topbar .portal-topbar-links{flex:1 1 auto!important;justify-content:flex-end}
+ body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-messages,
+ body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-account{min-height:44px!important;padding:5px 8px!important;font-size:11px!important}
+ .aio-topbar-messages .aom1-nav-label{display:none}
 }
+@media(max-width:380px){body.aio-header-v4 .portal-topbar .portal-topbar-links{flex-basis:100%!important;justify-content:flex-start}}

@@ -28,11 +28,12 @@ async function runEntry(pathname,search,user){
 }
 
 const checks=[
-  ['/konto','','owner','/owner-hub'],
-  ['/konto.html','','owner','/owner-hub'],
-  ['/konto/','','owner','/owner-hub'],
+  ['/konto','','owner',null],
+  ['/konto.html','','owner',null],
+  ['/konto/','','owner',null],
   ['/konto','?widok=konto','owner',null],
   ['/konto.html','?widok=konto','owner',null],
+  ['/konto.html','?widok=administracja','owner',null],
   ['/konto','','user',null],
   ['/kontakt','','owner',null]
 ];
@@ -40,7 +41,7 @@ for(const [pathname,search,kind,expected] of checks){
   const user=kind==='owner'?{is_owner:true}:{is_owner:false};
   const output=await runEntry(pathname,search,user);
   assert.equal(output.redirect,expected,`Wrong redirect for ${pathname}${search} (${kind})`);
-  if(expected)assert.equal(output.fetchCount,1);
+  assert.equal(output.fetchCount,0); // Personal account entry never redirects or fetches.
   console.log('PASS owner routing',pathname+search,kind);
   count++;
 }

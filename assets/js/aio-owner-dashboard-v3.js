@@ -3,6 +3,8 @@
  * All source APIs authorize the owner server-side; no entitlement is changed here.
  */
 (()=>{'use strict';
+  const administrativeView=new URLSearchParams(location.search).get('widok')==='administracja'||location.hash==='#aio-owner-attention-panel';
+  if(!administrativeView)return;
   if(window.__aioOwnerAccountDashboardV3)return;
   window.__aioOwnerAccountDashboardV3=true;
   const AUTH='/api/community-auth';
@@ -78,7 +80,7 @@
     const title=el('h2','','Pulpit spraw wymagających uwagi');title.id='aod3-title';intro.append(title);
     intro.append(el('p','aod3-lead','Tutaj widzisz tylko nowe wiadomości, oczekujące decyzje i istotne alerty. Pełna korespondencja, historia i narzędzia są w Centrum Właściciela.'));
     const actions=el('div','aod3-actions'),reload=el('button','aod3-button','↻ Odśwież');reload.type='button';
-    reload.addEventListener('click',()=>void refresh(true));actions.append(reload,link('Pełne Centrum →',FULL,'aod3-primary'));
+    reload.addEventListener('click',()=>void refresh(true));actions.append(reload,link('Moje konto','/konto.html','aod3-secondary'),link('Pełne Centrum →',FULL,'aod3-primary'));
     head.append(intro,actions);root.append(head);
     const counters=el('div','aod3-counters');
     const metrics=[['all','Do obsłużenia'],['messages','Nowe wiadomości'],['security','Bezpieczeństwo'],['other','Inne decyzje']];
