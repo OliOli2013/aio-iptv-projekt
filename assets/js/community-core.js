@@ -205,6 +205,12 @@
               <button class="community-auth-forgot" type="button" data-resend-verification hidden>Wyślij ponownie link potwierdzający e-mail</button>
             </div>
             <div class="community-field" data-register-name hidden><label>Nazwa wyświetlana</label><input type="text" name="displayName" minlength="2" maxlength="60"></div>
+            <fieldset data-aio-registration-rules hidden class="community-side-note"><legend><strong>Warunki utworzenia konta</strong></legend>
+              <p>Jedna osoba — jedno konto. Nie obchodź limitów ani blokad, nie udostępniaj konta i nie korzystaj z VPN, proxy lub Tor w celu uzyskania dostępu wbrew zasadom. Limit FREE: 3 pobrania; po trzecim obowiązuje miesiąc kalendarzowy oczekiwania od chwili trzeciego pobrania.</p>
+              <p>Naruszenia zasad, potwierdzone multikonta, współdzielenie, obchodzenie limitów, spam, nadużycia techniczne lub publikowanie zabronionych treści mogą skutkować ograniczeniem lub blokadą. Wykrycie VPN może skutkować odmową połączenia, a wspólna sieć może wymagać weryfikacji. Możesz otrzymać uzasadnienie i wnieść odwołanie.</p>
+              <p>Masz prawo do dostępu do danych, sprostowania, usunięcia i sprzeciwu na zasadach RODO. Usunięcie konta nie musi resetować limitu; jeżeli aktywna jest ochrona Quota Recovery, minimalny zapis limitu związany ze zweryfikowanym e-mailem może być czasowo zachowany. Szczegóły: <a href="/community-rules.html" target="_blank" rel="noopener noreferrer">regulamin</a>, <a href="/privacy-community.html" target="_blank" rel="noopener noreferrer">prywatność</a>, <a href="/rodo-rights.html" target="_blank" rel="noopener noreferrer">Twoje prawa</a>.</p>
+              <label><input type="checkbox" name="acceptedRules" data-aio-accept-rules data-rules-version="2026-12-03-v1"> Akceptuję regulamin i potwierdzam zapoznanie się z informacją o przetwarzaniu danych (nie jest to zgoda na statystyki ani zrzeczenie się praw RODO).</label>
+            </fieldset>
             <div data-aio-turnstile-wrap hidden><div data-aio-turnstile-widget></div><small>Ochrona rejestracji przed automatyzacją.</small></div>
             <div class="community-form-actions">
               <button class="button primary" type="submit" data-login-submit>Zaloguj</button>
@@ -225,6 +231,7 @@
         const form=dialog.querySelector('[data-aio-auth-form]');
         dialog.querySelector('[data-aio-ip-refused-close]').addEventListener('click',()=>dialog.close());
         const regWrap=dialog.querySelector('[data-register-name]');
+        const rulesWrap=dialog.querySelector('[data-aio-registration-rules]'),rulesCheck=dialog.querySelector('[data-aio-accept-rules]');
         // AIO_MULTIKONTA_V2 — Turnstile tylko dla formularza rejestracji.
         const turnstileWrap=dialog.querySelector('[data-aio-turnstile-wrap]');
         let turnstileWidgetId=null,turnstileInit=null;
@@ -263,7 +270,7 @@
         });
         let register=false;
         toggle.addEventListener('click',()=>{
-          register=!register;regWrap.hidden=!register;
+          register=!register;regWrap.hidden=!register;rulesWrap.hidden=!register;rulesCheck.required=register;if(!register)rulesCheck.checked=false;
           submit.textContent=register?'Utwórz konto':'Zaloguj';
           toggle.textContent=register?'Mam już konto':'Utwórz konto';
           form.querySelector('[name="displayName"]').required=register;
@@ -283,7 +290,7 @@
           try{
             const email=form.email.value.trim(), password=form.password.value;
             const d=await this.auth(register?'register':'login',{
-              email,password,displayName:form.displayName.value.trim(),turnstileToken:(register&&turnstileWidgetId!==null&&window.turnstile)?window.turnstile.getResponse(turnstileWidgetId):''
+              email,password,displayName:form.displayName.value.trim(),acceptedRules:register&&rulesCheck.checked,rulesVersion:register?rulesCheck.dataset.rulesVersion:'',turnstileToken:(register&&turnstileWidgetId!==null&&window.turnstile)?window.turnstile.getResponse(turnstileWidgetId):''
             });
             this.user=d.user;this.profile=d.user;
             this.emailVerified=!d.email_verification_required;
@@ -684,6 +691,6 @@
 (function(){
   if(document.querySelector('script[src*="aio-social-registration-v1.js"]'))return;
   const s=document.createElement('script');
-  s.src='/assets/js/aio-social-registration-v1.js?v=20261202-security-audit';
+  s.src='/assets/js/aio-social-registration-v1.js?v=20261203-quota-rights-v1';
   s.async=true;document.head.appendChild(s);
 })();

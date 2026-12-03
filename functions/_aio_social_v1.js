@@ -10,6 +10,7 @@ import {
 import {ensureUsernamePolicy, checkUsername, claimUsernameStatement, usernameRenameReview, consumeLegacyLogin} from './_aio_username_policy_v1.js';
 import {gmailMailbox} from './_aio_network_prefix_v1.js';
 import {registrationPreflight, registrationReviewStatement} from './_aio_multikonta_guard_v2.js';
+import {requireRules,registrationPolicyStatements,rememberOAuthRules,consumeOAuthRules} from './_aio_registration_policy_v1.js';
 import {checkVpnAtRegistration,checkVpnAtLogin,vpnReply} from './_aio_vpn_guard_v1.js';
 import {reserveRegistrationIp, rollbackRegistrationIp, permitRegistrationStatement, checkAfterValidLogin} from './_aio_ip_one_account_v7.js';
 import {strictSessionGate} from './_aio_strict_ip_v4.js';
@@ -160,6 +161,7 @@ export async function startSocial(req,env,body){
     if(!hasSession)throw msg(401,'Zaloguj się na istniejące konto AIO.');
     await rateLimitedLinkPassword(env,s.user.id,body.password);
   }else if(hasSession)throw msg(409,'Najpierw wyloguj się z bieżącego konta.');
+  const acceptedAt=mode==='register'?requireRules(body):null;
   const requestedName=mode==='register'?asString(body.displayName):'';
   if(mode==='register'){
     if(requestedName.length<2||requestedName.length>60)throw msg(400,'Podaj nazwę konta od 2 do 60 znaków.');
@@ -192,6 +194,7 @@ export async function startSocial(req,env,body){
     VALUES(?,?,?,?,?,?,?,?,?,?,?)`)
     .bind(stateHash,provider,mode,requestedName,mode==='link'?s.user.id:null,mode==='link'?s.tokenHash:null,
       nonce,provider==='google'?pkceVerifier:'',ipHash,time,new Date(Date.now()+FLOW_TTL_MS).toISOString()).run();
+  if(mode==='register')await rememberOAuthRules(env,stateHash,acceptedAt);
   // Cookie is scoped to callback; no localStorage, query token, or browser-verifiable identity.
   return {url:url.toString(),stateCookie:cookie(state)};
 }
@@ -301,6 +304,7 @@ async function newSocialAccount(env,req,flow,person){
   await ensureEmailVerificationSchema(env);
   const id=crypto.randomUUID(),db=env.COMMUNITY_DB,ip=clientIp(req),at=isoNow();
   const password=await hashPassword(randomToken(64)); // unguessable; not the Google/Facebook password
+  const policyStatements=await registrationPolicyStatements(env,id,email,flow.policy_accepted_at,person.provider);
   const lease=await reserveRegistrationIp(env,req,id);
   try{
     // Fail closed if email/provider ID/username is claimed concurrently. Batch is atomic.
@@ -314,6 +318,7 @@ async function newSocialAccount(env,req,flow,person){
         .bind(person.provider,person.subject,id,at),
       db.prepare(`INSERT INTO aio_email_verifications(user_id,verified_at,created_at)
         VALUES(?,?,?)`).bind(id,person.verifiedEmail?at:null,at),
+      ...policyStatements,
       permitRegistrationStatement(env,lease,id),
       registrationReviewStatement(env,id,risk)
     ].filter(Boolean));
@@ -377,6 +382,7 @@ export async function finishSocial(req,env){
   const flow=await db.prepare('DELETE FROM aio_social_flows_v1 WHERE state_hash=? AND expires_at>? RETURNING *')
     .bind(stateHash,isoNow()).first();
   if(!flow)throw msg(409,'Logowanie wygasło lub zostało już wykorzystane.');
+  if(flow.mode==='register')flow.policy_accepted_at=await consumeOAuthRules(env,stateHash);
   if(!configured(env,flow.provider))throw msg(404,'Dostawca logowania jest wyłączony.');
   if(flow.ip_hash!==await hashIp(req))throw msg(403,'Adres sieci zmienił się podczas weryfikacji. Spróbuj ponownie.');
   if(url.searchParams.has('error'))throw msg(400,'Anulowano weryfikację u dostawcy.');
