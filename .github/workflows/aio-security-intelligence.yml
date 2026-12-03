@@ -27,10 +27,11 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 tests/aio-security-intelligence.py
+      - run: python3 tests/aio-security-correlation-v2.py
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/aio-security-intelligence-api.mjs
+      - run: node --test tests/aio-security-intelligence-api.mjs tests/aio-distributed-monitor-v2.mjs
   audit:
     # Only code on main receives credentials. Never run this job in pull requests.
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -42,7 +43,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Offline tests
-        run: python3 tests/aio-security-intelligence.py
+        run: |
+          python3 tests/aio-security-intelligence.py
+          python3 tests/aio-security-correlation-v2.py
       - name: Scheduled private D1 audit
         env:
           AIO_AUDIT_TARGET: ${{ github.event.inputs.target || 'production' }}

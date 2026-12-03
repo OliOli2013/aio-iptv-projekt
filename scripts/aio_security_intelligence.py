@@ -60,6 +60,53 @@ class D1:
             if len(rows)>MAX_ROWS: raise RuntimeError('Przekroczono limit odczytu; raport niepelny')
         return rows
 
+# AIO SECURITY CORRELATION V2 — signals only, never account actions.
+def related_name(a,b):
+    def clean(s):
+        return ''.join(c for c in unicodedata.normalize('NFKD',str(s or '').casefold()) if c.isalnum())[:72]
+    a,b=clean(a),clean(b)
+    if min(len(a),len(b))<5: return False
+    if a==b: return True
+    if a[:2]!=b[:2] or max(len(a),len(b))>24 or abs(len(a)-len(b))>3: return False
+    prior=list(range(len(b)+1))
+    for i,x in enumerate(a,1):
+        curr=[i]
+        for k,y in enumerate(b,1): curr.append(min(curr[-1]+1,prior[k]+1,prior[k-1]+(x!=y)))
+        prior=curr
+    suffix_a=re.search(r'\d{2,}$',a); suffix_b=re.search(r'\d{2,}$',b)
+    return prior[-1]<=2 or (prior[-1]<=3 and suffix_a and suffix_b and suffix_a.group()==suffix_b.group())
+
+def registration_links(profiles,journal,now):
+    """Recent exact-IP sequence. Failed authentication is NOT a network claim."""
+    groups=defaultdict(list); cutoff=now-dt.timedelta(days=30); lookback=dt.timedelta(hours=2)
+    for r in journal:
+        u=r.get('user_id'); event=r.get('event'); t=moment(r.get('created_at')); h=str(r.get('ip_fingerprint') or '')
+        if u not in profiles or not FULL.fullmatch(h) or not t or not cutoff-lookback<=t<=now: continue
+        if event in ('register_ok','login_failed','password_reset_ok'): groups[h].append((t,event,u))
+    found={}; limited=False
+    for events in groups.values():
+        events.sort(); recent=defaultdict(__import__('collections').deque); queue=__import__('collections').deque()
+        for t,event,u in events:
+            while queue and queue[0][0]<t-lookback:
+                old,peer,kind=queue.popleft(); recent[peer].popleft()
+                if not recent[peer]: del recent[peer]
+            if event!='register_ok':
+                recent[u].append((t,event)); queue.append((t,u,event)); continue
+            if t<cutoff or blocked(profiles[u],now): continue
+            if len(recent)>200:
+                limited=True; continue  # crowded shared network; don't infer identity
+            for peer,history in recent.items():
+                if peer==u: continue
+                if not related_name(profiles[u].get('display_name'),profiles[peer].get('display_name')): continue
+                reset=sum(e=='password_reset_ok' for _,e in history); failed=sum(e=='login_failed' for _,e in history)
+                if not reset and failed<2: continue
+                # Correlation requires events strictly earlier, not equal timestamps.
+                if history[-1][0]>=t: continue
+                pair=(u,peer); row=(t,reset,failed,history[-1][0])
+                if pair not in found or row>found[pair]: found[pair]=row
+    return found,limited
+
+
 def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
     """Pure analysis; case keys do not expose network fingerprints."""
     p={r['id']:r for r in profiles if r['role']=='user'}
@@ -103,6 +150,11 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
         last=iso(max(times)); count=len(times)
         add('anti_abuse_denials','review',[peer],[peer,last,count],
             f'Anti-Abuse V2: {count} odmów rejestracji w 30 dni powiązanych z kontem; nie dowodzi to tożsamości osoby wykonującej próbę.',last)
+    links,limited_links=registration_links(p,journal,now)
+    if limited_links: warnings.append('Korelacja rejestracji: pominięto zatłoczone sieci (>200 kont w oknie 2 h).')
+    for (u,peer),(t,reset,failed,prior) in sorted(links.items()):
+        add('registration_sequence','review',[u,peer],[u,peer,iso(t),reset,failed],
+            f'Nowa rejestracja po problemach logowania innego konta: podobne nazwy, dokładny skrót IP, {reset} resetów hasła, {failed} błędnych logowań w poprzednich 2 h. Nie dowodzi to wspólnej tożsamości.',iso(t))
     # Group equivalent account sets, so the exact IP and its SHA-256 are not counted twice.
     merged=defaultdict(set); weak_count=0; closed=0
     for (kind,key),members in groups.items():
@@ -169,6 +221,7 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
         'paid_holds_24h':metrics['paid_account_sharing_hold'],
         'weak_failed_login_groups':weak_count,'closed_network_groups':closed,'total_cases':len(all_cases),
         'activity_windows':{str(days):dict(counts) for days,counts in windows.items()},
+        'registration_sequences_30d':len(links),
         'anti_abuse_correlated_30d':sum(map(len,denied_peers.values())),
         'anti_abuse_malformed_30d':malformed_denials,'anti_abuse_missing_peer_30d':missing_peer_denials},
         'cases':all_cases[:MAX_CASES],'warnings':sorted(set(warnings))}
