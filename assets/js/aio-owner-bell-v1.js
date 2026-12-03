@@ -7,9 +7,9 @@
   const AUTH='/api/community-auth';
   const API='/api/aio-owner-attention';
   const HEALTH='/api/aio-health';
-  const TARGET='/konto.html#aio-owner-attention-panel';
+  const TARGET='/konto.html?widok=administracja#aio-owner-attention-panel';
   let owner=false,busy=false,epoch=0,lastRefresh=0,link=null,pill=null,attempt=0,lastTotal=0,rerun=false,ownerId="";
-  const cssHref='/assets/css/aio-owner-bell-v1.css?v=20261022-owner-bell-v1';
+  const cssHref='/assets/css/aio-owner-bell-v1.css?v=20261203-account-nav-v1';
   const $=s=>document.querySelector(s);
   /* Read/acknowledged OWNER BELL items: presentation only, never a D1 decision. */
   const READ_PREFIX='aio_owner_attention_read_v1:';
@@ -52,11 +52,12 @@
     if(existing){link=existing;pill=link.querySelector('.aob1-count');return link;}
     loadCss();
     link=document.createElement('a');link.href=TARGET;
-    link.className='aio-owner-bell';link.title='Sprawy wymagające uwagi właściciela';
+    link.className='aio-owner-bell aio-bell-inline';link.title='Sprawy wymagające uwagi właściciela';
     link.setAttribute('aria-label','Sprawy wymagające uwagi właściciela');
     const bell=document.createElement('span');bell.className='aob1-icon';bell.setAttribute('aria-hidden','true');bell.textContent='🔔';
     pill=document.createElement('span');pill.className='aob1-count';pill.hidden=true;pill.setAttribute('aria-hidden','true');
-    link.append(bell,pill);
+    const label=document.createElement('span');label.className='aob1-label';label.textContent='Sprawy AIO';
+    link.append(bell,label,pill);
     const account=bar.querySelector('a.aio-topbar-account, a[href="konto.html"]');
     if(account)bar.insertBefore(link,account);else bar.append(link);
     link.addEventListener('click',event=>{

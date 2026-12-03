@@ -27,12 +27,17 @@
 
   /* Always-visible utility link, including legacy pages with prebuilt topbar. */
   const utilityLinks=topbar.querySelector('.portal-topbar-links');
-  if(utilityLinks && !utilityLinks.querySelector('a[href="konto.html"]')){
+  if(utilityLinks && !utilityLinks.querySelector('a.aio-topbar-account, a[href="konto.html"], a[href="/konto.html"], a[href="/konto"]')){
     const account=d.createElement('a');
     account.href='konto.html';
     account.className='aio-topbar-account';
     account.textContent='Moje konto';
     utilityLinks.insertBefore(account,utilityLinks.querySelector('a[href="support.html"]'));
+  }
+
+  if(utilityLinks){
+    const account=utilityLinks.querySelector('a.aio-topbar-account, a[href="konto.html"], a[href="/konto.html"], a[href="/konto"]');
+    if(account){account.classList.add('aio-topbar-account');account.href='/konto.html';}
   }
 
   /* Replace the plain "Enigma2 • Android • Windows • pomoc" text with useful links. */
@@ -197,7 +202,7 @@
   if(window.__aioOwnerMessagesBadgeLoaderV1)return;
   window.__aioOwnerMessagesBadgeLoaderV1=true;
   const js=document.createElement('script');
-  js.src='/assets/js/aio-owner-messages-badge-v1.js?v=20261021-owner-messages-v1';
+  js.src='/assets/js/aio-owner-messages-badge-v1.js?v=20261203-account-nav-v1';
   js.async=false;
   document.head.append(js);
 })();
@@ -207,7 +212,7 @@
   if(window.__aioOwnerBellHeaderLoaderV1)return;
   window.__aioOwnerBellHeaderLoaderV1=true;
   const script=document.createElement('script');
-  script.src='/assets/js/aio-owner-bell-v1.js?v=20261116-bell-read-v1';
+  script.src='/assets/js/aio-owner-bell-v1.js?v=20261203-account-nav-v1';
   script.async=false;
   document.head.append(script);
 })();
