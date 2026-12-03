@@ -1,0 +1,7 @@
+# AIO Delete Confirmation V1 – 03.12.2026
+
+- Moje konto: „Usuń moje konto” rozpoczyna potwierdzenie kodem e-mail. Proste konta są usuwane automatycznie po prawidłowym kodzie; inne trafiają do właściciela. Wniosek bez kodu nadal dostępny.
+- Centrum Właściciela → Skrzynka odbiorcza AIO: przy otwartym wniosku o usunięcie pojawia się „Usuń konto”. Przed kliknięciem sprawdź tożsamość, adres e-mail i rozliczenia. Nie traktuj tekstu wniosku jako dowodu weryfikacji kodu. Operacja używa ID wniosku z bazy, nigdy ID konta podanego przez klienta. Chroni właściciela i konta z opublikowaną/przetwarzaną listą; takie listy wymagają wcześniejszej moderacji.
+- Po potwierdzonym usunięciu D1 następuje wysyłka przez istniejący WP SMTP. Przyjęcie przez serwer SMTP nie gwarantuje doręczenia. W razie błędu właściciel otrzymuje adres do ręcznej wysyłki; automatyczna kolejka ponowień nie jest dodawana. Awaria SMTP nie cofa usunięcia konta. Nie zapisujemy dodatkowej kopii adresu po usunięciu. Kontrola R2 pozostaje w istniejącej kolejce, sprawdzanej również po 24 h. Quota Recovery i okresy retencji bez zmian.
+- Nie potrzeba nowych zmiennych Cloudflare ani ręcznej migracji. Użyj istniejącego SMTP i dotychczasowych ustawień.
+- Instalator sprawdza czyste drzewo, gałąź inną niż main i wersje plików. Uruchamia testy SQLite i kontrolę składni. Testy SMTP, rzeczywistej bazy D1 i R2 są symulowane – wymagają osobnej kontroli produkcyjnej.

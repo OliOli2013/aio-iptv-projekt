@@ -22,6 +22,20 @@
         const controls=document.createElement('div');controls.className='aio-list-inbox-buttons';
         if(m.list_id){const a=document.createElement('a');a.href='aio-list-upload.html#aluAdmin';a.textContent='Przejdź do moderacji';a.className='button';controls.append(a);}
         if(m.status==='new'){const b=document.createElement('button');b.type='button';b.textContent='Oznacz jako przeczytane';b.className='button';b.onclick=async()=>{try{await post('read',m.id);await refresh();}catch(e){alert(e.message);}};controls.append(b);}
+        if(m.kind==='contact'&&m.subject==='[RODO AIO] Wniosek o usunięcie konta'&&['new','read'].includes(m.status)){
+          const del=document.createElement('button');del.type='button';del.textContent='Usuń konto';del.className='button';del.style.borderColor='#ef8b8b';del.style.color='#ffd0d0';
+          del.onclick=async()=>{
+            const name=String(m.sender_name||'');
+            if(!confirm('Usunąć konto '+name+' na prośbę użytkownika?\n\nPotwierdź tożsamość i adres e-mail wnioskodawcy oraz sprawdź publikacje i rozliczenia. Operacja jest nieodwracalna.'))return;
+            del.disabled=true;
+            try{
+              const result=await call('/api/aio-account-rights-v1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'approve_delete_request',request_id:m.id,expected_name:name,verified_identity:true,confirm:true})});
+              alert(result.message+(result.confirmation_email?'\nWyślij potwierdzenie ręcznie na: '+result.confirmation_email:''));
+              await refresh();
+            }catch(e){alert(e.message);}finally{del.disabled=false;}
+          };controls.append(del);
+        }
+
         const reply=document.createElement('button');reply.type='button';reply.textContent='Odpowiedz';reply.className='button';reply.onclick=async()=>{const t=prompt('Odpowiedź dla autora:',m.admin_reply||'');if(t===null)return;if(t.trim().length<2)return alert('Wpisz treść odpowiedzi.');try{await post('reply',m.id,t.trim());await refresh();}catch(e){alert(e.message);}};controls.append(reply);item.append(controls);root.append(item);
       }
    }catch(e){const label=$('aioListInboxBadge');if(label)label.textContent='Błąd połączenia';console.warn('AIO inbox:',e.message);}
