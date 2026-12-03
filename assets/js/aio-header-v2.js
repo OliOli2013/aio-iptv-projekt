@@ -56,6 +56,23 @@
   }
 
   /* Build one consistent primary navigation everywhere. */
+  const d4page=(location.pathname.replace(/\/+$/, '').split('/').pop()||'index.html').toLowerCase();
+  const d4public=/^(?:index|downloads|projects-aio|aio-hub-radio|smart-tuner|systems-multiclick|systems|plugins|channel-lists|guides|latest-posts|community|news|updates|android-apps|windows-apps|ecosystem|start-here|compatibility|errors|one-liner|project-status|studio|ai-chat|assistant|community-chat|post|pro|support|contact|report-error)(?:\.html)?$/.test(d4page)
+    || /^(?:plugin|app|skin|guide|help)-[a-z0-9-]+(?:\.html)?$/.test(d4page);
+  const moreGroups = [
+    ['Oprogramowanie',
+      '<a href="systems.html">Systemy Enigma2</a><a href="plugins.html">Wtyczki</a><a href="channel-lists.html">Listy kanałów</a>' +
+      '<a href="downloads.html?category=Skórki">Skórki</a><a href="android-apps.html">Android</a><a href="windows-apps.html">Windows</a><a href="pro.html">Aplikacje PRO</a>'],
+    ['Pomoc i narzędzia',
+      '<a href="start-here.html">Zacznij tutaj</a>' + (d4public ? '<a href="smart-tuner.html">Smart Tuner</a>' : '') +
+      '<a href="compatibility.html">Zgodność</a><a href="errors.html">Baza błędów</a><a href="one-liner.html">One-Liner / FTP</a><a href="ai-chat.html">AI Chat</a>'],
+    ['Serwis i kontakt',
+      '<a href="updates.html">Historia wydań</a><a href="project-status.html">Status projektów</a>' +
+      '<a class="aio-nav-latest-extra" href="latest-posts.html">Najnowsze Posty</a><a href="community-chat.html">Czat AIO</a><a href="report-error.html">Zgłoś błąd</a><a href="contact.html">Kontakt</a>']
+  ];
+  const moreLinks = moreGroups.map(([title, links]) => d4public
+    ? '<div class="aio-menu-group" role="group" aria-label="'+title+'"><strong aria-hidden="true">'+title+'</strong>'+links+'</div>'
+    : links).join('');
   let nav=header.querySelector('.main-nav,.site-nav,.aio-v2-main-nav');
   if(!nav){
     nav=d.createElement('nav');
@@ -64,6 +81,8 @@
     header.appendChild(nav);
   }
   nav.classList.add('main-nav');
+  nav.dataset.aioPrimary = '';
+  if (!nav.id) nav.id = 'aio-primary-navigation';
   nav.innerHTML=''+
     '<a href="index.html">Start</a>'+
     '<a href="downloads.html">Pobieranie</a>'+
@@ -73,29 +92,21 @@
     '<a class="aio-nav-latest" href="latest-posts.html">Nowe posty</a>'+
     '<a href="guides.html">Poradniki</a>'+
     '<a class="nav-community" href="community.html">Społeczność</a>'+
-    '<details class="nav-more"><summary aria-label="Więcej działów serwisu">Więcej</summary><div class="nav-more-menu">'+
-      '<a href="systems.html">Systemy Enigma2</a><a href="plugins.html">Wtyczki</a><a href="channel-lists.html">Listy kanałów</a><a href="downloads.html?category=Skórki">Skórki</a>'+
-      '<a href="android-apps.html">Android</a><a href="windows-apps.html">Windows</a><a href="pro.html">Aplikacje PRO</a>'+
-      '<a href="errors.html">Baza błędów</a><a href="one-liner.html">One-Liner / FTP</a><a href="start-here.html">Zacznij tutaj</a>'+
-      '<a href="compatibility.html">Zgodność</a><a href="updates.html">Historia wydań</a><a href="project-status.html">Status projektów</a>'+
-      '<a class="aio-nav-latest-extra" href="latest-posts.html">Najnowsze Posty</a><a href="community-chat.html">Czat AIO</a><a href="ai-chat.html">AI Chat</a><a href="report-error.html">Zgłoś błąd</a><a href="contact.html">Kontakt</a>'+
-    '</div></details>';
+    '<details class="nav-more"><summary aria-label="Więcej działów serwisu">Więcej</summary><div class="nav-more-menu">'+moreLinks+'</div></details>';
 
   const row=header.querySelector('.brand-row');
   if(!row) return;
 
   /* user-premium creates a tested site-search-trigger. Reuse it instead of showing two search buttons. */
   const legacyHomeSearch=row.querySelector('.aio-v2-search-trigger');
-  let search=row.querySelector('.site-search-trigger');
+  const search=row.querySelector('.site-search-trigger') || legacyHomeSearch;
   if(search){
     if(legacyHomeSearch && legacyHomeSearch!==search) legacyHomeSearch.remove();
+    search.classList.add('site-search-trigger');
     search.style.marginLeft='';
     search.innerHTML='<span class="aio-h4-search-icon" aria-hidden="true">⌕</span><span class="aio-h4-search-label">Szukaj w AIO TunerHub…</span><kbd>Ctrl K</kbd>';
     search.setAttribute('aria-label','Szukaj na AIO TunerHub');
-  }else if(legacyHomeSearch){
-    search=legacyHomeSearch;
-    search.classList.add('site-search-trigger');
-    search.innerHTML='<span class="aio-h4-search-icon" aria-hidden="true">⌕</span><span class="aio-h4-search-label">Szukaj w AIO TunerHub…</span><kbd>Ctrl K</kbd>';
+    search.setAttribute('aria-haspopup','dialog');
   }
 
   /* Remove old secondary header buttons; support gets one clean premium CTA. */
@@ -125,6 +136,7 @@
     row.appendChild(toggle);
   }
   toggle.setAttribute('aria-expanded','false');
+  toggle.setAttribute('aria-controls',nav.id);
   toggle.setAttribute('aria-label','Otwórz menu');
 
   const setMenu=open=>{
@@ -140,9 +152,6 @@
   });
 
   /* AIO Design V4: disable V3's emoji/card injection, preserve V2 structural styles. */
-  const d4page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
-  const d4public=/^(?:index|downloads|projects-aio|aio-hub-radio|systems-multiclick|systems|plugins|channel-lists|guides|latest-posts|community|news|updates|android-apps|windows-apps|ecosystem|start-here|compatibility|errors|one-liner|project-status|studio|ai-chat|assistant|community-chat|post|pro|support|contact|report-error)(?:\.html)?$/.test(d4page)
-    || /^(?:plugin|app|skin|guide|help)-[a-z0-9-]+(?:\.html)?$/.test(d4page);
   if(d4public){
     body.classList.add('aio-design-v4');
     if(!d.querySelector('link[data-aio-design-v4]')){
@@ -156,14 +165,13 @@
   /* AIO NAV & HOME V2: shared presentation layer for public pages. */
   if(d4public && !d.querySelector('link[data-aio-navigation-home-v2]')){
     const css=d.createElement('link');css.rel='stylesheet';
-    css.href='/assets/css/aio-navigation-home-v1.css?v=20261130-radio-v1';
+    css.href='/assets/css/aio-navigation-home-v1.css?v=20261203-portal';
     css.setAttribute('data-aio-navigation-home-v2','');d.head.appendChild(css);
   }
 
   /* Active section. */
-  const current=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+  const current=d4page.replace(/\.html$/,'')+'.html';
   let section=current;
-  if(current==='aio-hub-radio'||current==='aio-hub-radio.html') section='aio-hub-radio.html';
   if(/^plugin-|^skin-/.test(current) || current==='plugins.html') section='projects-aio.html';
   else if(/^guide-|^help-/.test(current)) section='guides.html';
   else if(/^app-/.test(current)) section='projects-aio.html';
@@ -171,10 +179,18 @@
   else if(current==='systems-multiclick.html') section='systems-multiclick.html';
   else if(current==='post.html') section='latest-posts.html';
   else if(['community-chat.html','profile.html'].includes(current)) section='community.html';
+  const more = nav.querySelector('.nav-more');
+  const query = new URLSearchParams(location.search);
+  const currentInMore = Array.from(more.querySelectorAll('a:not(.aio-nav-latest-extra)')).find(a => {
+    const url = new URL(a.href);
+    return url.pathname.split('/').pop() === current &&
+      Array.from(url.searchParams).every(([key, value]) => query.get(key) === value);
+  });
+  if (currentInMore) currentInMore.setAttribute('aria-current', 'page');
   nav.querySelectorAll(':scope > a[href]').forEach(a=>{
     const href=(a.getAttribute('href')||'').split('?')[0].toLowerCase();
     a.classList.toggle('is-active',href===section);
-    if(href==='aio-hub-radio.html'&&href===section)a.setAttribute('aria-current','page');
+    if(href===section && !currentInMore) a.setAttribute('aria-current',href===current?'page':'location');
   });
 
   nav.querySelectorAll(':scope > a[href]').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
@@ -189,9 +205,14 @@
     if(window.innerWidth<=760 && header.classList.contains('nav-open') && !header.contains(ev.target)) setMenu(false);
   });
   d.addEventListener('keydown',ev=>{
-    if(ev.key==='Escape'){
+    if(ev.key!=='Escape') return;
+    const focusInHeader=header.contains(d.activeElement);
+    if(more.open){
+      more.open=false;
+      if(focusInHeader) more.querySelector('summary').focus();
+    }else if(header.classList.contains('nav-open')){
       setMenu(false);
-      header.querySelector('details.nav-more[open]')?.removeAttribute('open');
+      if(focusInHeader) toggle.focus();
     }
   });
   window.addEventListener('resize',()=>{if(window.innerWidth>760)setMenu(false)});

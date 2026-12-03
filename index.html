@@ -42,9 +42,9 @@
 <!-- Styles available before first paint; the header script will not duplicate them. -->
 <link rel="stylesheet" href="/assets/css/aio-visual-v2.css?v=20261031-v2" data-aio-visual-v2>
 <link rel="stylesheet" href="/assets/css/aio-design-v4.css?v=20261031-v4" data-aio-design-v4>
-<link rel="stylesheet" href="/assets/css/aio-navigation-home-v1.css?v=20261111-navhome-v2" data-aio-navigation-home-v2>
+<link rel="stylesheet" href="/assets/css/aio-navigation-home-v1.css?v=20261203-portal" data-aio-navigation-home-v2>
 </head>
-<body class="aio-portal-page aio-home-v2 aio-home-v3 aio-header-v2 aio-header-v3 aio-header-v4 site-final-v1">
+<body class="aio-portal-page aio-home-v2 aio-home-v3 aio-header-v2 aio-header-v3 aio-header-v4 aio-design-v4 site-final-v1">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
 <div class="page-shell">
 <div class="portal-topbar"><div class="portal-topbar-brand"><span class="portal-live-dot"></span><strong>AIO TunerHub</strong><span>Enigma2 • Android • Windows • pomoc</span></div><div class="portal-topbar-links"><a href="news.html">Aktualności</a><a href="community.html">Społeczność</a><a href="support.html">Wsparcie projektu</a></div></div>
@@ -61,29 +61,41 @@
 <main id="main-content" class="aio-v2-main">
 <section class="aio-v2-hero">
   <div class="aio-v2-hero-copy">
-    <p class="aio-v2-kicker">AIO TunerHub • CENTRUM ENIGMA2</p>
-    <h1>Twój tuner. Wszystko w jednym miejscu.</h1>
+    <div class="aio-home-heading">
+      <p class="aio-v2-kicker">AIO TunerHub • CENTRUM ENIGMA2</p>
+      <h1><span>Twój tuner.</span> Wszystko w jednym miejscu.</h1>
+    </div>
     <p>Gotowe systemy Enigma2, wtyczki, listy kanałów, aplikacje i poradniki. Szybko znajdź właściwy plik lub sprawdź rozwiązanie problemu.</p>
-    <button class="aio-v2-searchbox" type="button" data-aio-search-open><span>⌕</span><span>Wpisz np. H7S, OpenATV, EPG, AIO Panel…</span><kbd>Ctrl K</kbd></button>
+    <button class="aio-v2-searchbox" type="button" data-aio-search-open aria-haspopup="dialog" aria-label="Otwórz wyszukiwarkę AIO TunerHub"><span class="aio-home-search-icon" aria-hidden="true">⌕</span><span>Wpisz np. H7S, OpenATV, EPG, AIO Panel…</span><kbd>Ctrl K</kbd></button>
     <div class="aio-v2-hero-actions"><a class="aio-v2-btn primary" href="downloads.html">↓ Centrum pobierania</a><a class="aio-v2-btn" href="community.html">◎ Społeczność AIO</a><a class="aio-v2-btn" href="community.html?topics=1#aio-topics-v4" aria-label="Przeglądaj działy tematyczne Społeczności AIO">▦ Działy tematyczne</a></div>
   </div>
+  <img class="aio-home-receiver" src="/assets/branding/aio-receiver-multiclick-v2.webp" width="880" height="630" alt="" decoding="async">
   <aside class="aio-v3-tuner" aria-labelledby="aio-v3-tuner-heading">
-    <span class="aio-v3-tuner-eyebrow">Dopasowanie do odbiornika</span>
-    <h2 id="aio-v3-tuner-heading">Twój tuner. Właściwe oprogramowanie.</h2>
-    <p>Wybierz model, system i wersję Pythona. Smart Tuner podpowie projekty i wskaże wymagania przed instalacją.</p>
-    <a class="aio-v3-tuner-main" href="smart-tuner.html">Uruchom Smart Tuner <span aria-hidden="true">→</span></a>
-    <div class="aio-v3-tuner-links"><a href="my-tuner.html">Mój tuner →</a><a href="errors.html">Baza błędów →</a></div>
+    <div class="aio-home-tuner-copy">
+      <span class="aio-v3-tuner-eyebrow">Dopasowanie do odbiornika</span>
+      <h2 id="aio-v3-tuner-heading">Twój tuner. Właściwe oprogramowanie.</h2>
+      <p>Wybierz model, system i wersję Pythona. Smart Tuner podpowie projekty i wskaże wymagania przed instalacją.</p>
+    </div>
+    <div class="aio-home-tuner-actions">
+      <a class="aio-v3-tuner-main" href="smart-tuner.html">Uruchom Smart Tuner</a>
+      <div class="aio-v3-tuner-links"><a href="my-tuner.html">Mój tuner →</a><a href="errors.html">Baza błędów →</a></div>
+    </div>
   </aside>
 </section>
 <!-- AIO_HOME_V3_CATEGORIES: START -->
-<nav class="aio-v3-categories" aria-label="Szybkie kategorie plików">
-  <a class="aio-v3-category" href="downloads.html"><span class="aio-v3-category-symbol" aria-hidden="true">▤</span>Wszystkie pliki</a>
+<nav class="aio-v3-categories" aria-labelledby="aio-home-categories-title">
+  <div class="aio-home-category-head">
+    <h2 id="aio-home-categories-title">Kategorie plików</h2>
+    <a class="aio-home-all-files" href="downloads.html">Wszystkie pliki</a>
+  </div>
+  <div class="aio-home-category-grid">
   <a class="aio-v3-category" href="downloads.html?category=Wtyczki"><span class="aio-v3-category-symbol" aria-hidden="true">◈</span>Wtyczki</a>
   <a class="aio-v3-category" href="systems-multiclick.html"><span class="aio-v3-category-symbol" aria-hidden="true">◉</span>Multi-Click</a>
   <a class="aio-v3-category" href="downloads.html?category=Listy%20kanałów"><span class="aio-v3-category-symbol" aria-hidden="true">≋</span>Listy kanałów</a>
   <a class="aio-v3-category" href="downloads.html?category=Skórki"><span class="aio-v3-category-symbol" aria-hidden="true">▧</span>Skórki</a>
   <a class="aio-v3-category" href="downloads.html?category=Android"><span class="aio-v3-category-symbol" aria-hidden="true">▣</span>Android</a>
   <a class="aio-v3-category" href="downloads.html?category=Windows"><span class="aio-v3-category-symbol" aria-hidden="true">▣</span>Windows</a>
+  </div>
 </nav>
 <!-- AIO_HOME_V3_CATEGORIES: END -->
 <section class="aio-v2-community-section">
@@ -203,15 +215,15 @@
 </main>
 <footer class="site-footer home-footer"><div class="footer-intro"><strong>AIO TunerHub</strong><span>Projekty, pliki, praktyczna wiedza i społeczność użytkowników Enigma2.</span></div><div class="footer-columns"><div><strong>Pobieranie</strong><a href="downloads.html">Centrum pobierania</a><a href="systems.html">Systemy</a><a href="plugins.html">Wtyczki</a><a href="channel-lists.html">Listy kanałów</a></div><div><strong>Pomoc</strong><a href="guides.html">Poradniki</a><a href="errors.html">Baza błędów</a><a href="report-error.html">Zgłoś błąd</a><a href="contact.html">Kontakt</a></div><div><strong>Społeczność</strong><a href="community.html">Wpisy i pytania</a><a href="community.html?mode=unanswered">Bez odpowiedzi</a><a href="news.html">Aktualności</a><a href="community-rules.html">Regulamin</a></div><div><strong>Więcej</strong><a href="android-apps.html">Android</a><a href="windows-apps.html">Windows</a><a href="pro.html">Aplikacje PRO</a><a href="support.html">Wsparcie projektu</a></div></div><p>© <span id="year"></span> Paweł Pawełek • <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a></p><div class="aio-legal-mini" aria-label="Informacje prawne"><a href="privacy-community.html">Prywatność i RODO</a><a href="cookies.html">Cookies</a><a href="rodo-rights.html">Twoje prawa</a></div></footer>
 </div>
-<div class="aio-v2-search-modal" data-aio-search-modal hidden><div class="aio-v2-search-backdrop" data-aio-search-close></div><section class="aio-v2-search-dialog" role="dialog" aria-modal="true"><div class="aio-v2-search-dialog-top"><span>⌕</span><input type="search" placeholder="Szukaj: H7S, OpenATV, AIO Panel, EPG…" data-aio-search-input><button type="button" data-aio-search-close>×</button></div><div class="aio-v2-search-hints" data-aio-search-hints><strong>Szybkie skróty</strong><div><a href="systems.html">Systemy</a><a href="plugins.html">Wtyczki</a><a href="channel-lists.html">Listy kanałów</a><a href="errors.html">Problemy</a></div></div><div class="aio-v2-search-results" data-aio-search-results></div><div class="aio-v2-search-footer">Wyszukiwanie obejmuje Centrum pobierania oraz dostępne wpisy Społeczności AIO.</div></section></div>
-<script defer src="assets/js/user-premium.js?v=20261127-slow-dialog-v2"></script>
+<div class="aio-v2-search-modal" data-aio-search-modal hidden><div class="aio-v2-search-backdrop" data-aio-search-close></div><section class="aio-v2-search-dialog" role="dialog" aria-modal="true"><div class="aio-v2-search-dialog-top"><span>⌕</span><input type="search" placeholder="Szukaj: H7S, OpenATV, AIO Panel, EPG…" data-aio-search-input><button type="button" data-aio-search-close aria-label="Zamknij wyszukiwarkę">×</button></div><div class="aio-v2-search-hints" data-aio-search-hints><strong>Szybkie skróty</strong><div><a href="systems.html">Systemy</a><a href="plugins.html">Wtyczki</a><a href="channel-lists.html">Listy kanałów</a><a href="errors.html">Problemy</a></div></div><div class="aio-v2-search-results" data-aio-search-results></div><div class="aio-v2-search-footer">Wyszukiwanie obejmuje Centrum pobierania oraz dostępne wpisy Społeczności AIO.</div></section></div>
+<script defer src="assets/js/user-premium.js?v=20261203-portal"></script>
 <script defer src="assets/js/pro-suite.js?v=20261116-stabil1"></script>
 <script defer src="assets/js/aio-experience.js?v=20261116-stabil1"></script>
 <script defer src="assets/js/portal-ux3.js?v=20260911-homeux4"></script>
 <script defer src="assets/js/community-home.js?v=20261116-stabil1"></script>
 <script defer src="assets/js/aio-home-v2.js?v=20261116-stabil1"></script>
 <script defer src="assets/js/content-protection.js?v=20261116-stabil1"></script>
-<script defer src="assets/js/aio-header-v2.js?v=20261203-account-nav-v1"></script>
+<script defer src="assets/js/aio-header-v2.js?v=20261203-portal"></script>
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>
   <script defer src="assets/js/aio-mascot-widget.js?v=20261014-mascot-v21-fix1"></script>
 <script defer src="assets/js/aio-daily-tip.js?v=20261111-maintenance-v2"></script>

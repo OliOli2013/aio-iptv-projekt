@@ -78,7 +78,7 @@
 
     const button = $('[data-menu-toggle]');
     const menu = $('[data-menu]');
-    if (button && menu) {
+    if (button && menu && !menu.hasAttribute('data-aio-primary')) {
       button.setAttribute('aria-expanded', 'false');
       button.setAttribute('aria-controls', menu.id || 'main-navigation');
       if (!menu.id) menu.id = 'main-navigation';
@@ -109,7 +109,7 @@
     const current = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     const studioPages = ['studio.html','publisher.html','remote-simulator.html','errors.html','project-status.html','assistant.html','my-tuner.html','status.html','qr-install.html','log-analyzer.html'];
     const communityPages = ['community.html','post.html','profile.html','community-admin.html','community-rules.html','privacy-community.html'];
-    $$('.main-nav a, .side-panel nav a').forEach(link => {
+    $$('.main-nav:not([data-aio-primary]) a, .side-panel nav a').forEach(link => {
       const href = (link.getAttribute('href') || '').split('#')[0].split('?')[0].toLowerCase();
       if (href && (href === current || (href === 'studio.html' && studioPages.includes(current)) || (href === 'community.html' && communityPages.includes(current)))) {
         link.classList.add('active');
