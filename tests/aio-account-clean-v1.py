@@ -51,7 +51,7 @@ class PrivacyLinks(HTMLParser):
 
 links = PrivacyLinks()
 links.feed((R/'privacy-community.html').read_text())
-assert 'https://uodo.gov.pl/' in links.links
+assert any(href == 'https://uodo.gov.pl/' for href in links.links)
 
 account=(R/'konto.html').read_text()
 for id in ('aio-account-inbox-slot','aio-account-contact-slot','aio-account-settings','aio-my-support-history'):
