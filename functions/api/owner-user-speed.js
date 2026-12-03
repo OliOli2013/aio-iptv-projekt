@@ -8,7 +8,7 @@ function fail(status,message){throw Object.assign(new Error(message),{status});}
 async function owner(req,env){const s=await requireAdmin(req,env,true);const id=await getOwnerId(env);if(!id||s.user.id!==id||s.user.role!=='admin')fail(403,'Wyłącznie właściciel.');return id;}
 async function target(db,id){if(!uuid.test(String(id||'')))fail(400,'Nieprawidłowy identyfikator konta.');const p=await db.prepare(`SELECT p.id,p.role,p.display_name AS name,a.email FROM community_profiles p JOIN community_auth a ON a.user_id=p.id WHERE p.id=?`).bind(id).first();if(!p)fail(404,'Nie znaleziono konta.');if(p.role!=='user')fail(403,'Wyjątki są tylko dla zwykłych kont.');return p;}
 function error(e){const status=[400,401,403,404,409,415].includes(e?.status)?e.status:503;if(status===503)console.error('[AIO individual speed]',String(e?.message||e).slice(0,160));return out({ok:false,error:status===503?'Nie udało się odczytać lub zapisać indywidualnej prędkości.':e.message},status);}
-async function detail(env,id){const user=await target(env.COMMUNITY_DB,id);const global=await speedConfig(env),stored=await individualSpeed(env,id),effective=await speedConfig(env,id);return {ok:true,user,global,stored,effective};}
+async function detail(env,id){const user=await target(env.COMMUNITY_DB,id);const global=await speedConfig(env),stored=await individualSpeed(env,id),effective=await speedConfig(env,id);return {ok:true,user,global:{...global,kbps:effective.base_kbps??global.kbps},stored,effective};}
 export async function onRequestGet({request,env}){try{
   await owner(request,env);const db=env.COMMUNITY_DB,u=new URL(request.url),id=u.searchParams.get('user_id');
   if(id)return out(await detail(env,id));
@@ -25,7 +25,7 @@ export async function onRequestPost({request,env}){try{
   const b=await request.json().catch(()=>null);if(!b||b.confirm!==true||!['default','custom','unlimited'].includes(b.mode))fail(400,'Wybierz tryb i potwierdź decyzję.');
   const db=env.COMMUNITY_DB,user=await target(db,b.user_id),id=user.id;
   const reason=String(b.reason||'').trim().replace(/[\x00-\x1f\x7f]/g,' ').slice(0,180);if(reason.length<5)fail(400,'Podaj powód (minimum 5 znaków).');
-  const previous=await individualSpeed(env,id),global=await speedConfig(env);let kbps=null,expires=null;
+  const previous=await individualSpeed(env,id),effective=await speedConfig(env,id),global={kbps:effective.base_kbps};let kbps=null,expires=null;
   if(b.mode!=='default'){
     if(previous.grouped)fail(409,'Konto należy do potwierdzonej grupy. Obowiązuje wspólny limit.');
     if(!Object.hasOwn(durations,b.duration))fail(400,'Nieprawidłowy okres.');

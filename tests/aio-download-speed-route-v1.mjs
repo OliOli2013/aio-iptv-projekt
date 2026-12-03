@@ -25,3 +25,14 @@ test('individual FREE: custom speed, unlimited still holds the lease and counts 
  db.exec("UPDATE aio_download_speed_users_v1 SET mode='unlimited',kbps=NULL");const b=await run(env);assert.equal(b.headers.get('x-aio-download-limit-kbps'),null);assert.equal(b.headers.get('x-aio-download-speed'),'free-unlimited');assert.equal((await run(env)).status,429);assert.equal(env.charged,2);await b.body.cancel();
  db.exec("INSERT INTO aio_multikonta_quota_members_v2 VALUES('fixture','g')");const c=await run(env);assert.equal(c.headers.get('x-aio-download-limit-kbps'),'25');await c.body.cancel();db.close();
 });
+
+// AIO_LOYALTY_SPEED_V1_20261203: real local route, synthetic profiles and R2.
+test('loyalty: 15/50 headers, FREE debit, paid bypass and grouped override suspension',async()=>{
+ const {env,db}=fixture();const {LOYALTY_SCHEMA}=await import('../functions/_aio_loyalty_speed_v1.js');db.exec(LOYALTY_SCHEMA);db.exec('ALTER TABLE community_profiles ADD COLUMN created_at TEXT');
+ db.prepare('INSERT INTO community_profiles(id,created_at) VALUES(?,?)').run('fixture',new Date(Date.now()-10*86400000).toISOString());db.prepare('INSERT INTO aio_download_loyalty_config_v1 VALUES(1,1,15,50,30,?)').run(new Date().toISOString());
+ let r=await run(env);assert.equal(r.status,200);assert.equal(r.headers.get('x-aio-download-limit-kbps'),'15');assert.equal(env.charged,1);await r.body.cancel();
+ db.prepare('UPDATE community_profiles SET created_at=? WHERE id=?').run(new Date(Date.now()-31*86400000).toISOString(),'fixture');r=await run(env);assert.equal(r.headers.get('x-aio-download-limit-kbps'),'50');assert.equal(env.charged,2);await r.body.cancel();
+ db.exec("INSERT INTO aio_download_speed_users_v1(user_id,mode,kbps,expires_ms,reason,updated_at) VALUES('fixture','custom',250,NULL,'test owner','2026-11-27')");r=await run(env);assert.equal(r.headers.get('x-aio-download-limit-kbps'),'250');await r.body.cancel();
+ db.exec("INSERT INTO aio_multikonta_quota_members_v2 VALUES('fixture','g')");r=await run(env);assert.equal(r.headers.get('x-aio-download-limit-kbps'),'50');await r.body.cancel();
+ for(const state of [{active:true},{active:true,vip:true},{active:true,owner:true}]){const n=env.charged;env.state={...state,email_verified:true};r=await run(env);assert.equal(r.status,200);assert.equal(r.headers.get('x-aio-download-limit-kbps'),null);assert.equal(env.charged,n);await r.body.cancel();}db.close();
+});

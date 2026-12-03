@@ -1,22 +1,30 @@
 /* AIO Download Speed V1. D1 is the cross-isolate arbiter; never trust browser flags. */
+// AIO_LOYALTY_SPEED_V1_20261203
+import {applyLoyalty,LOYALTY_SCHEMA,loyaltyWrite,validLoyalty} from './_aio_loyalty_speed_v1.js';
 const TTL=180000, RENEW=60000;
 export const DEFAULT_KB=25;
 export async function ensureSpeedSchema(env){
   // Deliberately do not cache request-bound promises across Worker invocations.
   await env.COMMUNITY_DB.batch([
     env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_download_speed_config_v1 (id INTEGER PRIMARY KEY CHECK(id=1),enabled INTEGER NOT NULL CHECK(enabled IN(0,1)),kbps INTEGER NOT NULL CHECK(kbps BETWEEN 5 AND 10000),updated_at TEXT NOT NULL)`),
-    env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_download_speed_leases_v1 (scope TEXT PRIMARY KEY,token TEXT NOT NULL,expires_ms INTEGER NOT NULL)`)
+    env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_download_speed_leases_v1 (scope TEXT PRIMARY KEY,token TEXT NOT NULL,expires_ms INTEGER NOT NULL)`),
+    env.COMMUNITY_DB.prepare(LOYALTY_SCHEMA)
   ]);
 }
 export async function speedConfig(env,userId){
   const row=await env.COMMUNITY_DB.prepare('SELECT enabled,kbps,updated_at FROM aio_download_speed_config_v1 WHERE id=1').first();
   const global={enabled:row?.enabled===1,kbps:row?Number(row.kbps):DEFAULT_KB,updated_at:row?.updated_at||null};
-  return userId&&global.enabled?applyIndividualSpeed(global,await individualSpeed(env,userId)):global;
+  const base=await applyLoyalty(env.COMMUNITY_DB,global,userId);
+  const effective={...base,base_kbps:base.kbps};
+  return userId&&global.enabled?applyIndividualSpeed(effective,await individualSpeed(env,userId)):effective;
 }
-export async function saveSpeedConfig(env,enabled,kbps){
+export async function saveSpeedConfig(env,enabled,kbps,loyalty=null){
   if(typeof enabled!=='boolean'||!Number.isInteger(kbps)||kbps<5||kbps>10000)throw new Error('Nieprawidłowe ustawienia');
+  if(loyalty!==null&&!validLoyalty(loyalty))throw new Error('Nieprawidłowe ustawienia stażu');
   await ensureSpeedSchema(env);
-  await env.COMMUNITY_DB.prepare(`INSERT INTO aio_download_speed_config_v1(id,enabled,kbps,updated_at) VALUES(1,?,?,?) ON CONFLICT(id) DO UPDATE SET enabled=excluded.enabled,kbps=excluded.kbps,updated_at=excluded.updated_at`).bind(+enabled,kbps,new Date().toISOString()).run();
+  const db=env.COMMUNITY_DB,stamp=new Date().toISOString();
+  const globalWrite=db.prepare(`INSERT INTO aio_download_speed_config_v1(id,enabled,kbps,updated_at) VALUES(1,?,?,?) ON CONFLICT(id) DO UPDATE SET enabled=excluded.enabled,kbps=excluded.kbps,updated_at=excluded.updated_at`).bind(+enabled,kbps,stamp);
+  if(loyalty!==null)await db.batch([globalWrite,loyaltyWrite(db,loyalty,stamp)]);else await globalWrite.run();
   return speedConfig(env);
 }
 export function shouldThrottle(state,config){return config.enabled===true && state.active!==true && state.owner!==true;}

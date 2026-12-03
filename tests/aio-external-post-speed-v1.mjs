@@ -200,3 +200,9 @@ test('Multi-Click: FREE catalog shares existing quota and 20 KB/s; failure no de
   env.state.active=true;p=await prepare(env,MULTICLICK,{source:'catalog'});r=await get(env,token(p));assert.equal(r.status,302);assert.equal(r.headers.get('Location'),MULTICLICK);assert.equal(env.charged,3);assert.equal(calls,4);
  }finally{globalThis.fetch=old;db.close();}
 });
+
+// AIO_LOYALTY_SPEED_V1_20261203: real controlled external delivery, mocked upstream.
+test('loyalty: external 15/50 KB/s with same quota and paid handoff',async()=>{
+ const {env,db}=fixture();const {LOYALTY_SCHEMA}=await import('../functions/_aio_loyalty_speed_v1.js');db.exec(LOYALTY_SCHEMA);db.exec('ALTER TABLE community_profiles ADD COLUMN created_at TEXT');db.prepare('INSERT INTO aio_download_loyalty_config_v1 VALUES(1,1,15,50,30,?)').run(new Date().toISOString());
+ const old=globalThis.fetch;globalThis.fetch=async()=>bytes();try{for(const [age,speed] of [[5,'15'],[31,'50']]){db.prepare('UPDATE community_profiles SET created_at=? WHERE id=?').run(new Date(Date.now()-age*86400000).toISOString(),'free');const r=await get(env,token(await prepare(env)));assert.equal(r.status,200);assert.equal(r.headers.get('x-aio-download-limit-kbps'),speed);assert.equal(await r.text(),'abcde');}assert.equal(env.charged,2);env.state.active=true;const r=await get(env,token(await prepare(env,BAD)));assert.equal(r.status,302);assert.equal(env.charged,2);}finally{globalThis.fetch=old;db.close();}
+});
