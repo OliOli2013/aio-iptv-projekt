@@ -86,7 +86,7 @@ export async function postInboxRows(db,userId,userCreated,limit=40){
     FROM community_posts p
     LEFT JOIN aio_post_notify_reads x ON x.user_id=? AND x.post_id=p.id
     LEFT JOIN community_profiles a ON a.id=p.author_id
-    WHERE p.status='published' AND p.kind IN ('official','community') AND p.author_id<>?
+    WHERE x.post_id IS NULL AND p.status='published' AND p.kind IN ('official','community') AND p.author_id<>?
       AND julianday(COALESCE(p.published_at,p.created_at))>julianday(?)
     ORDER BY COALESCE(p.published_at,p.created_at) DESC,p.id DESC LIMIT ?`)
     .bind(userId,userId,opt.since,n).all();

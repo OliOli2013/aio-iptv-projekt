@@ -112,7 +112,7 @@
    appealHint.append(' ',appealLink);section.append(appealHint);
    const histHeader=el('div','aac1-history-head');historyTitle=el('h3','', 'Moje wiadomości');refreshButton=el('button','aac1-refresh','↻ Odśwież');refreshButton.type='button';refreshButton.addEventListener('click',()=>{if(authorized)void loadHistory(true);else void verifyAccount();});histHeader.append(historyTitle,refreshButton);
    history=el('div','aac1-history');section.append(histHeader,history);
-   const before=host.querySelector('.aio-account-panels');if(before)before.before(section);else host.append(section);
+   const slot=host.querySelector('#aio-account-contact-slot');const before=host.querySelector('.aio-account-panels');if(slot)slot.append(section);else if(before)before.before(section);else host.append(section);
    const toolbar=host.querySelector('.aio-account-actions');
    if(toolbar&&!toolbar.querySelector('[data-account-contact]')){
      const jump=el('a','aio-account-secondary','✉ Napisz do administratora');jump.href='#aio-contact-admin';jump.dataset.accountContact='1';toolbar.append(jump);
@@ -121,7 +121,7 @@
    document.addEventListener('aio-community-auth',verifyAccount);
    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authorized)void loadHistory(false);});
    void verifyAccount();
-   if(location.hash==='#aio-contact-admin')setTimeout(()=>section.scrollIntoView({behavior:'smooth',block:'start'}),250);
+   if(location.hash==='#aio-contact-admin'){const fold=section.closest('details');if(fold)fold.open=true;setTimeout(()=>section.scrollIntoView({behavior:'smooth',block:'start'}),250);}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

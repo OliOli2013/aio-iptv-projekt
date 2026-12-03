@@ -33,14 +33,14 @@
      }
      show('✓ Ustawienia zapisane.');
      document.dispatchEvent(new Event('aio-owner-messages-updated'));
+     document.dispatchEvent(new Event('aio-post-notify-settings-saved'));
    }catch(_){show('Brak połączenia. Spróbuj ponownie później.',true);}
    finally{busy=false;save.disabled=false;}
  }
  function init(){
    const inboxBox=document.getElementById('aio-messages');if(!inboxBox)return;
-   root=el('section',undefined,'apn-settings');root.id='aio-post-notify-settings';root.hidden=true;
-   const header=el('div',undefined,'apn-title');
-   header.append(el('h3','🔔 Powiadomienia o nowych postach'),el('p','Wybierz, gdzie chcesz otrzymywać informacje o nowych postach w Społeczności AIO.'));
+   root=el('details',undefined,'apn-settings aio-account-fold');root.id='aio-post-notify-settings';root.hidden=true;
+   const header=el('summary','Ustawienia powiadomień','apn-title');
    const form=el('form',undefined,'apn-form');
    const line1=el('label',undefined,'apn-toggle');inbox=el('input');inbox.type='checkbox';inbox.name='inbox_enabled';line1.append(inbox,el('span','Powiadomienia w Moich wiadomościach (domyślnie włączone)'));
    const line2=el('label',undefined,'apn-toggle');email=el('input');email.type='checkbox';email.name='email_enabled';line2.append(email,el('span','Powiadomienia e-mail — dobrowolne zestawienie nowych postów'));
@@ -52,7 +52,7 @@
    form.addEventListener('submit',submit);
    document.addEventListener('aio-community-auth',()=>void load());
    void load();
-   if(location.hash==='#aio-post-notify-settings')setTimeout(()=>root.scrollIntoView({behavior:'smooth',block:'start'}),400);
+   if(location.hash==='#aio-post-notify-settings'){root.open=true;setTimeout(()=>root.scrollIntoView({behavior:'smooth',block:'start'}),400);}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
