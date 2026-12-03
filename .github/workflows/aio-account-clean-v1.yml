@@ -16,7 +16,11 @@ jobs:
         with:
           node-version: '24'
       - run: python3 tests/aio-account-clean-v1.py
+      - run: python3 tests/aio-account-dashboard-v2.py
       - run: python3 scripts/aio_rodo_validate.py
       - run: |
           node --input-type=module --check < functions/_aio_post_notifications.js
+          node --input-type=module --check < functions/api/aio-owner-messages.js
+          node --check assets/js/aio-account-dashboard-v2.js
+          node --check assets/js/community-post.js
           for f in assets/js/aio-{owner-messages-account,post-notify-account,account-rights,account-contact,moje-konto}-v1.js; do node --check "$f" || exit 1; done
