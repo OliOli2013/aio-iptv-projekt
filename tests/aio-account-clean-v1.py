@@ -38,7 +38,21 @@ for action in ('send_delete_code','confirm_delete','request_delete','forget_quot
 page=(R/'rodo-rights.html').read_text()
 assert '<h2>Skarga do organu nadzorczego</h2>' not in page
 assert 'privacy-community.html#prawa' in page
-assert 'https://uodo.gov.pl/' in (R/'privacy-community.html').read_text()
+from html.parser import HTMLParser
+
+class PrivacyLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'a':
+            self.links.append(dict(attrs).get('href'))
+
+links = PrivacyLinks()
+links.feed((R/'privacy-community.html').read_text())
+assert 'https://uodo.gov.pl/' in links.links
+
 account=(R/'konto.html').read_text()
 for id in ('aio-account-inbox-slot','aio-account-contact-slot','aio-account-settings','aio-my-support-history'):
     assert account.count(f'id="{id}"')==1,id
