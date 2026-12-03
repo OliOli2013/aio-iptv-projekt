@@ -110,6 +110,45 @@ async function mediaCheck(env,uid,now=Date.now()){
  else await db.prepare('UPDATE aio_self_delete_media_v1 SET checked_ms=? WHERE user_id=?').bind(now,uid).run();
  return !remains;
 }
+// AIO Delete Confirmation V1: send only after the central D1 transaction succeeds.
+async function finishDeleted(env,uid,email,ownerAction=false){
+ let mailSent=false;
+ try{
+  if(wpSmtpReady(env)){
+   const result=await sendWpSmtp(env,{to:email,subject:'AIO TunerHub — konto zostało usunięte',text:'Konto AIO TunerHub zostało usunięte na Twoją prośbę. Dostęp do konta i aktywne sesje zostały zakończone. Jeżeli niektóre dane muszą być jeszcze przechowywane zgodnie z prawem lub w kopiach zapasowych, podlegają odrębnym zasadom.\n\nAIO TunerHub'});
+   mailSent=result?.accepted===true;
+  }
+ }catch{/* Deletion is already committed. Do not retry the destructive operation. */}
+ let mediaOK=false;try{mediaOK=await mediaCheck(env,uid);}catch{}
+ const message='Konto i sesje usunięto.'+(mailSent?' Potwierdzenie przyjął serwer pocztowy.':' Nie udało się potwierdzić wysyłki e-mail.')+(ownerAction?' Kontrola R2 pozostaje w kolejce.':'');
+ return {ok:true,deleted:true,mail_sent:mailSent,media_cleanup_pending:true,media_check_ok:mediaOK,message,...(ownerAction&&!mailSent?{confirmation_email:email}:{})};
+}
+async function approveDeleteRequest(env,body){
+ if(body.confirm!==true||body.verified_identity!==true||!UUID.test(String(body.request_id||''))||typeof body.expected_name!=='string')throw fail(400,'Potwierdź tożsamość wnioskodawcy, adres e-mail i usunięcie konta.');
+ await ensureListInbox(env);await schema(env);
+ const db=env.COMMUNITY_DB,owner=await getOwnerId(env);
+ if(!owner)throw fail(503,'Nie potwierdzono konfiguracji właściciela.');
+ const row=await db.prepare(`SELECT m.id request_id,m.body,p.id,p.role,p.display_name,a.email
+ FROM aio_list_inbox m JOIN community_profiles p ON p.id=m.sender_id JOIN community_auth a ON a.user_id=p.id
+ WHERE m.id=? AND m.kind='contact' AND m.subject=? AND m.status IN ('new','read')`).bind(body.request_id,SUBJECTS.request_delete).first();
+ if(!row||!UUID.test(row.id)||row.id===owner||row.role!=='user')throw fail(409,'Wniosek nie jest aktywny lub konto jest chronione.');
+ if(row.display_name!==body.expected_name)throw fail(409,'Dane konta zmieniły się. Odśwież skrzynkę.');
+ // The ordinary contact endpoint can submit the same subject. Require explicit owner
+ // verification of identity and mailbox, never treat message text as proof of OTP.
+ const existing=await tables(db);
+ const listFilter=existing.has('aio_list_submissions')?" AND NOT EXISTS(SELECT 1 FROM aio_list_submissions l WHERE l.user_id=p.id AND l.status IN ('published','publishing','removing','editing','applied'))":'';
+ if(listFilter&&!await db.prepare(`SELECT p.id FROM community_profiles p WHERE p.id=?${listFilter}`).bind(row.id).first())throw fail(409,'Konto ma opublikowaną lub przetwarzaną listę. Najpierw zakończ jej moderację i rozlicz publikację.');
+ // Check request, owner exclusion, role, name and current mailbox again in the
+ // SAME transaction as deletion, quota preservation and the R2 cleanup marker.
+ const guard=db.prepare(`SELECT CASE WHEN EXISTS(SELECT 1 FROM community_profiles p JOIN community_auth a ON a.user_id=p.id JOIN aio_list_inbox m ON m.sender_id=p.id
+ WHERE p.id=? AND p.id<>? AND p.role='user' AND p.display_name=? AND a.email=?
+ AND m.id=? AND m.kind='contact' AND m.subject=? AND m.status IN ('new','read') AND m.body=?${listFilter})
+ THEN 1 ELSE json_extract('AIO_OWNER_DELETE_REQUEST_GUARD_DENIED','$') END AS authorized`).bind(row.id,owner,row.display_name,row.email,row.request_id,SUBJECTS.request_delete,row.body);
+ const marker=db.prepare('INSERT INTO aio_self_delete_media_v1(user_id,deleted_ms) VALUES(?,?)').bind(row.id,Date.now());
+ await deleteAccountSafely(env,row.id,{guardStatement:guard,preDeleteStatements:[marker]});
+ return finishDeleted(env,row.id,row.email,true);
+}
+
 async function confirmDelete(env,u,code){
  if(!directEnabled(env))throw fail(409,'Automatyczne usunięcie nie jest aktywne. Złóż wniosek.');
  if(u.owner)throw fail(403,'Konto właściciela jest chronione.');
@@ -132,9 +171,7 @@ async function confirmDelete(env,u,code){
  THEN 1 ELSE json_extract('AIO_SELF_DELETE_GUARD_DENIED','$') END AS authorized`).bind(u.id,owner,u.p.email,hash,Date.now());
  const marker=db.prepare('INSERT INTO aio_self_delete_media_v1(user_id,deleted_ms) VALUES(?,?)').bind(u.id,Date.now());
  await deleteAccountSafely(env,u.id,{guardStatement:guard,preDeleteStatements:[marker]});
- // D1 deletion is complete; R2 cleanup cannot roll it back and is separately recorded.
- try{await mediaCheck(env,u.id);}catch{}
- return {ok:true,deleted:true,message:'Konto i sesje zostały usunięte z aktywnej bazy D1. Kontrola ewentualnych pozostałości R2 jest odrębna. Dane wymagane prawem, uzasadniona retencja i kopie zapasowe podlegają osobnym zasadom.'};
+ return finishDeleted(env,u.id,u.p.email);
 }
 export async function onRequestGet({request,env}){try{
  const u=await principal(request,env),db=env.COMMUNITY_DB;await ensureListInbox(env);
@@ -150,6 +187,10 @@ export async function onRequestPost({request,env}){try{
  if(!String(request.headers.get('Content-Type')||'').includes('application/json'))throw fail(415,'Wymagany JSON.');
  const body=await request.json().catch(()=>null);if(!body||typeof body.action!=='string')throw fail(400,'Nieprawidłowe żądanie.');
  const action=body.action;
+ if(action==='approve_delete_request'){
+  await requireAdmin(request,env,true);
+  return out(await approveDeleteRequest(env,body));
+ }
  if(action==='forget_quota'||action==='media_cleanup'){
   await requireAdmin(request,env,true);if(body.confirm!==true)throw fail(400,'Potwierdź operację.');
   if(action==='forget_quota')return out({ok:true,removed:await forgetRecovery(env,body.email)});
