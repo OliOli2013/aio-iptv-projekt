@@ -1,0 +1,44 @@
+name: AIO Quota Recovery and Account Rights V1
+on:
+  pull_request:
+  schedule:
+    - cron: '47 5 * * *'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Baza D1 (preview przed production)
+        required: true
+        default: preview
+        type: choice
+        options: [preview, production]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/aio-quota-rights-v1.mjs
+      - run: python3 tests/aio-quota-retention-v1.py
+      - run: python3 scripts/aio_rodo_validate.py
+  retention:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: aio-audit-${{ github.event.inputs.target || 'production' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Purge expired auxiliary records only
+        env:
+          AIO_AUDIT_TARGET: ${{ github.event.inputs.target || 'production' }}
+          AIO_CF_ACCOUNT_ID: ${{ vars.AIO_CF_ACCOUNT_ID }}
+          AIO_D1_TOKEN: ${{ secrets.AIO_D1_TOKEN }}
+        run: python3 scripts/aio_quota_retention.py

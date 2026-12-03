@@ -1,5 +1,5 @@
 /* AIO BLOCKED APPEAL V2: dedicated 30-minute cookie, NEVER a normal community session.
- * The only consumer is /api/aio-review-appeal. No changes to requireUser / regular APIs.
+ * Only appeal and /api/aio-account-rights-v1 may use it for rights requests. No ordinary permissions.
  */
 import {randomToken,sha256} from './_community.js';
 const COOKIE='aio_appeal_session';

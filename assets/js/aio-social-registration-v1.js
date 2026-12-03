@@ -51,6 +51,9 @@
     if(mode==='register'){
       const field=form?.querySelector('[name="displayName"]');
       if(!field||!field.reportValidity())throw new Error('Podaj poprawną nazwę konta AIO.');
+      const rules=form?.querySelector('[data-aio-accept-rules]');
+      if(!rules?.checked)throw new Error('Najpierw zaakceptuj aktualny regulamin i zapoznaj się z informacją o danych.');
+      data.acceptedRules=true;data.rulesVersion=rules.dataset.rulesVersion;
       data.displayName=field.value.trim();
       data.turnstileToken=turnstileValue(form);
     }

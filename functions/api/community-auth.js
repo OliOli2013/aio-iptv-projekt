@@ -1,4 +1,5 @@
 import {registrationPreflight,registrationReviewStatement} from '../_aio_multikonta_guard_v2.js';
+import {requireRules,registrationPolicyStatements} from '../_aio_registration_policy_v1.js';
 import {ensureUsernamePolicy,checkUsername,claimUsernameStatement,usernameRenameReview,consumeLegacyLogin} from '../_aio_username_policy_v1.js'; // AIO_USERNAME_PROTECTION_V1_20261118
 import {checkVpnAtRegistration,checkVpnAtLogin,vpnReply} from '../_aio_vpn_guard_v1.js';
 import {consumeWindowLimit} from '../_aio_auth_window.js';
@@ -22,7 +23,7 @@ import {
   cleanEmail, cleanText, sessionCookie, clearSessionCookie,
   clientIp, isoNow, addDays, getSession, publicProfile, errorResponse, recordIp, isOwnerId
 } from "../_community.js";
-import {emailSendingReady,sendVerificationEmail,emailVerificationStatus} from "../_aio_email_verification.js";
+import {emailSendingReady,sendVerificationEmail,emailVerificationStatus,ensureEmailVerificationSchema} from "../_aio_email_verification.js";
 import {automaticResetEnabled,verifyResetChallenge,sendAutomaticPasswordReset,queueManualPasswordReset} from '../_aio_password_reset_auto_v1.js'; // AIO_AUTO_RESET_WP_V1
 import {logSecurity,reviewSharedIpAtLogin,activeSharedHold,reviewPaidSessionSharing} from "../_aio_security_journal.js";
 import {reserveRegistrationIp,rollbackRegistrationIp,permitRegistrationStatement,checkAfterValidLogin,NOTICE as IP_POLICY_NOTICE} from '../_aio_ip_one_account_v7.js';
@@ -211,6 +212,7 @@ export async function onRequestPost({request, env}) {
     }
 
     if (action === "register") {
+      const acceptedAt=requireRules(body);
       // No fake-email registration while outbound verification is unavailable.
       if(!emailSendingReady(env))return json({ok:false,error:"Rejestracja jest chwilowo niedostępna. Spróbuj ponownie później."},503);
       const registerIpKey = `register-ip:${ip || "noip"}`;
@@ -236,6 +238,8 @@ export async function onRequestPost({request, env}) {
       const networkMessage=vpnReply(vpnRisk,'register');
       if(networkMessage)return json(networkMessage.body,networkMessage.status);
       const pw = await hashPassword(password);
+      await ensureEmailVerificationSchema(env);
+      const policyStatements=await registrationPolicyStatements(env,id,email,acceptedAt,'password');
       // Hard gate before creating an account: prevents multiple registrations on one IP.
       const lease = await reserveRegistrationIp(env,request,id);
       try{await db.batch([
@@ -249,6 +253,9 @@ export async function onRequestPost({request, env}) {
           (user_id,email,password_hash,password_salt,password_iterations,created_at)
           VALUES(?,?,?,?,?,?)
         `).bind(id,email,pw.hash,pw.salt,pw.iterations,isoNow()),
+        // A pending verification row must exist even if SMTP fails after commit.
+        db.prepare('INSERT INTO aio_email_verifications(user_id,verified_at,created_at) VALUES(?,NULL,?)').bind(id,isoNow()),
+        ...policyStatements,
         claimUsernameStatement(env,id,checkedName.key),
         permitRegistrationStatement(env,lease,id),
         registrationReviewStatement(env,id,netRisk)

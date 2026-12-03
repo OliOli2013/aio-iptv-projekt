@@ -1,4 +1,5 @@
-/* AIO Account Delete Fix V1 — owner-only caller; atomic D1 deletion.
+import {quotaDeletionStatements} from './_aio_quota_recovery_v1.js';
+/* AIO Account Delete Fix V1 — authorized owner or independently verified self-delete caller; atomic D1 deletion.
  * Address restrictive FK dependencies from owner messages introduced after the legacy delete routine.
  * Never remove shared network signup permits; remove user-specific IP claims and exceptions.
  * Preserve SET NULL historical journal entries for accountability.
@@ -7,6 +8,7 @@
 const OPTIONAL_USER_TABLES = [
   'aio_owner_message_reads',
   'aio_ip_policy_claims',
+  'aio_strict_ip_claims_v4',
   'aio_ip_policy_exceptions',
   'aio_ip_policy_hold_reviews_v9',
   'aio_access_account_grants',
@@ -32,6 +34,7 @@ export async function deleteAccountSafely(env, userId, options = {}) {
   if (options.guardStatement) steps.push(options.guardStatement);
   // Insert temporary hashed-IP cooldown records before deleting the account.
   for (const statement of (options.preDeleteStatements || [])) steps.push(statement);
+  steps.push(...await quotaDeletionStatements(env,userId,existing));
   for (const table of OPTIONAL_USER_TABLES) {
     if (existing.has(table)) {
       // Table names are static internal constants, never taken from request parameters.
