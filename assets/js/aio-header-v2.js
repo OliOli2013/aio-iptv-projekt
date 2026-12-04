@@ -223,7 +223,7 @@
   if(window.__aioOwnerMessagesBadgeLoaderV1)return;
   window.__aioOwnerMessagesBadgeLoaderV1=true;
   const js=document.createElement('script');
-  js.src='/assets/js/aio-owner-messages-badge-v1.js?v=20261203-account-nav-v1';
+  js.src='/assets/js/aio-owner-messages-badge-v1.js?v=20261204-orbit-complete-v3';
   js.async=false;
   document.head.append(js);
 })();
@@ -233,7 +233,7 @@
   if(window.__aioOwnerBellHeaderLoaderV1)return;
   window.__aioOwnerBellHeaderLoaderV1=true;
   const script=document.createElement('script');
-  script.src='/assets/js/aio-owner-bell-v1.js?v=20261203-account-nav-v1';
+  script.src='/assets/js/aio-owner-bell-v1.js?v=20261204-orbit-complete-v3';
   script.async=false;
   document.head.append(script);
 })();

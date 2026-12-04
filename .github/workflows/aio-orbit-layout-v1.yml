@@ -27,7 +27,7 @@ permissions:
 jobs:
   orbit-layout:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,3 +49,13 @@ jobs:
         run: |
           python3 tests/aio-orbit-browser-v1.py
           python3 tests/aio-orbit-theme-v2.py
+          python3 tests/aio-orbit-complete-v3.py
+      - name: Full site audit (all static Orbit pages)
+        run: python3 tests/aio-orbit-full-audit-v3.py
+      - name: Upload full site audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aio-orbit-full-audit
+          path: ${{ runner.temp }}/aio-orbit-audit-report/
+          if-no-files-found: warn

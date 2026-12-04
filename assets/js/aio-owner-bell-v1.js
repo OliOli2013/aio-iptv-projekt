@@ -62,7 +62,7 @@
     if(account)bar.insertBefore(link,account);else bar.append(link);
     link.addEventListener('click',event=>{
       const path=location.pathname.replace(/\/$/,'');
-      if(!/\/(?:konto|konto\.html)$/i.test(path))return;
+      if(!/\/(?:konto|konto\.html)$/i.test(path)||new URLSearchParams(location.search).get('widok')!=='administracja')return;
       const panel=document.getElementById('aio-owner-attention-panel');
       if(!panel)return;
       event.preventDefault();
