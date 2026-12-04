@@ -1,3 +1,91 @@
+/* AIO Orbit Complete V3. Normalize remaining legacy neutral surfaces.
+   V2 retains priority for its verified components. No visibility/auth changes. */
+@layer ao-theme-v2, ao-complete-v3, ao-repair, ao-chrome, ao-home, ao-overrides;
+@layer ao-complete-v3 {
+  html[data-orbit-family] body.aio-orbit-site {
+    /* Old unlayered variable declarations previously won over V2 normal declarations. */
+    --bg:var(--ot-bg)!important; --bg-soft:var(--ot-panel)!important;
+    --panel:var(--ot-panel)!important; --panel-strong:var(--ot-raised)!important;
+    --panel-hover:var(--ot-hover)!important; --line:var(--ot-line)!important;
+    --line-strong:#806878!important; --text:var(--ot-text)!important;
+    --muted:var(--ot-muted)!important; --accent:var(--ot-accent)!important;
+    --accent-strong:#e5a078!important; --accent-soft:#ffd4b8!important;
+    --aio-bg:var(--ot-bg)!important; --aio-bg-deep:#110e19!important;
+    --aio-bg-soft:var(--ot-panel)!important; --aio-panel:var(--ot-panel)!important;
+    --aio-panel-strong:var(--ot-raised)!important; --aio-panel-soft:var(--ot-control)!important;
+    --aio-line:var(--ot-line)!important; --aio-line-strong:#806878!important;
+    --aio-text:var(--ot-text)!important; --aio-muted:var(--ot-muted)!important;
+    --aio-muted-2:#b1a6bc!important; --aio-cyan:var(--ot-accent)!important;
+    --aio-cyan-2:#ffd4b8!important; --pro-bg:var(--ot-bg)!important;
+    --pro-panel:var(--ot-panel)!important; --pro-panel2:var(--ot-raised)!important;
+    --pro-line:var(--ot-line)!important; --pro-muted:var(--ot-muted)!important;
+    --pro-accent:var(--ot-accent)!important;
+  }
+  /* Explicit neutral controls; never restyle all divs, all badges or all alerts. */
+  html[data-orbit-family] .aio-orbit-site :where(
+    .aio-chat-window,.aio-chat-composer,.aio-chat-emojis,.aio-chat-rules,
+    .aio-rodo-ai-disclosure,.aio-privacy-choice,.aio-legal-main .aio-legal-cta,
+    .aio-list-inbox-record,#aio-list-inbox,.aio-list-inbox-message,
+    .alu-owner-reply,.aou-detail,.aou-info,.asj-root,.asj-table th,
+    .aop4-dashboard,.aop4-nav,.aop4-guide,.aop5-result,
+    .download-v3-active,.aio-ia-group-types,.aio-ia-projects-controls,
+    .access-file,.le-bouquet-row,.le-channel-row,
+    .community-post-content,.community-comment,
+    .status-v2-summary-wrap,.error-content,
+    .updates-v2-item,.updates-v2-feature-body,
+    .assistant-v2-form-wrap,.remote-detail-grid,.studio-v2-search,.one-v2-searchbar,
+    .lists-v2-search,.latest-search,.compat-v2-controls,.log-v2-form,.report-form,
+    .aio-owner-attention-panel,.aio-owner-messages-panel
+  ):not(.danger,.warning,.success,.error,.offline,.online,.pinned,.official,[role=alert],[data-state]) {
+    background-color:var(--ot-panel)!important;background-image:none!important;
+    border-color:var(--ot-line)!important;color:var(--ot-text)!important;
+  }
+  html[data-orbit-family] .aio-orbit-site :where(
+    .asj-reload,.asj-contact,.aou-btn.secondary,.aou-btn.aou-open,
+    .aio-chat-actions button,.aio-privacy-choice button,.aio-legal-actions button,
+    .aio-individual-speed button,.aop4-secondary-button,.aop4-bottom button,
+    .aop4-nav-group summary,.aop5-result,.aop5-key,.aop5-category summary,
+    .download-v3-active>button,.community-side-links a,.aio-guides-v2-badge,
+    .st-card-actions a,.aio-guides-v2-quick a,.aio-chat-v2-copy
+  ):not(.danger,.warning,.success,.error,.primary,.active,.is-active,.selected,[aria-pressed=true],[data-state],:disabled) {
+    background-color:var(--ot-raised)!important;background-image:none!important;
+    color:var(--ot-text)!important;border-color:var(--ot-line)!important;
+  }
+  html[data-orbit-family] .aio-orbit-site :where(.aio-chat-bubble) {
+    background:var(--ot-raised)!important;color:var(--ot-text)!important;border-color:var(--ot-line)!important;
+  }
+  html[data-orbit-family] .aio-orbit-site .aio-chat-message.is-mine .aio-chat-bubble {
+    background:#463244!important;color:#ffe9df!important;border-color:#8b6578!important;
+  }
+  html[data-orbit-family] .aio-orbit-site :where(.aio-rodo-ai-disclosure a,.aio-privacy-choice a,.aio-legal-main .aio-legal-card a,.aio-list-inbox-small,.aou-muted,.asj-description,.asj-muted,.aop5-result span,.aop5-heading span,.aop5-foot a,.aop4-arrow,.aop4-feature-kicker) {color:var(--ot-accent)!important;}
+  html[data-orbit-family] .aio-orbit-site :where(.aio-chat-meta small,.aou-info span,.aop4-task-copy small,.aop4-tile-copy small,.aop5-category summary small,.aio-privacy-choice p) {color:var(--ot-muted)!important;}
+  html[data-orbit-family] .aio-orbit-site :where(.alu-contact-area,.alu-owner-reply,.aio-individual-speed,.aio-chat-compose-row,.aio-privacy-choice,.aop-global-search,.aop5-searchbar) :where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden],[type=button],[type=submit]),textarea,select):not([aria-invalid=true],.error,.invalid,:disabled) {
+    background-color:var(--ot-bg)!important;color:var(--ot-text)!important;border-color:#75657e!important;
+  }
+  html[data-orbit-family] .aio-orbit-site :where(.aio-legal-table,.asj-table) :where(th,td) {border-color:var(--ot-line)!important;overflow-wrap:anywhere;}
+  html[data-orbit-family] .aio-orbit-site .asj-table tr:nth-child(2n) {background-color:var(--ot-raised)!important;}
+  html[data-orbit-family] .aio-orbit-site :where(.aio-chat-v2-grid,.aio-chat-compose-row,.aop-work-actions,.aio-privacy-choice-actions,.aio-list-inbox-record,.aou-detail,.le-bouquet-row,.le-channel-row) {min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;}
+  html[data-orbit-family] .aio-orbit-site :where(.community-dialog-card,.support-gate-modal,.aio-share-sheet,.site-search-dialog,.aio-v2-search-dialog) {box-sizing:border-box;max-inline-size:calc(100vw - 1rem);max-block-size:calc(100dvh - 1rem);overflow:auto;overscroll-behavior:contain;}
+  html[data-orbit-family] .aio-orbit-site :where(.aop5-searchbar,.aop-side-account,.aio-chat-compose-row,.aio-privacy-choice) > * {min-width:0;}
+  html[data-orbit-family] .aio-orbit-site :where(.aop5-searchbar,.aop-side-account,.aio-chat-compose-row) input {min-width:0;max-width:100%;}
+  html[data-orbit-page=guides] .aio-orbit-site .hero-compact {padding:clamp(1rem,2vw,1.6rem)!important;background-image:none!important;min-height:0!important;}
+  html[data-orbit-page=guides] .aio-orbit-site .hero-compact::before,
+  html[data-orbit-page=guides] .aio-orbit-site .hero-compact::after {background:none!important;box-shadow:none!important;}
+  html[data-orbit-page=guides] .aio-orbit-site .hero-compact .aio-ux-secondary-title {font-size:clamp(1.35rem,2.4vw,2rem)!important;line-height:1.2!important;letter-spacing:-.025em!important;}
+  html[data-orbit-page=guides] .aio-orbit-site .hero-compact figure {min-height:0!important;max-inline-size:100%;}
+  html[data-orbit-page=guides] .aio-orbit-site .hero-compact figure img {max-height:180px;object-fit:contain;}
+  html[data-orbit-page=guides] .aio-orbit-site .hero-compact .action-row {flex-wrap:wrap;}
+  @media(max-width:760px) {
+    html[data-orbit-family] .aio-orbit-site :where(.aio-privacy-choice-actions,.aop-work-actions,.aio-chat-actions) {flex-wrap:wrap;}
+    html[data-orbit-family] .aio-orbit-site :where(.aio-privacy-choice button,.aop-work-actions button,.aop-work-actions a) {white-space:normal!important;overflow-wrap:anywhere;min-height:44px;}
+    html[data-orbit-family] .aio-orbit-site :where(.aio-chat-compose-row textarea,.alu-contact-area input,.alu-contact-area textarea,.aio-individual-speed input,.aio-individual-speed select) {max-inline-size:100%;min-inline-size:0;box-sizing:border-box;}
+    html[data-orbit-family] .aio-orbit-site .ao-outline-list {right:0!important;max-width:calc(100vw - 2rem);}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    html[data-orbit-family] .aio-orbit-site :where(.aio-chat-window,.chat-messages,.ao-outline-list) {scroll-behavior:auto!important;}
+  }
+}
+
 /* AIO Orbit Theme V2 — component-level migration. No visibility or authorization changes.
    First important layer overrides legacy component colors, not their layout/state. */
 @layer ao-theme-v2;

@@ -107,21 +107,46 @@
  function bindAccountSearch(){const f=$('aop-account-form');if(!f)return;f.addEventListener('submit',e=>{e.preventDefault();const term=$('aop-account-search').value.trim();if(term.length<2){$('aop-account-search').focus();return;}pendingAccountSearch=term;navigate('users',true);});}
  function applyAccountSearch(){if(!iframe||active!=='users'||!iframe.dataset.userSearch)return;let d;try{d=iframe.contentDocument;}catch(_){return;}const input=d?.querySelector('[data-aio-user-search-input]');if(!input){setTimeout(applyAccountSearch,350);return;}input.value=iframe.dataset.userSearch;input.dispatchEvent(new Event('input',{bubbles:true}));delete iframe.dataset.userSearch;}
  function stopFrame(){if(frameObserver){frameObserver.disconnect();frameObserver=null;}if(frameTimer){clearTimeout(frameTimer);frameTimer=null;}if(iframe){iframe.remove();iframe=null;}}
- function fitFrame(){if(!iframe||!iframe.contentDocument)return;try{const doc=iframe.contentDocument;const h=Math.max(doc.documentElement.scrollHeight,doc.body?.scrollHeight||0);if(h>0)iframe.style.height=Math.max(690,Math.min(h+32,8000))+'px';}catch(_){}}
+ // Measure content at a fixed baseline, not the previous iframe viewport.
+ // Otherwise documentElement.scrollHeight is at least the old iframe height
+ // and adding a padding constant grows indefinitely after every mutation.
+ function fitFrame(frame=iframe){
+   if(!frame||frame!==iframe||!frame.isConnected)return;
+   let oldHeight='',oldMin='',oldHeightPriority='',oldMinPriority='',style=null,scroll=null,top=0,left=0,next=null;
+   try{
+     const doc=frame.contentDocument;if(!doc?.documentElement||!doc.body)return;
+     style=frame.style;oldHeight=style.getPropertyValue('height');oldMin=style.getPropertyValue('min-height');oldHeightPriority=style.getPropertyPriority('height');oldMinPriority=style.getPropertyPriority('min-height');
+     scroll=doc.scrollingElement;top=scroll?.scrollTop||0;left=scroll?.scrollLeft||0;
+     style.setProperty('min-height','0px','important');style.setProperty('height','690px','important');
+     const h=Math.max(doc.documentElement.scrollHeight,doc.body.scrollHeight);
+     if(Number.isFinite(h)&&h>0)next=Math.max(690,Math.min(Math.ceil(h),8000));
+   }catch(_){}
+   finally{
+     if(style){
+       if(oldMin)style.setProperty('min-height',oldMin,oldMinPriority);else style.removeProperty('min-height');
+       if(next!==null)style.setProperty('height',next+'px');else if(oldHeight)style.setProperty('height',oldHeight,oldHeightPriority);else style.removeProperty('height');
+       if(scroll){scroll.scrollTop=top;scroll.scrollLeft=left;}
+     }
+   }
+ }
+ function scheduleFit(frame,delay){
+   if(frame!==iframe)return;
+   clearTimeout(frameTimer);frameTimer=setTimeout(()=>{if(frame!==iframe)return;frameTimer=null;fitFrame(frame);},delay);
+ }
  function setupFrame(frame,item){const wrap=$('aop-embedded'),loading=$('aop-work-loading');if(!wrap)return;
    stopFrame();iframe=frame;wrap.replaceChildren();wrap.append(frame);wrap.hidden=false;if(loading)loading.hidden=false;
    frame.addEventListener('load',()=>{if(frame!==iframe)return;if(loading)loading.hidden=true;
-     if(item.target){try{const d=frame.contentDocument;const style=d.createElement('style');style.textContent=`html{scroll-behavior:auto!important}html body{margin:0!important;min-height:0!important;background:#071c28!important}html .site-header,html .site-footer,html .skip-link,html .aio-owner-focusbar,html .community-account,html .aoc-intro,html #aio-owner-center{display:none!important}html .page-shell{max-width:none!important;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important}html main#main-content{max-width:none!important;padding:10px 6px!important;margin:0!important;min-height:0!important}html .community-shell{max-width:none!important}html[data-aio-owner-mode=focus] #aio-owner-legacy-workspace{margin:0!important}html .standalone-main{padding-top:6px!important}`;d.head.append(style);
+     if(item.target){try{const d=frame.contentDocument;const style=d.createElement('style');style.textContent=`html{scroll-behavior:auto!important}html body{margin:0!important;min-height:0!important;background:var(--ot-bg,#15121f)!important}html .site-header,html .site-footer,html .skip-link,html .aio-owner-focusbar,html .community-account,html .aoc-intro,html #aio-owner-center{display:none!important}html .page-shell{max-width:none!important;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important}html main#main-content{max-width:none!important;padding:10px 6px!important;margin:0!important;min-height:0!important}html .community-shell{max-width:none!important}html[data-aio-owner-mode=focus] #aio-owner-legacy-workspace{margin:0!important}html .standalone-main{padding-top:6px!important}`;d.head.append(style);
       }catch(_){} }
       try{const d=frame.contentDocument;if(d?.body){
         if(frameObserver)frameObserver.disconnect();
-        frameObserver=new MutationObserver(()=>{clearTimeout(frameTimer);frameTimer=setTimeout(fitFrame,180);});
+        frameObserver=new MutationObserver(()=>scheduleFit(frame,180));
         frameObserver.observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','style','class','open']});
-        d.addEventListener('toggle',()=>{clearTimeout(frameTimer);frameTimer=setTimeout(fitFrame,100);},true);
+        d.addEventListener('toggle',()=>scheduleFit(frame,100),true);
       }}catch(_){}
-      fitFrame();setTimeout(fitFrame,480);setTimeout(fitFrame,1500);applyAccountSearch();
+      fitFrame(frame);setTimeout(()=>fitFrame(frame),480);setTimeout(()=>fitFrame(frame),1500);applyAccountSearch();
    });
-   frame.addEventListener('error',()=>{if(loading)loading.textContent='Nie udało się załadować modułu. Użyj „Otwórz osobno”.';});
+   frame.addEventListener('error',()=>{if(frame===iframe&&loading)loading.textContent='Nie udało się załadować modułu. Użyj „Otwórz osobno”.';});
    const frameUrl=item.target?('/community-admin.html?aio_section='+encodeURIComponent(item.target)):(item.url||'/community-admin.html');
    frame.src=frameUrl+(item.target==='users'&&pendingAccountSearch?'&aio_user='+encodeURIComponent(pendingAccountSearch):'');
    pendingAccountSearch='';

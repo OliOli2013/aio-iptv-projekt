@@ -8,7 +8,7 @@
    const n=Math.max(0,Math.floor(Number(raw)||0));
    const bar=document.querySelector('.portal-topbar .portal-topbar-links');if(!bar)return;
    if(!link||!bar.contains(link)){
-     link=document.createElement('a');link.className='aio-topbar-messages';link.href='/konto.html#aio-messages';
+     link=document.createElement('a');link.className='aio-topbar-messages';link.href='/konto.html?widok=konto#aio-messages';
      const icon=document.createElement('span');icon.className='aom1-nav-icon';icon.textContent='✉';icon.setAttribute('aria-hidden','true');
      const label=document.createElement('span');label.className='aom1-nav-label';label.textContent='Wiadomości';
      counter=document.createElement('span');counter.className='aom1-nav-count';counter.setAttribute('aria-hidden','true');

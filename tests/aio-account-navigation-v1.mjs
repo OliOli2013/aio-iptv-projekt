@@ -26,7 +26,7 @@ function fixture(){
  return {bar,account,listeners,wlisteners,pending,answer,mail:()=>bar.children.find(n=>n.className==='aio-topbar-messages')};
 }
 test('messages are independent, zero remains accessible, unread count is in normal markup',async()=>{
- const f=fixture();await f.answer(7);let a=f.mail();assert.ok(a);assert.equal(a.href,'/konto.html#aio-messages');assert.equal(a.children[2].textContent,'7');assert.equal(a.children[2].hidden,false);assert.equal(f.bar.children[1],f.account);assert.match(a.attrs['aria-label'],/7 nieprzeczytanych/);
+ const f=fixture();await f.answer(7);let a=f.mail();assert.ok(a);assert.equal(a.href,'/konto.html?widok=konto#aio-messages');assert.equal(a.children[2].textContent,'7');assert.equal(a.children[2].hidden,false);assert.equal(f.bar.children[1],f.account);assert.match(a.attrs['aria-label'],/7 nieprzeczytanych/);
  f.listeners['aio-owner-messages-updated']();await f.answer(0);assert.equal(f.mail(),a);assert.equal(a.children[2].hidden,true);
  f.listeners['aio-owner-messages-updated']();await f.answer(125);assert.equal(a.children[2].textContent,'99+');assert.match(a.attrs['aria-label'],/125/);
 });
