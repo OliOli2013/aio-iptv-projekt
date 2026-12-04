@@ -140,6 +140,9 @@ body.aio-guides-v2 .choice-card em{
   font-style:normal!important;font-weight:900!important;text-transform:uppercase!important;letter-spacing:.08em!important
 }
 body.aio-guides-v2 .choice-card[hidden]{display:none!important}
+body.aio-guides-v2 :is([data-guides-v2-group], [data-guides-v2-intro], .aio-guides-v2-summary)[hidden]{display:none!important}
+body.aio-guides-v2 .aio-guides-level .choice-card{min-height:0!important}
+body.aio-guides-v2 .aio-guides-level .choice-card p{font-size:.94rem!important}
 
 .aio-guides-v2-badge{
   position:absolute;top:13px;right:13px;max-width:42%;padding:4px 7px;

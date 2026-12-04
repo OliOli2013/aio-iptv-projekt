@@ -159,7 +159,21 @@ try:
                 reset=page.locator('#aioGuidesV2ResetTop:visible,#aioGuidesV2Reset:visible').first
                 reset.click(timeout=5000)
                 if int(count.inner_text())!=total or search.input_value():raise RuntimeError('Guide reset does not restore all results')
-                guide_rows.append({'width':w,'total':total,'filtered':filtered,'reset':True})
+                search.fill('IPK   pendrive')
+                usb=page.locator('.choice-card[href="guide-enigma2-pierwsze-kroki.html#ipk-z-pendrive"]')
+                if not usb.is_visible():raise RuntimeError('Guide search does not find the USB installation lesson')
+                reset.click(timeout=5000)
+                packages=page.get_by_role('button',name='Pakiety i FTP',exact=True)
+                packages.click(timeout=5000)
+                transfer=page.locator('.choice-card[href="guide-instalacja-pakietow-enigma2.html#przeslij-ftp-sftp"]')
+                backup=page.locator('.choice-card[href="guide-kopie-i-serwis-enigma2.html#kopia-ustawien"]')
+                if packages.get_attribute('aria-pressed')!='true' or not transfer.is_visible() or backup.is_visible():
+                    raise RuntimeError('Package guide filter does not show the correct lessons')
+                transfer.click(timeout=5000)
+                page.locator('#przeslij-ftp-sftp h2').wait_for(timeout=5000)
+                if not page.url.endswith('#przeslij-ftp-sftp'):
+                    raise RuntimeError('The FTP guide card does not open its lesson directly')
+                guide_rows.append({'width':w,'total':total,'filtered':filtered,'reset':True,'packages':True})
             except Exception as e:fail.append({'page':'guides interactive','width':w,'reason':str(e)[:400]})
             finally:context.close()
         # Owner layout after a synthetic verified owner response. Other APIs are never executed.

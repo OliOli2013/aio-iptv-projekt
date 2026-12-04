@@ -456,11 +456,264 @@
   },
   {
     "title": "Poradniki",
-    "desc": "Instrukcje, konfiguracje i tutoriale.",
+    "desc": "Pierwsze kroki z tunerem, instalacja IPK i DEB, FTP i SFTP, kopie ustawień oraz diagnostyka Enigma2.",
     "url": "guides.html",
     "tags": [
       "howto",
       "poradnik"
+    ]
+  },
+  {
+    "title": "Sprawdź model i wersję systemu",
+    "desc": "Dobierz właściwy plik do modelu, image i architektury tunera.",
+    "url": "guide-enigma2-pierwsze-kroki.html#model-i-system",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "model",
+      "architektura",
+      "image",
+      "system",
+      "enigma2",
+      "openatv",
+      "openpli",
+      "dreamos",
+      "informacje",
+      "wersja",
+      "python"
+    ]
+  },
+  {
+    "title": "Połącz tuner z siecią i otwórz OpenWebif",
+    "desc": "Ustaw LAN lub Wi‑Fi, odczytaj adres IP i sprawdź połączenie z komputera.",
+    "url": "guide-enigma2-pierwsze-kroki.html#siec-i-openwebif",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "siec",
+      "sieć",
+      "wifi",
+      "wi-fi",
+      "lan",
+      "dhcp",
+      "adres",
+      "ip",
+      "openwebif",
+      "router",
+      "przeglądarka",
+      "tv"
+    ]
+  },
+  {
+    "title": "Zainstaluj wtyczkę z menu tunera",
+    "desc": "Pobierz dodatek z feedu, czyli katalogu pakietów Twojego systemu.",
+    "url": "guide-enigma2-pierwsze-kroki.html#wtyczki-z-feedu",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "feed",
+      "wtyczka",
+      "wtyczki",
+      "instalacja",
+      "zielony",
+      "przycisk",
+      "menu",
+      "plugin"
+    ]
+  },
+  {
+    "title": "Zainstaluj plik IPK z pendrive’a",
+    "desc": "Wybierz pakiet .ipk z USB i zainstaluj go pilotem na obrazie z instalatorem lokalnym.",
+    "url": "guide-enigma2-pierwsze-kroki.html#ipk-z-pendrive",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "instalacja",
+      "ipk",
+      "plik",
+      "pendrive",
+      "usb",
+      "fat32",
+      "opkg",
+      "rozszerzenia",
+      "lokalne"
+    ]
+  },
+  {
+    "title": "Prześlij plik do tunera przez FTP lub SFTP",
+    "desc": "Skonfiguruj WinSCP lub FileZillę i skopiuj pakiet do /tmp.",
+    "url": "guide-instalacja-pakietow-enigma2.html#przeslij-ftp-sftp",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "ftp",
+      "sftp",
+      "ftps",
+      "winscp",
+      "filezilla",
+      "serwer",
+      "root",
+      "port",
+      "21",
+      "22",
+      "ipk",
+      "deb",
+      "tmp",
+      "kopiowanie",
+      "instalacja",
+      "wtyczki"
+    ]
+  },
+  {
+    "title": "Zainstaluj IPK z /tmp przez terminal",
+    "desc": "Sprawdź plik i uruchom opkg install dla jednego pakietu.",
+    "url": "guide-instalacja-pakietow-enigma2.html#instalacja-ipk-terminal",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "instalacja",
+      "ipk",
+      "terminal",
+      "opkg",
+      "ssh",
+      "tmp",
+      "openwebif",
+      "komendy"
+    ]
+  },
+  {
+    "title": "Zainstaluj DEB na obrazie z dpkg",
+    "desc": "Sprawdź menedżer pakietów i dobierz polecenie dostępne w Twoim image.",
+    "url": "guide-instalacja-pakietow-enigma2.html#instalacja-deb",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "instalacja",
+      "deb",
+      "dreamos",
+      "dreambox",
+      "dpkg",
+      "apt",
+      "arm64",
+      "opkg",
+      "różnica"
+    ]
+  },
+  {
+    "title": "Rozwiąż błędy instalacji pakietów",
+    "desc": "Rozpoznaj brak miejsca, niezgodną architekturę lub brakujące zależności.",
+    "url": "guide-instalacja-pakietow-enigma2.html#bledy-pakietow",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "błąd",
+      "instalacji",
+      "ipk",
+      "opkg",
+      "cannot",
+      "satisfy",
+      "dependencies",
+      "no",
+      "space",
+      "architecture",
+      "architektura",
+      "flash",
+      "df"
+    ]
+  },
+  {
+    "title": "Zrób kopię ustawień lub pełnego obrazu",
+    "desc": "Wybierz właściwy rodzaj kopii przed zmianą systemu, list lub wtyczek.",
+    "url": "guide-kopie-i-serwis-enigma2.html#kopia-ustawien",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "backup",
+      "kopia",
+      "autobackup",
+      "ustawienia",
+      "image",
+      "obraz",
+      "przywracanie",
+      "restore",
+      "usb"
+    ]
+  },
+  {
+    "title": "Wgraj listę kanałów i zabezpiecz własne bukiety",
+    "desc": "Zrób eksport w OpenWebif i dobierz tryb aktualizacji list AIO Team.",
+    "url": "guide-kopie-i-serwis-enigma2.html#bukiety",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "bukiety",
+      "bouquets",
+      "lista",
+      "kanałów",
+      "favourites",
+      "openwebif",
+      "import",
+      "eksport",
+      "satelity",
+      "aio",
+      "panel"
+    ]
+  },
+  {
+    "title": "Sprawdź brak EPG lub piconów",
+    "desc": "Oddziel brak programu TV od brakujących logotypów kanałów.",
+    "url": "guide-kopie-i-serwis-enigma2.html#epg-picony",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "epg",
+      "epgimport",
+      "xmltv",
+      "brak",
+      "picon",
+      "picony",
+      "logo",
+      "kanału",
+      "serviceref"
+    ]
+  },
+  {
+    "title": "Ustaw dysk, nagrywanie i timeshift",
+    "desc": "Sprawdź montowanie, miejsce i osobne ścieżki zapisu.",
+    "url": "guide-kopie-i-serwis-enigma2.html#nagrania-timeshift",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "nagrania",
+      "timeshift",
+      "dysk",
+      "usb",
+      "hdd",
+      "mount",
+      "df",
+      "nagrywanie",
+      "stop",
+      "pauza"
+    ]
+  },
+  {
+    "title": "Zbierz logi po awarii Enigma2",
+    "desc": "Przygotuj crashlog lub log debug i opis pozwalający odtworzyć usterkę.",
+    "url": "guide-kopie-i-serwis-enigma2.html#crashlog",
+    "tags": [
+      "Enigma2",
+      "poradnik",
+      "crashlog",
+      "logi",
+      "debug",
+      "awaria",
+      "zielony",
+      "ekran",
+      "enigma2",
+      "diagnostyka",
+      "restart",
+      "gui",
+      "traceback"
     ]
   },
   {

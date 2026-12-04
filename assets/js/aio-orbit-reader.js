@@ -35,7 +35,7 @@
       count: 'Wykonane kroki', mark: 'Wykonano', next: 'Pierwszy niewykonany krok'
     },
     chapters: {
-      tip: 'Zaznaczaj przeczytane rozdziały o funkcjach pilota.',
+      tip: 'Zaznaczaj rozdziały po przeczytaniu.',
       count: 'Przeczytane rozdziały', mark: 'Przeczytano', next: 'Pierwszy nieprzeczytany rozdział'
     },
     reference: {

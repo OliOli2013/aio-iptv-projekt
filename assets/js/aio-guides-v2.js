@@ -9,8 +9,10 @@
   const resets=[d.getElementById('aioGuidesV2Reset'),d.getElementById('aioGuidesV2ResetTop')].filter(Boolean);
   const count=d.getElementById('aioGuidesV2Count');
   const empty=d.getElementById('aioGuidesV2Empty');
-  const chips=[...d.querySelectorAll('[data-guides-v2-category]')];
+  const chips=[...d.querySelectorAll('button[data-guides-v2-category]')];
   const cards=[...d.querySelectorAll('.content-main .choice-card')];
+  const groups=[...d.querySelectorAll('[data-guides-v2-group]')];
+  const intro=d.querySelector('[data-guides-v2-intro]');
   let category='all';
 
   const norm=s=>String(s||'').toLowerCase().normalize('NFD')
@@ -29,9 +31,10 @@
 
   cards.forEach(card=>{
     const text=card.textContent||'';
-    card.dataset.guidesV2Category=classify(text);
-    card.dataset.guidesV2Search=norm(text);
-    if(!card.querySelector('.aio-guides-v2-badge')){
+    const topic=card.dataset.guidesV2Topic;
+    card.dataset.guidesV2Category=topic||classify(text);
+    card.dataset.guidesV2Search=norm(text+' '+(card.dataset.guidesV2Keywords||''));
+    if(!topic&&!card.querySelector('.aio-guides-v2-badge')){
       const labels={
         start:'Start',system:'System / image',tools:'Narzędzia',
         oscam:'OSCam / SoftCam',iptv:'IPTV',channels:'Kanały',other:'Pomoc'
@@ -44,14 +47,21 @@
   });
 
   function apply(){
-    const q=norm(search?.value||'');
+    const words=norm(search?.value).match(/[a-z0-9]+/g)||[];
     let visible=0;
     cards.forEach(card=>{
-      const okQ=!q || card.dataset.guidesV2Search.includes(q);
-      const okC=category==='all' || card.dataset.guidesV2Category===category;
+      const okQ=words.every(word=>card.dataset.guidesV2Search.includes(word));
+      const okC=category==='all' || card.dataset.guidesV2Category.split(/\s+/).includes(category);
       const ok=okQ && okC;
       card.hidden=!ok;
       if(ok) visible++;
+    });
+    groups.forEach(group=>{group.hidden=!group.querySelector('.choice-card:not([hidden])');});
+    if(intro) intro.hidden=Boolean(words.length)||category!=='all';
+    chips.forEach(chip=>{
+      const selected=chip.dataset.guidesV2Category===category;
+      chip.classList.toggle('is-active',selected);
+      chip.setAttribute('aria-pressed',String(selected));
     });
     if(count) count.textContent=String(visible);
     if(empty) empty.classList.toggle('is-visible',visible===0);
@@ -62,16 +72,16 @@
   resets.forEach(reset=>reset.addEventListener('click',()=>{
     if(search) search.value='';
     category='all';
-    chips.forEach(c=>c.classList.toggle('is-active',c.dataset.guidesV2Category==='all'));
     apply();
     search?.focus();
   }));
 
   chips.forEach(chip=>chip.addEventListener('click',()=>{
     category=chip.dataset.guidesV2Category||'all';
-    chips.forEach(c=>c.classList.toggle('is-active',c===chip));
     apply();
   }));
 
   apply();
+  const summary=count?.closest('.aio-guides-v2-summary');
+  if(summary) summary.hidden=false;
 })();
