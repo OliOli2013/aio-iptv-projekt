@@ -4,22 +4,22 @@
 .aio-account-page .aio-account-notice:empty{display:none}
 .aio-account-page .aio-account-heading h1{margin:.15rem 0 .35rem}
 .aio-account-page .aio-account-heading>p:last-child{margin:.3rem 0}
-.aio-account-page .aio-account-fold{border:1px solid #315b70;border-radius:12px;background:#0a2635;min-width:0}
+.aio-account-page .aio-account-fold{border:1px solid rgb(var(--orbit-p4-line, 49 91 112));border-radius:12px;background:rgb(var(--orbit-p4-panel, 10 38 53));min-width:0}
 .aio-account-page .aio-account-fold>summary{cursor:pointer;padding:14px 18px;font-weight:750;color:#e5f6ff;line-height:1.45;overflow-wrap:anywhere}
 .aio-account-page .aio-account-fold>summary:focus-visible{outline:2px solid #68d6e8;outline-offset:2px;border-radius:10px}
-.aio-account-page .aio-account-fold[open]>summary{border-bottom:1px solid #315b70}
+.aio-account-page .aio-account-fold[open]>summary{border-bottom:1px solid rgb(var(--orbit-p4-line, 49 91 112))}
 .aio-account-page .aio-account-fold>.aio-account-panels{padding:12px;gap:10px}
 .aio-account-page .aio-account-fold>#aio-my-support-history,.aio-account-page .aio-account-fold>#aio-contact-admin{margin:12px;border:0}
 .aio-account-page .aio-account-support-fold{display:none}
 .aio-account-page.aio-account-authenticated:not(.aio-owner-clean) .aio-account-support-fold{display:block}
 .aio-account-page.aio-owner-clean #aio-account-settings,.aio-account-page.aio-owner-clean .aio-account-contact-fold{display:none}
-.aio-account-page .aio-account-privacy-footer{display:flex;flex-wrap:wrap;gap:12px 24px;padding:12px 4px;font-size:.88rem;color:#adc6d0}
-.aio-account-page .aio-account-privacy-footer a{color:#98dcee}
+.aio-account-page .aio-account-privacy-footer{display:flex;flex-wrap:wrap;gap:12px 24px;padding:12px 4px;font-size:.88rem;color:rgb(var(--orbit-p4-muted, 173 198 208))}
+.aio-account-page .aio-account-privacy-footer a{color:rgb(var(--orbit-p4-muted, 152 220 238))}
 .aio-account-page .aac-owner-rights-link{display:none}
 .aio-account-page.aio-owner-clean .aac-owner-rights-link{display:inline}
 .aio-account-page.aio-owner-clean .aac-delete-link{display:none}
 .aio-account-page #aio-messages{margin:0;padding:16px}
-.aio-account-page #aio-messages .aom1-group-title{margin:8px 0 0;font-size:.85rem;color:#9ad5e2;font-weight:750}
+.aio-account-page #aio-messages .aom1-group-title{margin:8px 0 0;font-size:.85rem;color:rgb(var(--orbit-p4-muted, 154 213 226));font-weight:750}
 .aio-account-page #aio-messages .aom1-item{padding:12px;gap:5px}
 .aio-account-page #aio-messages .aom1-item-head strong{overflow-wrap:anywhere;min-width:0}
 .aio-account-page #aio-messages .aom1-status:empty{display:none}

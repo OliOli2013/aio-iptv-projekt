@@ -412,3 +412,35 @@ html[data-orbit-family] body.aio-orbit-site {
   .aio-orbit-site :is(.ao-routebar,.site-header,.portal-topbar,.ao-rail-atlas,.ao-rail-pins) {display:none!important;}
   html[data-orbit-shell="portal"] body.aio-orbit-site .page-shell {margin:0!important;}
 }
+
+/* AIO Orbit Palette V4: shared source-level legacy color tokens. */
+html[data-orbit-family] {
+  --orbit-p4-ink: 21 18 31;
+  --orbit-p4-panel: 33 29 46;
+  --orbit-p4-raised: 41 35 55;
+  --orbit-p4-control: 60 48 71;
+  --orbit-p4-active: 89 67 86;
+  --orbit-p4-strong: 112 84 108;
+  --orbit-p4-line: 86 73 95;
+  --orbit-p4-line-strong: 128 104 120;
+  --orbit-p4-text: 246 241 233;
+  --orbit-p4-muted: 199 191 209;
+  --orbit-p4-muted-deep: 177 166 188;
+  --orbit-p4-accent: 255 184 136;
+  --orbit-p4-accent-soft: 255 212 184;
+  --orbit-p4-on-accent: 37 24 39;
+}
+
+/* Exact residual neutral surfaces identified in the PR #21 audit.
+   Source migration handles the rest; no controls or status colors are forced. */
+@layer ao-theme-v2 {
+ html[data-orbit-family] .aio-orbit-site .site-header details.nav-more {
+  background-color:var(--ot-control)!important;
+  border-color:var(--ot-line)!important;
+ }
+ html[data-orbit-family] .aio-orbit-site :where(.aio-guide-copybar,.one-v2-step) {
+  background-color:var(--ot-raised)!important;
+  border-color:var(--ot-line)!important;
+ }
+ html[data-orbit-family] .aio-orbit-site :where(.one-v2-kicker,.one-v2-summary b,.aio-panel-v2-kicker,.aiohd-v2-kicker,.qr-v2-kicker) {color:var(--ao-section,var(--ot-accent))!important;}
+}

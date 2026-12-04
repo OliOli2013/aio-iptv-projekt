@@ -13,7 +13,7 @@
 .results-badges{display:flex; gap:10px; flex-wrap:wrap}
 .compare-badge{display:inline-flex; align-items:center; padding:6px 10px; border-radius:999px; font-weight:900; letter-spacing:.02em; font-size:.8rem; border:1px solid rgba(148,163,184,.16); background:rgba(255,255,255,.06)}
 .badge-a{border-color:rgba(96,165,250,.45)}
-.badge-b{border-color:rgba(34,211,238,.45)}
+.badge-b{border-color:rgb(var(--orbit-p4-line-strong, 34 211 238) / 0.45)}
 .table td.win{background:rgba(34,197,94,.08)}
 .table td.lose{background:rgba(239,68,68,.06)}
 .ai-analysis{border:1px solid rgba(148,163,184,.14); background:rgba(255,255,255,.04); border-radius:18px; padding:14px;}

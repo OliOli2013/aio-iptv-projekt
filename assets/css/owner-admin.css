@@ -1,37 +1,37 @@
 /* AIO TunerHub — prywatny Panel Właściciela, 2026-10-10 */
 .owner-admin-lock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
-.owner-admin-card{min-width:0;padding:16px;border:1px solid rgba(110,219,248,.16);border-radius:14px;background:linear-gradient(180deg,rgba(7,43,55,.96),rgba(5,28,38,.96))}
+.owner-admin-card{min-width:0;padding:16px;border:1px solid rgb(var(--orbit-p4-line-strong, 110 219 248) / 0.16);border-radius:14px;background:linear-gradient(180deg,rgb(var(--orbit-p4-panel, 7 43 55) / 0.96),rgb(var(--orbit-p4-ink, 5 28 38) / 0.96))}
 .owner-admin-card strong{display:block;color:#effbff;font-size:1.05rem;margin-bottom:5px;overflow-wrap:anywhere}
-.owner-admin-card span,.owner-admin-card small{display:block;color:#7f9faa;line-height:1.45;overflow-wrap:anywhere}
+.owner-admin-card span,.owner-admin-card small{display:block;color:rgb(var(--orbit-p4-muted-deep, 127 159 170));line-height:1.45;overflow-wrap:anywhere}
 .owner-admin-card.ok{border-color:rgba(87,225,177,.28)}
 .owner-admin-card.warn{border-color:rgba(244,191,71,.28)}
 .owner-admin-card.danger{border-color:rgba(245,101,101,.28)}
 .owner-admin-security-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.owner-admin-security-note{padding:13px 14px;border:1px solid rgba(112,221,255,.16);border-radius:12px;background:rgba(3,24,32,.72);color:#91adb8;line-height:1.55}
-.owner-admin-security-note code{color:#bceeff;word-break:break-all}
+.owner-admin-security-note{padding:13px 14px;border:1px solid rgb(var(--orbit-p4-line-strong, 112 221 255) / 0.16);border-radius:12px;background:rgb(var(--orbit-p4-ink, 3 24 32) / 0.72);color:rgb(var(--orbit-p4-muted-deep, 145 173 184));line-height:1.55}
+.owner-admin-security-note code{color:rgb(var(--orbit-p4-text, 188 238 255));word-break:break-all}
 .owner-admin-list{display:grid;gap:9px;margin-top:12px}
-.owner-admin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:#082834}
+.owner-admin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgb(var(--orbit-p4-panel, 8 40 52))}
 .owner-admin-row-main{min-width:0}
 .owner-admin-row-main strong{display:block;color:#eefaff;overflow-wrap:anywhere}
-.owner-admin-row-main small{display:block;margin-top:4px;color:#7898a4;overflow-wrap:anywhere}
-.owner-admin-row-main p{margin:7px 0 0;color:#9ab3bc;line-height:1.5;overflow-wrap:anywhere}
-.owner-admin-row code{word-break:break-all;color:#b7eafb}
-.owner-admin-badge{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;background:rgba(112,221,255,.1);border:1px solid rgba(112,221,255,.18);color:#aeeaff;font-size:.67rem;font-weight:850;margin-left:6px}
+.owner-admin-row-main small{display:block;margin-top:4px;color:rgb(var(--orbit-p4-muted-deep, 120 152 164));overflow-wrap:anywhere}
+.owner-admin-row-main p{margin:7px 0 0;color:rgb(var(--orbit-p4-muted, 154 179 188));line-height:1.5;overflow-wrap:anywhere}
+.owner-admin-row code{word-break:break-all;color:rgb(var(--orbit-p4-text, 183 234 251))}
+.owner-admin-badge{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;background:rgb(var(--orbit-p4-active, 112 221 255) / 0.1);border:1px solid rgb(var(--orbit-p4-line-strong, 112 221 255) / 0.18);color:rgb(var(--orbit-p4-text, 174 234 255));font-size:.67rem;font-weight:850;margin-left:6px}
 .owner-admin-badge.current{background:rgba(87,225,177,.1);border-color:rgba(87,225,177,.2);color:#9ef0cf}
 .owner-admin-badge.alert{background:rgba(245,101,101,.1);border-color:rgba(245,101,101,.2);color:#ffb0b0}
-.owner-admin-empty{padding:24px;text-align:center;color:#7e9ba6}
-.owner-admin-tabs-note{margin:0 0 14px;color:#7695a1;font-size:.78rem}
+.owner-admin-empty{padding:24px;text-align:center;color:rgb(var(--orbit-p4-muted-deep, 126 155 166))}
+.owner-admin-tabs-note{margin:0 0 14px;color:rgb(var(--orbit-p4-muted-deep, 118 149 161));font-size:.78rem}
 @media(max-width:980px){.owner-admin-lock{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.owner-admin-lock{grid-template-columns:1fr}.owner-admin-row{grid-template-columns:1fr}.owner-admin-row .button{width:100%}.owner-admin-security-actions{display:grid}.owner-admin-security-actions .button{width:100%}}
 
 /* AIO owner user search V1 */
 .aio-owner-user-search[hidden]{display:none!important}
-.aio-owner-user-search{padding:17px;margin:14px 0 18px;border:1px solid rgba(112,221,255,.25);border-radius:12px;background:#082b38}
+.aio-owner-user-search{padding:17px;margin:14px 0 18px;border:1px solid rgb(var(--orbit-p4-line-strong, 112 221 255) / 0.25);border-radius:12px;background:rgb(var(--orbit-p4-panel, 8 43 56))}
 .aio-owner-user-search label{display:block;margin-bottom:8px;color:#e4f7fb;font-weight:750;font-size:.92rem}
 .aio-owner-user-search-row{display:flex;align-items:stretch;gap:10px}
-.aio-owner-user-search-row input{flex:1;min-width:0;padding:12px 14px;background:#041e2b;border:1px solid #47819a;border-radius:9px;color:#f4fcff;font:inherit}
+.aio-owner-user-search-row input{flex:1;min-width:0;padding:12px 14px;background:rgb(var(--orbit-p4-ink, 4 30 43));border:1px solid rgb(var(--orbit-p4-line-strong, 71 129 154));border-radius:9px;color:#f4fcff;font:inherit}
 .aio-owner-user-search-row input:focus{outline:2px solid #68d8f3;outline-offset:2px}
 .aio-owner-user-search-row button{min-width:100px}
-.aio-owner-user-search p{margin:9px 0 0;font-size:.79rem;color:#9bb7c3}
-.aio-owner-user-email{display:block;overflow-wrap:anywhere;color:#a6dfe9!important;margin-top:5px}
+.aio-owner-user-search p{margin:9px 0 0;font-size:.79rem;color:rgb(var(--orbit-p4-muted, 155 183 195))}
+.aio-owner-user-email{display:block;overflow-wrap:anywhere;color:rgb(var(--orbit-p4-muted, 166 223 233))!important;margin-top:5px}
 @media(max-width:560px){.aio-owner-user-search-row{flex-direction:column}.aio-owner-user-search-row button{width:100%}}
