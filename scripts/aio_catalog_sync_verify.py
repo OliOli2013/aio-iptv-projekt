@@ -98,6 +98,27 @@ def run(root):
                 check(item.get('title') == e['title'], 'Niezgodna nazwa Multi-Click w JSON: ' + link)
                 check(item.get('version') == e['version'], 'Niezgodna wersja Multi-Click w JSON: ' + link)
 
+        panel_page = 'plugin-aio-panel.html'
+        panel_files = [item for item in catalog
+                       if item.get('sourcePage') == panel_page and item.get('status') == 'Aktualna']
+        panel_cards = [card for card in ARTICLE_DOWNLOAD.findall(download_html)
+                       if f'data-aio-url="{panel_page}"' in card.split('>', 1)[0]
+                       and 'data-status="Aktualna"' in card.split('>', 1)[0]]
+        check(bool(panel_files) and len(panel_cards) == len(panel_files),
+              'Niezgodna liczba aktualnych kart AIO Panel w downloads.html i downloads.json')
+        for item in panel_files:
+            title = html.escape(item['title'])
+            matching = [card for card in panel_cards if f'<h3>{title}</h3>' in card]
+            check(len(matching) == 1, 'Brak jednej aktualnej karty AIO Panel: ' + item['title'])
+            if len(matching) == 1:
+                card = matching[0]
+                fields = [f'data-aio-title="{title}"', f'href="{html.escape(item["href"])}"',
+                          f'<b>Wersja</b>{html.escape(item["version"])}',
+                          f'<b>Data</b>{html.escape(item["date"])}',
+                          f'<b>Rozmiar</b>{html.escape(item["size"])}',
+                          f'data-copy="{html.escape(item["sha256"])}"']
+                check(all(field in card for field in fields), 'Niespójne dane pakietu: ' + item['title'])
+
         database = json.loads(read(root,'data/tuners.json'))
         tuners = database.get('tuners', [])
         check(isinstance(tuners,list) and len(tuners) >= 50, 'Niepełna baza tunerów')
