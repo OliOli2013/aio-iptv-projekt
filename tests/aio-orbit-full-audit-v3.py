@@ -117,7 +117,7 @@ js=r'''()=>{
 try:
     with sync_playwright() as pw:
         exe=os.environ.get('CHROMIUM_BIN')
-        browser=pw.chromium.launch(headless=True,**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'])
+        browser=pw.chromium.launch(headless=True,**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'])
         for w in [320,390,768,1440]:
             context=browser.new_context(viewport={'width':w,'height':900},service_workers='block');context.route('**/*',route);context.route_web_socket('**/*',lambda ws:ws.close())
             for name in all_html:
