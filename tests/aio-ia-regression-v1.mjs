@@ -7,6 +7,8 @@ import {pathToFileURL} from 'node:url';
 const root=resolve(process.argv[2]||'.');
 const {PROJECT_CATEGORIES,DOWNLOAD_CATEGORIES,projectCategory,isAioProject,safePage,downloadIdentity,latestProjectFirst}=
   await import(pathToFileURL(resolve(root,'assets/js/aio-ia-core-v1.mjs')).href);
+const {compareVersions,watchStatus,catalogProjects}=
+  await import(pathToFileURL(resolve(root,'assets/js/aio-my-updates.mjs')).href);
 let n=0;
 function check(name,fn){fn();console.log('OK '+(++n)+': '+name);}
 check('IPK and DEB of one project group together',()=>{
@@ -86,5 +88,28 @@ check('Projects list and generated catalog remain in sync',()=>{
 check('Cloudflare build prerequisites preserved',()=>{
   assert(existsSync(resolve(root,'functions/pliki/[[path]].js')));
   assert(existsSync(resolve(root,'functions/_aio_private_files.js')));
+});
+check('Watched releases compare dotted versions and release candidates',()=>{
+  assert.equal(compareVersions('18.9.9','18.10.0'),-1);
+  assert.equal(compareVersions('v2.3','2.3.0'),0);
+  assert.equal(compareVersions('3.2.6 RC11.1','3.2.6-rc11.2'),-1);
+  assert.equal(compareVersions('3.2.6','3.2.6 RC11.1'),1);
+  assert.equal(compareVersions('3.2.6-rc11.1-menu-cleanup','3.2.6 RC11.1'),null);
+});
+check('Watched releases distinguish a new version, an unknown variant and a seen release',()=>{
+  assert.equal(watchStatus({installed:'18.0.0',seen:'18.2.1'},'18.2.1'),'newer');
+  assert.equal(watchStatus({installed:'19.0.0',seen:'18.2.1'},'18.2.1'),'ahead');
+  assert.equal(watchStatus({installed:'1:18.2.1+hds2-r0',seen:'18.2.1'},'18.2.1'),'variant');
+  assert.equal(watchStatus({installed:'',seen:'18.2.1'},'18.3.0'),'changed');
+  assert.equal(watchStatus({installed:'',seen:'18.3.0'},'18.3.0'),'watching');
+  assert.equal(watchStatus({installed:'18.2.1',seen:'18.3.0'},null),'unavailable');
+});
+check('Watched releases use the public Enigma2 catalog and internal project pages',()=>{
+  const catalog=JSON.parse(readFileSync(resolve(root,'data/aio-catalog-v1.json'),'utf8'));
+  catalog.projects.push({id:'invalid',name:'Invalid',category:'Wtyczki',page:'https://example.invalid/',version:'1.0'});
+  const projects=catalogProjects(catalog);
+  assert(projects.some(p=>p.id==='aio-panel' && p.version===catalog.projects.find(row=>row.id==='aio-panel').version));
+  assert(projects.some(p=>p.id==='aiohd-next'));
+  assert(!projects.some(p=>['aio-hub-radio','invalid'].includes(p.id)));
 });
 console.log(`AIO INFORMATION ARCHITECTURE V1: ${n}/${n} testów OK.`);
