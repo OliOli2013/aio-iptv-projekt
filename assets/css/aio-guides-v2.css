@@ -87,9 +87,8 @@ body.aio-guides-v2 .content-main>.hero-compact:first-child{display:none!importan
   grid-row:1/3;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;
   background:rgb(var(--orbit-p4-panel, 6 31 43));color:rgb(var(--orbit-p4-accent, 104 223 255));font-size:18px
 }
-.aio-guides-v2-quick strong{align-self:end;color:#f0fbff}
-.aio-guides-v2-quick small{align-self:start;color:rgb(var(--orbit-p4-muted-deep, 121 154 166))}
-.aio-guides-v2-quick i{grid-row:1/3;grid-column:3;color:rgb(var(--orbit-p4-accent, 88 218 250));font-style:normal}
+.aio-guides-v2-quick strong{grid-column:2;grid-row:1;align-self:end;color:#f0fbff}
+.aio-guides-v2-quick small{grid-column:2;grid-row:2;align-self:start;color:rgb(var(--orbit-p4-muted-deep, 121 154 166))}
 
 .aio-guides-v2-summary{
   display:flex;align-items:center;justify-content:space-between;gap:15px;

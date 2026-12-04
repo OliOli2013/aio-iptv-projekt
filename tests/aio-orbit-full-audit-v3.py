@@ -153,6 +153,11 @@ try:
                 total=page.locator('.content-main .choice-card').count()
                 if total<14:raise RuntimeError('Guide catalogue unexpectedly incomplete')
                 page.wait_for_function('(n)=>document.getElementById("aioGuidesV2Count")?.textContent.trim()===String(n)',arg=total,timeout=5000)
+                shortcut=page.locator('.aio-guides-v2-quick a').first
+                title=shortcut.locator('strong').bounding_box()
+                detail=shortcut.locator('small').bounding_box()
+                if not title or not detail or abs(title['x']-detail['x'])>2 or detail['y']<title['y']+title['height']-1:
+                    raise RuntimeError('Guide shortcut title and description are not stacked')
                 search.fill('OSCam')
                 filtered=int(count.inner_text())
                 if not 0<filtered<total:raise RuntimeError('Guide search does not filter results')
