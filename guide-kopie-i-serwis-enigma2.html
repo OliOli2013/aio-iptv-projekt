@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+
+<html data-orbit-family="guides" data-orbit-page="guide-kopie-i-serwis-enigma2" data-orbit-shell="portal" lang="pl">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#0d2633" name="theme-color"/>
+<title>Kopie, kanały i diagnostyka Enigma2 | AIO TunerHub</title>
+<meta content="Twórz kopie ustawień i list kanałów, popraw EPG i picony, sprawdź dysk do nagrań oraz przygotuj logi po awarii." name="description"/>
+<link href="pliki/logo.png?v=20261024-tunerhub-v11" rel="icon"/>
+<link href="manifest.json" rel="manifest"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Caveat:wght@700&amp;display=swap" rel="stylesheet"/>
+<link href="assets/css/user-premium.css?v=20260724-v14" rel="stylesheet"/>
+<link href="assets/css/pro-suite.css?v=20260724-pro3" rel="stylesheet"/><meta content="dark" name="color-scheme"/>
+<meta content="Kopie, kanały i diagnostyka Enigma2 | AIO TunerHub" property="og:title"/><meta content="Twórz kopie ustawień i list kanałów, popraw EPG i picony, sprawdź dysk do nagrań oraz przygotuj logi po awarii." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/guide-kopie-i-serwis-enigma2"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
+<link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
+<link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
+<link rel="canonical" href="https://aio-iptv-projekt.pages.dev/guide-kopie-i-serwis-enigma2">
+<link rel="stylesheet" href="assets/css/site-final.css?v=20261010-final1">
+<link rel="stylesheet" href="assets/css/aio-share.css?v=20261010-share1">
+<meta property="og:image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
+<meta property="og:image:secure_url" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
+<meta name="twitter:image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
+<meta itemprop="image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="stylesheet" href="assets/css/aio-mascot-widget.css?v=20261014-mascot-v21-fix1">
+<link rel="stylesheet" href="assets/css/aio-guide-tools-v1.css?v=20261205-poradniki">
+<link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
+<link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-palette-v4">
+<link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
+<link rel="stylesheet" href="/assets/css/aio-orbit-reader.css?v=20261204-orbit-palette-v4">
+</head>
+<body class="aio-orbit-site aio-header-v2 aio-header-v3 aio-header-v4 site-final-v1">
+<a class="skip-link" href="#main-content">Przejdź do treści</a>
+<div class="page-shell">
+<header class="site-header">
+<div class="brand-row">
+<a class="brand" href="index.html"><img alt="AIO TunerHub" src="pliki/logo.png?v=20261024-tunerhub-v11"/><span><strong>AIO TunerHub</strong><small>Enigma2 • IPTV • pomoc</small></span></a>
+<a class="header-download header-community" href="community.html" aria-label="Otwórz Społeczność AIO">Społeczność AIO</a>
+</div>
+<nav class="main-nav" data-menu="" aria-label="Główna nawigacja">
+  <a href="index.html">Start</a>
+  <a class="nav-community" href="community.html">Społeczność</a>
+  <a href="downloads.html">Pobieranie</a>
+  <a href="guides.html">Poradniki</a>
+  <a href="news.html">Aktualności</a>
+  <a class="nav-support" href="support.html">Wsparcie</a>
+  <details class="nav-more">
+    <summary>Więcej</summary>
+    <div class="nav-more-menu">
+      <a href="plugins.html">Projekty / wtyczki</a>
+      <a href="systems.html">Systemy Enigma2</a>
+      <a href="android-apps.html">Android</a>
+      <a href="windows-apps.html">Windows</a>
+      <a href="channel-lists.html">Listy kanałów</a>
+      <a href="compatibility.html">Zgodność</a>
+      <a href="updates.html">Historia wydań</a>
+      <a href="studio.html">Studio</a>
+      <a href="report-error.html">Zgłoś błąd</a>
+      <a href="one-liner.html">One-Liner / FTP</a>
+      <a href="ai-chat.html">AI Chat</a>
+      <a href="contact.html">Kontakt</a>
+    </div>
+  </details>
+</nav>
+<button class="mobile-menu" data-menu-toggle="" type="button">Menu</button>
+</header>
+<div class="content-layout">
+<aside class="side-panel"><h2>Poradniki Enigma2</h2><nav aria-label="Etapy poradników">
+  <a href="guides.html">Wszystkie poradniki</a>
+  <a href="guide-enigma2-pierwsze-kroki.html">Pierwsze kroki</a>
+  <a href="guide-instalacja-pakietow-enigma2.html">Instalacja i dostęp do tunera</a>
+  <a href="guide-kopie-i-serwis-enigma2.html" aria-current="page">Kopie, kanały i diagnostyka</a>
+</nav></aside>
+<main class="content-main aio-guide-course" id="main-content">
+  <section class="hero-compact aio-course-hero">
+    <div>
+      <h1>Kopie, kanały i diagnostyka Enigma2</h1>
+      <p class="lead">Twórz kopie ustawień i list kanałów, popraw EPG i picony, sprawdź dysk do nagrań oraz przygotuj logi po awarii.</p>
+      <div class="action-row">
+        <a class="button" href="guides.html">Wszystkie poradniki</a>
+        <a class="button primary" href="#spis-tresci" data-aio-guide-jump>Spis treści</a>
+      </div>
+    </div>
+  </section>
+  <nav class="module aio-course-contents" id="spis-tresci" aria-label="Spis treści">
+    <h2>W tym poradniku</h2>
+    <ul>
+      <li><a href="#kopia-ustawien">Zrób kopię ustawień lub pełnego obrazu</a></li>
+      <li><a href="#bukiety">Wgraj listę kanałów i zabezpiecz własne bukiety</a></li>
+      <li><a href="#epg-picony">Sprawdź brak EPG lub piconów</a></li>
+      <li><a href="#nagrania-timeshift">Ustaw dysk, nagrywanie i timeshift</a></li>
+      <li><a href="#crashlog">Zbierz logi po awarii Enigma2</a></li>
+    </ul>
+  </nav>
+
+<section class="module aio-lesson" id="kopia-ustawien">
+  <h2>Zrób kopię ustawień lub pełnego obrazu</h2>
+  <div class="aio-lesson-table">
+    <table>
+      <thead><tr><th scope="col">Co chcesz odzyskać</th><th scope="col">Co wybrać</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Listy kanałów i wybrane ustawienia</th><td>Kopia ustawień albo AutoBackup. Sprawdź listę plików i upewnij się, że obejmuje potrzebną konfigurację.</td></tr>
+        <tr><th scope="row">System w działającym stanie</th><td>Pełna kopia obrazu, jeśli Twój model i image ją obsługują. Sprawdź zgodność metody przywracania z konkretnym tunerem i slotem.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ol>
+    <li>Podłącz nośnik i sprawdź, czy tuner go zamontował. Wybierz na nim katalog kopii. <code>/tmp</code> jest katalogiem tymczasowym.</li>
+    <li>W OpenATV otwórz <strong>Menu → Ustawienia → Zarządzanie oprogramowaniem</strong> i wybierz kopię ustawień lub obrazu. W OpenPLi szukaj <strong>AutoBackup</strong> w ustawieniach albo we wtyczkach, zależnie od wersji.</li>
+    <li>Po zakończeniu sprawdź datę i rozmiar utworzonego archiwum. Zapisz drugą kopię na komputerze. Archiwum ustawień przechowuj prywatnie, bo może zawierać dane logowania lub konfigurację sieci.</li>
+    <li>Przed przywróceniem sprawdź model i zgodność image. Przy migracji między różnymi rodzinami systemów przywracaj zgodne elementy, np. bukiety, po sprawdzeniu zaleceń nowego obrazu.</li>
+  </ol>
+  <p class="aio-lesson-reference"><a href="https://openatv.github.io/enigma2-doku/en/wartung/backup-restore/">OpenATV · kopie i przywracanie</a> · <a href="https://wiki.openpli.org/Backup/AutoBackup">OpenPLi · AutoBackup</a></p>
+</section>
+<section class="module aio-lesson" id="bukiety">
+  <h2>Wgraj listę kanałów i zabezpiecz własne bukiety</h2>
+  <ol>
+    <li>Otwórz OpenWebif w sieci lokalnej. Jeżeli Twój obraz ma edytor bukietów, użyj jego eksportu i zapisz kopię na komputerze. Do kopii całej konfiguracji wybierz funkcję kopii ustawień tunera.</li>
+    <li>Dobierz listę do satelitów lub tunera naziemnego, których rzeczywiście używasz. Sprawdź pozycje orbitalne i ustawienia tunera. Sama lista nie zmienia konfiguracji anteny.</li>
+    <li>Przy aktualizacji przez AIO Panel wybierz tryb zachowania własnych danych, jeżeli dany zestaw i wersja wtyczki go oferują. Jeżeli importujesz przez edytor OpenWebif, sprawdź format obsługiwany przez edytor. Import może zastąpić istniejące listy.</li>
+    <li>Po zmianie otwórz własny bukiet i sprawdź kilka kanałów. Jeżeli zniknęły wpisy lub zmieniła się kolejność, użyj zapisanej kopii listy. Zweryfikuj też timery przypisane do przeniesionych kanałów.</li>
+  </ol>
+  <p class="aio-lesson-reference"><a href="channel-lists.html">Listy AIO Team</a> · <a href="plugin-aio-panel.html">AIO Panel · aktualizacja list</a> · <a href="https://openatv.github.io/enigma2-doku/en/netzwerk/openwebif/werkzeuge/">OpenATV · edytor bukietów</a></p>
+</section>
+<section class="module aio-lesson" id="epg-picony">
+  <h2>Sprawdź brak EPG lub piconów</h2>
+  <h3>Brakuje nazw audycji lub programu TV</h3>
+  <ol>
+    <li>Sprawdź datę i godzinę tunera. Włącz kanał z poprawnym odbiorem i sprawdź, czy pojawia się bieżąca audycja. Porównaj z kanałem, na którym EPG nie działa.</li>
+    <li>Jeżeli korzystasz z EPGImport, sprawdź wybrane źródła i uruchom ręczny import. Zanotuj wynik. Jeżeli dane zostały pobrane, a konkretny kanał nadal jest pusty, sprawdź dopasowanie kanału do źródła EPG. Jest to szczególnie ważne przy usługach IPTV.</li>
+  </ol>
+  <h3>Brakuje logo kanału</h3>
+  <ol>
+    <li>Sprawdź katalog piconów używany przez Twój image lub skórkę i to, czy wyświetlanie piconów jest włączone.</li>
+    <li>Porównaj plik logo z identyfikatorem konkretnej usługi. Jeśli paczka nazywa pliki według <code>ServiceRef</code>, kanały o tej samej nazwie na różnych satelitach mogą potrzebować innych nazw plików.</li>
+  </ol>
+  <p class="aio-lesson-reference"><a href="https://openatv.github.io/enigma2-doku/en/addons/epgimport/">OpenATV · EPGImport i XMLTV</a> · <a href="help-picons-serviceref.html">AIO · picony i ServiceRef</a></p>
+</section>
+<section class="module aio-lesson" id="nagrania-timeshift">
+  <h2>Ustaw dysk, nagrywanie i timeshift</h2>
+  <ol>
+    <li>W menu urządzeń sprawdź, czy dysk jest zamontowany. Zapamiętaj rzeczywistą ścieżkę montowania, np. <code>/media/hdd</code>. Samo istnienie katalogu nie oznacza, że dysk jest do niego podłączony. Jeśli tuner proponuje inicjalizację, sprawdź, czy masz kopię danych z nośnika.</li>
+    <li>W ustawieniach nagrywania wskaż katalog na zamontowanym dysku. Sprawdź oddzielnie ścieżkę nagrań z timera, nagrań natychmiastowych oraz bufora timeshift.</li>
+    <li>Nagraj minutę programu, zakończ nagranie i odtwórz plik. Przetestuj też pauzę i wznowienie transmisji. Jeśli test się nie powiedzie, sprawdź miejsce i uprawnienia do zapisu w wybranym katalogu.</li>
+  </ol>
+  <p>W terminalu możesz porównać wolne miejsce w systemie i na lokalnym dysku. Użyj poniższego przykładu, jeśli dysk ma być zamontowany pod <code>/media/hdd</code>. Gdy oba wyniki wskazują ten sam system plików, sprawdź punkt montowania w menu tunera.</p>
+  <pre><code>df -h / /media/hdd</code></pre>
+  <p class="aio-lesson-reference"><a href="https://openatv.github.io/enigma2-doku/en/einstellungen/referenz/recording/">OpenATV · ścieżki nagrań</a> · <a href="https://openatv.github.io/enigma2-doku/en/einstellungen/referenz/timeshift/">OpenATV · timeshift</a></p>
+</section>
+<section class="module aio-lesson" id="crashlog">
+  <h2>Zbierz logi po awarii Enigma2</h2>
+  <ol>
+    <li>Zapisz dokładny model, image i jego wersję, nazwę wtyczki oraz czynność, po której problem się pojawia. Zanotuj godzinę awarii i jej skutek, np. restart GUI, czarny obraz lub zatrzymanie nagrania.</li>
+    <li>W OpenATV szukaj ustawień logów w <strong>Menu → Ustawienia → System → Ustawienia logów</strong>. Sprawdź katalog zapisu i wolne miejsce. Częstą lokalizacją jest <code>/home/root/logs/</code>, ale użyj tej wskazanej przez tuner.</li>
+    <li>Jeżeli błąd można bezpiecznie powtórzyć, włącz tymczasowo log debug i odtwórz usterkę. Po awarii zapisz najnowszy crashlog lub log debug. Zawieszenie bez restartu może zostawić tylko log debug.</li>
+    <li>Skopiuj log na komputer przez SFTP. Przed udostępnieniem usuń hasła, tokeny i adresy prywatnych playlist. Zostaw czas, nazwy komponentów, komunikat błędu i potrzebne wiersze tracebacku. Po zakończeniu wróć do zwykłego poziomu logowania.</li>
+  </ol>
+  <p>Przy problemie z IPTV najpierw sprawdź, czy objaw dotyczy jednej legalnej transmisji, wszystkich usług IPTV czy także kanałów DVB. Przy przerywaniu nagrania sprawdź punkt montowania i godzinę błędu w logu. Zmieniaj jedną rzecz na próbę, żeby móc porównać wynik.</p>
+  <p class="aio-lesson-reference"><a href="https://openatv.github.io/enigma2-doku/en/hilfe/logs-diagnose/">OpenATV · odczyt logów</a> · <a href="guide-diagnostyka-enigma2.html">AIO · polecenia diagnostyczne</a> · <a href="report-error.html">Zgłoś błąd w AIO TunerHub</a></p>
+</section>
+</main>
+</div>
+<footer class="site-footer">
+<div><strong>AIO TunerHub</strong><span>Wtyczki, poradniki, listy kanałów, Multi‑Click, One‑Liner i AI Chat.</span></div>
+<nav><a href="downloads.html">Pobieranie</a><a href="plugins.html">Wtyczki</a><a href="android-apps.html">Android</a><a href="windows-apps.html">Windows</a><a href="guides.html">Poradniki</a><a href="systems.html">Systemy</a><a href="compatibility.html">Zgodność</a><a href="report-error.html">Zgłoś błąd</a><a href="contact.html">Kontakt</a></nav>
+<p>© <span id="year"></span> Paweł Pawełek • <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a></p>
+</footer>
+</div>
+<script defer="" src="assets/js/user-premium.js?v=20261127-slow-dialog-v2"></script>
+<script defer="True" src="assets/js/pro-suite.js?v=20260724-pro3"></script><script defer src="assets/js/aio-experience.js?v=20261008-cloudflare-clean1"></script>
+<script defer src="assets/js/content-protection.js?v=20261009-protect1"></script>
+<script defer src="assets/js/aio-header-v2.js?v=20261204-orbit-complete-v3"></script>
+<script defer src="assets/js/aio-share.js?v=20261010-share2"></script>
+<script defer src="assets/js/aio-mascot-widget.js?v=20261014-mascot-v21-fix1"></script>
+<script defer src="assets/js/aio-guide-tools-v1.js?v=20261018-seo-guides-v1"></script>
+<script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
+<script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
+<script defer src="/assets/js/aio-orbit-reader.js?v=20261204-orbit-palette-v4"></script>
+</body>
+</html>
