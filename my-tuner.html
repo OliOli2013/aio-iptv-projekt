@@ -3,6 +3,7 @@
 <link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
 <link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
 <link rel="stylesheet" href="assets/css/my-tuner-v2.css?v=20261010-mytunerv2">
+<link rel="stylesheet" href="assets/css/aio-my-updates.css?v=1">
 <link rel="canonical" href="https://aio-iptv-projekt.pages.dev/my-tuner">
 <meta property="og:url" content="https://aio-iptv-projekt.pages.dev/my-tuner">
 <link rel="stylesheet" href="assets/css/site-final.css?v=20261010-final1">
@@ -50,6 +51,7 @@
     <span class="my-tuner-v2-badge green">🔒 profil zapisany tylko w tej przeglądarce</span>
     <span class="my-tuner-v2-badge">👤 bez zakładania konta</span>
     <span class="my-tuner-v2-badge">📡 dane sprzętowe z bazy AIO</span>
+    <a class="my-tuner-v2-badge" href="#moje-aktualizacje">Moje aktualizacje</a>
   </div>
 </section>
 
@@ -131,6 +133,29 @@
   </aside>
 </div>
 
+<section class="my-tuner-v2-panel aio-updates-panel" id="moje-aktualizacje" aria-labelledby="moje-aktualizacje-title" data-my-updates>
+  <header class="aio-updates-heading">
+    <h2 id="moje-aktualizacje-title">Moje aktualizacje</h2>
+    <p>Obserwuj wtyczki i skórki Enigma2. Jeśli podasz swoją wersję, porównamy ją z wydaniem w katalogu AIO.</p>
+  </header>
+  <form class="aio-updates-form" data-updates-form hidden>
+    <label for="aio-updates-project">Wtyczka lub skórka
+      <select id="aio-updates-project" name="project" required>
+        <option value="">Wybierz projekt</option>
+      </select>
+    </label>
+    <label for="aio-updates-version">Zainstalowana wersja (opcjonalnie)
+      <input id="aio-updates-version" name="version" type="text" placeholder="np. 18.2.1" maxlength="64" autocomplete="off" spellcheck="false">
+    </label>
+    <button class="button primary" type="submit">Obserwuj wydania</button>
+  </form>
+  <p class="aio-updates-note">Lista zapisuje się w tej przeglądarce. Możesz z niej korzystać bez konta.</p>
+  <p class="aio-updates-status" role="status" data-updates-status></p>
+  <button class="button" type="button" data-updates-retry hidden>Wczytaj katalog ponownie</button>
+  <div class="aio-updates-list" data-updates-list></div>
+  <noscript><p>Włącz JavaScript, aby zapisywać obserwowane projekty. <a href="updates.html">Otwórz historię wydań</a></p></noscript>
+</section>
+
 <section class="my-tuner-v2-panel">
   <div class="my-tuner-v2-heading"><div><p class="eyebrow">Co dalej?</p><h2>Wykorzystaj zapisany profil</h2></div></div>
   <div class="my-tuner-v2-next">
@@ -152,5 +177,6 @@
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>
   <script defer src="assets/js/aio-mascot-widget.js?v=20261014-mascot-v21-fix1"></script>
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
+<script type="module" src="assets/js/aio-my-updates.mjs?v=1"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 </body></html>
