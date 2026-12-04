@@ -39,9 +39,9 @@ export const OWNER_HTML = String.raw`<!doctype html>
 <link rel="stylesheet" href="/assets/css/aio-owner-individual-speed-v1.css?v=1">
 <script defer src="/assets/js/aio-owner-individual-speed-v1.js?v=1"></script>
 <script defer src="/assets/js/aio-owner-external-speed-v1.js?v=20261127-mediafire-megawrzuta-paid-v2"></script>
-<link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-repair-v1">
-<link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-repair-v1">
-<link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-repair-v1">
+<link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-theme-v2">
+<link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-theme-v2">
+<link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-theme-v2">
 </head>
 <body class="aio-orbit-site">
 <div class="oh-loading" id="oh-guard" role="status" aria-live="polite">Sprawdzam uprawnienia właściciela…</div>
@@ -69,8 +69,8 @@ export const OWNER_HTML = String.raw`<!doctype html>
   </div>
  </main>
 </div>
-<script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-repair-v1"></script>
-<script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-repair-v1"></script>
+<script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-theme-v2"></script>
+<script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-theme-v2"></script>
 </body>
 </html>
 `;

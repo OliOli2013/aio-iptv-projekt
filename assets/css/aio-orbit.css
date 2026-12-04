@@ -1,3 +1,107 @@
+/* AIO Orbit Theme V2 — component-level migration. No visibility or authorization changes.
+   First important layer overrides legacy component colors, not their layout/state. */
+@layer ao-theme-v2;
+@layer ao-theme-v2 {
+ html[data-orbit-family] body.aio-orbit-site {
+  --ot-bg:#15121f; --ot-panel:#211d2e; --ot-raised:#292337; --ot-control:#30283b;
+  --ot-hover:#3c3047; --ot-line:#56495f; --ot-text:#f6f1e9; --ot-muted:#c7bfd1;
+  --ot-accent:#ffb888; --ot-on-accent:#251827; --ot-focus:#a9e3f2;
+  --bg:var(--ot-bg); --bg-soft:var(--ot-panel); --panel:var(--ot-panel); --panel-strong:var(--ot-raised); --panel-hover:var(--ot-hover);
+  --line:var(--ot-line); --line-strong:#806878; --text:var(--ot-text); --muted:var(--ot-muted);
+  --accent:var(--ot-accent); --accent-strong:#e5a078; --accent-soft:#ffd4b8;
+  --aio-bg:var(--ot-bg); --aio-bg-deep:#110e19; --aio-bg-soft:var(--ot-panel);
+  --aio-panel:var(--ot-panel); --aio-panel-strong:var(--ot-raised); --aio-panel-soft:var(--ot-control);
+  --aio-line:var(--ot-line); --aio-line-strong:#806878; --aio-text:var(--ot-text); --aio-muted:var(--ot-muted); --aio-muted-2:#b1a6bc;
+  --aio-cyan:var(--ot-accent); --aio-cyan-2:#ffd4b8;
+  --pro-bg:var(--ot-bg); --pro-panel:var(--ot-panel); --pro-panel2:var(--ot-raised); --pro-line:var(--ot-line); --pro-muted:var(--ot-muted); --pro-accent:var(--ot-accent);
+  --st-panel:var(--ot-panel); --st-line:var(--ot-line); --st-muted:var(--ot-muted); --st-cyan:var(--ot-accent);
+  --aio-share-bg:var(--ot-bg); --aio-share-panel:var(--ot-panel); --aio-share-line:var(--ot-line); --aio-share-accent:var(--ot-accent); --aio-share-text:var(--ot-text); --aio-share-muted:var(--ot-muted);
+ }
+ /* Shared panels, including legacy content nested inside a new hero/portal. */
+ html[data-orbit-family] .aio-orbit-site :where(
+  .side-panel,.side-help,.module,.info-box,.command,.hero-compact figure,.hero-stat,.home-command-center,
+  .mini-card,.compat-card,.studio-card,.system-card,.intent-card,.release-card,.pro-tool-card,
+  .ai-chat-v2-panel,.ai-chat-v2-state:not([data-state]),.chat-box,.ai-chat-v2-chat .chat-messages,
+  .aio-guides-v2-search,.aio-guides-v2-summary,.plugins-v2-box,.plugins-v2-search,.plugins-v2-helpbar,
+  .download-v2-search,.download-v3-device-panel,.download-v2-bar,.download-v2-toolbox,
+  .aio-ia-projects-controls,.aio-ia-group-card,.aio-ia-project-card,.aio-ia-projects-panel,.aio-mc-panel,
+  .community-panel,.community-hero-card,.community-dialog-card,.community-notification-panel,
+  .community-side-note,.aio-chat-shell,.aio-chat-topbar,.aio-chat-body,.aio-chat-reply-preview,.aio-chat-reply-bar,
+  .assistant-v2-form-wrap,.assistant-v2-result-shell,.assistant-v2-panel,.log-v2-panel,.my-tuner-v2-panel,
+  .remote-v2-panel,.remote-toolbar,.remote-shell,.studio-v2-toolbar,.studio-v2-section,.qr-v2-panel,.qr-v2-result-panel,
+  .one-v2-searchbar,.one-v2-section,.aio-panel-v2-panel,.aio-panel-v2-install-panel,.aio-panel-v2-copy-row,
+  .lists-v2-toolbar,.windows-v2-section,.aio-support-v2-panel,.aio-contact-v2-panel,.aio-contact-v2-checklist,
+  .aio-legal-card,.alu-card,.alu-stepbox,.le-card,.le-editbox,.le-bouquet-list,.le-channel-list,
+  .aom1-root,.aom1-item,.aom1-sent-row,.aio-share-sheet,.aio-share-prompt,.site-search-dialog,.aio-v2-search-dialog
+ ) {
+  background-color:var(--ot-panel)!important;background-image:none!important;
+  border-color:var(--ot-line)!important;color:var(--ot-text)!important;
+ }
+ /* Older compact hero without a heading photo overlay: retain real image elements. */
+ html[data-orbit-family] .aio-orbit-site .hero-compact {background-color:var(--ot-panel)!important;border-color:var(--ot-line)!important;}
+ html[data-orbit-family] .aio-orbit-site :where(.side-panel h2,.module>h2:first-child,.side-help strong,.aio-guides-v2-search>span,.aio-guides-v2-quick i,.ai-chat-v2-copy,.script-line span) {
+  background-color:transparent!important;color:var(--ot-accent)!important;border-color:var(--ot-line)!important;
+ }
+ html[data-orbit-family] .aio-orbit-site :where(.side-panel nav a,.side-help a,.community-side-links a,.ai-chat-v2-mini,.ai-chat-v2-prompt,.ai-chat-v2-links a,.aio-guides-v2-quick a,.aio-guides-v2-summary button,.aio-guides-v2-search button,
+  .download-v2-route,.download-v2-chip,.download-v2-mode,.aio-ia-action,.aio-ia-tab,.aio-mc-tabs button,.latest-tabs button,.latest-quick a,
+  .studio-v2-card,.studio-v2-btn,.one-v2-card,.one-v2-btn,.lists-v2-card,.windows-v2-card,.windows-v2-download-card,.windows-v2-btn,
+  .qr-v2-info-card,.aio-news-v2-card,.aio-news-v2-btn,.aio-support-v2-btn,.aio-contact-v2-btn,.alu-button,.le-bridge-link,
+  .aom1-button,.aio-share-grid button,.aio-share-close,.community-dialog-close,.community-wizard-grid button,.community-tab,.a2-setting,
+  .choice-card,.aio-guides-v2-chip,.plugins-v2-chip,.st-card,.st-btn,.button,.btn):not(.primary,.is-active,.active,.selected,.danger,.success,.warning,.disabled,[aria-pressed=true],[aria-current=page],[data-state],:disabled) {
+  background-color:var(--ot-raised)!important;background-image:none!important;border-color:var(--ot-line)!important;color:var(--ot-text)!important;
+ }
+ html[data-orbit-family] .aio-orbit-site :where(.side-panel nav a,.side-help a,.ai-chat-v2-mini,.ai-chat-v2-prompt,.ai-chat-v2-links a,.aio-guides-v2-quick a,.choice-card,.button,.btn,.st-btn,.a2-setting):not(.primary,.danger,.success,.warning,.disabled,[data-state],:disabled):hover {
+  background-color:var(--ot-hover)!important;border-color:#967283!important;
+ }
+ html[data-orbit-family] .aio-orbit-site :where(.card-icon,.aio-guides-v2-quick a>b,.studio-v2-icon,.plugin-v2-icon,.assistant-v2-goal-icon,.remote-info-icon) {background-color:var(--ot-control)!important;background-image:none!important;color:var(--ot-accent)!important;border-color:var(--ot-line)!important;}
+ html[data-orbit-family] .aio-orbit-site :where(.aio-guides-v2-quick small,.ai-chat-v2-head p,.ai-chat-v2-side-card p,.ai-chat-v2-links a span,.ai-chat-v2-hint,.choice-card p,.hero-compact figcaption,.side-panel nav a:not(:hover),.aom1-muted) {color:var(--ot-muted)!important;}
+ /* Form controls only; checkboxes/radio/range/file keep native semantics. */
+ html[data-orbit-family] .aio-orbit-site :where(main,.side-panel,.community-dialog-card,.aio-share-sheet,.site-search-dialog,.aio-v2-search-dialog,.aop-side-account) :where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),textarea,select):not([aria-invalid=true],.error,.invalid,:disabled) {
+  background-color:var(--ot-bg)!important;color:var(--ot-text)!important;border-color:#75657e!important;box-shadow:none!important;
+ }
+ html[data-orbit-family] .aio-orbit-site :where(input,textarea)::placeholder {color:#b4a9bf!important;opacity:1;}
+ html[data-orbit-family] .aio-orbit-site :where(.aio-guides-v2-search,.download-v2-search,.aio-ia-projects-controls,.plugins-v2-search) input:not([aria-invalid=true],.error,.invalid,:disabled) {background-color:transparent!important;}
+ html[data-orbit-family] .aio-orbit-site :where(.button.primary,.btn.primary,.ai-chat-v2-form .button,.aio-guides-v2-chip.is-active,.plugins-v2-chip.is-active,.st-btn.st-primary,.aio-ia-action:not(.secondary),.aom1-primary,.aio-share-prompt button):not(.danger,.success,.warning,[data-state],:disabled) {
+  background-color:var(--ot-accent)!important;background-image:none!important;border-color:#ffc9a5!important;color:var(--ot-on-accent)!important;
+ }
+ html[data-orbit-family] .aio-orbit-site :where(button,a,input,select,textarea):focus-visible {outline:2px solid var(--ot-focus)!important;outline-offset:2px;}
+ /* Distinguish user/bot without treating a chat message as a status. */
+ html[data-orbit-family] .aio-orbit-site .ai-chat-v2-chat .chat-messages .bot {background:var(--ot-raised)!important;color:var(--ot-text)!important;border-color:var(--ot-line)!important;}
+ html[data-orbit-family] .aio-orbit-site .ai-chat-v2-chat .chat-messages .user {background:#463244!important;color:#ffe9df!important;border-color:#8b6578!important;}
+ html[data-orbit-family] .aio-orbit-site .ai-chat-v2-status:not([data-state=online],[data-state=offline],[data-state=loading]) {background:var(--ot-panel)!important;color:var(--ot-muted)!important;border-color:var(--ot-line)!important;}
+ /* Owner workspace: leave alerts, counters, state badges and authorization untouched. */
+ html[data-orbit-family=owner] .aio-orbit-site :where(.oh-sidebar,.oh-loading,.aop-shell,.aop-embedded,.aop-frame) {background-color:var(--ot-bg)!important;border-color:var(--ot-line)!important;}
+ html[data-orbit-family=owner] .aio-orbit-site .aop-shell {--aop-bg:var(--ot-bg);--aop-panel:var(--ot-panel);--aop-panel2:var(--ot-raised);--aop-edge:var(--ot-line);--aop-accent:var(--ot-accent);--aop-text:var(--ot-text);--aop-muted:var(--ot-muted);}
+ html[data-orbit-family=owner] .aio-orbit-site :where(.oh-metric,.oh-tool,.oh-quick a,.aop-side-account,.aop-global-search,.aop-find,.aop-hero,.aop-stat,.aop-action,.aop-shortcut,.aop-chapter,.aop-work-head,.aop-native .asj-root,.aop-native .apl-root,.aop4-hero,.aop4-section,.aop4-feature,.aop4-task,.aop4-tile,.aop4-bottom,.aop5-intro,.aop5-searchbox,.aop5-searchbar,.aop5-results,.aop5-favorites,.aop5-all,.aop5-sec-feature,.aop5-link) {background-color:var(--ot-panel)!important;background-image:none!important;color:var(--ot-text)!important;border-color:var(--ot-line)!important;}
+ html[data-orbit-family=owner] .aio-orbit-site :where(.aop-nav-home,.aop-nav-item,.aop4-nav-item,.aop4-nav-switch,.aop4-switch,.aop5-account-link,.aop-textbtn,.aop-work-actions a,.aop-work-actions button,.aop-side-account button):not(.is-active,.active,:disabled) {background-color:var(--ot-raised)!important;background-image:none!important;color:var(--ot-text)!important;border-color:var(--ot-line)!important;}
+ html[data-orbit-family=owner] .aio-orbit-site :where(.aop-nav-home.is-active,.aop-nav-item.is-active,.aop4-nav>.aop4-nav-item,.aop4-primary-link) {background:#453344!important;color:#ffddc6!important;border-color:#9c746c!important;}
+ html[data-orbit-family=owner] .aio-orbit-site :where(.aop-nav-group,.aop4-nav-group,.aop5-category,.oh-brand,.oh-sidebottom,.aop-footer) {border-color:var(--ot-line)!important;}
+ html[data-orbit-family=owner] .aio-orbit-site :where(.aop5-kicker,.aop4-eyebrow,.aop-eyebrow,.aop-nav-item-icon,.aop4-nav-item span,.aop5-link span,.aop5-case-icon,.aop4-task-icon,.aop4-tile-icon,.aop-action-symbol,.aop-shortcut-icon) {color:var(--ot-accent)!important;}
+ html[data-orbit-family=owner] .aio-orbit-site :where(.aop4-task-icon,.aop4-tile-icon,.aop5-case-icon,.aop-action-symbol) {background-color:var(--ot-control)!important;}
+ /* Account tabs have semantic category colors, not legacy surfaces: do not target .a2-tab. */
+ html[data-orbit-family] .aio-orbit-site :where(.aio-share-fab,.aio-share-inline,.aio-share-sheet) {background-color:var(--ot-panel)!important;background-image:none!important;border-color:var(--ot-line)!important;color:var(--ot-text)!important;}
+ html[data-orbit-family] .aio-orbit-site .aio-share-fab>span {background:var(--ot-accent)!important;color:var(--ot-on-accent)!important;}
+ /* Specific responsive fixes for the two reported screens. */
+ html[data-orbit-page=ai-chat] .aio-orbit-site :where(.ai-chat-v2-grid,.ai-chat-v2-panel,.ai-chat-v2-form,.ai-chat-v2-side) {min-width:0;max-width:100%;}
+ html[data-orbit-page=ai-chat] .aio-orbit-site .ai-chat-v2-grid {grid-template-columns:minmax(0,1.5fr) minmax(0,.5fr)!important;}
+ html[data-orbit-page=ai-chat] .aio-orbit-site .ai-chat-v2-form {grid-template-columns:minmax(0,1fr) auto!important;}
+ html[data-orbit-page=ai-chat] .aio-orbit-site .chat-messages :where(p,.bot,.user) {overflow-wrap:anywhere;}
+ html[data-orbit-page=guides] .aio-orbit-site .aio-guides-v2-search {grid-template-columns:auto minmax(0,1fr) auto!important;max-width:100%;box-sizing:border-box;}
+ html[data-orbit-page=guides] .aio-orbit-site .aio-guides-v2-quick a {min-width:0;grid-template-columns:44px minmax(0,1fr) auto;}
+ @media(max-width:980px) {html[data-orbit-page=ai-chat] .aio-orbit-site .ai-chat-v2-grid {grid-template-columns:minmax(0,1fr)!important;}}
+ @media(max-width:700px) {html[data-orbit-page=ai-chat] .aio-orbit-site .ai-chat-v2-form {grid-template-columns:minmax(0,1fr)!important;} html[data-orbit-page=guides] .aio-orbit-site .aio-guides-v2-search {grid-template-columns:auto minmax(0,1fr)!important;}}
+ /* Remaining legacy workspaces and public catalogues: surfaces only, not status labels. */
+ html[data-orbit-family] .aio-orbit-site :where(.radio-section,.iptvd9-box,.aiohd-v2-panel,.aiohd-v2-install-panel,.aiohd-v2-copy-row,.latest-panel,.latest-toolbar,.latest-search,.project-status-v2-panel,.project-status-v2-controls,.compat-v2-controls,.errors-v2-panel,.errors-v2-controls,.report-form,.status-v2-panel,.status-v2-controls,.status-v2-search,.updates-v2-controls,.updates-v2-search,.updates-v2-feature-body,.access-card,.support-gate-modal,.appeal-panel,.aio-maint-card,.asj-card,.ip7-card,.v6-card,.aosc5-controls) {background-color:var(--ot-panel)!important;background-image:none!important;border-color:var(--ot-line)!important;}
+ html[data-orbit-family] .aio-orbit-site :where(.radio-btn,.compat-v2-btn,.report-v2-btn,.updates-v2-btn,.aio-legal-linkbutton,.aio-maint-btn,.aosc5-button,.project-status-v2-chip,.errors-v2-chip,.status-v2-chip):not(.primary,.is-active,.active,.selected,.danger,.success,.warning,[aria-pressed=true],[data-state],:disabled) {background-color:var(--ot-raised)!important;background-image:none!important;border-color:var(--ot-line)!important;color:var(--ot-text)!important;}
+ html[data-orbit-family] .aio-orbit-site :where(.side-panel nav a.active,.side-panel nav a[aria-current=page]) {background:var(--ot-hover)!important;color:#ffddc6!important;border-color:#967283!important;}
+ html[data-orbit-family] .aio-orbit-site .aom1-item.aom1-unread {border-color:#a9e3f2!important;}
+
+ html[data-orbit-family] .aio-orbit-site .site-header .nav-more > summary {background:var(--ot-control)!important;color:var(--ot-text)!important;border-color:var(--ot-line)!important;}
+ html[data-orbit-family] .aio-orbit-site .site-header .nav-more[open] > summary {background:var(--ot-hover)!important;color:#ffddc6!important;}
+ html[data-orbit-family] .aio-orbit-site .hero-compact :where(.eyebrow,.script-line) {color:var(--ot-muted)!important;}
+
+}
+
 /* AIO Orbit Repair V1 — 2026-12-04. Presentation only.
    First layer intentionally wins over older layered !important declarations.
    Existing hidden attributes, auth, APIs, links and component state are untouched. */

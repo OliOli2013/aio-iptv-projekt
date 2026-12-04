@@ -32,9 +32,9 @@ section.group{margin:18px 0 25px;padding:20px;border:1px solid var(--edge);borde
 #empty{border:1px dashed var(--edge);padding:18px;border-radius:10px;color:var(--muted)}
 footer{border-top:1px solid var(--edge);padding-top:18px;color:var(--muted);font-size:.84rem}
 @media(max-width:680px){main{padding-top:19px}.tools{grid-template-columns:1fr}section.group{padding:15px}}
-</style><link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-repair-v1">
-<link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-repair-v1">
-<link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-repair-v1">
+</style><link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-theme-v2">
+<link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-theme-v2">
+<link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-theme-v2">
 </head><body class="aio-orbit-site"><main>
 <header><div><div class="eyebrow">WYŁĄCZNIE DLA WŁAŚCICIELA • PRZEWODNIK V1</div><h1>Mapa funkcji i zabezpieczeń</h1><p class="muted">Jedno miejsce, które wyjaśnia, co do czego służy. Wszystkie dotychczasowe mechanizmy działają bez zmian.</p></div>
 <nav class="toplinks" aria-label="Powrót do panelu"><a class="btn" href="/owner-hub">← Pulpit właściciela</a><a class="btn" href="/community-admin.html">Panel klasyczny ↗</a></nav></header>
@@ -88,8 +88,8 @@ footer{border-top:1px solid var(--edge);padding-top:18px;color:var(--muted);font
 (()=>{'use strict';const input=document.getElementById('guide-search');const groups=[...document.querySelectorAll('section.group')];const cards=[...document.querySelectorAll('a.tool')];const empty=document.getElementById('empty');const count=document.getElementById('result-count');
 const norm=s=>String(s||'').toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 input.addEventListener('input',()=>{const q=norm(input.value.trim());let total=0;for(const card of cards){const found=!q||norm(card.textContent).includes(q);card.hidden=!found;if(found)total++;}for(const group of groups)group.hidden=![...group.querySelectorAll('a.tool')].some(x=>!x.hidden);empty.hidden=total>0;count.textContent=q?('Znaleziono funkcji: '+total):'Wszystkie narzędzia';});})();
-</script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-repair-v1"></script>
-<script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-repair-v1"></script>
+</script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-theme-v2"></script>
+<script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-theme-v2"></script>
 </body></html>`;
 
 function accessPage(status){
