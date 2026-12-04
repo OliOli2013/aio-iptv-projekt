@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess
 root=Path(__file__).resolve().parents[1]
-version='20261204-orbit-repair-v1'
+version='20261204-orbit-theme-v2'
 asset=re.compile(r'(?:href|src)=["\'](/assets/(?:css/aio-orbit(?:-[a-z0-9-]+)?\.css|js/aio-orbit(?:-[a-z0-9-]+)?\.(?:js|mjs)))(?:\?v=([^"\'\s<>]*))?["\']')
 server=['functions/_owner_hub_markup.js','functions/owner-safety.js','functions/owner-security-guide.js','functions/owner-block-search.js','functions/aio-account-cleanup.js']
 count=refs=0

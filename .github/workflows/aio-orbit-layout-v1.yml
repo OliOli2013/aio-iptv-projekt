@@ -46,4 +46,6 @@ jobs:
           python -m pip install playwright==1.56.0
           python -m playwright install --with-deps chromium
       - name: Chromium layout smoke
-        run: python3 tests/aio-orbit-browser-v1.py
+        run: |
+          python3 tests/aio-orbit-browser-v1.py
+          python3 tests/aio-orbit-theme-v2.py
