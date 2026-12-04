@@ -1,6 +1,6 @@
 /* HTML is served only after requireAdmin(). No public HTML asset is published. AIO_SUPPORT_QUEUE_FIX_V1 */
 export const OWNER_HTML = String.raw`<!doctype html>
-<html lang="pl">
+<html data-orbit-family="owner" data-orbit-page="owner-hub" data-orbit-shell="standalone" lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -39,8 +39,11 @@ export const OWNER_HTML = String.raw`<!doctype html>
 <link rel="stylesheet" href="/assets/css/aio-owner-individual-speed-v1.css?v=1">
 <script defer src="/assets/js/aio-owner-individual-speed-v1.js?v=1"></script>
 <script defer src="/assets/js/aio-owner-external-speed-v1.js?v=20261127-mediafire-megawrzuta-paid-v2"></script>
+<link rel="stylesheet" href="/assets/css/aio-orbit.css">
+<link rel="stylesheet" href="/assets/css/aio-orbit-sections.css">
+<link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css">
 </head>
-<body>
+<body class="aio-orbit-site">
 <div class="oh-loading" id="oh-guard" role="status" aria-live="polite">Sprawdzam uprawnienia właściciela…</div>
 <div class="oh-app" id="oh-app" hidden>
  <aside class="oh-sidebar" aria-label="Nawigacja Centrum Właściciela">
@@ -66,6 +69,8 @@ export const OWNER_HTML = String.raw`<!doctype html>
   </div>
  </main>
 </div>
+<script defer src="/assets/js/aio-orbit-atlas.js"></script>
+<script defer src="/assets/js/aio-orbit.js"></script>
 </body>
 </html>
 `;

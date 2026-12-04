@@ -1,6 +1,7 @@
 /* AIO Downloads Grouped V1 — PRESENTATION ONLY. The ORIGINAL file anchors stay
    in #downloadCatalog, so Cloudflare /pliki/ and AIO Access enforcement are unchanged. */
 import {downloadIdentity, safePage} from './aio-ia-core-v1.mjs';
+import {createComparison} from './aio-orbit-compare.mjs';
 const catalog=document.getElementById('downloadCatalog');
 const container=document.getElementById('aio-grouped-downloads');
 const grid=document.getElementById('aio-grouped-grid');
@@ -10,6 +11,7 @@ const groupButton=document.getElementById('aio-view-groups');
 const filesButton=document.getElementById('aio-view-files');
 const resetButton=document.getElementById('aio-group-reset');
 if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
+  const comparison=createComparison(grid,groupButton);
   let grouping=true,selected=null,projectNames=new Map(),timer=null;
   const el=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label!==undefined)e.textContent=String(label);return e;};
   const allCards=()=>[...catalog.querySelectorAll('[data-download-card]')];
@@ -37,6 +39,7 @@ if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
   }
   function display(){
     const results=build();
+    comparison.resetButtons();
     grid.replaceChildren();
     for(const group of results){
       const article=el('article','aio-ia-group-card');
@@ -61,8 +64,10 @@ if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
         selected=group.identity;setMode(false);catalog.scrollIntoView({behavior:'smooth',block:'start'});
       });row.append(choose);
       if(group.page){const a=el('a','aio-ia-action secondary','Opis projektu');a.href=group.page;row.append(a);}
+      comparison.addButton(row, group, () => allCards().map(record).filter(item => item.identity === group.identity));
       article.append(row);grid.append(article);
     }
+    comparison.refresh();
     count.textContent=results.length?`${results.length} grup · ${results.reduce((n,g)=>n+g.items.length,0)} pozycji`:'Nie znaleziono plików. Zmień filtry lub wyszukiwaną frazę.';
     if(selected && !results.some(g=>g.identity===selected))selected=null;
     updateVisibility();

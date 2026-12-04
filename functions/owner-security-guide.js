@@ -6,7 +6,7 @@
 import {requireAdmin} from './_community.js';
 
 const GUIDE_HTML=String.raw`<!doctype html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_top">
+<html data-orbit-family="owner" data-orbit-page="owner-security-guide" data-orbit-shell="standalone" lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_top">
 <meta name="robots" content="noindex,nofollow,noarchive"><title>Mapa funkcji i zabezpieczeń | AIO TunerHub</title>
 <style>
 :root{color-scheme:dark;--bg:#071923;--panel:#102f3a;--edge:#355563;--fg:#eff9fd;--muted:#b6cdd6;--mint:#80e5d0;--accent:#173c4a}
@@ -32,7 +32,10 @@ section.group{margin:18px 0 25px;padding:20px;border:1px solid var(--edge);borde
 #empty{border:1px dashed var(--edge);padding:18px;border-radius:10px;color:var(--muted)}
 footer{border-top:1px solid var(--edge);padding-top:18px;color:var(--muted);font-size:.84rem}
 @media(max-width:680px){main{padding-top:19px}.tools{grid-template-columns:1fr}section.group{padding:15px}}
-</style></head><body><main>
+</style><link rel="stylesheet" href="/assets/css/aio-orbit.css">
+<link rel="stylesheet" href="/assets/css/aio-orbit-sections.css">
+<link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css">
+</head><body class="aio-orbit-site"><main>
 <header><div><div class="eyebrow">WYŁĄCZNIE DLA WŁAŚCICIELA • PRZEWODNIK V1</div><h1>Mapa funkcji i zabezpieczeń</h1><p class="muted">Jedno miejsce, które wyjaśnia, co do czego służy. Wszystkie dotychczasowe mechanizmy działają bez zmian.</p></div>
 <nav class="toplinks" aria-label="Powrót do panelu"><a class="btn" href="/owner-hub">← Pulpit właściciela</a><a class="btn" href="/community-admin.html">Panel klasyczny ↗</a></nav></header>
 <div class="intro"><strong>Jak korzystać?</strong> Zacznij od Centrum Bezpieczeństwa, gdy chcesz zobaczyć ogólny obraz. Gdy sprawdzasz jedną osobę, wybierz wyszukiwarkę blokad. Gdy zajmujesz się wiadomością lub resetem hasła, przejdź do „Codzienne sprawy”. <strong>Ta strona wyłącznie kieruje do istniejących narzędzi — niczego nie blokuje i nie odblokowuje.</strong></div>
@@ -85,11 +88,13 @@ footer{border-top:1px solid var(--edge);padding-top:18px;color:var(--muted);font
 (()=>{'use strict';const input=document.getElementById('guide-search');const groups=[...document.querySelectorAll('section.group')];const cards=[...document.querySelectorAll('a.tool')];const empty=document.getElementById('empty');const count=document.getElementById('result-count');
 const norm=s=>String(s||'').toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 input.addEventListener('input',()=>{const q=norm(input.value.trim());let total=0;for(const card of cards){const found=!q||norm(card.textContent).includes(q);card.hidden=!found;if(found)total++;}for(const group of groups)group.hidden=![...group.querySelectorAll('a.tool')].some(x=>!x.hidden);empty.hidden=total>0;count.textContent=q?('Znaleziono funkcji: '+total):'Wszystkie narzędzia';});})();
-</script></body></html>`;
+</script><script defer src="/assets/js/aio-orbit-atlas.js"></script>
+<script defer src="/assets/js/aio-orbit.js"></script>
+</body></html>`;
 
 function accessPage(status){
   const reason=status===401?'Zaloguj się na konto właściciela.':status===403?'Brak uprawnień właściciela.':'Nie udało się zweryfikować uprawnień.';
-  const safe=`<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="robots" content="noindex"><title>AIO — dostęp</title><body style="background:#071923;color:#edf9fc;font:16px system-ui;padding:4rem"><h1>Mapa narzędzi właściciela</h1><p>${reason}</p><a style="color:#acf5e6" href="/community.html">Przejdź do logowania</a></body></html>`;
+  const safe=`<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="robots" content="noindex"><title>AIO — dostęp</title><body style="background:#151323;color:#f6f1e9;font:16px system-ui;padding:4rem"><h1>Mapa narzędzi właściciela</h1><p>${reason}</p><a style="color:#ffbb90" href="/community.html">Przejdź do logowania</a></body></html>`;
   return new Response(safe,{status,headers:headers()});
 }
 function headers(){return {'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'};}

@@ -1,0 +1,111 @@
+/* Portal shell and wayfinding. Colour changes leave operational states to their original components. */
+html[data-orbit-family] {
+  --ao-ink:#11101c; --ao-panel:#201d32; --ao-text:#f6f1e9; --ao-muted:#c4c0d0;
+  --ao-line:#494253; --ao-accent:#ffad79; --ao-ice:#a9e3f2; --ao-rail:10.8rem;
+  --ao-sans:"Inter","Segoe UI",system-ui,sans-serif;
+  --ao-serif:"Instrument Serif","Baskerville","Georgia",serif;
+  color-scheme:dark; background:var(--ao-ink);
+}
+html[data-orbit-family] body.aio-orbit-site {
+  --hub-ink:var(--ao-text); --hub-muted:var(--ao-muted); --hub-ground:var(--ao-ink); --hub-panel:var(--ao-panel);
+  --hub-mint:var(--ao-accent); --hub-line:var(--ao-line); --hub-violet:#cabaf4;
+}
+.ao-orbit-mark {display:inline-block;position:relative;flex:none;width:1em;height:1em;
+  border:.12em solid currentColor;border-radius:50%;transform:rotate(-30deg);}
+.ao-orbit-mark::after {content:"";position:absolute;inset:23% -34%;border:.11em solid currentColor;border-radius:50%;}
+.ao-orbit-mark::before {content:"";position:absolute;right:-19%;top:30%;width:26%;height:26%;border-radius:50%;background:currentColor;}
+.ao-routebar {box-sizing:border-box;position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:.35rem 1rem;width:min(78rem,calc(100% - 2rem));margin:.45rem auto .7rem;min-height:2.7rem;
+  color:var(--ao-muted);font:600 .88rem/1.35 var(--ao-sans);}
+.ao-routebar a, .ao-routebar summary {color:inherit;text-decoration:none;}
+.ao-trail, .ao-route-actions, .ao-context-atlas {display:flex;align-items:center;gap:.7rem;}
+.ao-trail {min-width:0;flex-wrap:wrap;}
+.ao-trail a:hover, .ao-outline a:hover {color:var(--ao-text);text-decoration:underline;}
+.ao-trail .ao-divider {color:#b18f82;}
+.ao-trail > nav {margin:0;padding:0;background:transparent;border:none;}
+.ao-context-atlas, .ao-outline > summary {cursor:pointer;padding:.5rem .75rem;min-height:2.5rem;box-sizing:border-box;
+  background:#242131;color:var(--ao-text);border:1px solid var(--ao-line);border-radius:.5rem;display:inline-flex;align-items:center;}
+.ao-context-atlas {gap:.6rem;color:var(--ao-accent)!important;}
+.ao-outline {position:relative;}
+.ao-outline > summary {gap:.65rem;list-style:none;}
+.ao-outline > summary::-webkit-details-marker {display:none;}
+.ao-outline > summary::after {content:"";width:.43rem;height:.43rem;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);}
+.ao-outline[open] > summary::after {transform:rotate(225deg);}
+.ao-outline-list {position:absolute;z-index:10;inset:.3rem 0 auto auto;top:100%;margin-top:.25rem;padding:.45rem;
+  width:max-content;max-width:min(23rem,83vw);max-height:min(65vh,27rem);overflow:auto;border:1px solid #6c5a68;border-radius:.65rem;
+  background:#252133;color:var(--ao-text);box-shadow:0 12px 32px #0008;}
+.ao-outline-list a {display:block;padding:.68rem .8rem;border-radius:.35rem;overflow-wrap:anywhere;}
+.ao-outline-list a:hover,.ao-outline-list a:focus-visible {background:#393146;}
+.aio-orbit-site .ao-routebar :focus-visible,.aio-orbit-site :is(.ao-rail-atlas,.ao-rail-pins,.ao-launch-atlas):focus-visible {
+  outline:2px solid var(--ao-ice);outline-offset:3px;}
+@layer ao-chrome {
+  html[data-orbit-family] body.aio-orbit-site {font-family:var(--ao-sans)!important;color:var(--ao-text)!important;
+    background:radial-gradient(ellipse at 86% 0,#302235 0,transparent 33rem),var(--ao-ink)!important;}
+  .aio-orbit-site::before,.aio-orbit-site .page-shell::before {background-image:none!important;}
+  .aio-orbit-site .page-shell {background:transparent!important;box-shadow:none!important;border:0!important;}
+  .aio-orbit-site .portal-topbar,.aio-orbit-site .site-header,.aio-orbit-site .site-header .brand-row,.aio-orbit-site .site-header .main-nav {
+    border-color:var(--ao-line)!important;box-shadow:none!important;}
+  .aio-orbit-site .portal-topbar {background:#171420!important;border-radius:0!important;min-height:2.35rem!important;}
+  .aio-orbit-site .portal-topbar .portal-topbar-links {flex-wrap:wrap!important;max-width:100%!important;}
+  .aio-orbit-site .portal-topbar .portal-topbar-links a:not(.aio-owner-bell),.aio-orbit-site .portal-topbar .aio-h4-platforms a {
+    color:var(--ao-text)!important;background:transparent!important;border-color:#554958!important;}
+  .aio-orbit-site .portal-topbar .portal-topbar-links :is(a.aio-topbar-messages,a.aio-topbar-account) {background:#332737!important;}
+  .aio-orbit-site .site-header {background:#171420!important;border-radius:0!important;}
+  .aio-orbit-site .site-header .brand-row {background:#1b1726!important;border-radius:0!important;}
+  .aio-orbit-site .site-header .brand strong {color:#fff7f0!important;letter-spacing:-.045em!important;}
+  .aio-orbit-site .site-header .brand small {color:#d5c9d4!important;}
+  .aio-orbit-site .site-header .brand img {border-radius:.7rem!important;box-shadow:none!important;}
+  .aio-orbit-site .site-header :is(.site-search-trigger,.aio-header-menu-toggle,.aio-h4-support,.aio-h4-maintenance-banner,.aio-h4-daily-tip) {
+    background:#2a2333!important;border-color:#594957!important;color:var(--ao-text)!important;box-shadow:none!important;}
+  .aio-orbit-site .site-header :is(.aio-h4-maintenance-badge,.aio-h4-tip-icon) {background:#f8bc92!important;color:#221721!important;}
+  .aio-orbit-site .site-header .main-nav,.aio-orbit-site .site-header .nav-more-menu {background:#1b1726!important;color:var(--ao-text)!important;}
+  .aio-orbit-site .site-header .main-nav :is(a,summary) {color:var(--ao-text)!important;text-transform:none!important;}
+  .aio-orbit-site .site-header .main-nav :is(a,summary):hover {background:#342a3e!important;}
+  .aio-orbit-site .site-header .main-nav a:is(.is-active,[aria-current]),
+  .aio-orbit-site .site-header .nav-more:has([aria-current]) > summary {color:#ffcbab!important;background:#3c2a32!important;box-shadow:inset 3px 0 #ffad79!important;}
+  .aio-orbit-site .site-header .main-nav :is(.ao-rail-atlas,.ao-rail-pins) {display:none!important;}
+  .aio-orbit-site .site-header .main-nav :is(.ao-rail-atlas,.ao-rail-pins)::before {content:none!important;}
+  .aio-orbit-site :is(.site-footer,.aio-ia-footer) {background:#171420!important;color:var(--ao-muted)!important;border-color:var(--ao-line)!important;}
+  .aio-orbit-site :is(.site-footer,.aio-ia-footer) a {color:#eed8cf!important;}
+  .aio-orbit-site :is(.site-footer,.aio-ia-footer) strong {color:var(--ao-text)!important;}
+  .aio-orbit-site .ao-trail > nav {background:transparent!important;border:0!important;padding:0!important;margin:0!important;}
+  @media(min-width:78rem) {
+    html[data-orbit-shell="portal"] body.aio-orbit-site .page-shell {
+      width:auto!important;max-width:none!important;margin:0 0 0 var(--ao-rail)!important;padding:0!important;
+      overflow:visible!important;transform:none!important;contain:none!important;filter:none!important;}
+    .aio-orbit-site .site-header {position:static!important;overflow:visible!important;transform:none!important;
+      contain:none!important;filter:none!important;backdrop-filter:none!important;z-index:auto!important;}
+    .aio-orbit-site .site-header .main-nav {position:fixed!important;inset:0 auto 0 0!important;z-index:48!important;display:flex!important;
+      flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:.27rem!important;
+      width:var(--ao-rail)!important;min-width:0!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;
+      box-sizing:border-box!important;overflow:auto!important;padding:1.35rem .7rem 7rem!important;
+      border:0!important;border-inline-end:1px solid var(--ao-line)!important;border-radius:0!important;background:linear-gradient(160deg,#2c2131,#191622 54%)!important;}
+    .aio-orbit-site .site-header .main-nav > a[href],.aio-orbit-site .site-header .main-nav > .nav-more > summary {
+      display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:.65rem!important;
+      width:100%!important;max-width:none!important;min-height:2.72rem!important;flex:0 0 auto!important;box-sizing:border-box!important;
+      padding:.53rem .65rem!important;font:650 .9rem/1.25 var(--ao-sans)!important;
+      letter-spacing:0!important;border:1px solid transparent!important;border-radius:.48rem!important;
+      white-space:normal!important;text-align:start!important;}
+    .aio-orbit-site .site-header .main-nav > .nav-more {width:100%!important;max-width:none!important;flex:none!important;position:relative!important;order:unset!important;}
+    .aio-orbit-site .site-header .main-nav > .nav-more[open] > .nav-more-menu {display:grid!important;grid-template-columns:1fr!important;
+      position:static!important;inset:auto!important;width:100%!important;max-width:none!important;max-height:none!important;
+      border:0!important;padding:.18rem!important;gap:.55rem!important;box-shadow:none!important;background:#201b2a!important;}
+    .aio-orbit-site .site-header .main-nav :is(.ao-rail-atlas,.ao-rail-pins) {display:flex!important;}
+    .aio-orbit-site .site-header .main-nav > .ao-rail-atlas {flex:none!important;margin:0 0 1.1rem!important;min-height:3rem!important;
+      color:#ffcbab!important;background:#3e2d38!important;border:1px solid #76584e!important;font-size:1.05rem!important;}
+    .aio-orbit-site .site-header .main-nav > .ao-rail-pins {margin-top:.85rem!important;color:#dccde4!important;border-top:1px solid #554655!important;}
+    .aio-orbit-site .ao-routebar {width:min(78rem,calc(100% - 3rem));}
+    html[data-orbit-shell="portal"] .ao-route-actions .ao-context-atlas {display:none!important;}
+  }
+  @media(max-width:40rem) {
+    .aio-orbit-site .ao-routebar {width:calc(100% - 1.25rem);gap:.22rem .45rem;}
+    .aio-orbit-site .ao-route-actions {gap:.32rem;}
+    .aio-orbit-site .ao-trail {gap:.35rem;}
+    .aio-orbit-site .ao-context-atlas,.aio-orbit-site .ao-outline > summary {padding:.45rem .52rem;font-size:.81rem;}
+    .aio-orbit-site .ao-outline-list {position:absolute;right:-3.7rem;}
+  }
+}
+@media print {
+  .aio-orbit-site :is(.ao-routebar,.site-header,.portal-topbar,.ao-rail-atlas,.ao-rail-pins) {display:none!important;}
+  html[data-orbit-shell="portal"] body.aio-orbit-site .page-shell {margin:0!important;}
+}

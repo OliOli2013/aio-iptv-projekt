@@ -1,0 +1,24 @@
+.ao-reader {margin:1rem 0;padding:1rem clamp(.8rem,2vw,1.5rem);border:1px solid #57717e;
+  border-inline-start:.24rem solid #a9e3f2;border-radius:.75rem;background:#20212f;color:#f6f1e9;}
+.ao-reader-row,.ao-reader-actions,.ao-reader-progress {display:flex;align-items:center;gap:.55rem .9rem;flex-wrap:wrap;}
+.ao-reader-row {justify-content:space-between;}
+.ao-reader button,.ao-reader-check {box-sizing:border-box;min-height:2.65rem;border:1px solid #655e70;border-radius:.48rem;
+  padding:.55rem .82rem;background:#2c293a;color:#f6f1e9;font:650 .92rem/1.3 var(--ao-sans);cursor:pointer;}
+.ao-reader .ao-reader-toggle,.ao-reader-check {display:inline-flex;align-items:center;gap:.62rem;}
+.ao-reader-switch {position:relative;width:2rem;height:1.15rem;border:1px solid #a7a5b1;border-radius:1rem;}
+.ao-reader-switch::after {content:"";position:absolute;inset:.16rem auto .16rem .17rem;aspect-ratio:1;border-radius:50%;background:#c2b8c5;}
+.ao-reader-toggle[aria-checked=true] .ao-reader-switch {background:#a9e3f2;border-color:#a9e3f2;}
+.ao-reader-toggle[aria-checked=true] .ao-reader-switch::after {left:auto;right:.17rem;background:#202331;}
+.ao-reader-progress {font:600 .88rem/1.3 var(--ao-sans);}
+.ao-reader-meter {width:6.5rem;accent-color:#a9e3f2;}
+.ao-reader-panel {margin-top:.7rem;}
+.ao-reader-tip,.ao-reader-notice {margin:.3rem 0 .7rem;color:#dbd4e4;}
+.ao-reader button:disabled {opacity:.55;cursor:default;}
+.ao-reader-check {margin:.55rem 0 .2rem .55rem;vertical-align:middle;background:#252734;border-color:#485b66;}
+.ao-reader-check input {width:1.12rem;height:1.12rem;margin:0;accent-color:#a9e3f2;}
+.ao-reader-running [data-ao-reader-unit] {scroll-margin-block-start:5rem;}
+.ao-reader-running [data-ao-reader-unit="steps"] {line-height:1.8!important;font-size:1.12rem;}
+.ao-reader-running [data-ao-reader-done] {box-shadow:inset .18rem 0 #99d3dc;border-radius:.32rem;}
+.ao-reader :focus-visible,.ao-reader-check:focus-within {outline:2px solid #a9e3f2;outline-offset:3px;}
+.ao-reader [hidden],.ao-reader-check[hidden] {display:none!important;}
+@media print {.ao-reader,.ao-reader-check {display:none!important;}}

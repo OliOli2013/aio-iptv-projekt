@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kontrola powiązań kont — AIO TunerHub</title>
+<!DOCTYPE html><html data-orbit-family="owner" data-orbit-page="aio-multikonta-review" data-orbit-shell="standalone" lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kontrola powiązań kont — AIO TunerHub</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Arial,sans-serif;background:#071c28;color:#ecf8ff}
 *{box-sizing:border-box}body{margin:0;background:#071c28}main{width:min(1120px,96%);margin:32px auto 72px}
@@ -18,7 +18,10 @@ label{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.result{display:gri
 .warn{border-left:4px solid #d7a96c;padding:10px 13px;background:#302c24;color:#fff1d9;border-radius:6px}
 .error{color:#ffb5b5}#content[hidden],#login-required[hidden],#scan-result[hidden]{display:none!important}
 @media(max-width:650px){.pair{grid-template-columns:1fr}.row{align-items:stretch}.row>button,.row>input,.row>label{width:100%}}
-</style><script defer src="/assets/js/aio-multikonta-review-v1.js?v=20261120-v1"></script></head><body><main>
+</style><script defer src="/assets/js/aio-multikonta-review-v1.js?v=20261120-v1"></script><link rel="stylesheet" href="/assets/css/aio-orbit.css">
+<link rel="stylesheet" href="/assets/css/aio-orbit-sections.css">
+<link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css">
+</head><body class="aio-orbit-site"><main>
 <div class="top"><div><small>AIO TUNERHUB / CENTRUM WŁAŚCICIELA</small><h1>Weryfikacja powiązań kont</h1></div><div class="row"><a class="button" href="/community-admin.html">Użytkownicy</a><a class="button" href="/owner-hub">Centrum właściciela</a></div></div>
 <section id="login-required" class="panel" hidden role="alert"><h2>Dostęp wyłącznie dla właściciela</h2><p>Zaloguj się na konto właściciela AIO, a następnie ponownie otwórz tę stronę. Dane użytkowników nie są udostępniane publicznie.</p></section>
 <div id="content" hidden>
@@ -26,4 +29,6 @@ label{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.result{display:gri
 <p class="warn">Żaden skan ani oznaczenie „Potwierdzone” nie blokuje kont, nie zmienia VIP ani darmowych limitów. Decyzję o rzeczywistym nadużyciu i ewentualnej blokadzie podejmujesz ręcznie w panelu użytkowników.</p>
 <div class="row"><button id="scan" type="button">Przeskanuj wszystkie konta</button><span id="counts" class="muted"></span></div><p id="scan-result" role="status" hidden></p></section>
 <section class="panel"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>Lista powiązań</h2><div class="row"><label>Status <select id="status"><option value="pending">Do sprawdzenia</option><option value="confirmed">Potwierdzone</option><option value="dismissed">Niepotwierdzone</option><option value="all">Wszystkie</option></select></label><label>Szukaj <input id="search" type="search" placeholder="Nazwa lub e-mail" maxlength="80"></label><button id="refresh" class="secondary" type="button">Odśwież</button></div></div><p id="message" class="muted" role="status">Ładowanie…</p><div class="result" id="list"></div></section>
-</div></main></body></html>
+</div></main><script defer src="/assets/js/aio-orbit-atlas.js"></script>
+<script defer src="/assets/js/aio-orbit.js"></script>
+</body></html>

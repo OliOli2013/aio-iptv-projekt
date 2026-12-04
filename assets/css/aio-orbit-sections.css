@@ -1,0 +1,484 @@
+/* AIO TunerHub — workspaces, collections and reading views. */
+html[data-orbit-family] body.aio-orbit-site {
+  --ao-section: var(--ao-accent, #ffad79);
+  --ao-paper: var(--ao-panel, #201d32);
+  --ao-deep: var(--ao-ink, #11101c);
+  --ao-fg: var(--ao-text, #f6f1e9);
+  --ao-subtle: var(--ao-muted, #c4c0d0);
+  --ao-stroke: var(--ao-line, #494253);
+  --ao-tinted: color-mix(in srgb, var(--ao-section) 7%, var(--ao-paper));
+  --ao-edge: color-mix(in srgb, var(--ao-section) 29%, var(--ao-stroke));
+}
+html[data-orbit-family="projects"] body.aio-orbit-site { --ao-section: #ccb7ff; }
+html[data-orbit-family="guides"] body.aio-orbit-site { --ao-section: #a9e3f2; }
+html[data-orbit-family="community"] body.aio-orbit-site { --ao-section: #f9aecc; }
+html[data-orbit-family="lab"] body.aio-orbit-site { --ao-section: #86decb; }
+html[data-orbit-family="account"] body.aio-orbit-site { --ao-section: #c9c1ff; }
+html[data-orbit-family="owner"] body.aio-orbit-site { --ao-section: #ffc184; }
+
+html[data-orbit-family]:not([data-orbit-family="home"]) .aio-orbit-site main :where(h1,h2,h3) {
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+html[data-orbit-family]:not([data-orbit-family="home"]) .aio-orbit-site main :where(figure, fieldset, section, article, form) {
+  min-inline-size: 0;
+}
+html[data-orbit-family]:not([data-orbit-family="home"]) .aio-orbit-site main :where(figure img, video) {
+  max-inline-size: 100%;
+}
+
+/* Older page-specific sheets set colours and dimensions with !important.
+   This layer is limited to cosmetic properties and visible-layout tracks. */
+@layer ao-overrides {
+  html[data-orbit-family] .aio-orbit-site main :where(
+    .aio-ia-projects-panel, .aio-mc-panel, .latest-panel, .community-panel,
+    .aio-guides-v2-summary, .lists-v2-toolbar, .lists-v2-catalog, .windows-v2-section,
+    .aio-panel-v2-panel, .aiohd-v2-panel, .iptvd9-box, .radio-section,
+    .st-panel, .st-guide, .assistant-v2-panel, .log-v2-panel, .qr-v2-panel,
+    .remote-v2-panel, .my-tuner-v2-panel, .studio-v2-section, .one-v2-section,
+    .publisher-v2-panel, .errors-v2-panel, .status-v2-panel, .project-status-v2-panel,
+    .aio-contact-v2-panel, .aio-support-v2-panel, .portal-panel, .aio-legal-card,
+    .le-card, .alu-card, .aio-connect-v2-panel, .a2-panel
+  ) {
+    background-color: var(--ao-paper) !important;
+    background-image: none !important;
+    border-color: var(--ao-stroke) !important;
+    border-radius: 1.15rem !important;
+    color: var(--ao-fg) !important;
+    box-shadow: none !important;
+  }
+  html[data-orbit-family] .aio-orbit-site main :where(
+    .aio-ia-project-card, .aio-ia-group-card, .aio-mc-card, .download-card,
+    .latest-card, .community-post-card, .st-card, .choice-card, .a2-row,
+    .status-v2-info-card, .abo-technical-card, .aio-contact-v2-channel,
+    .aio-news-v2-card, .updates-v2-feature, .studio-v2-card
+  ) {
+    background: var(--ao-deep) !important;
+    border-color: var(--ao-stroke) !important;
+    border-radius: .9rem !important;
+    box-shadow: none !important;
+  }
+  html[data-orbit-family] .aio-orbit-site main :where(
+    .aio-ia-project-card, .aio-ia-group-card, .aio-mc-card, .download-card,
+    .latest-card, .community-post-card, .choice-card, .aio-contact-v2-channel
+  ):is(:hover, :focus-within) {
+    border-color: var(--ao-edge) !important;
+  }
+  html[data-orbit-family] .aio-orbit-site main :where(
+    .aio-ia-action, .download-v2-search button, .aio-ia-tab, .aio-ia-switch button,
+    .latest-tabs button, .latest-quick a, .community-tab, .aio-guides-v2-chip,
+    .st-btn, .a2-setting, .radio-btn, .portal-btn
+  ) {
+    background: var(--ao-tinted) !important;
+    color: var(--ao-fg) !important;
+    border-color: var(--ao-edge) !important;
+  }
+  html[data-orbit-family] .aio-orbit-site main :where(
+    .aio-ia-action:not(.secondary), .aio-ia-tab.is-active, .aio-ia-tab[aria-pressed="true"],
+    .aio-ia-switch button[aria-pressed="true"], .latest-tabs button.is-active,
+    .community-tab.active, .aio-guides-v2-chip.is-active, .st-btn.st-primary,
+    .radio-primary, .portal-btn.primary
+  ) {
+    background: var(--ao-section) !important;
+    color: #201622 !important;
+    border-color: var(--ao-section) !important;
+  }
+  html[data-orbit-family] .aio-orbit-site main :where(
+    .aio-ia-project-summary, .aio-ia-project-version, .aio-ia-group-types,
+    .aio-ia-result, .latest-excerpt, .st-muted, .st-fineprint, .radio-lead,
+    .a2-feedback:not(.a2-error), .community-post-meta, .aio-mc-card-description
+  ) { color: var(--ao-subtle) !important; }
+  html[data-orbit-family] .aio-orbit-site main :where(
+    .aio-ia-group-category, .latest-open, .radio-kicker, .st-eyebrow,
+    .aio-guides-v2-kicker, .download-v2-kicker, .aio-ia-eyebrow, .aio-mc-maker,
+    .latest-kicker, .aio-news-v2-kicker, .st-count strong
+  ) { color: var(--ao-section) !important; }
+}
+
+/* Catalogue. Search and device refinement sit opposite the file-type matrix. */
+html[data-orbit-family] .aio-orbit-site .download-v2-hero { position: relative; }
+html[data-orbit-family] .aio-orbit-site .download-v2-hero > * { min-width: 0; }
+html[data-orbit-family] .aio-orbit-site .download-v2-routes { align-content: center; }
+html[data-orbit-family] .aio-orbit-site .download-v2-route { min-inline-size: 0; }
+html[data-orbit-family] .aio-orbit-site :where(.download-v2-route .ico,.aio-ia-pill,.aio-ia-tabs button,.st-count) {
+  font-variant-numeric: tabular-nums;
+}
+html[data-orbit-family] .aio-orbit-site #aio-grouped-grid .aio-ia-group-card { align-items: flex-start; }
+html[data-orbit-family] .aio-orbit-site .aio-ia-group-card .aio-ia-actions { width: 100%; }
+@layer ao-overrides {
+  html[data-orbit-family] .aio-orbit-site .download-v2-hero {
+    padding: clamp(1.05rem,3vw,2.4rem) !important;
+    background: linear-gradient(120deg, var(--ao-tinted), var(--ao-deep) 74%) !important;
+    border: 1px solid var(--ao-edge) !important;
+    border-radius: 1.35rem !important;
+  }
+  html[data-orbit-family] .aio-orbit-site .download-v2-hero h1 {
+    max-inline-size: 14ch;
+    font-size: clamp(2.15rem,4.7vw,4.6rem) !important;
+    letter-spacing: -.055em !important;
+    line-height: 1.02 !important;
+  }
+  html[data-orbit-family] .aio-orbit-site .download-v2-hero .download-v2-search {
+    border: 1px solid var(--ao-edge) !important;
+    background: var(--ao-deep) !important;
+    border-radius: .85rem !important;
+    box-shadow: inset .22rem 0 var(--ao-section) !important;
+  }
+  html[data-orbit-family] .aio-orbit-site .download-v2-search:focus-within {
+    outline: 2px solid var(--ao-section) !important;
+    outline-offset: 2px;
+  }
+  html[data-orbit-family] .aio-orbit-site .download-v2-route {
+    background: var(--ao-paper) !important;
+    border-color: var(--ao-stroke) !important;
+    border-radius: .7rem !important;
+  }
+  html[data-orbit-family] .aio-orbit-site .download-v2-route :where(.ico,i) {
+    color: var(--ao-section) !important;
+    background-color: transparent !important;
+    border-color: var(--ao-stroke) !important;
+  }
+  html[data-orbit-family] .aio-orbit-site .download-v2-route small { color: var(--ao-subtle) !important; }
+  html[data-orbit-family] .aio-orbit-site :where(.download-v2-bar, .download-v3-device-panel,
+    .download-v3-origin-link,.download-v2-toolbox,.download-v2-mode,.download-v2-chip,
+    .download-v2-advanced,.download-controls) {
+    background: var(--ao-paper) !important;
+    border-color: var(--ao-stroke) !important;
+    color: var(--ao-fg) !important;
+  }
+  html[data-orbit-family] .aio-orbit-site :where(.download-v2-route,.download-v2-mode,.download-v2-chip):is(.is-active,[aria-pressed=true]) {
+    background: var(--ao-tinted) !important;
+    border-color: var(--ao-section) !important;
+    box-shadow: inset 0 -2px var(--ao-section) !important;
+  }
+  html[data-orbit-family] .aio-orbit-site #aio-grouped-downloads {
+    border: 1px solid var(--ao-stroke) !important;
+    border-radius: 1.25rem !important;
+    background: var(--ao-paper) !important;
+    box-shadow: none !important;
+  }
+  html[data-orbit-family] .aio-orbit-site #aio-grouped-grid {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,16.8rem),1fr)) !important;
+    gap: .75rem !important;
+  }
+  html[data-orbit-family] .aio-orbit-site #downloadCatalog .download-card,
+  html[data-orbit-family] .aio-orbit-site #aio-grouped-grid .aio-ia-group-card {
+    border-top: 2px solid var(--ao-edge) !important;
+  }
+  html[data-orbit-family] .aio-orbit-site #aio-grouped-downloads :where(#aio-grouped-count,#aio-grouped-current) {
+    color: var(--ao-subtle) !important;
+  }
+}
+@media(min-width: 62rem) {
+  html[data-orbit-family] .aio-orbit-site .download-v2-hero {
+    display: grid;
+    grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr);
+    gap: .35rem clamp(1.4rem,3vw,3rem);
+    align-items: start;
+  }
+  html[data-orbit-family] .aio-orbit-site .download-v2-hero > * { grid-column: 1; }
+  html[data-orbit-family] .aio-orbit-site .download-v2-hero > .download-v2-routes {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: stretch;
+    border-inline-start: 1px solid var(--ao-edge);
+    padding-inline-start: clamp(1.25rem,2.5vw,2.5rem);
+  }
+  html[data-orbit-family] .aio-orbit-site .download-v2-hero > .download-v3-device-panel { grid-column: 1 / -1; }
+  @layer ao-overrides {
+    html[data-orbit-family] .aio-orbit-site .download-v2-hero .download-v2-routes {
+      grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+      margin-top: 0 !important;
+    }
+  }
+}
+
+/* Projects. The lead item anchors a variable-length edition of the catalogue.
+   The original screenshots and manufacturer illustrations remain in the detail views. */
+html[data-orbit-family] .aio-orbit-site :where(.aio-ia-projects-controls,.aio-guides-v2-search,.plugins-v2-search) {
+  row-gap: .85rem;
+}
+html[data-orbit-family] .aio-orbit-site .aio-ia-tabs {
+  padding-block: .9rem;
+  border-block-end: 1px solid var(--ao-stroke);
+}
+html[data-orbit-family] .aio-orbit-site .aio-ia-projects-grid {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,17.5rem),1fr));
+  align-items: stretch;
+  gap: clamp(.85rem,1.6vw,1.4rem);
+}
+html[data-orbit-family] .aio-orbit-site .aio-ia-project-card { position: relative; min-width: 0; }
+html[data-orbit-family] .aio-orbit-site .aio-ia-project-card .aio-ia-pill {
+  background: transparent;
+  border-color: var(--ao-edge);
+  color: var(--ao-subtle);
+}
+html[data-orbit-family] .aio-orbit-site :where(.radio-feature-grid,.radio-installer-grid,.radio-gallery) { gap: clamp(.75rem,1.5vw,1.3rem); }
+html[data-orbit-family] .aio-orbit-site .radio-section > h2 {max-width: 24ch;}
+html[data-orbit-family] .aio-orbit-site .radio-section > p {max-width: 74ch;}
+html[data-orbit-family] .aio-orbit-site .radio-hero-photo {
+  background: var(--ao-deep);
+  border: 1px solid var(--ao-edge);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+html[data-orbit-family] .aio-orbit-site .radio-installer-grid article,
+html[data-orbit-family] .aio-orbit-site .radio-feature-grid article {
+  border-inline-start: 3px solid var(--ao-edge);
+  background: var(--ao-deep);
+}
+@layer ao-overrides {
+  html[data-orbit-family] .aio-orbit-site .aio-ia-projects-hero {
+    background: linear-gradient(115deg,var(--ao-tinted),var(--ao-deep) 82%) !important;
+    border-color: var(--ao-edge) !important;
+  }
+  html[data-orbit-family] .aio-orbit-site .aio-ia-project-card[data-type] .aio-v2-project-art {
+    border-radius: .7rem !important;
+    border-color: var(--ao-edge) !important;
+    background: radial-gradient(ellipse at 92% 18%,var(--ao-tinted) 0%,transparent 68%),var(--ao-paper) !important;
+  }
+  html[data-orbit-family] .aio-orbit-site .aio-v2-project-art :where(strong,em) {
+    color: var(--ao-section) !important;
+  }
+  html[data-orbit-family] .aio-orbit-site .aio-v2-project-art::after {color: var(--ao-section) !important;}
+  html[data-orbit-family] .aio-orbit-site :where(.aio-panel-v2-nav,.aiohd-v2-nav) {
+    background-color: var(--ao-deep) !important;
+    border-color: var(--ao-stroke) !important;
+    border-radius: .9rem !important;
+  }
+  html[data-orbit-family] .aio-orbit-site :where(.radio-feature-grid article,.radio-installer-grid article) {
+    background: var(--ao-deep) !important;
+    border-color: var(--ao-stroke) !important;
+    border-inline-start-color: var(--ao-edge) !important;
+  }
+}
+@media(min-width: 62rem) {
+  html[data-orbit-family] .aio-orbit-site #aio-projects-grid:has(> article:nth-child(3)) > article:first-child {
+    grid-column: span 2;
+  }
+  html[data-orbit-family] .aio-orbit-site #aio-projects-grid:has(> article:nth-child(3)) > article:first-child .aio-ia-card-title {
+    font-size: clamp(1.65rem,2.8vw,2.65rem) !important;
+    max-inline-size: 23ch;
+  }
+  html[data-orbit-family] .aio-orbit-site #aio-projects-grid:has(> article:nth-child(3)) > article:first-child .aio-ia-project-summary {max-width: 58ch;}
+  html[data-orbit-family] .aio-orbit-site .radio-section:is(#opis,#instalator) {
+    display: grid;
+    grid-template-columns: minmax(11rem,.48fr) minmax(0,1fr);
+    align-items: start;
+    column-gap: clamp(1.5rem,4vw,4rem);
+  }
+  html[data-orbit-family] .aio-orbit-site .radio-section:is(#opis,#instalator) > * { grid-column: 2; }
+  html[data-orbit-family] .aio-orbit-site .radio-section:is(#opis,#instalator) > h2 { grid-column: 1; grid-row: 1 / span 2; }
+}
+
+/* Reading. Narrow text measure alongside full-width galleries and command examples. */
+html[data-orbit-family="guides"] .aio-orbit-site:not(.aio-guides-v2) .module :where(p,ol,ul) {
+  max-width: 72ch;
+  line-height: 1.78;
+}
+html[data-orbit-family="guides"] .aio-orbit-site:not(.aio-guides-v2) .module > p {
+  font-size: clamp(1rem, 1.35vw,1.13rem);
+}
+html[data-orbit-family="guides"] .aio-orbit-site:not(.aio-guides-v2) .module > :where(h2,h3) {
+  max-width: 36ch;
+  letter-spacing: -.035em;
+}
+html[data-orbit-family="guides"] .aio-orbit-site .steps-list {
+  margin-block: 1.25rem;
+  padding-inline-start: 2.2rem;
+}
+html[data-orbit-family="guides"] .aio-orbit-site .steps-list > li {
+  padding: .5rem .3rem .6rem;
+  border-bottom: 1px solid var(--ao-stroke);
+}
+html[data-orbit-family="guides"] .aio-orbit-site .steps-list > li::marker {
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  color: var(--ao-section);
+}
+html[data-orbit-family="guides"] .aio-orbit-site :where(#spis-tresci,.ao-guide-index) {
+  background: var(--ao-tinted);
+  border: 1px solid var(--ao-edge);
+  border-radius: 1rem;
+}
+html[data-orbit-family="guides"] .aio-orbit-site .ao-guide-index { padding: clamp(1rem,2.5vw,1.75rem); }
+html[data-orbit-family="guides"] .aio-orbit-site .ao-guide-index a,
+html[data-orbit-family="guides"] .aio-orbit-site .aio-guide-jump {
+  color: var(--ao-section);
+  text-underline-offset: .23em;
+}
+html[data-orbit-family="guides"] .aio-orbit-site .aio-guide-copybar {
+  border-color: var(--ao-stroke);
+  background: var(--ao-deep);
+}
+@layer ao-overrides {
+  html[data-orbit-family="guides"] .aio-orbit-site:not(.aio-guides-v2) .content-main > .module {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    border-block-start: 1px solid var(--ao-stroke) !important;
+    border-radius: 0 !important;
+    padding: clamp(1.25rem,2.6vw,2.2rem) clamp(.25rem,1.6vw,1.2rem) !important;
+  }
+  html[data-orbit-family="guides"] .aio-orbit-site #spis-tresci > .module {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  html[data-orbit-family="guides"] .aio-orbit-site .aio-guides-v2-hero {
+    background: linear-gradient(135deg,var(--ao-tinted),var(--ao-paper) 50%,var(--ao-deep)) !important;
+    border-color: var(--ao-edge) !important;
+  }
+  html[data-orbit-family="guides"] .aio-orbit-site .choice-grid .choice-card {
+    padding: clamp(1rem,2vw,1.5rem) !important;
+    border-radius: .75rem !important;
+  }
+}
+@media(min-width: 56rem) {
+  html[data-orbit-family="guides"] .aio-orbit-site.aio-guides-v2 .choice-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  html[data-orbit-family="guides"] .aio-orbit-site .ao-guide-index :where(ol,ul) {
+    columns: 2;
+    column-gap: 2.5rem;
+  }
+  html[data-orbit-family="guides"] .aio-orbit-site .ao-guide-index li { break-inside: avoid; }
+}
+
+/* Community. A portrait feed, a visible byline and a conversation thread with
+   a separate rail for topics and moderation links. */
+html[data-orbit-family="community"] .aio-orbit-site .community-feed,
+html[data-orbit-family="community"] .aio-orbit-site .community-comments {
+  row-gap: clamp(.75rem,1.6vw,1.35rem);
+}
+html[data-orbit-family="community"] .aio-orbit-site .community-post-head {
+  padding-bottom: .7rem;
+  margin-bottom: .6rem;
+  border-bottom: 1px solid var(--ao-stroke);
+}
+html[data-orbit-family="community"] .aio-orbit-site .community-post-text,
+html[data-orbit-family="community"] .aio-orbit-site .community-comment-body {
+  line-height: 1.7;
+  max-width: 76ch;
+}
+html[data-orbit-family="community"] .aio-orbit-site .community-post-footer {
+  border-block-start: 1px solid var(--ao-stroke);
+  padding-block-start: .65rem;
+}
+html[data-orbit-family="community"] .aio-orbit-site .latest-toolbar {
+  align-items: flex-start;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--ao-stroke);
+}
+html[data-orbit-family="community"] .aio-orbit-site .latest-card-main { gap: .5rem; }
+html[data-orbit-family="community"] .aio-orbit-site .latest-time { font-variant-numeric: tabular-nums; }
+html[data-orbit-family="community"] .aio-orbit-site .latest-open { margin-block-start: auto; }
+@layer ao-overrides {
+  html[data-orbit-family="community"] .aio-orbit-site :where(.community-hero,.latest-hero) {
+    background: linear-gradient(115deg,var(--ao-tinted),var(--ao-deep) 84%) !important;
+    border-color: var(--ao-edge) !important;
+  }
+  html[data-orbit-family="community"] .aio-orbit-site :where(.community-hero-card,.community-toolbar,.aio-topics-v4,
+    .aio-topic-card,.aio-topic-filters,.community-account,.aio-chat-window,.aio-chat-composer) {
+    background: var(--ao-paper) !important;
+    border-color: var(--ao-stroke) !important;
+  }
+  html[data-orbit-family="community"] .aio-orbit-site :where(.community-post-card,.latest-card.is-pinned) {
+    border-inline-start: .23rem solid var(--ao-edge) !important;
+  }
+  html[data-orbit-family="community"] .aio-orbit-site .latest-thumb-fallback {
+    background: repeating-radial-gradient(ellipse at 15% 140%,transparent 0 2.4rem,var(--ao-edge) 2.42rem 2.47rem,transparent 2.5rem 3.8rem),var(--ao-paper) !important;
+    color: var(--ao-section) !important;
+  }
+}
+@media(min-width: 61rem) {
+  html[data-orbit-family="community"] .aio-orbit-site .community-layout {
+    grid-template-columns: minmax(0,2.5fr) minmax(14rem,1fr);
+    align-items: start;
+    gap: clamp(1rem,2.2vw,2rem);
+  }
+  html[data-orbit-family="community"] .aio-orbit-site .latest-grid {grid-template-columns: repeat(2,minmax(0,1fr));}
+  html[data-orbit-family="community"] .aio-orbit-site .latest-card:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, .34fr) minmax(0,1fr);
+  }
+  html[data-orbit-family="community"] .aio-orbit-site .latest-card .latest-thumb {height: 100%; min-height: 10rem;}
+}
+
+/* Per-destination covers keep the existing product illustrations and application controls. */
+html[data-orbit-family] .aio-orbit-site {--ao-cover:url('../branding/orbit-bands-circuit.webp');}
+html[data-orbit-family=projects] .aio-orbit-site, html[data-orbit-family=account] .aio-orbit-site {--ao-cover:url('../branding/orbit-bands-optic.webp');}
+html:is([data-orbit-family=community],[data-orbit-family=guides],[data-orbit-family=service]) .aio-orbit-site {--ao-cover:url('../branding/orbit-bands-array.webp');}
+@layer ao-overrides {
+  html[data-orbit-family] .aio-orbit-site main :is(section[class*="-hero"],section.hero-compact,section.pro-hero,.a2-heading,.le-hero,.alu-hero) {
+    background-color:var(--ao-paper)!important;border-color:var(--ao-edge)!important;color:var(--ao-fg)!important;
+  }
+  html[data-orbit-family] .aio-orbit-site main :is(section[class*="-hero"],section.hero-compact,section.pro-hero,.a2-heading,.le-hero,.alu-hero):has(h1) {
+    background-image:linear-gradient(95deg,#1d1929 14%,#211c2bf0 41%,#211c2b9c 75%,#211c2b66),var(--ao-cover)!important;
+    background-repeat:no-repeat!important;background-size:cover,clamp(17rem,48%,45rem) auto!important;background-position:center,right center!important;
+    box-shadow:none!important;border-radius:1.05rem!important;}
+  html[data-orbit-family] .aio-orbit-site main :is(.aio-ia-projects-hero,.latest-hero,.a2-heading,.community-hero,.hero-compact,.st-hero,.le-hero,.alu-hero):has(h1)::before {
+    background:none!important;box-shadow:none!important;pointer-events:none!important;}
+  html[data-orbit-family] .aio-orbit-site main :is(section[class*="-hero"],.hero-compact,.pro-hero,.a2-heading,.access-card,.appeal-panel) h1 {
+    font:740 clamp(2.15rem,4.35vw,4.8rem)/1.02 var(--ao-sans)!important;letter-spacing:-.06em!important;
+    text-transform:none!important;color:var(--ao-fg)!important;text-shadow:none!important;overflow-wrap:break-word!important;}
+  html[data-orbit-family] .aio-orbit-site main :is(section[class*="-hero"],.hero-compact,.pro-hero,.a2-heading) > p,
+  html[data-orbit-family] .aio-orbit-site main :is(.st-hero-main,.radio-hero-copy,.community-hero > div,.hero-compact > div) > p {color:#e4dae4!important;}
+  html[data-orbit-family] .aio-orbit-site .content-layout {min-inline-size:0!important;}
+  html[data-orbit-family] .aio-orbit-site :is(.content-main,.standalone-main,.content-layout > *, .st-pagegrid > *) {min-width:0;}
+  html[data-orbit-family=lab] .aio-orbit-site main :is(.st-hardware,.le-select,.studio-v2-section,.log-v2-controls,.qr-v2-panel,.assistant-v2-main,.alu-card) {
+    border-inline-start:.22rem solid var(--ao-edge)!important;}
+  html[data-orbit-family=lab] .aio-orbit-site :is(.st-form,.st-card,.st-chip,.le-table-wrap,.le-bouquet,.le-service,.studio-v2-card,.alu-guide) {
+    background-color:var(--ao-deep)!important;border-color:var(--ao-stroke)!important;}
+  html[data-orbit-family=lab] .aio-orbit-site :is(.st-panel,.le-card,.alu-card,.aio-connect-v2-panel) :where(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea),
+  html[data-orbit-family=owner] .aio-orbit-site main :where(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea) {
+    background-color:#181521!important;color:var(--ao-fg)!important;border-color:#706277!important;}
+  html[data-orbit-family=account] .aio-orbit-site .a2-heading {padding:clamp(1.3rem,3vw,2.4rem)!important;border:1px solid var(--ao-edge)!important;}
+  html[data-orbit-family=account] .aio-orbit-site :is(.a2-status,.a2-metric,.a2-metrics > div,.a2-panel,.access-card,.access-file,.appeal-panel) {
+    background-color:var(--ao-paper)!important;background-image:none!important;border-color:var(--ao-stroke)!important;color:var(--ao-fg)!important;}
+  html[data-orbit-family=account] .aio-orbit-site .a2-tabs {gap:.6rem!important;border:0!important;background:transparent!important;}
+  html[data-orbit-family=account] .aio-orbit-site .a2-tab {border-radius:.65rem!important;box-shadow:none!important;background:#241e32!important;
+    text-align:start!important;color:var(--ao-fg)!important;min-height:4rem!important;}
+  html[data-orbit-family=account] .aio-orbit-site .a2-tab[aria-pressed=true] {border:1px solid #cbb7fd!important;box-shadow:inset 4px 0 #cbb7fd!important;background:#3a2f4d!important;}
+  html[data-orbit-family=owner] .aio-orbit-site :is(.oh-box,.oh-searchbar,.oh-panel,.oh-section,.oh-tile,.oh-card,.aio-maint-card,.sec-card,.ip7-card,.box,.panel,main>section:not([class]),.record:not(.active)) {
+    background-color:var(--ao-paper)!important;color:var(--ao-fg)!important;border-color:var(--ao-stroke)!important;border-radius:.75rem!important;}
+  html[data-orbit-family=owner] .aio-orbit-site :is(.oh-head,.oh-toolbar,.oh-nav,.ip7-top,.sec-nav,main>nav,.oh-topbar) {
+    background:#292130!important;color:var(--ao-fg)!important;border-color:var(--ao-edge)!important;}
+  html[data-orbit-family=owner] .aio-orbit-site :is(main,.oh-app) h1 {color:var(--ao-text)!important;font-size:clamp(1.9rem,3.8vw,3.65rem)!important;
+    line-height:1.09!important;letter-spacing:-.05em!important;}
+  html[data-orbit-family=owner] .aio-orbit-site :is(main,.oh-app) :is(.eyebrow,.oh-kicker,.aio-maint-eyebrow) {color:var(--ao-section)!important;}
+  html[data-orbit-family=owner] .aio-orbit-site :is(main,.oh-app) :is(.muted,.sub,.sec-muted,.oh-hint) {color:var(--ao-subtle)!important;}
+  html[data-orbit-family=owner] .aio-orbit-site :is(.oh-app,.aio-maint-wrapper) {max-inline-size:min(90rem,100%)!important;}
+  html[data-orbit-family=service] .aio-orbit-site .aio-legal-main .community-panel {background:var(--ao-paper)!important;border-color:var(--ao-stroke)!important;}
+}
+@media(min-width:64rem) {
+  html[data-orbit-family=account] .aio-orbit-site .a2-settings-grid {grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));}
+  html[data-orbit-family=lab] .aio-orbit-site .st-pagegrid {grid-template-columns:minmax(0,1.65fr) minmax(15rem,.75fr);gap:1.3rem;}
+  html[data-orbit-family=owner] .aio-orbit-site main:has(> .panel) {max-inline-size:82rem;}
+  html[data-orbit-family=owner] .aio-orbit-site :where(.stats,.oh-grid,.sec-grid) {gap:.85rem;}
+}
+@media(max-width:46rem) {
+  @layer ao-overrides {
+    html[data-orbit-family] .aio-orbit-site main :is(section[class*="-hero"],section.hero-compact,section.pro-hero,.a2-heading,.le-hero,.alu-hero):has(h1) {
+      background-image:linear-gradient(95deg,#1d1929f5 15%,#211c2be8 65%,#211c2bab),var(--ao-cover)!important;
+      background-size:cover,auto 100%!important;}
+    html[data-orbit-family] .aio-orbit-site main :is(section[class*="-hero"],.hero-compact,.pro-hero,.a2-heading) h1 {
+      font-size:clamp(1.9rem,7.9vw,2.9rem)!important;}
+  }
+}
+/* In-page comparison uses real file groups and never invokes the download actions. */
+.ao-comparison {margin:1rem 0 1.4rem;padding:clamp(.85rem,2vw,1.5rem);border:1px solid #816357;border-radius:.9rem;background:#27212e;}
+.ao-comparison h2 {margin:.15rem 0 .45rem;font:700 clamp(1.4rem,2.4vw,2.1rem)/1.15 var(--ao-sans);color:var(--ao-text);}
+.ao-comparison > p {margin:.3rem 0 1rem;color:var(--ao-muted);}
+.ao-compare-scroll {max-width:100%;overflow:auto;}
+.ao-compare-scroll table {border-collapse:collapse;min-width:100%;font-size:.92rem;color:var(--ao-text);}
+.ao-compare-scroll :is(td,th) {min-width:8rem;padding:.65rem .8rem;text-align:left;vertical-align:top;line-height:1.4;border-bottom:1px solid #554854;overflow-wrap:anywhere;}
+.ao-compare-scroll thead {background:#332737;color:#ffd2af;}
+.ao-compare-scroll button,.ao-compare-toggle,.ao-compare-jump {display:inline-flex;align-items:center;min-height:2.55rem;padding:.5rem .7rem;
+  font:650 .86rem/1.2 var(--ao-sans);border:1px solid #706071;border-radius:.45rem;background:#241f2d;color:#f5e8e3;cursor:pointer;text-decoration:none;}
+.ao-compare-toggle[aria-pressed="true"] {border-color:#ffb382;color:#ffd3b3;}
+.ao-compare-toggle:disabled {opacity:.55;cursor:default;}
+.ao-compare-jump {color:#ffd3b3;text-decoration:underline;text-underline-offset:.18em;}
+.ao-compare-status {height:auto;color:#ffcbab;font-size:.88rem;}
+.ao-compare-status:empty {margin:0;}
+.ao-comparison[hidden],.ao-compare-jump[hidden] {display:none!important;}
