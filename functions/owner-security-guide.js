@@ -9,32 +9,32 @@ const GUIDE_HTML=String.raw`<!doctype html>
 <html data-orbit-family="owner" data-orbit-page="owner-security-guide" data-orbit-shell="standalone" lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_top">
 <meta name="robots" content="noindex,nofollow,noarchive"><title>Mapa funkcji i zabezpieczeń | AIO TunerHub</title>
 <style>
-:root{color-scheme:dark;--bg:#071923;--panel:#102f3a;--edge:#355563;--fg:#eff9fd;--muted:#b6cdd6;--mint:#80e5d0;--accent:#173c4a}
+:root{color-scheme:dark;--bg:rgb(var(--orbit-p4-ink, 7 25 35));--panel:rgb(var(--orbit-p4-panel, 16 47 58));--edge:rgb(var(--orbit-p4-line, 53 85 99));--fg:#eff9fd;--muted:rgb(var(--orbit-p4-muted, 182 205 214));--mint:#80e5d0;--accent:rgb(var(--orbit-p4-active, 23 60 74))}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.58 system-ui,-apple-system,'Segoe UI',sans-serif}
 [hidden]{display:none!important}a{color:#a9f7e7}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 main{max-width:1200px;margin:0 auto;padding:30px clamp(16px,4vw,44px) 60px}
 header{display:flex;gap:16px;align-items:start;flex-wrap:wrap;justify-content:space-between;margin-bottom:20px}
 h1{font-size:clamp(1.55rem,3vw,2.35rem);line-height:1.2;margin:4px 0 10px}h2{font-size:1.27rem;margin:0 0 9px}h3{font-size:1.05rem;margin:0 0 5px}
 p{margin:6px 0 12px}.muted{color:var(--muted)}.eyebrow{font-size:.76rem;font-weight:800;letter-spacing:.11em;color:var(--mint)}
-.btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;background:var(--accent);border:1px solid #547688;border-radius:10px;color:var(--fg);font-weight:650;padding:10px 15px}
-.btn:hover,.tool:hover{background:#1c4b5b}.toplinks{display:flex;gap:10px;flex-wrap:wrap}
-.intro{padding:18px 20px;border:1px solid var(--edge);border-radius:14px;background:linear-gradient(120deg,#133744,#0d2832);margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;background:var(--accent);border:1px solid rgb(var(--orbit-p4-line-strong, 84 118 136));border-radius:10px;color:var(--fg);font-weight:650;padding:10px 15px}
+.btn:hover,.tool:hover{background:rgb(var(--orbit-p4-control, 28 75 91))}.toplinks{display:flex;gap:10px;flex-wrap:wrap}
+.intro{padding:18px 20px;border:1px solid var(--edge);border-radius:14px;background:linear-gradient(120deg,rgb(var(--orbit-p4-raised, 19 55 68)),rgb(var(--orbit-p4-panel, 13 40 50)));margin-bottom:22px}
 .intro strong{color:var(--mint)}.searchbar{display:block;margin:14px 0 22px}.searchbar label{display:block;font-weight:760;margin-bottom:7px}
-.searchbar input{display:block;width:100%;padding:14px 15px;border:1px solid #527786;border-radius:11px;background:#08202d;color:white;font-size:1rem}
+.searchbar input{display:block;width:100%;padding:14px 15px;border:1px solid rgb(var(--orbit-p4-line-strong, 82 119 134));border-radius:11px;background:rgb(var(--orbit-p4-panel, 8 32 45));color:white;font-size:1rem}
 .hint{font-size:.83rem;color:var(--muted);margin-top:6px}.jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-.jump a{text-decoration:none;font-size:.84rem;border:1px solid var(--edge);border-radius:99px;padding:6px 11px;background:#102c39;color:#dceff5}
+.jump a{text-decoration:none;font-size:.84rem;border:1px solid var(--edge);border-radius:99px;padding:6px 11px;background:rgb(var(--orbit-p4-panel, 16 44 57));color:#dceff5}
 section.group{margin:18px 0 25px;padding:20px;border:1px solid var(--edge);border-radius:15px;background:var(--panel);scroll-margin-top:20px}
 .grouphead{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}.grouphead p{color:var(--muted);margin:0;font-size:.9rem}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px}.tool{display:block;min-height:104px;padding:13px 14px;text-decoration:none;color:var(--fg);border:1px solid #355d6c;border-radius:10px;background:#0c2834}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px}.tool{display:block;min-height:104px;padding:13px 14px;text-decoration:none;color:var(--fg);border:1px solid rgb(var(--orbit-p4-line, 53 93 108));border-radius:10px;background:rgb(var(--orbit-p4-panel, 12 40 52))}
 .tool strong{display:block;font-size:.97rem}.tool span{display:block;color:var(--muted);font-size:.85rem;margin-top:6px}
-.tag{display:inline-block;color:#acd7e5;border-radius:5px;font-size:.69rem;font-weight:750;margin:0 0 7px;text-transform:uppercase;letter-spacing:.045em}
-.tag.caution{color:#ffd19c}.tag.readonly{color:#8cf1d7}.note{margin-top:17px;background:#0b2733;border:1px solid #345768;padding:14px 16px;border-radius:10px;color:#dbeaf1}
+.tag{display:inline-block;color:rgb(var(--orbit-p4-muted, 172 215 229));border-radius:5px;font-size:.69rem;font-weight:750;margin:0 0 7px;text-transform:uppercase;letter-spacing:.045em}
+.tag.caution{color:#ffd19c}.tag.readonly{color:#8cf1d7}.note{margin-top:17px;background:rgb(var(--orbit-p4-panel, 11 39 51));border:1px solid rgb(var(--orbit-p4-line, 52 87 104));padding:14px 16px;border-radius:10px;color:#dbeaf1}
 #empty{border:1px dashed var(--edge);padding:18px;border-radius:10px;color:var(--muted)}
 footer{border-top:1px solid var(--edge);padding-top:18px;color:var(--muted);font-size:.84rem}
 @media(max-width:680px){main{padding-top:19px}.tools{grid-template-columns:1fr}section.group{padding:15px}}
-</style><link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-complete-v3">
-<link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-complete-v3">
-<link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-complete-v3">
+</style><link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
+<link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-palette-v4">
+<link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 </head><body class="aio-orbit-site"><main>
 <header><div><div class="eyebrow">WYŁĄCZNIE DLA WŁAŚCICIELA • PRZEWODNIK V1</div><h1>Mapa funkcji i zabezpieczeń</h1><p class="muted">Jedno miejsce, które wyjaśnia, co do czego służy. Wszystkie dotychczasowe mechanizmy działają bez zmian.</p></div>
 <nav class="toplinks" aria-label="Powrót do panelu"><a class="btn" href="/owner-hub">← Pulpit właściciela</a><a class="btn" href="/community-admin.html">Panel klasyczny ↗</a></nav></header>
@@ -88,8 +88,8 @@ footer{border-top:1px solid var(--edge);padding-top:18px;color:var(--muted);font
 (()=>{'use strict';const input=document.getElementById('guide-search');const groups=[...document.querySelectorAll('section.group')];const cards=[...document.querySelectorAll('a.tool')];const empty=document.getElementById('empty');const count=document.getElementById('result-count');
 const norm=s=>String(s||'').toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 input.addEventListener('input',()=>{const q=norm(input.value.trim());let total=0;for(const card of cards){const found=!q||norm(card.textContent).includes(q);card.hidden=!found;if(found)total++;}for(const group of groups)group.hidden=![...group.querySelectorAll('a.tool')].some(x=>!x.hidden);empty.hidden=total>0;count.textContent=q?('Znaleziono funkcji: '+total):'Wszystkie narzędzia';});})();
-</script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-complete-v3"></script>
-<script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-complete-v3"></script>
+</script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
+<script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 </body></html>`;
 
 function accessPage(status){

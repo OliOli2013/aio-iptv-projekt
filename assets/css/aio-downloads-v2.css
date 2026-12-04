@@ -2,7 +2,7 @@
 body.aio-downloads-v2{
   background:
     radial-gradient(circle at 16% -8%,rgba(48,191,234,.11),transparent 30rem),
-    linear-gradient(180deg,#041119,#071c25 52%,#08202a);
+    linear-gradient(180deg,#041119,rgb(var(--orbit-p4-ink, 7 28 37)) 52%,rgb(var(--orbit-p4-panel, 8 32 42)));
 }
 .aio-downloads-v2 .standalone-main{
   width:min(1460px,calc(100% - 28px));
@@ -16,16 +16,16 @@ body.aio-downloads-v2{
 .download-v2-hero{
   margin:10px 0 14px;
   padding:clamp(24px,4.2vw,54px);
-  border:1px solid rgba(112,221,255,.16);
+  border:1px solid rgb(var(--orbit-p4-line-strong, 112 221 255) / 0.16);
   border-radius:22px;
   background:
     radial-gradient(circle at 86% 14%,rgba(81,224,178,.08),transparent 25rem),
-    linear-gradient(120deg,rgba(12,48,62,.97),rgba(5,28,38,.95));
+    linear-gradient(120deg,rgb(var(--orbit-p4-panel, 12 48 62) / 0.97),rgb(var(--orbit-p4-ink, 5 28 38) / 0.95));
   box-shadow:0 25px 58px rgba(0,0,0,.18);
 }
 .download-v2-kicker{
   margin:0 0 8px;
-  color:#70ddff;
+  color:rgb(var(--orbit-p4-accent, 112 221 255));
   font-size:.71rem;
   font-weight:900;
   letter-spacing:.13em;
@@ -41,7 +41,7 @@ body.aio-downloads-v2{
 .download-v2-lead{
   max-width:850px;
   margin:15px 0 0;
-  color:#94b0bb;
+  color:rgb(var(--orbit-p4-muted, 148 176 187));
   font-size:1rem;
   line-height:1.65;
 }
@@ -53,13 +53,13 @@ body.aio-downloads-v2{
   align-items:center;
   min-height:66px;
   padding:0 15px 0 18px;
-  border:1px solid rgba(112,221,255,.34);
+  border:1px solid rgb(var(--orbit-p4-line-strong, 112 221 255) / 0.34);
   border-radius:14px;
-  background:#031820;
+  background:rgb(var(--orbit-p4-ink, 3 24 32));
   box-shadow:inset 0 1px rgba(255,255,255,.025),0 14px 36px rgba(0,0,0,.14);
 }
 .download-v2-search>span:first-child{
-  color:#70ddff;
+  color:rgb(var(--orbit-p4-accent, 112 221 255));
   font-size:1.35rem;
 }
 .download-v2-search input{
@@ -71,18 +71,18 @@ body.aio-downloads-v2{
   color:#f1fbff;
   font:700 1rem/1.3 Inter,sans-serif;
 }
-.download-v2-search input::placeholder{color:#718e99}
+.download-v2-search input::placeholder{color:rgb(var(--orbit-p4-muted-deep, 113 142 153))}
 .download-v2-search button{
   min-height:40px;
   padding:0 12px;
   border:1px solid rgba(255,255,255,.10);
   border-radius:8px;
-  background:#0a2e3b;
-  color:#b9d5de;
+  background:rgb(var(--orbit-p4-panel, 10 46 59));
+  color:rgb(var(--orbit-p4-muted, 185 213 222));
   font-weight:800;
   cursor:pointer;
 }
-.download-v2-search button:hover{border-color:#6bdcff;color:#effcff}
+.download-v2-search button:hover{border-color:rgb(var(--orbit-p4-line-strong, 107 220 255));color:#effcff}
 
 .download-v2-routes{
   display:grid;
@@ -95,7 +95,7 @@ body.aio-downloads-v2{
   padding:12px 13px;
   border:1px solid rgba(255,255,255,.07);
   border-radius:11px;
-  background:#082a36;
+  background:rgb(var(--orbit-p4-panel, 8 42 54));
   color:inherit;
   text-decoration:none;
   cursor:pointer;
@@ -107,22 +107,22 @@ body.aio-downloads-v2{
 }
 button.download-v2-route{font:inherit}
 .download-v2-route:hover{
-  border-color:rgba(106,220,255,.43);
-  background:#0a3341;
+  border-color:rgb(var(--orbit-p4-line-strong, 106 220 255) / 0.43);
+  background:rgb(var(--orbit-p4-raised, 10 51 65));
   transform:translateY(-1px);
 }
 .download-v2-route .ico{
   display:grid;
   place-items:center;
   width:35px;height:35px;
-  border:1px solid rgba(109,220,255,.16);
-  background:#061e28;
-  color:#6fdcff;
+  border:1px solid rgb(var(--orbit-p4-line-strong, 109 220 255) / 0.16);
+  background:rgb(var(--orbit-p4-ink, 6 30 40));
+  color:rgb(var(--orbit-p4-accent, 111 220 255));
   font-weight:900;
 }
 .download-v2-route strong{display:block;color:#effaff;font-size:.84rem}
-.download-v2-route small{display:block;color:#76949f;font-size:.68rem;margin-top:3px;line-height:1.25}
-.download-v2-route i{font-style:normal;color:#54d8fa}
+.download-v2-route small{display:block;color:rgb(var(--orbit-p4-muted-deep, 118 148 159));font-size:.68rem;margin-top:3px;line-height:1.25}
+.download-v2-route i{font-style:normal;color:rgb(var(--orbit-p4-accent, 84 216 250))}
 
 .download-v2-tools{
   margin-top:14px;
@@ -134,12 +134,12 @@ button.download-v2-route{font:inherit}
   padding:14px;
   border:1px solid rgba(255,255,255,.065);
   border-radius:12px;
-  background:rgba(3,25,33,.58);
+  background:rgb(var(--orbit-p4-ink, 3 25 33) / 0.58);
 }
 .download-v2-toolbox>strong{
   display:block;
   margin-bottom:9px;
-  color:#aec5ce;
+  color:rgb(var(--orbit-p4-muted, 174 197 206));
   font-size:.68rem;
   text-transform:uppercase;
   letter-spacing:.08em;
@@ -150,25 +150,25 @@ button.download-v2-route{font:inherit}
   padding:0 10px;
   border:1px solid rgba(255,255,255,.08);
   border-radius:999px;
-  background:#092c38;
-  color:#a9c5cf;
+  background:rgb(var(--orbit-p4-panel, 9 44 56));
+  color:rgb(var(--orbit-p4-muted, 169 197 207));
   font-size:.72rem;
   font-weight:800;
   cursor:pointer;
 }
-.download-v2-chip:hover{border-color:rgba(111,220,255,.35);color:#e7f9ff}
+.download-v2-chip:hover{border-color:rgb(var(--orbit-p4-line-strong, 111 220 255) / 0.35);color:#e7f9ff}
 .download-v2-chip.is-active{
-  border-color:#67dbff;
-  background:rgba(52,178,218,.15);
-  color:#bdecfa;
+  border-color:rgb(var(--orbit-p4-line-strong, 103 219 255));
+  background:rgb(var(--orbit-p4-active, 52 178 218) / 0.15);
+  color:rgb(var(--orbit-p4-text, 189 236 250));
 }
 
 .download-v2-bar{
   margin:0 0 13px;
   padding:10px;
-  border:1px solid rgba(112,221,255,.13);
+  border:1px solid rgb(var(--orbit-p4-line-strong, 112 221 255) / 0.13);
   border-radius:13px;
-  background:linear-gradient(180deg,#092d39,#072631);
+  background:linear-gradient(180deg,rgb(var(--orbit-p4-panel, 9 45 57)),rgb(var(--orbit-p4-panel, 7 38 49)));
   display:flex;
   align-items:center;
   gap:8px;
@@ -188,14 +188,14 @@ button.download-v2-route{font:inherit}
   padding:0 12px;
   border:1px solid rgba(255,255,255,.08);
   border-radius:8px;
-  background:#061f29;
-  color:#94b1bc;
+  background:rgb(var(--orbit-p4-panel, 6 31 41));
+  color:rgb(var(--orbit-p4-muted, 148 177 188));
   font-weight:850;
   cursor:pointer;
 }
 .download-v2-mode.is-active{
-  border-color:#69dcff;
-  background:#0b3a4a;
+  border-color:rgb(var(--orbit-p4-line-strong, 105 220 255));
+  background:rgb(var(--orbit-p4-raised, 11 58 74));
   color:#eafaff;
 }
 .download-v2-result{
@@ -203,7 +203,7 @@ button.download-v2-route{font:inherit}
   display:flex;
   align-items:baseline;
   gap:6px;
-  color:#718f9a;
+  color:rgb(var(--orbit-p4-muted-deep, 113 143 154));
   font-size:.74rem;
 }
 .download-v2-result strong{color:#e9f9ff;font-size:1rem}
@@ -212,19 +212,19 @@ button.download-v2-route{font:inherit}
   padding:0 12px;
   border:1px solid rgba(255,255,255,.08);
   border-radius:8px;
-  background:#0a2d39;
-  color:#a8c3cc;
+  background:rgb(var(--orbit-p4-panel, 10 45 57));
+  color:rgb(var(--orbit-p4-muted, 168 195 204));
   font-weight:850;
   cursor:pointer;
 }
-.download-v2-advanced:hover{border-color:rgba(109,220,255,.34)}
+.download-v2-advanced:hover{border-color:rgb(var(--orbit-p4-line-strong, 109 220 255) / 0.34)}
 
 .aio-downloads-v2 .download-controls{
   display:none;
   margin:0 0 13px;
-  border:1px solid rgba(112,221,255,.14);
+  border:1px solid rgb(var(--orbit-p4-line-strong, 112 221 255) / 0.14);
   border-radius:13px;
-  background:#082a35;
+  background:rgb(var(--orbit-p4-panel, 8 42 53));
 }
 .aio-downloads-v2.show-download-controls .download-controls{display:grid}
 .aio-downloads-v2 .catalog-summary{
@@ -235,7 +235,7 @@ button.download-v2-route{font:inherit}
   padding:8px 11px;
   border-radius:9px;
   background:rgba(255,255,255,.025);
-  color:#728f99;
+  color:rgb(var(--orbit-p4-muted-deep, 114 143 153));
   font-size:.72rem;
 }
 .aio-downloads-v2 .download-catalog{
@@ -254,10 +254,10 @@ button.download-v2-route{font:inherit}
   display:none;
   margin:12px 0;
   padding:24px;
-  border:1px dashed rgba(112,221,255,.18);
+  border:1px dashed rgb(var(--orbit-p4-line-strong, 112 221 255) / 0.18);
   border-radius:12px;
-  background:#071f29;
-  color:#8ba7b1;
+  background:rgb(var(--orbit-p4-panel, 7 31 41));
+  color:rgb(var(--orbit-p4-muted-deep, 139 167 177));
   text-align:center;
 }
 .download-v2-empty-note.is-visible{display:block}
@@ -284,15 +284,15 @@ button.download-v2-route{font:inherit}
    Scoped visual upgrade only. Legacy selectors and protected download links stay intact.
 */
 body.aio-downloads-v2{
-  --dv3-ink:#f1f9fc;--dv3-muted:#b7d1dc;--dv3-line:rgba(114,195,212,.26);
-  --dv3-cyan:#74dceb;--dv3-violet:#c7b2ff;--dv3-amber:#ffd18b;
+  --dv3-ink:#f1f9fc;--dv3-muted:rgb(var(--orbit-p4-muted, 183 209 220));--dv3-line:rgb(var(--orbit-p4-line-strong, 114 195 212) / 0.26);
+  --dv3-cyan:rgb(var(--orbit-p4-accent, 116 220 235));--dv3-violet:#c7b2ff;--dv3-amber:#ffd18b;
 }
 body.aio-downloads-v2 .download-v2-hero{
   padding:clamp(21px,2.6vw,36px)!important;
   margin:8px 0 12px!important;
   border-color:var(--dv3-line)!important;
   border-radius:19px!important;
-  background:linear-gradient(130deg,#0b3142,#092535 64%,#0a2934)!important;
+  background:linear-gradient(130deg,rgb(var(--orbit-p4-raised, 11 49 66)),rgb(var(--orbit-p4-panel, 9 37 53)) 64%,rgb(var(--orbit-p4-panel, 10 41 52)))!important;
   box-shadow:0 12px 34px rgba(0,11,21,.16)!important;
 }
 body.aio-downloads-v2 .download-v2-hero h1{
@@ -301,31 +301,31 @@ body.aio-downloads-v2 .download-v2-hero h1{
   letter-spacing:-.04em!important;
 }
 body.aio-downloads-v2 .download-v2-lead{max-width:870px;margin:10px 0 0!important;color:var(--dv3-muted)!important;font-size:.95rem!important;line-height:1.6!important}
-body.aio-downloads-v2 .download-v3-search-label{display:block;margin:19px 0 7px;color:#e2f7fd;font-weight:800;font-size:.83rem}
+body.aio-downloads-v2 .download-v3-search-label{display:block;margin:19px 0 7px;color:rgb(var(--orbit-p4-text, 226 247 253));font-weight:800;font-size:.83rem}
 body.aio-downloads-v2 .download-v2-search{
   margin-top:0!important;min-height:58px!important;
-  border:1px solid rgba(116,220,235,.57)!important;border-radius:13px!important;
-  background:#061e2c!important;box-shadow:0 0 0 3px rgba(46,181,209,.045)!important;
+  border:1px solid rgb(var(--orbit-p4-line-strong, 116 220 235) / 0.57)!important;border-radius:13px!important;
+  background:rgb(var(--orbit-p4-ink, 6 30 44))!important;box-shadow:0 0 0 3px rgb(var(--orbit-p4-strong, 46 181 209) / 0.045)!important;
 }
 body.aio-downloads-v2 .download-v2-search:focus-within{border-color:#a3eef1!important;box-shadow:0 0 0 3px rgba(80,220,235,.18)!important}
 body.aio-downloads-v2 .download-v2-search input{font-size:.95rem!important;font-weight:600!important}
-body.aio-downloads-v2 .download-v2-search input::placeholder{color:#9dbdc9!important;opacity:1}
-body.aio-downloads-v2 .download-v2-search button{min-width:75px!important;min-height:38px!important;color:#e2f8fc!important}
+body.aio-downloads-v2 .download-v2-search input::placeholder{color:rgb(var(--orbit-p4-muted, 157 189 201))!important;opacity:1}
+body.aio-downloads-v2 .download-v2-search button{min-width:75px!important;min-height:38px!important;color:rgb(var(--orbit-p4-text, 226 248 252))!important}
 body.aio-downloads-v2 .download-v2-routes{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;margin-top:16px!important}
 body.aio-downloads-v2 .download-v2-route{
   min-height:70px!important;border:1px solid var(--dv3-line)!important;
-  border-radius:12px!important;background:#0e3042!important;
+  border-radius:12px!important;background:rgb(var(--orbit-p4-raised, 14 48 66))!important;
   padding:10px 12px!important;transform:none!important;
   transition:background .15s,border-color .15s,box-shadow .15s!important;
 }
 body.aio-downloads-v2 .download-v2-route strong{color:#f0faff!important;font-size:.85rem!important}
-body.aio-downloads-v2 .download-v2-route small{color:#b0cbd7!important;font-size:.7rem!important}
+body.aio-downloads-v2 .download-v2-route small{color:rgb(var(--orbit-p4-muted, 176 203 215))!important;font-size:.7rem!important}
 body.aio-downloads-v2 .download-v2-route .ico{border-radius:9px!important;flex-shrink:0}
 body.aio-downloads-v2 .download-v2-route:is(:hover,:focus-visible,.is-active){border-color:#7ce3ed!important;background:#154559!important;box-shadow:inset 3px 0 #63dfee!important}
 body.aio-downloads-v2 .download-v2-route:focus-visible,body.aio-downloads-v2 .download-v2-chip:focus-visible,
 body.aio-downloads-v2 .download-v2-mode:focus-visible,body.aio-downloads-v2 .download-v2-advanced:focus-visible{outline:2px solid #b3f4ee!important;outline-offset:2px!important}
 /* Device/image chips are useful but should not occupy the whole screen by default. */
-body.aio-downloads-v2 .download-v3-device-panel{margin:14px 0 0;border:1px solid var(--dv3-line);border-radius:13px;background:#092838;overflow:hidden}
+body.aio-downloads-v2 .download-v3-device-panel{margin:14px 0 0;border:1px solid var(--dv3-line);border-radius:13px;background:rgb(var(--orbit-p4-panel, 9 40 56));overflow:hidden}
 body.aio-downloads-v2 .download-v3-device-panel>summary{
   cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 15px;
   color:var(--dv3-ink);font-weight:800;font-size:.86rem;min-height:46px;
@@ -336,51 +336,51 @@ body.aio-downloads-v2 .download-v3-device-panel[open]>summary::before{transform:
 body.aio-downloads-v2 .download-v3-device-panel>summary small{color:var(--dv3-muted);font-size:.74rem;font-weight:550;line-height:1.25}
 body.aio-downloads-v2 .download-v3-device-panel>summary:focus-visible{outline:2px solid var(--dv3-cyan);outline-offset:-2px}
 body.aio-downloads-v2 .download-v3-device-panel .download-v2-tools{margin:0!important;padding:0 12px 12px!important}
-body.aio-downloads-v2 .download-v3-device-panel .download-v2-toolbox{background:#0a2f41!important}
-body.aio-downloads-v2 .download-v2-chip{min-height:38px!important;color:#c8e0e9!important}
+body.aio-downloads-v2 .download-v3-device-panel .download-v2-toolbox{background:rgb(var(--orbit-p4-panel, 10 47 65))!important}
+body.aio-downloads-v2 .download-v2-chip{min-height:38px!important;color:rgb(var(--orbit-p4-text, 200 224 233))!important}
 /* Distinguish publication types without claiming that all external material is authored by AIO. */
 body.aio-downloads-v2 .download-v3-origins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
-body.aio-downloads-v2 .download-v3-origin-link{display:grid;gap:3px;min-width:0;padding:13px 15px;border-radius:13px;border:1px solid rgba(109,210,221,.25);background:#0b2a3c;color:#ecf9ff;text-decoration:none!important}
-body.aio-downloads-v2 .download-v3-origin-link:first-child{border-left:3px solid #8bcefa}
+body.aio-downloads-v2 .download-v3-origin-link{display:grid;gap:3px;min-width:0;padding:13px 15px;border-radius:13px;border:1px solid rgb(var(--orbit-p4-line-strong, 109 210 221) / 0.25);background:rgb(var(--orbit-p4-panel, 11 42 60));color:#ecf9ff;text-decoration:none!important}
+body.aio-downloads-v2 .download-v3-origin-link:first-child{border-left:3px solid rgb(var(--orbit-p4-line-strong, 139 206 250))}
 body.aio-downloads-v2 .download-v3-origin-link:last-child{border-left:3px solid #f0bd7c}
 body.aio-downloads-v2 .download-v3-origin-link strong{font-size:.86rem;color:#f2fbff}
 body.aio-downloads-v2 .download-v3-origin-link span{font-size:.75rem;line-height:1.4;color:var(--dv3-muted)}
 body.aio-downloads-v2 .download-v3-origin-link:is(:hover,:focus-visible){border-color:#80d9e9;background:#12384d}
 body.aio-downloads-v2 .download-v3-origin-hint{grid-column:1/-1;margin:0;color:var(--dv3-muted);font-size:.73rem;line-height:1.45}
-body.aio-downloads-v2 .download-v2-bar{position:relative!important;top:auto!important;margin:0 0 12px!important;border-color:var(--dv3-line)!important;background:#0b2f40!important;padding:10px!important}
-body.aio-downloads-v2 .download-v2-mode,body.aio-downloads-v2 .download-v2-advanced{min-height:42px!important;font-size:.79rem!important;color:#d7ecf4!important}
-body.aio-downloads-v2 .download-v2-mode.is-active{background:#155e74!important;border-color:#80dbe9!important;color:#fff!important}
+body.aio-downloads-v2 .download-v2-bar{position:relative!important;top:auto!important;margin:0 0 12px!important;border-color:var(--dv3-line)!important;background:rgb(var(--orbit-p4-panel, 11 47 64))!important;padding:10px!important}
+body.aio-downloads-v2 .download-v2-mode,body.aio-downloads-v2 .download-v2-advanced{min-height:42px!important;font-size:.79rem!important;color:rgb(var(--orbit-p4-text, 215 236 244))!important}
+body.aio-downloads-v2 .download-v2-mode.is-active{background:rgb(var(--orbit-p4-control, 21 94 116))!important;border-color:rgb(var(--orbit-p4-line-strong, 128 219 233))!important;color:#fff!important}
 body.aio-downloads-v2 .download-v2-result{font-size:.79rem!important;color:var(--dv3-muted)!important}
 body.aio-downloads-v2 .download-v3-active{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 0 100%;order:3;padding:5px 2px 0}
 body.aio-downloads-v2 .download-v3-active[hidden]{display:none!important}
-body.aio-downloads-v2 .download-v3-active>span{padding:5px 9px;border:1px solid rgba(108,218,236,.3);border-radius:999px;background:#123e4d;color:#c8f4ff;font-size:.73rem;font-weight:700}
-body.aio-downloads-v2 .download-v3-active>button{margin-left:auto;border:1px solid rgba(123,212,226,.4);border-radius:8px;padding:6px 10px;background:#0f3446;color:#eafaff;cursor:pointer;font-size:.74rem;font-weight:750}
-body.aio-downloads-v2 .download-v3-active>button:hover{background:#1b536a}
+body.aio-downloads-v2 .download-v3-active>span{padding:5px 9px;border:1px solid rgb(var(--orbit-p4-line-strong, 108 218 236) / 0.3);border-radius:999px;background:rgb(var(--orbit-p4-raised, 18 62 77));color:rgb(var(--orbit-p4-text, 200 244 255));font-size:.73rem;font-weight:700}
+body.aio-downloads-v2 .download-v3-active>button{margin-left:auto;border:1px solid rgb(var(--orbit-p4-line-strong, 123 212 226) / 0.4);border-radius:8px;padding:6px 10px;background:rgb(var(--orbit-p4-raised, 15 52 70));color:#eafaff;cursor:pointer;font-size:.74rem;font-weight:750}
+body.aio-downloads-v2 .download-v3-active>button:hover{background:rgb(var(--orbit-p4-control, 27 83 106))}
 /* Hide the duplicate legacy search field, not the legacy input itself. JS still updates it. */
 body.aio-downloads-v2 .download-controls .filter-field.wide{display:none!important}
 body.aio-downloads-v2 .download-controls{padding:12px!important;margin-bottom:12px!important}
-body.aio-downloads-v2 .download-controls label{color:#d4e8ee!important}
-body.aio-downloads-v2 #aio-grouped-downloads{border-color:var(--dv3-line)!important;background:#092b3b!important;box-shadow:0 9px 24px rgba(0,10,22,.12)!important}
+body.aio-downloads-v2 .download-controls label{color:rgb(var(--orbit-p4-text, 212 232 238))!important}
+body.aio-downloads-v2 #aio-grouped-downloads{border-color:var(--dv3-line)!important;background:rgb(var(--orbit-p4-panel, 9 43 59))!important;box-shadow:0 9px 24px rgb(var(--orbit-p4-ink, 0 10 22) / 0.12)!important}
 body.aio-downloads-v2 #aio-grouped-grid{grid-template-columns:repeat(auto-fill,minmax(265px,1fr))!important;gap:13px!important}
-body.aio-downloads-v2 .aio-ia-group-card{border:1px solid rgba(113,199,218,.28)!important;border-radius:14px!important;background:linear-gradient(140deg,#12394b,#0d3041)!important;gap:9px!important}
-body.aio-downloads-v2 .aio-ia-group-card:hover{border-color:rgba(141,231,237,.66)!important}
+body.aio-downloads-v2 .aio-ia-group-card{border:1px solid rgb(var(--orbit-p4-line-strong, 113 199 218) / 0.28)!important;border-radius:14px!important;background:linear-gradient(140deg,rgb(var(--orbit-p4-raised, 18 57 75)),rgb(var(--orbit-p4-panel, 13 48 65)))!important;gap:9px!important}
+body.aio-downloads-v2 .aio-ia-group-card:hover{border-color:rgb(var(--orbit-p4-line-strong, 141 231 237) / 0.66)!important}
 body.aio-downloads-v2 .aio-ia-group-card .aio-ia-card-title{font-size:1.06rem!important;line-height:1.38!important}
-body.aio-downloads-v2 .aio-ia-group-card .aio-ia-group-types{color:#b4d4e0!important}
+body.aio-downloads-v2 .aio-ia-group-card .aio-ia-group-types{color:rgb(var(--orbit-p4-muted, 180 212 224))!important}
 body.aio-downloads-v2 #downloadCatalog{scroll-margin-top:20px!important;gap:13px!important}
-body.aio-downloads-v2 #downloadCatalog .download-card{background:linear-gradient(150deg,#103246,#092939)!important;border:1px solid var(--dv3-line)!important;border-radius:15px!important;padding:16px!important;box-shadow:none!important;transform:none!important;min-width:0}
-body.aio-downloads-v2 #downloadCatalog .download-card:hover{border-color:#81dfea!important;box-shadow:0 8px 22px rgba(0,8,20,.16)!important}
+body.aio-downloads-v2 #downloadCatalog .download-card{background:linear-gradient(150deg,rgb(var(--orbit-p4-raised, 16 50 70)),rgb(var(--orbit-p4-panel, 9 41 57)))!important;border:1px solid var(--dv3-line)!important;border-radius:15px!important;padding:16px!important;box-shadow:none!important;transform:none!important;min-width:0}
+body.aio-downloads-v2 #downloadCatalog .download-card:hover{border-color:rgb(var(--orbit-p4-line-strong, 129 223 234))!important;box-shadow:0 8px 22px rgba(0,8,20,.16)!important}
 body.aio-downloads-v2 #downloadCatalog .download-card h3{line-height:1.35!important;overflow-wrap:anywhere;color:#f2fbff!important}
-body.aio-downloads-v2 #downloadCatalog .download-source{color:#bdd5df!important}
-body.aio-downloads-v2 #downloadCatalog .download-source a{color:#b5edff!important}
+body.aio-downloads-v2 #downloadCatalog .download-source{color:rgb(var(--orbit-p4-muted, 189 213 223))!important}
+body.aio-downloads-v2 #downloadCatalog .download-source a{color:rgb(var(--orbit-p4-text, 181 237 255))!important}
 body.aio-downloads-v2 #downloadCatalog .download-meta{gap:7px!important}
 body.aio-downloads-v2 #downloadCatalog .download-meta span{min-width:0;overflow-wrap:anywhere}
 body.aio-downloads-v2 #downloadCatalog .download-actions{margin-top:auto}
 body.aio-downloads-v2 #downloadCatalog .download-actions .button{min-height:40px!important;display:inline-flex;align-items:center;justify-content:center}
 body.aio-downloads-v2 #downloadCatalog .download-actions .button:focus-visible{outline:2px solid #b8f3fd;outline-offset:2px}
 body.aio-downloads-v2 .download-v3-provenance{display:flex;align-items:center;gap:5px;margin:1px 0 6px;flex-wrap:wrap}
-body.aio-downloads-v2 .download-v3-provenance>span{border-radius:999px;border:1px solid #4c87a2;background:#173a52;color:#bce7fa;padding:4px 9px;font-size:.69rem;line-height:1.3;font-weight:800}
+body.aio-downloads-v2 .download-v3-provenance>span{border-radius:999px;border:1px solid rgb(var(--orbit-p4-line-strong, 76 135 162));background:rgb(var(--orbit-p4-raised, 23 58 82));color:rgb(var(--orbit-p4-text, 188 231 250));padding:4px 9px;font-size:.69rem;line-height:1.3;font-weight:800}
 body.aio-downloads-v2 .download-v3-provenance .external{border-color:rgba(255,201,130,.55);background:rgba(155,103,38,.15);color:#ffdfa9}
-body.aio-downloads-v2 .download-v3-provenance .aio{border-color:rgba(121,222,243,.52);color:#b4f6ff}
+body.aio-downloads-v2 .download-v3-provenance .aio{border-color:rgb(var(--orbit-p4-line-strong, 121 222 243) / 0.52);color:rgb(var(--orbit-p4-text, 180 246 255))}
 @media(max-width:1050px){body.aio-downloads-v2 .download-v2-routes{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:730px){
   body.aio-downloads-v2 .download-v2-hero{padding:19px 13px!important}

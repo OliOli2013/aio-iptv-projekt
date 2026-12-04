@@ -13,17 +13,17 @@ body.aio-compat-v2 .standalone-main{
   align-items:center;
   min-height:330px;
   padding:clamp(28px,4vw,52px);
-  border:1px solid rgba(98,217,248,.18);
+  border:1px solid rgb(var(--orbit-p4-line-strong, 98 217 248) / 0.18);
   border-radius:23px;
   background:
     radial-gradient(circle at 88% 10%,rgba(75,104,255,.15),transparent 31rem),
     radial-gradient(circle at 12% 90%,rgba(54,220,180,.08),transparent 25rem),
-    linear-gradient(135deg,rgba(7,40,56,.99),rgba(5,23,36,.98));
+    linear-gradient(135deg,rgb(var(--orbit-p4-panel, 7 40 56) / 0.99),rgb(var(--orbit-p4-ink, 5 23 36) / 0.98));
   box-shadow:0 26px 64px rgba(0,0,0,.22);
 }
 .compat-v2-kicker{
   margin:0 0 9px;
-  color:#69ddff;
+  color:rgb(var(--orbit-p4-accent, 105 221 255));
   font-size:.72rem;
   font-weight:900;
   letter-spacing:.14em;
@@ -39,7 +39,7 @@ body.aio-compat-v2 .standalone-main{
 .compat-v2-hero-copy>p:not(.compat-v2-kicker){
   max-width:790px;
   margin:18px 0 0;
-  color:#a2bec9;
+  color:rgb(var(--orbit-p4-muted, 162 190 201));
   font-size:1rem;
   line-height:1.7;
 }
@@ -55,16 +55,16 @@ body.aio-compat-v2 .standalone-main{
   align-items:center;
   justify-content:center;
   padding:0 15px;
-  border:1px solid rgba(97,214,246,.20);
+  border:1px solid rgb(var(--orbit-p4-line-strong, 97 214 246) / 0.2);
   border-radius:12px;
-  background:#0a3445;
+  background:rgb(var(--orbit-p4-raised, 10 52 69));
   color:#eefbff;
   font-size:.78rem;
   font-weight:900;
   text-decoration:none;
 }
 .compat-v2-btn.primary{
-  border-color:rgba(126,229,255,.58);
+  border-color:rgb(var(--orbit-p4-line-strong, 126 229 255) / 0.58);
   background:linear-gradient(135deg,#5ddfff,#348dff 55%,#7746f1);
 }
 .compat-v2-summary{
@@ -77,11 +77,11 @@ body.aio-compat-v2 .standalone-main{
   padding:15px;
   border:1px solid rgba(255,255,255,.065);
   border-radius:14px;
-  background:rgba(4,25,37,.66);
+  background:rgb(var(--orbit-p4-ink, 4 25 37) / 0.66);
 }
 .compat-v2-summary b{
   display:block;
-  color:#68ddff;
+  color:rgb(var(--orbit-p4-accent, 104 221 255));
   font-size:1.7rem;
 }
 .compat-v2-summary strong{
@@ -93,7 +93,7 @@ body.aio-compat-v2 .standalone-main{
 .compat-v2-summary span{
   display:block;
   margin-top:3px;
-  color:#7899a5;
+  color:rgb(var(--orbit-p4-muted-deep, 120 153 165));
   font-size:10px;
   line-height:1.4;
 }
@@ -102,13 +102,13 @@ body.aio-compat-v2 .standalone-main{
   grid-template-columns:minmax(240px,1.3fr) minmax(180px,.7fr) minmax(160px,.6fr);
   gap:10px;
   padding:16px;
-  border:1px solid rgba(99,214,245,.14);
+  border:1px solid rgb(var(--orbit-p4-line-strong, 99 214 245) / 0.14);
   border-radius:17px;
-  background:linear-gradient(180deg,rgba(8,38,51,.93),rgba(6,29,40,.95));
+  background:linear-gradient(180deg,rgb(var(--orbit-p4-panel, 8 38 51) / 0.93),rgb(var(--orbit-p4-ink, 6 29 40) / 0.95));
 }
 .compat-v2-controls .filter-field{display:grid;gap:6px}
 .compat-v2-controls label{
-  color:#94b0bb;
+  color:rgb(var(--orbit-p4-muted, 148 176 187));
   font-size:.68rem;
   font-weight:850;
   text-transform:uppercase;
@@ -118,22 +118,22 @@ body.aio-compat-v2 .standalone-main{
 .compat-v2-controls select{
   min-height:46px;
   width:100%;
-  border:1px solid rgba(97,207,237,.16);
+  border:1px solid rgb(var(--orbit-p4-line-strong, 97 207 237) / 0.16);
   border-radius:11px;
-  background:#061d27;
+  background:rgb(var(--orbit-p4-ink, 6 29 39));
   color:#eefbff;
   padding:0 12px;
 }
 .compat-v2-info{
   padding:13px 15px;
-  border:1px solid rgba(91,215,246,.12);
+  border:1px solid rgb(var(--orbit-p4-line-strong, 91 215 246) / 0.12);
   border-radius:13px;
-  background:#072936;
-  color:#90aeb9;
+  background:rgb(var(--orbit-p4-panel, 7 41 54));
+  color:rgb(var(--orbit-p4-muted-deep, 144 174 185));
   font-size:.77rem;
   line-height:1.55;
 }
-.compat-v2-info strong{color:#dff8ff}
+.compat-v2-info strong{color:rgb(var(--orbit-p4-text, 223 248 255))}
 body.aio-compat-v2 .compat-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -144,9 +144,9 @@ body.aio-compat-v2 .compat-card{
   display:flex;
   flex-direction:column;
   padding:16px;
-  border:1px solid rgba(96,204,234,.13);
+  border:1px solid rgb(var(--orbit-p4-line-strong, 96 204 234) / 0.13);
   border-radius:14px;
-  background:linear-gradient(180deg,#092f3d,#072531);
+  background:linear-gradient(180deg,rgb(var(--orbit-p4-panel, 9 47 61)),rgb(var(--orbit-p4-panel, 7 37 49)));
 }
 body.aio-compat-v2 .compat-card[hidden]{display:none!important}
 body.aio-compat-v2 .compat-head{
@@ -161,7 +161,7 @@ body.aio-compat-v2 .compat-card h3{
   font-size:1.05rem;
 }
 body.aio-compat-v2 .compat-card h3 small{
-  color:#72dfff;
+  color:rgb(var(--orbit-p4-accent, 114 223 255));
   font-size:.7rem;
 }
 body.aio-compat-v2 .compat-status{
@@ -185,21 +185,21 @@ body.aio-compat-v2 .compat-card dl>div{
   gap:9px;
   padding:8px 9px;
   border-radius:9px;
-  background:#062430;
+  background:rgb(var(--orbit-p4-panel, 6 36 48));
 }
 body.aio-compat-v2 .compat-card dt{
-  color:#6f939f;
+  color:rgb(var(--orbit-p4-muted-deep, 111 147 159));
   font-size:.63rem;
   font-weight:850;
 }
 body.aio-compat-v2 .compat-card dd{
   margin:0;
-  color:#c7dde5;
+  color:rgb(var(--orbit-p4-text, 199 221 229));
   font-size:.7rem;
   line-height:1.4;
 }
 body.aio-compat-v2 .compat-card>p{
-  color:#8ca7b1;
+  color:rgb(var(--orbit-p4-muted-deep, 140 167 177));
   font-size:.74rem;
   line-height:1.55;
 }
@@ -209,12 +209,12 @@ body.aio-compat-v2 .compat-card>.button{
 }
 .compat-v2-help{
   padding:clamp(20px,3vw,28px);
-  border:1px solid rgba(99,213,244,.13);
+  border:1px solid rgb(var(--orbit-p4-line-strong, 99 213 244) / 0.13);
   border-radius:18px;
-  background:linear-gradient(180deg,rgba(8,37,50,.92),rgba(6,29,40,.94));
+  background:linear-gradient(180deg,rgb(var(--orbit-p4-panel, 8 37 50) / 0.92),rgb(var(--orbit-p4-ink, 6 29 40) / 0.94));
 }
 .compat-v2-help h2{margin:0 0 7px;color:#f3fbff}
-.compat-v2-help p{color:#8aa6b0}
+.compat-v2-help p{color:rgb(var(--orbit-p4-muted-deep, 138 166 176))}
 @media(max-width:1100px){
   .compat-v2-hero{grid-template-columns:1fr}
   body.aio-compat-v2 .compat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

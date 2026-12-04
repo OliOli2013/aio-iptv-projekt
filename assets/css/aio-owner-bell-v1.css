@@ -3,8 +3,8 @@ body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-owner-bell{
   position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
   width:35px!important;min-width:35px!important;height:33px!important;min-height:33px!important;
   box-sizing:border-box!important;margin:0 2px!important;padding:3px!important;
-  border:1px solid rgba(121,204,229,.3)!important;border-radius:10px!important;
-  background:rgba(9,55,71,.62)!important;color:#e7faff!important;
+  border:1px solid rgb(var(--orbit-p4-line-strong, 121 204 229) / 0.3)!important;border-radius:10px!important;
+  background:rgb(var(--orbit-p4-raised, 9 55 71) / 0.62)!important;color:#e7faff!important;
   text-decoration:none!important;flex-shrink:0!important;overflow:visible!important;
 }
 body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-owner-bell:hover,

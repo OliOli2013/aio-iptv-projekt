@@ -1,35 +1,35 @@
 /* AIO Support UI V2: purposeful layouts, vivid provider identity, keyboard/mobile accessibility. */
-:root{--asp-paper:#e7f6ff;--asp-muted:#a7cad6;--asp-cyan:#32def5;--asp-orange:#ffad37;--asp-purple:#9a87ff;--asp-ink:#051923}
+:root{--asp-paper:#e7f6ff;--asp-muted:rgb(var(--orbit-p4-muted, 167 202 214));--asp-cyan:rgb(var(--orbit-p4-accent, 50 222 245));--asp-orange:#ffad37;--asp-purple:#9a87ff;--asp-ink:rgb(var(--orbit-p4-ink, 5 25 35))}
 
 /* Compact right column: workflow comes before the decorative banner. */
-.aio-support-v2-funding>.asp-support-intro{font-size:.87rem;line-height:1.55!important;margin:6px 0 10px!important;color:#bed7e5!important}
-.aio-support-v2-funding .asp-inline{border:1px solid #315568;background:linear-gradient(145deg,#0a2f42,#061f31);border-radius:17px;padding:15px;margin:14px 0 6px;box-shadow:inset 0 1px #ffffff12}
+.aio-support-v2-funding>.asp-support-intro{font-size:.87rem;line-height:1.55!important;margin:6px 0 10px!important;color:rgb(var(--orbit-p4-muted, 190 215 229))!important}
+.aio-support-v2-funding .asp-inline{border:1px solid rgb(var(--orbit-p4-line, 49 85 104));background:linear-gradient(145deg,rgb(var(--orbit-p4-panel, 10 47 66)),rgb(var(--orbit-p4-panel, 6 31 49)));border-radius:17px;padding:15px;margin:14px 0 6px;box-shadow:inset 0 1px #ffffff12}
 .aio-support-v2-funding .asp-inline h3{font-size:1.06rem;letter-spacing:-.01em;margin:0 0 7px;color:#effcff}
-.aio-support-v2-funding .asp-inline>p:not(.asp-next-step){font-size:.8rem;line-height:1.45;margin:0 0 12px;color:#96bccb}
+.aio-support-v2-funding .asp-inline>p:not(.asp-next-step){font-size:.8rem;line-height:1.45;margin:0 0 12px;color:rgb(var(--orbit-p4-muted, 150 188 203))}
 .aio-support-v2-funding .asp-inline-options{display:grid;grid-template-columns:1fr;gap:7px}
-.aio-support-v2-funding .asp-inline .asp-next-step{background:#093344;border:1px solid #2c6274;color:#aaf2fc;line-height:1.45;font-size:.79rem;border-radius:9px;margin:10px 0 0;padding:9px 10px;font-weight:700}
+.aio-support-v2-funding .asp-inline .asp-next-step{background:rgb(var(--orbit-p4-raised, 9 51 68));border:1px solid rgb(var(--orbit-p4-line, 44 98 116));color:rgb(var(--orbit-p4-text, 170 242 252));line-height:1.45;font-size:.79rem;border-radius:9px;margin:10px 0 0;padding:9px 10px;font-weight:700}
 .aio-support-v2-funding .asp-inline-options.asp-pick-warning{animation:aspWarn .38s ease-out 2}
 @keyframes aspWarn{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
 /* One-line, tactile radio cards. */
-.asp-choice{--purpose:#63d6dd;display:flex;align-items:center;gap:11px;position:relative;min-width:0;min-height:61px;padding:8px 12px!important;margin:0!important;border:1px solid #35576b!important;border-radius:11px!important;background:#0b293a!important;color:var(--asp-paper)!important;cursor:pointer;transition:background .17s,border-color .17s,transform .17s,box-shadow .17s}
+.asp-choice{--purpose:#63d6dd;display:flex;align-items:center;gap:11px;position:relative;min-width:0;min-height:61px;padding:8px 12px!important;margin:0!important;border:1px solid rgb(var(--orbit-p4-line, 53 87 107))!important;border-radius:11px!important;background:rgb(var(--orbit-p4-panel, 11 41 58))!important;color:var(--asp-paper)!important;cursor:pointer;transition:background .17s,border-color .17s,transform .17s,box-shadow .17s}
 .asp-choice[data-purpose=donation]{--purpose:#fc79ae}
 .asp-choice[data-purpose=access7]{--purpose:#26dbe9}
 .asp-choice[data-purpose=vip30]{--purpose:#ffc65a}
-.asp-choice:hover{border-color:var(--purpose)!important;background:#11384a!important;transform:translateX(2px)}
-.asp-choice:has(input:checked){border-color:var(--purpose)!important;background:color-mix(in srgb,var(--purpose) 12%,#0b293a)!important;box-shadow:inset 3px 0 var(--purpose),0 0 0 1px color-mix(in srgb,var(--purpose) 30%,transparent)}
+.asp-choice:hover{border-color:var(--purpose)!important;background:rgb(var(--orbit-p4-raised, 17 56 74))!important;transform:translateX(2px)}
+.asp-choice:has(input:checked){border-color:var(--purpose)!important;background:color-mix(in srgb,var(--purpose) 12%,rgb(var(--orbit-p4-panel, 11 41 58)))!important;box-shadow:inset 3px 0 var(--purpose),0 0 0 1px color-mix(in srgb,var(--purpose) 30%,transparent)}
 .asp-choice:focus-within{outline:2px solid var(--purpose);outline-offset:2px}
 .asp-choice input[type=radio]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;inset:0}
-.asp-choice-icon{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:10px;color:var(--purpose);background:color-mix(in srgb,var(--purpose) 12%,#061f2b);font-weight:900;font-size:1.2rem}
+.asp-choice-icon{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:10px;color:var(--purpose);background:color-mix(in srgb,var(--purpose) 12%,rgb(var(--orbit-p4-panel, 6 31 43)));font-weight:900;font-size:1.2rem}
 .asp-choice-copy{display:grid;gap:2px;flex:1;min-width:0}
 .asp-choice-copy strong{font-size:.85rem;line-height:1.22;letter-spacing:-.01em;font-weight:820;color:#f2fbff}
-.asp-choice-copy small{font-size:.68rem;line-height:1.3;color:#9abdcf}
-.asp-choice-check{display:grid;place-items:center;width:22px;height:22px;flex:none;border:1px solid #456575;border-radius:50%;color:transparent;font-size:.73rem}
-.asp-choice:has(input:checked) .asp-choice-check{background:var(--purpose);color:#081e2e;border-color:var(--purpose)}
+.asp-choice-copy small{font-size:.68rem;line-height:1.3;color:rgb(var(--orbit-p4-muted, 154 189 207))}
+.asp-choice-check{display:grid;place-items:center;width:22px;height:22px;flex:none;border:1px solid rgb(var(--orbit-p4-line, 69 101 117));border-radius:50%;color:transparent;font-size:.73rem}
+.asp-choice:has(input:checked) .asp-choice-check{background:var(--purpose);color:rgb(var(--orbit-p4-on-accent, 8 30 46));border-color:var(--purpose)}
 
 /* Brand-colored payment cards - obvious, not identical teal surfaces. */
 .aio-support-v2-funding .aio-support-v2-methods{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:9px}
-.aio-support-v2-funding .aio-support-v2-method{--asp-brand:#ffa334;--asp-rgb:255,163,52;position:relative;isolation:isolate;min-height:86px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;padding:10px 7px;border-radius:13px;border:1px solid rgba(var(--asp-rgb),.68)!important;background:linear-gradient(155deg,rgba(var(--asp-rgb),.27),rgba(var(--asp-rgb),.08) 73%),#09283a!important;color:#fefaff!important;box-shadow:inset 0 1px rgba(255,255,255,.15),0 6px 20px rgba(0,0,0,.13);overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.aio-support-v2-funding .aio-support-v2-method{--asp-brand:#ffa334;--asp-rgb:255,163,52;position:relative;isolation:isolate;min-height:86px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;padding:10px 7px;border-radius:13px;border:1px solid rgba(var(--asp-rgb),.68)!important;background:linear-gradient(155deg,rgba(var(--asp-rgb),.27),rgba(var(--asp-rgb),.08) 73%),rgb(var(--orbit-p4-panel, 9 40 58))!important;color:#fefaff!important;box-shadow:inset 0 1px rgba(255,255,255,.15),0 6px 20px rgba(0,0,0,.13);overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
 .aio-support-v2-funding .aio-support-v2-method.kofi{--asp-brand:#32d2e9;--asp-rgb:50,210,233}
 .aio-support-v2-funding .aio-support-v2-method.revolut{--asp-brand:#a490ff;--asp-rgb:164,144,255}
 .aio-support-v2-funding .aio-support-v2-method::before{content:'';position:absolute;inset:0 auto 0 -140%;width:65%;transform:skewX(-25deg);background:linear-gradient(90deg,transparent,#ffffff20,transparent);transition:left .55s;pointer-events:none;z-index:-1}
@@ -39,7 +39,7 @@
 .aio-support-v2-funding .aio-support-v2-method>b{width:37px;height:37px;border-radius:10px;display:grid;place-items:center;background:rgba(var(--asp-rgb),.24)!important;color:var(--asp-brand)!important;font-size:.96rem!important;margin:0!important}
 .aio-support-v2-funding .aio-support-v2-method>span{min-width:0;display:grid;gap:3px}
 .aio-support-v2-funding .aio-support-v2-method strong{font-size:.84rem!important;line-height:1.2}
-.aio-support-v2-funding .aio-support-v2-method small{font-size:.65rem!important;line-height:1.2;color:#bed7e5}
+.aio-support-v2-funding .aio-support-v2-method small{font-size:.65rem!important;line-height:1.2;color:rgb(var(--orbit-p4-muted, 190 215 229))}
 .aio-support-v2-funding .aio-support-v2-funding-media{margin-top:13px;max-height:130px;aspect-ratio:16/4}
 .aio-support-v2-funding>.aio-support-amount-v46{font-size:.74rem!important;line-height:1.4!important;padding:10px 12px!important;margin:10px 0 0!important}
 .aio-support-v2-funding .aio-support-v2-voluntary{margin-top:11px}
@@ -47,19 +47,19 @@
 .aio-support-v2-funding .asp-history-row{padding:10px;border-radius:11px}
 
 /* Modal: compact info density and readable steps, including narrow devices. */
-.asp-dialog{box-sizing:border-box;width:min(570px,calc(100vw - 24px));max-width:none;max-height:min(92dvh,860px);border:1px solid #3999bb;border-radius:18px;background:radial-gradient(circle at 100% 0,#1e3965 0,transparent 210px),#081e2e;color:var(--asp-paper);box-shadow:0 22px 80px #000d,0 0 28px #28b7dd22;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#397088 transparent}
+.asp-dialog{box-sizing:border-box;width:min(570px,calc(100vw - 24px));max-width:none;max-height:min(92dvh,860px);border:1px solid rgb(var(--orbit-p4-line-strong, 57 153 187));border-radius:18px;background:radial-gradient(circle at 100% 0,rgb(var(--orbit-p4-raised, 30 57 101)) 0,transparent 210px),rgb(var(--orbit-p4-panel, 8 30 46));color:var(--asp-paper);box-shadow:0 22px 80px #000d,0 0 28px rgb(var(--orbit-p4-strong, 40 183 221) / 0.133333333);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#397088 transparent}
 .asp-dialog.asp-created{width:min(630px,calc(100vw - 20px))}
 .asp-dialog::backdrop{background:#000b15dc;backdrop-filter:blur(4px)}
 .asp-dialog .asp-body{padding:clamp(13px,2.5vw,21px);box-sizing:border-box}
 .asp-dialog .asp-head{margin:0 0 8px;gap:11px}
-.asp-dialog .asp-close{display:grid;place-items:center;width:32px;height:32px;border:1px solid #3d5e74;border-radius:10px;background:#102a3d;color:#d8f9ff;font-size:1.3rem;flex:none;cursor:pointer}
-.asp-dialog .asp-close:hover{border-color:#96c9de;background:#1b4254}
+.asp-dialog .asp-close{display:grid;place-items:center;width:32px;height:32px;border:1px solid rgb(var(--orbit-p4-line, 61 94 116));border-radius:10px;background:rgb(var(--orbit-p4-panel, 16 42 61));color:rgb(var(--orbit-p4-text, 216 249 255));font-size:1.3rem;flex:none;cursor:pointer}
+.asp-dialog .asp-close:hover{border-color:rgb(var(--orbit-p4-line-strong, 150 201 222));background:rgb(var(--orbit-p4-raised, 27 66 84))}
 .asp-dialog .asp-msg:empty{display:none!important}
 .asp-dialog .asp-msg{min-height:0!important;margin:5px 0 0!important;padding:8px 9px;font-size:.81rem;line-height:1.4;border-radius:9px;border:1px solid #946832;background:#48351d}
 .asp-dialog .asp-msg.asp-ok{background:#103d37;border-color:#40a993;color:#b9ffe7!important}
-.asp-dialog .asp-primary{background:linear-gradient(135deg,#05c2e9,#0a819c)!important;border-color:#61d9f1!important;color:#062c39!important;font-weight:850!important}
+.asp-dialog .asp-primary{background:linear-gradient(135deg,#05c2e9,rgb(var(--orbit-p4-active, 10 129 156)))!important;border-color:rgb(var(--orbit-p4-line-strong, 97 217 241))!important;color:rgb(var(--orbit-p4-on-accent, 6 44 57))!important;font-weight:850!important}
 .asp-dialog .asp-actions{margin:12px 0 0}
-.asp-dialog .asp-redirect{color:#9dd6e9}
+.asp-dialog .asp-redirect{color:rgb(var(--orbit-p4-muted, 157 214 233))}
 .asp-dialog:not(.asp-created) .asp-choice{min-height:57px}
 .asp-dialog:not(.asp-created) fieldset{margin:12px 0;gap:7px}
 .asp-dialog:not(.asp-created) .asp-notice{font-size:.76rem;line-height:1.4}
@@ -67,37 +67,37 @@
 .asp-dialog.asp-created .asp-body{display:grid;gap:9px}
 .asp-created .asp-created-head{display:flex;align-items:center;justify-content:flex-start;margin:0!important}
 .asp-created-head .asp-title-stack{display:grid;gap:2px;flex:1;min-width:0}
-.asp-created-head .asp-title-stack small{color:#62dcf7;letter-spacing:.1em;font-size:.61rem;font-weight:900}
+.asp-created-head .asp-title-stack small{color:rgb(var(--orbit-p4-accent, 98 220 247));letter-spacing:.1em;font-size:.61rem;font-weight:900}
 .asp-created-head .asp-title-stack strong{font-size:clamp(1.17rem,3vw,1.5rem);line-height:1.17;color:#f2fbff}
-.asp-success-icon{display:grid;place-items:center;width:41px;height:41px;border-radius:13px;background:linear-gradient(140deg,#0dcadb,#0d7988);color:#072834;font-size:1.3rem;font-weight:900;box-shadow:0 0 0 4px #13cdd61d;flex:none}
-.asp-dialog .asp-purpose-summary{font-size:.85rem;line-height:1.25;margin:0!important;color:#b7d7e9}
-.asp-ref-card{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 12px;border-radius:13px;border:1px dashed #49bad7;background:linear-gradient(120deg,#0d3349,#102b49);min-width:0}
+.asp-success-icon{display:grid;place-items:center;width:41px;height:41px;border-radius:13px;background:linear-gradient(140deg,#0dcadb,rgb(var(--orbit-p4-active, 13 121 136)));color:rgb(var(--orbit-p4-on-accent, 7 40 52));font-size:1.3rem;font-weight:900;box-shadow:0 0 0 4px rgb(var(--orbit-p4-strong, 19 205 214) / 0.11372549);flex:none}
+.asp-dialog .asp-purpose-summary{font-size:.85rem;line-height:1.25;margin:0!important;color:rgb(var(--orbit-p4-muted, 183 215 233))}
+.asp-ref-card{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 12px;border-radius:13px;border:1px dashed rgb(var(--orbit-p4-line-strong, 73 186 215));background:linear-gradient(120deg,rgb(var(--orbit-p4-raised, 13 51 73)),rgb(var(--orbit-p4-panel, 16 43 73)));min-width:0}
 .asp-ref-content{display:grid;gap:2px;min-width:0;flex:1}
-.asp-ref-label{color:#95d8ef;font-size:.64rem;letter-spacing:.065em;font-weight:850}
+.asp-ref-label{color:rgb(var(--orbit-p4-accent, 149 216 239));font-size:.64rem;letter-spacing:.065em;font-weight:850}
 .asp-ref-number{font-size:clamp(1.04rem,3vw,1.31rem);letter-spacing:.035em;color:#f1ffff;overflow-wrap:anywhere;user-select:all}
-.asp-dialog .asp-copy{padding:7px 10px;border:1px solid #448baa;background:#123e57;color:#daf7ff;border-radius:9px;white-space:nowrap;cursor:pointer;font-size:.77rem;flex:none}
-.asp-dialog .asp-copy:hover{background:#1b5872}
+.asp-dialog .asp-copy{padding:7px 10px;border:1px solid rgb(var(--orbit-p4-line-strong, 68 139 170));background:rgb(var(--orbit-p4-raised, 18 62 87));color:rgb(var(--orbit-p4-text, 218 247 255));border-radius:9px;white-space:nowrap;cursor:pointer;font-size:.77rem;flex:none}
+.asp-dialog .asp-copy:hover{background:rgb(var(--orbit-p4-control, 27 88 114))}
 .asp-step-line{display:flex;align-items:center;gap:9px;margin:2px 0 0;min-width:0}
 .asp-step-line strong{color:#e9faff;font-size:.91rem;line-height:1.24}
-.asp-step-number{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;border:1px solid #2fd9ee;color:#27e0f5;background:#103647;font-size:.69rem;font-weight:900;flex:none}
-.asp-dialog .asp-provider-cta{--brand:#ffa638;--shadow:255,166,56;display:flex;align-items:center;gap:12px;padding:10px 13px;min-height:55px;border-radius:12px;border:1px solid var(--brand);background:linear-gradient(120deg,rgba(var(--shadow),.39),rgba(var(--shadow),.12) 68%),#11293b;box-shadow:inset 0 1px #ffffff24,0 8px 24px rgba(var(--shadow),.19);text-decoration:none;color:#fefaff!important;transition:transform .18s,box-shadow .18s}
+.asp-step-number{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;border:1px solid rgb(var(--orbit-p4-line-strong, 47 217 238));color:rgb(var(--orbit-p4-accent, 39 224 245));background:rgb(var(--orbit-p4-raised, 16 54 71));font-size:.69rem;font-weight:900;flex:none}
+.asp-dialog .asp-provider-cta{--brand:#ffa638;--shadow:255,166,56;display:flex;align-items:center;gap:12px;padding:10px 13px;min-height:55px;border-radius:12px;border:1px solid var(--brand);background:linear-gradient(120deg,rgba(var(--shadow),.39),rgba(var(--shadow),.12) 68%),rgb(var(--orbit-p4-panel, 17 41 59));box-shadow:inset 0 1px #ffffff24,0 8px 24px rgba(var(--shadow),.19);text-decoration:none;color:#fefaff!important;transition:transform .18s,box-shadow .18s}
 .asp-dialog .asp-provider-cta.asp-provider-kofi{--brand:#32d4f2;--shadow:50,212,242}
 .asp-dialog .asp-provider-cta.asp-provider-revolut{--brand:#9e87ff;--shadow:158,135,255}
 .asp-dialog .asp-provider-cta:hover{transform:translateY(-2px);box-shadow:0 11px 28px rgba(var(--shadow),.35)}
 .asp-provider-symbol{display:grid;place-items:center;width:33px;height:33px;border-radius:10px;background:rgba(var(--shadow),.28);color:var(--brand);font-size:1.16rem;font-weight:900;flex:none}
 .asp-provider-cta strong{flex:1;font-size:1.07rem;font-weight:850}
 .asp-provider-arrow{font-size:1.25rem;color:var(--brand)}
-.asp-dialog .asp-short-hint{font-size:.72rem;line-height:1.4;color:#b9d7e7;margin:0!important}
-.asp-dialog .asp-report{border-top:1px solid #2d5266;padding-top:10px;display:grid;gap:9px}
+.asp-dialog .asp-short-hint{font-size:.72rem;line-height:1.4;color:rgb(var(--orbit-p4-muted, 185 215 231));margin:0!important}
+.asp-dialog .asp-report{border-top:1px solid rgb(var(--orbit-p4-line, 45 82 102));padding-top:10px;display:grid;gap:9px}
 .asp-dialog .asp-report form{display:grid;gap:9px}
 .asp-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.asp-dialog .asp-report label{display:grid;gap:4px;align-content:start;font-size:.76rem;color:#ddf5ff;font-weight:740}
-.asp-dialog .asp-report input{min-width:0;width:100%;box-sizing:border-box;min-height:43px;padding:10px;border:1px solid #456e82;background:#051b2b;color:#e8faff;border-radius:9px;font-size:.85rem}
+.asp-dialog .asp-report label{display:grid;gap:4px;align-content:start;font-size:.76rem;color:rgb(var(--orbit-p4-text, 221 245 255));font-weight:740}
+.asp-dialog .asp-report input{min-width:0;width:100%;box-sizing:border-box;min-height:43px;padding:10px;border:1px solid rgb(var(--orbit-p4-line-strong, 69 110 130));background:rgb(var(--orbit-p4-ink, 5 27 43));color:#e8faff;border-radius:9px;font-size:.85rem}
 .asp-dialog .asp-report input:focus{outline:2px solid #2bd9e7;outline-offset:1px}
-.asp-dialog .asp-submit{border:1px solid #a0f6ff!important;border-radius:11px;background:linear-gradient(100deg,#09d9f3,#18b4d8)!important;color:#042a3a!important;font-weight:900!important;min-height:46px;width:100%;box-shadow:0 0 16px #0bcad743;cursor:pointer;transition:transform .16s,filter .16s}
+.asp-dialog .asp-submit{border:1px solid rgb(var(--orbit-p4-line-strong, 160 246 255))!important;border-radius:11px;background:linear-gradient(100deg,#09d9f3,#18b4d8)!important;color:rgb(var(--orbit-p4-on-accent, 4 42 58))!important;font-weight:900!important;min-height:46px;width:100%;box-shadow:0 0 16px rgb(var(--orbit-p4-strong, 11 202 215) / 0.262745098);cursor:pointer;transition:transform .16s,filter .16s}
 .asp-dialog .asp-submit:hover{transform:translateY(-1px);filter:brightness(1.07)}
 .asp-dialog .asp-submit[hidden]{display:none!important}
-.asp-dialog .asp-verification-hint{font-size:.71rem;line-height:1.42;margin:0!important;color:#95b8c7}
+.asp-dialog .asp-verification-hint{font-size:.71rem;line-height:1.42;margin:0!important;color:rgb(var(--orbit-p4-muted, 149 184 199))}
 .asp-dialog a:focus-visible,.asp-dialog button:focus-visible,.asp-choice:focus-within{outline:2px solid #b8f5ff;outline-offset:3px}
 
 @media(max-width:760px){.aio-support-v2-funding .asp-inline{padding:13px}.aio-support-v2-funding .aio-support-v2-funding-media{max-height:105px}}

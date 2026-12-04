@@ -1,0 +1,2028 @@
+{
+  "commit": "b93950010c7802c0a28c307b9cb7f5219f00b460",
+  "merge": "1e0c3071475400f2f3c8bf959e1199801c1ad0e8",
+  "run": 47410370110,
+  "artifact": 15880474050,
+  "views": [
+    {
+      "page": "404.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "access.html",
+      "width": 320,
+      "count": 1
+    },
+    {
+      "page": "ai-chat.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "aio-connect-report.html",
+      "width": 320,
+      "count": 15
+    },
+    {
+      "page": "aio-hub-radio.html",
+      "width": 320,
+      "count": 29
+    },
+    {
+      "page": "aio-ip-policy.html",
+      "width": 320,
+      "count": 6
+    },
+    {
+      "page": "aio-jeden-ip.html",
+      "width": 320,
+      "count": 1
+    },
+    {
+      "page": "aio-list-editor.html",
+      "width": 320,
+      "count": 4
+    },
+    {
+      "page": "aio-list-upload.html",
+      "width": 320,
+      "count": 1
+    },
+    {
+      "page": "aio-maintenance.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "aio-multikonta-review.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "aio-owner-cleanup-once.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "aio-security-center.html",
+      "width": 320,
+      "count": 3
+    },
+    {
+      "page": "aio-security-core.html",
+      "width": 320,
+      "count": 2
+    },
+    {
+      "page": "aio-security-exports.html",
+      "width": 320,
+      "count": 1
+    },
+    {
+      "page": "aio-security-intelligence.html",
+      "width": 320,
+      "count": 1
+    },
+    {
+      "page": "aio-security-v6.html",
+      "width": 320,
+      "count": 6
+    },
+    {
+      "page": "aio-smtp-test.html",
+      "width": 320,
+      "count": 1
+    },
+    {
+      "page": "aio-vpn-guard.html",
+      "width": 320,
+      "count": 6
+    },
+    {
+      "page": "android-apps.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "app-aio-channel-editor.html",
+      "width": 320,
+      "count": 12
+    },
+    {
+      "page": "app-aio-panel-remote.html",
+      "width": 320,
+      "count": 2
+    },
+    {
+      "page": "app-cambridge-android.html",
+      "width": 320,
+      "count": 13
+    },
+    {
+      "page": "appeal.html",
+      "width": 320,
+      "count": 2
+    },
+    {
+      "page": "assistant.html",
+      "width": 320,
+      "count": 24
+    },
+    {
+      "page": "channel-lists.html",
+      "width": 320,
+      "count": 12
+    },
+    {
+      "page": "community-admin.html",
+      "width": 320,
+      "count": 1
+    },
+    {
+      "page": "community-chat.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "community-rules.html",
+      "width": 320,
+      "count": 8
+    },
+    {
+      "page": "community.html",
+      "width": 320,
+      "count": 7
+    },
+    {
+      "page": "compatibility.html",
+      "width": 320,
+      "count": 40
+    },
+    {
+      "page": "contact.html",
+      "width": 320,
+      "count": 13
+    },
+    {
+      "page": "cookies.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "downloads.html",
+      "width": 320,
+      "count": 19
+    },
+    {
+      "page": "ecosystem.html",
+      "width": 320,
+      "count": 3
+    },
+    {
+      "page": "errors.html",
+      "width": 320,
+      "count": 40
+    },
+    {
+      "page": "guide-diagnostyka-enigma2.html",
+      "width": 320,
+      "count": 1
+    },
+    {
+      "page": "guide-enigma2-pilot-funkcje.html",
+      "width": 320,
+      "count": 2
+    },
+    {
+      "page": "guide-instalacja-image.html",
+      "width": 320,
+      "count": 1
+    },
+    {
+      "page": "guide-openatv-76.html",
+      "width": 320,
+      "count": 2
+    },
+    {
+      "page": "guide-oscam.html",
+      "width": 320,
+      "count": 13
+    },
+    {
+      "page": "guide-pamiec-zgemma.html",
+      "width": 320,
+      "count": 2
+    },
+    {
+      "page": "guide-terminal-openwebif.html",
+      "width": 320,
+      "count": 13
+    },
+    {
+      "page": "guide-xstremity.html",
+      "width": 320,
+      "count": 11
+    },
+    {
+      "page": "guides.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "help-oscam-check.html",
+      "width": 320,
+      "count": 6
+    },
+    {
+      "page": "help-picons-serviceref.html",
+      "width": 320,
+      "count": 4
+    },
+    {
+      "page": "help-restart-gui.html",
+      "width": 320,
+      "count": 4
+    },
+    {
+      "page": "help-root-password.html",
+      "width": 320,
+      "count": 4
+    },
+    {
+      "page": "help-satellites-xml.html",
+      "width": 320,
+      "count": 4
+    },
+    {
+      "page": "help-softcam-feed.html",
+      "width": 320,
+      "count": 4
+    },
+    {
+      "page": "index.html",
+      "width": 320,
+      "count": 3
+    },
+    {
+      "page": "konto.html",
+      "width": 320,
+      "count": 4
+    },
+    {
+      "page": "latest-posts.html",
+      "width": 320,
+      "count": 2
+    },
+    {
+      "page": "log-analyzer.html",
+      "width": 320,
+      "count": 19
+    },
+    {
+      "page": "multikonta-audyt.html",
+      "width": 320,
+      "count": 13
+    },
+    {
+      "page": "my-tuner.html",
+      "width": 320,
+      "count": 11
+    },
+    {
+      "page": "news.html",
+      "width": 320,
+      "count": 13
+    },
+    {
+      "page": "offline.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "one-liner.html",
+      "width": 320,
+      "count": 40
+    },
+    {
+      "page": "owner-support-intents.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "plugin-aio-panel.html",
+      "width": 320,
+      "count": 33
+    },
+    {
+      "page": "plugin-dodatki-systemowe.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "plugin-dreamosatx-signal.html",
+      "width": 320,
+      "count": 3
+    },
+    {
+      "page": "plugin-e2-doctor.html",
+      "width": 320,
+      "count": 6
+    },
+    {
+      "page": "plugin-e2-security.html",
+      "width": 320,
+      "count": 5
+    },
+    {
+      "page": "plugin-iptv-dream.html",
+      "width": 320,
+      "count": 19
+    },
+    {
+      "page": "plugin-myupdater.html",
+      "width": 320,
+      "count": 2
+    },
+    {
+      "page": "plugin-nagrania-on-demand.html",
+      "width": 320,
+      "count": 8
+    },
+    {
+      "page": "plugin-neoradio.html",
+      "width": 320,
+      "count": 4
+    },
+    {
+      "page": "plugin-opencamview.html",
+      "width": 320,
+      "count": 16
+    },
+    {
+      "page": "plugin-picon-updater.html",
+      "width": 320,
+      "count": 2
+    },
+    {
+      "page": "plugin-pp-channel-sync.html",
+      "width": 320,
+      "count": 5
+    },
+    {
+      "page": "plugin-simple-iptv-epg.html",
+      "width": 320,
+      "count": 12
+    },
+    {
+      "page": "plugins.html",
+      "width": 320,
+      "count": 25
+    },
+    {
+      "page": "post.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "privacy-community.html",
+      "width": 320,
+      "count": 1
+    },
+    {
+      "page": "pro.html",
+      "width": 320,
+      "count": 3
+    },
+    {
+      "page": "profile.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "project-status.html",
+      "width": 320,
+      "count": 40
+    },
+    {
+      "page": "projects-aio.html",
+      "width": 320,
+      "count": 1
+    },
+    {
+      "page": "publisher.html",
+      "width": 320,
+      "count": 14
+    },
+    {
+      "page": "qr-install.html",
+      "width": 320,
+      "count": 25
+    },
+    {
+      "page": "remote-simulator.html",
+      "width": 320,
+      "count": 21
+    },
+    {
+      "page": "report-error.html",
+      "width": 320,
+      "count": 5
+    },
+    {
+      "page": "rodo-rights.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "skin-aiohd-next.html",
+      "width": 320,
+      "count": 40
+    },
+    {
+      "page": "smart-tuner.html",
+      "width": 320,
+      "count": 3
+    },
+    {
+      "page": "start-here.html",
+      "width": 320,
+      "count": 6
+    },
+    {
+      "page": "status.html",
+      "width": 320,
+      "count": 8
+    },
+    {
+      "page": "studio.html",
+      "width": 320,
+      "count": 4
+    },
+    {
+      "page": "support.html",
+      "width": 320,
+      "count": 21
+    },
+    {
+      "page": "systems-multiclick.html",
+      "width": 320,
+      "count": 9
+    },
+    {
+      "page": "systems.html",
+      "width": 320,
+      "count": 18
+    },
+    {
+      "page": "updates.html",
+      "width": 320,
+      "count": 40
+    },
+    {
+      "page": "windows-apps.html",
+      "width": 320,
+      "count": 24
+    },
+    {
+      "page": "owner-hub.html",
+      "width": 320,
+      "count": 0
+    },
+    {
+      "page": "owner-safety.html",
+      "width": 320,
+      "count": 8
+    },
+    {
+      "page": "owner-security-guide.html",
+      "width": 320,
+      "count": 36
+    },
+    {
+      "page": "owner-block-search.html",
+      "width": 320,
+      "count": 3
+    },
+    {
+      "page": "aio-account-cleanup.html",
+      "width": 320,
+      "count": 2
+    },
+    {
+      "page": "404.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "access.html",
+      "width": 390,
+      "count": 1
+    },
+    {
+      "page": "ai-chat.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "aio-connect-report.html",
+      "width": 390,
+      "count": 15
+    },
+    {
+      "page": "aio-hub-radio.html",
+      "width": 390,
+      "count": 29
+    },
+    {
+      "page": "aio-ip-policy.html",
+      "width": 390,
+      "count": 6
+    },
+    {
+      "page": "aio-jeden-ip.html",
+      "width": 390,
+      "count": 1
+    },
+    {
+      "page": "aio-list-editor.html",
+      "width": 390,
+      "count": 4
+    },
+    {
+      "page": "aio-list-upload.html",
+      "width": 390,
+      "count": 1
+    },
+    {
+      "page": "aio-maintenance.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "aio-multikonta-review.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "aio-owner-cleanup-once.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "aio-security-center.html",
+      "width": 390,
+      "count": 3
+    },
+    {
+      "page": "aio-security-core.html",
+      "width": 390,
+      "count": 2
+    },
+    {
+      "page": "aio-security-exports.html",
+      "width": 390,
+      "count": 1
+    },
+    {
+      "page": "aio-security-intelligence.html",
+      "width": 390,
+      "count": 1
+    },
+    {
+      "page": "aio-security-v6.html",
+      "width": 390,
+      "count": 6
+    },
+    {
+      "page": "aio-smtp-test.html",
+      "width": 390,
+      "count": 1
+    },
+    {
+      "page": "aio-vpn-guard.html",
+      "width": 390,
+      "count": 6
+    },
+    {
+      "page": "android-apps.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "app-aio-channel-editor.html",
+      "width": 390,
+      "count": 12
+    },
+    {
+      "page": "app-aio-panel-remote.html",
+      "width": 390,
+      "count": 2
+    },
+    {
+      "page": "app-cambridge-android.html",
+      "width": 390,
+      "count": 13
+    },
+    {
+      "page": "appeal.html",
+      "width": 390,
+      "count": 2
+    },
+    {
+      "page": "assistant.html",
+      "width": 390,
+      "count": 24
+    },
+    {
+      "page": "channel-lists.html",
+      "width": 390,
+      "count": 12
+    },
+    {
+      "page": "community-admin.html",
+      "width": 390,
+      "count": 1
+    },
+    {
+      "page": "community-chat.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "community-rules.html",
+      "width": 390,
+      "count": 8
+    },
+    {
+      "page": "community.html",
+      "width": 390,
+      "count": 7
+    },
+    {
+      "page": "compatibility.html",
+      "width": 390,
+      "count": 40
+    },
+    {
+      "page": "contact.html",
+      "width": 390,
+      "count": 13
+    },
+    {
+      "page": "cookies.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "downloads.html",
+      "width": 390,
+      "count": 19
+    },
+    {
+      "page": "ecosystem.html",
+      "width": 390,
+      "count": 3
+    },
+    {
+      "page": "errors.html",
+      "width": 390,
+      "count": 40
+    },
+    {
+      "page": "guide-diagnostyka-enigma2.html",
+      "width": 390,
+      "count": 1
+    },
+    {
+      "page": "guide-enigma2-pilot-funkcje.html",
+      "width": 390,
+      "count": 2
+    },
+    {
+      "page": "guide-instalacja-image.html",
+      "width": 390,
+      "count": 1
+    },
+    {
+      "page": "guide-openatv-76.html",
+      "width": 390,
+      "count": 2
+    },
+    {
+      "page": "guide-oscam.html",
+      "width": 390,
+      "count": 13
+    },
+    {
+      "page": "guide-pamiec-zgemma.html",
+      "width": 390,
+      "count": 2
+    },
+    {
+      "page": "guide-terminal-openwebif.html",
+      "width": 390,
+      "count": 13
+    },
+    {
+      "page": "guide-xstremity.html",
+      "width": 390,
+      "count": 11
+    },
+    {
+      "page": "guides.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "help-oscam-check.html",
+      "width": 390,
+      "count": 6
+    },
+    {
+      "page": "help-picons-serviceref.html",
+      "width": 390,
+      "count": 4
+    },
+    {
+      "page": "help-restart-gui.html",
+      "width": 390,
+      "count": 4
+    },
+    {
+      "page": "help-root-password.html",
+      "width": 390,
+      "count": 4
+    },
+    {
+      "page": "help-satellites-xml.html",
+      "width": 390,
+      "count": 4
+    },
+    {
+      "page": "help-softcam-feed.html",
+      "width": 390,
+      "count": 4
+    },
+    {
+      "page": "index.html",
+      "width": 390,
+      "count": 3
+    },
+    {
+      "page": "konto.html",
+      "width": 390,
+      "count": 4
+    },
+    {
+      "page": "latest-posts.html",
+      "width": 390,
+      "count": 2
+    },
+    {
+      "page": "log-analyzer.html",
+      "width": 390,
+      "count": 19
+    },
+    {
+      "page": "multikonta-audyt.html",
+      "width": 390,
+      "count": 13
+    },
+    {
+      "page": "my-tuner.html",
+      "width": 390,
+      "count": 11
+    },
+    {
+      "page": "news.html",
+      "width": 390,
+      "count": 13
+    },
+    {
+      "page": "offline.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "one-liner.html",
+      "width": 390,
+      "count": 40
+    },
+    {
+      "page": "owner-support-intents.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "plugin-aio-panel.html",
+      "width": 390,
+      "count": 33
+    },
+    {
+      "page": "plugin-dodatki-systemowe.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "plugin-dreamosatx-signal.html",
+      "width": 390,
+      "count": 3
+    },
+    {
+      "page": "plugin-e2-doctor.html",
+      "width": 390,
+      "count": 6
+    },
+    {
+      "page": "plugin-e2-security.html",
+      "width": 390,
+      "count": 5
+    },
+    {
+      "page": "plugin-iptv-dream.html",
+      "width": 390,
+      "count": 19
+    },
+    {
+      "page": "plugin-myupdater.html",
+      "width": 390,
+      "count": 2
+    },
+    {
+      "page": "plugin-nagrania-on-demand.html",
+      "width": 390,
+      "count": 8
+    },
+    {
+      "page": "plugin-neoradio.html",
+      "width": 390,
+      "count": 4
+    },
+    {
+      "page": "plugin-opencamview.html",
+      "width": 390,
+      "count": 16
+    },
+    {
+      "page": "plugin-picon-updater.html",
+      "width": 390,
+      "count": 2
+    },
+    {
+      "page": "plugin-pp-channel-sync.html",
+      "width": 390,
+      "count": 5
+    },
+    {
+      "page": "plugin-simple-iptv-epg.html",
+      "width": 390,
+      "count": 12
+    },
+    {
+      "page": "plugins.html",
+      "width": 390,
+      "count": 25
+    },
+    {
+      "page": "post.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "privacy-community.html",
+      "width": 390,
+      "count": 1
+    },
+    {
+      "page": "pro.html",
+      "width": 390,
+      "count": 3
+    },
+    {
+      "page": "profile.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "project-status.html",
+      "width": 390,
+      "count": 40
+    },
+    {
+      "page": "projects-aio.html",
+      "width": 390,
+      "count": 1
+    },
+    {
+      "page": "publisher.html",
+      "width": 390,
+      "count": 14
+    },
+    {
+      "page": "qr-install.html",
+      "width": 390,
+      "count": 25
+    },
+    {
+      "page": "remote-simulator.html",
+      "width": 390,
+      "count": 21
+    },
+    {
+      "page": "report-error.html",
+      "width": 390,
+      "count": 5
+    },
+    {
+      "page": "rodo-rights.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "skin-aiohd-next.html",
+      "width": 390,
+      "count": 40
+    },
+    {
+      "page": "smart-tuner.html",
+      "width": 390,
+      "count": 3
+    },
+    {
+      "page": "start-here.html",
+      "width": 390,
+      "count": 6
+    },
+    {
+      "page": "status.html",
+      "width": 390,
+      "count": 8
+    },
+    {
+      "page": "studio.html",
+      "width": 390,
+      "count": 4
+    },
+    {
+      "page": "support.html",
+      "width": 390,
+      "count": 21
+    },
+    {
+      "page": "systems-multiclick.html",
+      "width": 390,
+      "count": 9
+    },
+    {
+      "page": "systems.html",
+      "width": 390,
+      "count": 18
+    },
+    {
+      "page": "updates.html",
+      "width": 390,
+      "count": 40
+    },
+    {
+      "page": "windows-apps.html",
+      "width": 390,
+      "count": 24
+    },
+    {
+      "page": "owner-hub.html",
+      "width": 390,
+      "count": 0
+    },
+    {
+      "page": "owner-safety.html",
+      "width": 390,
+      "count": 8
+    },
+    {
+      "page": "owner-security-guide.html",
+      "width": 390,
+      "count": 36
+    },
+    {
+      "page": "owner-block-search.html",
+      "width": 390,
+      "count": 3
+    },
+    {
+      "page": "aio-account-cleanup.html",
+      "width": 390,
+      "count": 2
+    },
+    {
+      "page": "404.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "access.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "ai-chat.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "aio-connect-report.html",
+      "width": 768,
+      "count": 16
+    },
+    {
+      "page": "aio-hub-radio.html",
+      "width": 768,
+      "count": 30
+    },
+    {
+      "page": "aio-ip-policy.html",
+      "width": 768,
+      "count": 6
+    },
+    {
+      "page": "aio-jeden-ip.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "aio-list-editor.html",
+      "width": 768,
+      "count": 4
+    },
+    {
+      "page": "aio-list-upload.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "aio-maintenance.html",
+      "width": 768,
+      "count": 0
+    },
+    {
+      "page": "aio-multikonta-review.html",
+      "width": 768,
+      "count": 0
+    },
+    {
+      "page": "aio-owner-cleanup-once.html",
+      "width": 768,
+      "count": 0
+    },
+    {
+      "page": "aio-security-center.html",
+      "width": 768,
+      "count": 3
+    },
+    {
+      "page": "aio-security-core.html",
+      "width": 768,
+      "count": 2
+    },
+    {
+      "page": "aio-security-exports.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "aio-security-intelligence.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "aio-security-v6.html",
+      "width": 768,
+      "count": 6
+    },
+    {
+      "page": "aio-smtp-test.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "aio-vpn-guard.html",
+      "width": 768,
+      "count": 6
+    },
+    {
+      "page": "android-apps.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "app-aio-channel-editor.html",
+      "width": 768,
+      "count": 13
+    },
+    {
+      "page": "app-aio-panel-remote.html",
+      "width": 768,
+      "count": 3
+    },
+    {
+      "page": "app-cambridge-android.html",
+      "width": 768,
+      "count": 14
+    },
+    {
+      "page": "appeal.html",
+      "width": 768,
+      "count": 2
+    },
+    {
+      "page": "assistant.html",
+      "width": 768,
+      "count": 25
+    },
+    {
+      "page": "channel-lists.html",
+      "width": 768,
+      "count": 11
+    },
+    {
+      "page": "community-admin.html",
+      "width": 768,
+      "count": 2
+    },
+    {
+      "page": "community-chat.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "community-rules.html",
+      "width": 768,
+      "count": 9
+    },
+    {
+      "page": "community.html",
+      "width": 768,
+      "count": 8
+    },
+    {
+      "page": "compatibility.html",
+      "width": 768,
+      "count": 40
+    },
+    {
+      "page": "contact.html",
+      "width": 768,
+      "count": 14
+    },
+    {
+      "page": "cookies.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "downloads.html",
+      "width": 768,
+      "count": 20
+    },
+    {
+      "page": "ecosystem.html",
+      "width": 768,
+      "count": 4
+    },
+    {
+      "page": "errors.html",
+      "width": 768,
+      "count": 40
+    },
+    {
+      "page": "guide-diagnostyka-enigma2.html",
+      "width": 768,
+      "count": 2
+    },
+    {
+      "page": "guide-enigma2-pilot-funkcje.html",
+      "width": 768,
+      "count": 3
+    },
+    {
+      "page": "guide-instalacja-image.html",
+      "width": 768,
+      "count": 2
+    },
+    {
+      "page": "guide-openatv-76.html",
+      "width": 768,
+      "count": 3
+    },
+    {
+      "page": "guide-oscam.html",
+      "width": 768,
+      "count": 14
+    },
+    {
+      "page": "guide-pamiec-zgemma.html",
+      "width": 768,
+      "count": 3
+    },
+    {
+      "page": "guide-terminal-openwebif.html",
+      "width": 768,
+      "count": 14
+    },
+    {
+      "page": "guide-xstremity.html",
+      "width": 768,
+      "count": 12
+    },
+    {
+      "page": "guides.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "help-oscam-check.html",
+      "width": 768,
+      "count": 7
+    },
+    {
+      "page": "help-picons-serviceref.html",
+      "width": 768,
+      "count": 5
+    },
+    {
+      "page": "help-restart-gui.html",
+      "width": 768,
+      "count": 5
+    },
+    {
+      "page": "help-root-password.html",
+      "width": 768,
+      "count": 5
+    },
+    {
+      "page": "help-satellites-xml.html",
+      "width": 768,
+      "count": 5
+    },
+    {
+      "page": "help-softcam-feed.html",
+      "width": 768,
+      "count": 5
+    },
+    {
+      "page": "index.html",
+      "width": 768,
+      "count": 4
+    },
+    {
+      "page": "konto.html",
+      "width": 768,
+      "count": 5
+    },
+    {
+      "page": "latest-posts.html",
+      "width": 768,
+      "count": 3
+    },
+    {
+      "page": "log-analyzer.html",
+      "width": 768,
+      "count": 20
+    },
+    {
+      "page": "multikonta-audyt.html",
+      "width": 768,
+      "count": 13
+    },
+    {
+      "page": "my-tuner.html",
+      "width": 768,
+      "count": 12
+    },
+    {
+      "page": "news.html",
+      "width": 768,
+      "count": 12
+    },
+    {
+      "page": "offline.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "one-liner.html",
+      "width": 768,
+      "count": 40
+    },
+    {
+      "page": "owner-support-intents.html",
+      "width": 768,
+      "count": 0
+    },
+    {
+      "page": "plugin-aio-panel.html",
+      "width": 768,
+      "count": 34
+    },
+    {
+      "page": "plugin-dodatki-systemowe.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "plugin-dreamosatx-signal.html",
+      "width": 768,
+      "count": 4
+    },
+    {
+      "page": "plugin-e2-doctor.html",
+      "width": 768,
+      "count": 7
+    },
+    {
+      "page": "plugin-e2-security.html",
+      "width": 768,
+      "count": 6
+    },
+    {
+      "page": "plugin-iptv-dream.html",
+      "width": 768,
+      "count": 20
+    },
+    {
+      "page": "plugin-myupdater.html",
+      "width": 768,
+      "count": 3
+    },
+    {
+      "page": "plugin-nagrania-on-demand.html",
+      "width": 768,
+      "count": 9
+    },
+    {
+      "page": "plugin-neoradio.html",
+      "width": 768,
+      "count": 5
+    },
+    {
+      "page": "plugin-opencamview.html",
+      "width": 768,
+      "count": 17
+    },
+    {
+      "page": "plugin-picon-updater.html",
+      "width": 768,
+      "count": 3
+    },
+    {
+      "page": "plugin-pp-channel-sync.html",
+      "width": 768,
+      "count": 6
+    },
+    {
+      "page": "plugin-simple-iptv-epg.html",
+      "width": 768,
+      "count": 13
+    },
+    {
+      "page": "plugins.html",
+      "width": 768,
+      "count": 27
+    },
+    {
+      "page": "post.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "privacy-community.html",
+      "width": 768,
+      "count": 2
+    },
+    {
+      "page": "pro.html",
+      "width": 768,
+      "count": 4
+    },
+    {
+      "page": "profile.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "project-status.html",
+      "width": 768,
+      "count": 40
+    },
+    {
+      "page": "projects-aio.html",
+      "width": 768,
+      "count": 2
+    },
+    {
+      "page": "publisher.html",
+      "width": 768,
+      "count": 15
+    },
+    {
+      "page": "qr-install.html",
+      "width": 768,
+      "count": 26
+    },
+    {
+      "page": "remote-simulator.html",
+      "width": 768,
+      "count": 22
+    },
+    {
+      "page": "report-error.html",
+      "width": 768,
+      "count": 6
+    },
+    {
+      "page": "rodo-rights.html",
+      "width": 768,
+      "count": 1
+    },
+    {
+      "page": "skin-aiohd-next.html",
+      "width": 768,
+      "count": 40
+    },
+    {
+      "page": "smart-tuner.html",
+      "width": 768,
+      "count": 4
+    },
+    {
+      "page": "start-here.html",
+      "width": 768,
+      "count": 7
+    },
+    {
+      "page": "status.html",
+      "width": 768,
+      "count": 9
+    },
+    {
+      "page": "studio.html",
+      "width": 768,
+      "count": 5
+    },
+    {
+      "page": "support.html",
+      "width": 768,
+      "count": 22
+    },
+    {
+      "page": "systems-multiclick.html",
+      "width": 768,
+      "count": 10
+    },
+    {
+      "page": "systems.html",
+      "width": 768,
+      "count": 20
+    },
+    {
+      "page": "updates.html",
+      "width": 768,
+      "count": 40
+    },
+    {
+      "page": "windows-apps.html",
+      "width": 768,
+      "count": 25
+    },
+    {
+      "page": "owner-hub.html",
+      "width": 768,
+      "count": 0
+    },
+    {
+      "page": "owner-safety.html",
+      "width": 768,
+      "count": 8
+    },
+    {
+      "page": "owner-security-guide.html",
+      "width": 768,
+      "count": 36
+    },
+    {
+      "page": "owner-block-search.html",
+      "width": 768,
+      "count": 3
+    },
+    {
+      "page": "aio-account-cleanup.html",
+      "width": 768,
+      "count": 2
+    },
+    {
+      "page": "404.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "access.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "ai-chat.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "aio-connect-report.html",
+      "width": 1440,
+      "count": 16
+    },
+    {
+      "page": "aio-hub-radio.html",
+      "width": 1440,
+      "count": 30
+    },
+    {
+      "page": "aio-ip-policy.html",
+      "width": 1440,
+      "count": 6
+    },
+    {
+      "page": "aio-jeden-ip.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "aio-list-editor.html",
+      "width": 1440,
+      "count": 4
+    },
+    {
+      "page": "aio-list-upload.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "aio-maintenance.html",
+      "width": 1440,
+      "count": 0
+    },
+    {
+      "page": "aio-multikonta-review.html",
+      "width": 1440,
+      "count": 0
+    },
+    {
+      "page": "aio-owner-cleanup-once.html",
+      "width": 1440,
+      "count": 0
+    },
+    {
+      "page": "aio-security-center.html",
+      "width": 1440,
+      "count": 3
+    },
+    {
+      "page": "aio-security-core.html",
+      "width": 1440,
+      "count": 2
+    },
+    {
+      "page": "aio-security-exports.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "aio-security-intelligence.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "aio-security-v6.html",
+      "width": 1440,
+      "count": 6
+    },
+    {
+      "page": "aio-smtp-test.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "aio-vpn-guard.html",
+      "width": 1440,
+      "count": 6
+    },
+    {
+      "page": "android-apps.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "app-aio-channel-editor.html",
+      "width": 1440,
+      "count": 13
+    },
+    {
+      "page": "app-aio-panel-remote.html",
+      "width": 1440,
+      "count": 3
+    },
+    {
+      "page": "app-cambridge-android.html",
+      "width": 1440,
+      "count": 14
+    },
+    {
+      "page": "appeal.html",
+      "width": 1440,
+      "count": 2
+    },
+    {
+      "page": "assistant.html",
+      "width": 1440,
+      "count": 25
+    },
+    {
+      "page": "channel-lists.html",
+      "width": 1440,
+      "count": 11
+    },
+    {
+      "page": "community-admin.html",
+      "width": 1440,
+      "count": 2
+    },
+    {
+      "page": "community-chat.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "community-rules.html",
+      "width": 1440,
+      "count": 9
+    },
+    {
+      "page": "community.html",
+      "width": 1440,
+      "count": 8
+    },
+    {
+      "page": "compatibility.html",
+      "width": 1440,
+      "count": 40
+    },
+    {
+      "page": "contact.html",
+      "width": 1440,
+      "count": 14
+    },
+    {
+      "page": "cookies.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "downloads.html",
+      "width": 1440,
+      "count": 20
+    },
+    {
+      "page": "ecosystem.html",
+      "width": 1440,
+      "count": 4
+    },
+    {
+      "page": "errors.html",
+      "width": 1440,
+      "count": 40
+    },
+    {
+      "page": "guide-diagnostyka-enigma2.html",
+      "width": 1440,
+      "count": 2
+    },
+    {
+      "page": "guide-enigma2-pilot-funkcje.html",
+      "width": 1440,
+      "count": 3
+    },
+    {
+      "page": "guide-instalacja-image.html",
+      "width": 1440,
+      "count": 2
+    },
+    {
+      "page": "guide-openatv-76.html",
+      "width": 1440,
+      "count": 3
+    },
+    {
+      "page": "guide-oscam.html",
+      "width": 1440,
+      "count": 14
+    },
+    {
+      "page": "guide-pamiec-zgemma.html",
+      "width": 1440,
+      "count": 3
+    },
+    {
+      "page": "guide-terminal-openwebif.html",
+      "width": 1440,
+      "count": 14
+    },
+    {
+      "page": "guide-xstremity.html",
+      "width": 1440,
+      "count": 12
+    },
+    {
+      "page": "guides.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "help-oscam-check.html",
+      "width": 1440,
+      "count": 7
+    },
+    {
+      "page": "help-picons-serviceref.html",
+      "width": 1440,
+      "count": 5
+    },
+    {
+      "page": "help-restart-gui.html",
+      "width": 1440,
+      "count": 5
+    },
+    {
+      "page": "help-root-password.html",
+      "width": 1440,
+      "count": 5
+    },
+    {
+      "page": "help-satellites-xml.html",
+      "width": 1440,
+      "count": 5
+    },
+    {
+      "page": "help-softcam-feed.html",
+      "width": 1440,
+      "count": 5
+    },
+    {
+      "page": "index.html",
+      "width": 1440,
+      "count": 4
+    },
+    {
+      "page": "konto.html",
+      "width": 1440,
+      "count": 5
+    },
+    {
+      "page": "latest-posts.html",
+      "width": 1440,
+      "count": 3
+    },
+    {
+      "page": "log-analyzer.html",
+      "width": 1440,
+      "count": 20
+    },
+    {
+      "page": "multikonta-audyt.html",
+      "width": 1440,
+      "count": 13
+    },
+    {
+      "page": "my-tuner.html",
+      "width": 1440,
+      "count": 12
+    },
+    {
+      "page": "news.html",
+      "width": 1440,
+      "count": 12
+    },
+    {
+      "page": "offline.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "one-liner.html",
+      "width": 1440,
+      "count": 40
+    },
+    {
+      "page": "owner-support-intents.html",
+      "width": 1440,
+      "count": 0
+    },
+    {
+      "page": "plugin-aio-panel.html",
+      "width": 1440,
+      "count": 34
+    },
+    {
+      "page": "plugin-dodatki-systemowe.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "plugin-dreamosatx-signal.html",
+      "width": 1440,
+      "count": 4
+    },
+    {
+      "page": "plugin-e2-doctor.html",
+      "width": 1440,
+      "count": 7
+    },
+    {
+      "page": "plugin-e2-security.html",
+      "width": 1440,
+      "count": 6
+    },
+    {
+      "page": "plugin-iptv-dream.html",
+      "width": 1440,
+      "count": 20
+    },
+    {
+      "page": "plugin-myupdater.html",
+      "width": 1440,
+      "count": 3
+    },
+    {
+      "page": "plugin-nagrania-on-demand.html",
+      "width": 1440,
+      "count": 9
+    },
+    {
+      "page": "plugin-neoradio.html",
+      "width": 1440,
+      "count": 5
+    },
+    {
+      "page": "plugin-opencamview.html",
+      "width": 1440,
+      "count": 17
+    },
+    {
+      "page": "plugin-picon-updater.html",
+      "width": 1440,
+      "count": 3
+    },
+    {
+      "page": "plugin-pp-channel-sync.html",
+      "width": 1440,
+      "count": 6
+    },
+    {
+      "page": "plugin-simple-iptv-epg.html",
+      "width": 1440,
+      "count": 13
+    },
+    {
+      "page": "plugins.html",
+      "width": 1440,
+      "count": 27
+    },
+    {
+      "page": "post.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "privacy-community.html",
+      "width": 1440,
+      "count": 2
+    },
+    {
+      "page": "pro.html",
+      "width": 1440,
+      "count": 4
+    },
+    {
+      "page": "profile.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "project-status.html",
+      "width": 1440,
+      "count": 40
+    },
+    {
+      "page": "projects-aio.html",
+      "width": 1440,
+      "count": 2
+    },
+    {
+      "page": "publisher.html",
+      "width": 1440,
+      "count": 15
+    },
+    {
+      "page": "qr-install.html",
+      "width": 1440,
+      "count": 26
+    },
+    {
+      "page": "remote-simulator.html",
+      "width": 1440,
+      "count": 22
+    },
+    {
+      "page": "report-error.html",
+      "width": 1440,
+      "count": 6
+    },
+    {
+      "page": "rodo-rights.html",
+      "width": 1440,
+      "count": 1
+    },
+    {
+      "page": "skin-aiohd-next.html",
+      "width": 1440,
+      "count": 40
+    },
+    {
+      "page": "smart-tuner.html",
+      "width": 1440,
+      "count": 4
+    },
+    {
+      "page": "start-here.html",
+      "width": 1440,
+      "count": 7
+    },
+    {
+      "page": "status.html",
+      "width": 1440,
+      "count": 9
+    },
+    {
+      "page": "studio.html",
+      "width": 1440,
+      "count": 5
+    },
+    {
+      "page": "support.html",
+      "width": 1440,
+      "count": 22
+    },
+    {
+      "page": "systems-multiclick.html",
+      "width": 1440,
+      "count": 10
+    },
+    {
+      "page": "systems.html",
+      "width": 1440,
+      "count": 20
+    },
+    {
+      "page": "updates.html",
+      "width": 1440,
+      "count": 40
+    },
+    {
+      "page": "windows-apps.html",
+      "width": 1440,
+      "count": 25
+    },
+    {
+      "page": "owner-hub.html",
+      "width": 1440,
+      "count": 0
+    },
+    {
+      "page": "owner-safety.html",
+      "width": 1440,
+      "count": 8
+    },
+    {
+      "page": "owner-security-guide.html",
+      "width": 1440,
+      "count": 36
+    },
+    {
+      "page": "owner-block-search.html",
+      "width": 1440,
+      "count": 3
+    },
+    {
+      "page": "aio-account-cleanup.html",
+      "width": 1440,
+      "count": 2
+    }
+  ]
+}
