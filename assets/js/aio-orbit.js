@@ -3,6 +3,9 @@
   'use strict';
   const page = document.documentElement.dataset.orbitPage;
   const family = document.documentElement.dataset.orbitFamily;
+  // Owner modules embedded in the desk have their own operational navigation.
+  const embeddedOwner = family === 'owner' && window.self !== window.top;
+  if (embeddedOwner) document.documentElement.dataset.orbitEmbedded = 'owner';
   const sections = {
     catalog: ['Pliki i systemy', '/downloads.html'], projects: ['Projekty AIO', '/projects-aio.html'],
     guides: ['Poradniki', '/guides.html'], community: ['Społeczność', '/community.html'],
@@ -75,11 +78,21 @@
     if (!info || document.querySelector('.ao-routebar')) return;
     const main = document.querySelector('main');
     const host = main?.closest('.content-layout') || main || document.querySelector('.wrap, .oh-app, body > .head, body > h1');
-    if (!host) return;
-    const bar = element('div', 'ao-routebar');
+    if (!host || embeddedOwner) return;
+    // Never introduce an extra direct child into the two-column owner grid.
+    const ownerMain = main && main.matches('.oh-main') && main.parentElement?.id === 'oh-app';
+    const parentStyle = host.parentElement && getComputedStyle(host.parentElement);
+    const parentIsColumns = parentStyle && (parentStyle.display.includes('grid') ||
+      (parentStyle.display.includes('flex') && parentStyle.flexDirection.startsWith('row')));
+    const mainStyle = main && getComputedStyle(main);
+    const safeMain = mainStyle && (!mainStyle.display.includes('flex') || !mainStyle.flexDirection.startsWith('row'));
+    // Optional wayfinding must not change the layout contract of a workspace.
+    if (!ownerMain && parentIsColumns && !safeMain) return;
+    const inside = !!ownerMain || !!parentIsColumns;
+    const bar = element('div', inside ? 'ao-routebar ao-routebar-in-main' : 'ao-routebar');
     const trail = element('div', 'ao-trail');
     const existing = main?.querySelector(':scope > .aio-ia-breadcrumb, :scope > nav.breadcrumb, :scope > nav.portal-breadcrumbs');
-    if (existing) {
+    if (existing && !inside) {
       trail.append(existing);
     } else {
       const home = element('a', '', 'Start');
@@ -95,7 +108,8 @@
     if (outline) actions.append(outline);
     actions.append(atlasLink('Atlas AIO', 'ao-context-atlas'));
     bar.append(trail, actions);
-    host.before(bar);
+    if (inside) main.prepend(bar);
+    else host.before(bar);
   }
   function enableMission() {
     const group = document.querySelector('[data-mission-controls]');
@@ -125,7 +139,10 @@
     });
     group.hidden = false;
   }
-  function mount() { addRail(); addRouteBar(); enableMission(); }
+  function mount() {
+    if (!embeddedOwner) { addRail(); addRouteBar(); }
+    enableMission();
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, {once:true});
   else mount();
 })();

@@ -1,3 +1,114 @@
+/* AIO Orbit Repair V1 — 2026-12-04. Presentation only.
+   First layer intentionally wins over older layered !important declarations.
+   Existing hidden attributes, auth, APIs, links and component state are untouched. */
+@layer ao-repair, ao-chrome, ao-home, ao-overrides;
+@layer ao-repair {
+  html[data-orbit-family] body.aio-orbit-site {
+    --ao-surface-raised:#282235;
+    --ao-control:#302739;
+    --ao-focus:#a9e3f2;
+    color:var(--ao-text)!important;
+    font-family:var(--ao-sans)!important;
+  }
+  html[data-orbit-family] body.aio-orbit-site :is(.page-shell,.content-layout,.content-main,.standalone-main,.community-shell,.a2-main,.aio-v2-main,.oh-main,.oh-content,.aop-shell,.aop-work,.aop-embedded) {
+    min-inline-size:0!important;box-sizing:border-box;
+  }
+  html[data-orbit-family] .aio-orbit-site :is(.page-shell,.content-main,.standalone-main,.community-shell,.a2-main,.aio-v2-main,.oh-content,.aop-shell) {max-inline-size:100%;}
+  html[data-orbit-family] .aio-orbit-site main :where(input:not([type=checkbox],[type=radio]),select,textarea,fieldset,figure,video) {min-inline-size:0;max-inline-size:100%;box-sizing:border-box;}
+  html[data-orbit-family] .aio-orbit-site main :where(img) {max-inline-size:100%;}
+  html[data-orbit-family] .aio-orbit-site main :where(pre,.ao-compare-scroll,.asj-table-wrap,.apl-scroll,.le-table-wrap,.table-wrap,.table-scroll,.table-responsive) {max-inline-size:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
+  html[data-orbit-family] .aio-orbit-site main :where(p,li,dd,code,.aop-work-head,.a2-row,.community-post-body) {overflow-wrap:anywhere;}
+  html[data-orbit-family] .aio-orbit-site .ao-routebar {min-inline-size:0;max-inline-size:100%;box-sizing:border-box;align-self:start;}
+  html[data-orbit-family] .aio-orbit-site .ao-routebar-in-main {grid-column:1/-1;width:calc(100% - 1.5rem);}
+  html[data-orbit-family] .aio-orbit-site .ao-trail > nav {min-width:0;max-width:100%;flex-wrap:wrap;}
+  html[data-orbit-family] .aio-orbit-site .ao-route-actions {min-width:0;flex-wrap:wrap;}
+  html[data-orbit-family] .aio-orbit-site .ao-routebar a:focus-visible {outline:2px solid var(--ao-focus);outline-offset:3px;}
+  /* Keep the established mobile menu and its handlers; only the utility row geometry. */
+  html[data-orbit-family] body.aio-orbit-site.aio-header-v4 .portal-topbar {flex-wrap:wrap!important;gap:.3rem .6rem!important;overflow:visible!important;}
+  html[data-orbit-family] body.aio-orbit-site.aio-header-v4 .portal-topbar .portal-topbar-links {min-width:0!important;max-width:100%!important;flex:0 1 auto!important;flex-wrap:wrap!important;gap:5px!important;}
+  html[data-orbit-family] body.aio-orbit-site.aio-header-v4 .portal-topbar-links :is(.aio-topbar-messages,.aio-topbar-account,.aio-owner-bell.aio-bell-inline) {max-width:100%;min-width:0;flex-shrink:0;}
+  html[data-orbit-family] body.aio-orbit-site.aio-header-v4 .portal-topbar-links :is(.aio-topbar-messages,.aio-topbar-account) {background:#332737!important;border-color:#675568!important;color:var(--ao-text)!important;}
+  html[data-orbit-family] .aio-orbit-site .site-header .nav-more-menu a {min-width:0!important;white-space:normal!important;overflow-wrap:anywhere;}
+  /* Home: legacy V5 assigns grid-area:search to a button in a different grid.
+     Explicitly reset the old named track; avoid implicit columns on mobile. */
+  html[data-orbit-family="home"] body.aio-orbit-site .ao-home-stage .aio-v2-hero-copy {min-inline-size:0!important;max-inline-size:100%!important;}
+  html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage .ao-launch {display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:.65rem!important;min-width:0!important;width:100%!important;max-width:100%!important;}
+  html[data-orbit-family="home"] .aio-orbit-site .ao-launch > .ao-launch-atlas {flex:0 1 auto;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere;}
+  html[data-orbit-family="home"] .aio-orbit-site .ao-launch > .aio-v2-searchbox {grid-area:auto!important;display:grid!important;grid-template-columns:1.2rem minmax(0,1fr)!important;align-items:center!important;justify-items:start!important;align-self:stretch!important;justify-self:stretch!important;flex:1 1 16rem!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:3rem!important;margin:0!important;padding:.65rem .85rem!important;gap:.7rem!important;text-align:left!important;white-space:normal!important;}
+  html[data-orbit-family="home"] .aio-orbit-site .ao-launch > .aio-v2-searchbox > span:nth-child(2) {display:block!important;min-width:0!important;width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;}
+  html[data-orbit-family="home"] .aio-orbit-site .ao-launch > .aio-v2-searchbox > kbd {display:none!important;}
+  html[data-orbit-family="home"] .aio-orbit-site .ao-mission > * {min-width:0;max-width:100%;}
+  html[data-orbit-family="home"] .aio-orbit-site .ao-mission-tabs button {max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+  /* Common surfaces for components not covered by the first Orbit migration.
+     No generic button recolouring: destructive/success/selected states stay local. */
+  html[data-orbit-family] .aio-orbit-site :is(.aom1-root,.aio-account-contact,.aio-account-notify,.aop5-favorites,.aop5-all,.aop4-section,.aop4-feature,.aop5-searchbox,.aop-side-account,.oh-metric,.oh-loading,.oh-tool,.oh-searchbar,.oh-quick a,.aop-work-head,.aop-embedded,.aop-work-loading,.aop-native .asj-root,.aop-native .apl-root) {background:var(--ao-panel)!important;border-color:var(--ao-line)!important;color:var(--ao-text)!important;box-shadow:none!important;}
+  html[data-orbit-family] .aio-orbit-site :is(.aop5-intro,.aop4-hero,.aop-hero,.oh-intro) {background:linear-gradient(125deg,#33283b,#201d32)!important;border-color:#675366!important;color:var(--ao-text)!important;}
+  html[data-orbit-family] .aio-orbit-site :is(.aop5-link,.aop4-tile,.aop4-task,.aop-action,.aop-shortcut,.aop-chapter,.aop-stat,.aop5-searchbar,.aop5-results,.aop-global-search,.aop-find,.aom1-item,.aom1-sent-row) {background:#1b1827!important;border-color:#55485e!important;color:var(--ao-text)!important;}
+  html[data-orbit-family] .aio-orbit-site :is(.aop5-link,.aop4-tile,.aop4-task,.aop-action,.aop-shortcut,.oh-tool,.oh-quick a):hover {background:#33293c!important;border-color:#a78079!important;}
+  html[data-orbit-family] .aio-orbit-site :is(.aop5-kicker,.aop4-eyebrow,.aop-eyebrow,.oh-eyebrow,.oh-kicker,.aom1-kicker) {color:var(--ao-accent)!important;}
+  html[data-orbit-family] .aio-orbit-site :is(.aop5-intro p,.aop5-foot,.aop5-heading span,.aop4-task-copy small,.aop4-tile-copy small,.aop4-section-heading small,.aop5-hint,.aop-note,.oh-intro p,.oh-subtext,.aom1-muted) {color:var(--ao-muted)!important;}
+  html[data-orbit-family="account"] .aio-orbit-site .a2-tabs .a2-tab {background:var(--surface,#2b2638)!important;border:1px solid var(--accent,#c9c1ff)!important;min-width:0!important;}
+  html[data-orbit-family="account"] .aio-orbit-site .a2-tabs .a2-tab[aria-pressed="true"] {box-shadow:inset 0 -4px var(--accent,#c9c1ff)!important;outline:2px solid var(--accent,#c9c1ff);outline-offset:-2px;}
+  /* Owner Hub: maintain exactly two grid children; do not unhide the owner gate. */
+  html[data-orbit-page="owner-hub"] .aio-orbit-site #oh-app {max-inline-size:none!important;width:100%!important;min-inline-size:0!important;margin:0!important;align-items:start!important;}
+  html[data-orbit-page="owner-hub"] .aio-orbit-site #oh-app > .oh-sidebar {min-width:0!important;background:linear-gradient(160deg,#2c2131,#191622 58%)!important;border-color:var(--ao-line)!important;color:var(--ao-text)!important;}
+  html[data-orbit-page="owner-hub"] .aio-orbit-site #oh-app > .oh-main {width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;align-self:start!important;}
+  html[data-orbit-page="owner-hub"] .aio-orbit-site .oh-main > .ao-routebar {width:calc(100% - 2rem)!important;margin:.6rem auto!important;max-width:1600px!important;}
+  html[data-orbit-page="owner-hub"] .aio-orbit-site :is(.oh-brand,.oh-sidebottom,.aop4-nav-group,.aop-nav-group) {border-color:var(--ao-line)!important;}
+  html[data-orbit-page="owner-hub"] .aio-orbit-site :is(.aop4-nav-item,.aop-nav-item,.aop4-nav-group summary,.aop-nav-heading strong) {color:var(--ao-text)!important;}
+  html[data-orbit-page="owner-hub"] .aio-orbit-site :is(.aop4-nav-item,.aop-nav-item,.aop4-nav-group summary):hover {background:#3a2d41!important;}
+  html[data-orbit-page="owner-hub"] .aio-orbit-site :is(.aop4-nav>.aop4-nav-item,.aop-nav-home,.aop-nav-item.is-active) {background:#3c2a32!important;border-color:#936c63!important;color:#ffddc6!important;}
+  html[data-orbit-page="owner-hub"] .aio-orbit-site :is(.aop4-switch,.aop4-nav-switch,.aop5-account-link,.aop-work-actions a,.aop-work-actions button,.aop4-secondary-button) {background:#302739!important;border-color:#6b596b!important;color:var(--ao-text)!important;white-space:normal!important;}
+  html[data-orbit-page="owner-hub"] .aio-orbit-site .aop-frame {display:block;width:100%!important;max-width:100%!important;min-width:0!important;border:0;}
+  html[data-orbit-page="owner-hub"] .aio-orbit-site .aop-shell {--aop-bg:var(--ao-ink);--aop-panel:var(--ao-panel);--aop-panel2:#1b1827;--aop-edge:var(--ao-line);--aop-accent:var(--ao-accent);--aop-text:var(--ao-text);--aop-muted:var(--ao-muted);}
+  html[data-orbit-page="owner-hub"] .aio-orbit-site :is(.aop5-intro,.aop-work-head,.aop4-hero) h1 {font-size:clamp(1.35rem,2.4vw,2.35rem)!important;line-height:1.18!important;}
+  @media(min-width:761px) {
+    html[data-orbit-page="owner-hub"] .aio-orbit-site #oh-app {grid-template-columns:clamp(210px,16vw,254px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;}
+    html[data-orbit-page="owner-hub"] .aio-orbit-site #oh-app > .oh-sidebar {grid-column:1!important;grid-row:1!important;align-self:start!important;max-height:100vh;max-height:100dvh;}
+    html[data-orbit-page="owner-hub"] .aio-orbit-site #oh-app > .oh-main {grid-column:2!important;grid-row:1!important;}
+  }
+  /* An embedded owner module uses its frame width, not a second fixed portal rail. */
+  html[data-orbit-embedded="owner"] body.aio-orbit-site .page-shell {width:100%!important;max-width:100%!important;margin:0!important;padding-inline:0!important;}
+  html[data-orbit-embedded="owner"] body.aio-orbit-site .site-header .main-nav {position:relative!important;inset:auto!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;flex-flow:row wrap!important;padding:.5rem!important;}
+  html[data-orbit-embedded="owner"] body.aio-orbit-site .ao-routebar {display:none!important;}
+  @media(min-width:78rem) {
+    html[data-orbit-shell="portal"] body.aio-orbit-site:not(:has(.site-header .main-nav)) .page-shell {margin-inline:0!important;}
+    html[data-orbit-shell="portal"] body.aio-orbit-site:not(:has(.site-header .main-nav)) .ao-route-actions .ao-context-atlas {display:inline-flex!important;}
+  }
+  /* Dialogs and fixed controls: fit the viewport without a blanket overflow:hidden. */
+  html[data-orbit-family] .aio-orbit-site :is(.aio-v2-search-dialog,.aio-share-sheet) {box-sizing:border-box;max-inline-size:100%!important;max-height:calc(100vh - 2rem)!important;max-height:calc(100dvh - 2rem)!important;overflow:auto;overscroll-behavior:contain;}
+  html[data-orbit-family] .aio-orbit-site .aio-v2-search-dialog-top {grid-template-columns:auto minmax(0,1fr) auto!important;min-width:0;}
+  html[data-orbit-family] .aio-orbit-site .aio-v2-search-dialog-top input {min-width:0!important;}
+  @media(max-width:760px) {
+    html[data-orbit-family] .aio-orbit-site :is(.page-shell,.content-layout,.standalone-main,.community-shell,.a2-main) {min-inline-size:0!important;max-inline-size:100%!important;}
+    html[data-orbit-family] .aio-orbit-site :is(.content-layout,.community-layout,.st-pagegrid) {grid-template-columns:minmax(0,1fr)!important;}
+    html[data-orbit-family] .aio-orbit-site :is(.content-layout,.community-layout,.st-pagegrid)>* {min-width:0!important;max-width:100%;grid-column:auto;}
+    html[data-orbit-family] .aio-orbit-site :is(.aio-ia-projects-controls,.aio-guides-v2-search,.plugins-v2-search,.download-v2-bar,.aom1-top,.aom1-actions,.aop-work-actions) {min-width:0;max-width:100%;flex-wrap:wrap;}
+    html[data-orbit-family] .aio-orbit-site .ao-routebar {width:calc(100% - 1rem)!important;gap:.35rem .5rem;}
+    html[data-orbit-family] .aio-orbit-site .ao-outline-list {right:0!important;max-width:min(23rem,calc(100vw - 1.5rem))!important;}
+    html[data-orbit-family] body.aio-orbit-site.aio-header-v4 .portal-topbar .portal-topbar-links {flex:1 1 auto!important;justify-content:flex-end;}
+    html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage .aio-v2-hero-copy {width:100%!important;max-width:100%!important;}
+    html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage .ao-launch {display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;grid-auto-columns:minmax(0,1fr)!important;}
+    html[data-orbit-family="home"] .aio-orbit-site .ao-launch > :is(.ao-launch-atlas,.aio-v2-searchbox) {grid-area:auto!important;width:100%!important;max-width:100%!important;justify-self:stretch!important;}
+    html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage .aio-v2-hero-actions {grid-area:auto!important;display:flex!important;justify-content:flex-start!important;gap:.4rem 1rem!important;}
+    html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage .aio-v2-hero-actions > a {white-space:normal!important;max-width:100%!important;overflow-wrap:anywhere;}
+    html[data-orbit-family="home"] .aio-orbit-site .ao-mission {grid-template-columns:minmax(0,1fr)!important;}
+    html[data-orbit-family="home"] .aio-orbit-site .ao-task-panel:not([hidden]) {grid-template-columns:minmax(0,1fr)!important;}
+    html[data-orbit-page="owner-hub"] .aio-orbit-site .oh-main > .ao-routebar {width:calc(100% - 1rem)!important;}
+    html[data-orbit-family] .aio-orbit-site .aio-share-fab {right:max(10px,env(safe-area-inset-right))!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;min-width:44px!important;min-height:44px!important;}
+    html[data-orbit-family] .aio-orbit-site .aio-mascot-widget {--aio-m2-size:64px;left:max(8px,env(safe-area-inset-left))!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;}
+    html[data-orbit-family] .aio-orbit-site .aio-mascot-widget.has-nudge:not(.is-open) .aio-mascot-mobile-nudge {display:none!important;}
+    html[data-orbit-family] .aio-orbit-site .aio-mascot-widget .aio-mascot-panel {left:0!important;bottom:calc(100% + 8px)!important;width:min(320px,calc(100vw - 26px))!important;max-height:min(62dvh,calc(100dvh - 110px))!important;}
+    html[data-orbit-family] .aio-orbit-site .aio-share-modal {padding:8px!important;}
+    html[data-orbit-family] .aio-orbit-site :is(.site-footer,.aio-ia-footer) {padding-bottom:calc(5rem + env(safe-area-inset-bottom))!important;}
+  }
+  @media(max-width:420px) {
+    html[data-orbit-family] body.aio-orbit-site.aio-header-v4 .portal-topbar .portal-topbar-links {flex-basis:100%!important;justify-content:flex-start;}
+    html[data-orbit-family="account"] .aio-orbit-site .a2-metrics {grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr))!important;}
+    html[data-orbit-family] .aio-orbit-site .aio-share-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  }
+}
+
 /* Portal shell and wayfinding. Colour changes leave operational states to their original components. */
 html[data-orbit-family] {
   --ao-ink:#11101c; --ao-panel:#201d32; --ao-text:#f6f1e9; --ao-muted:#c4c0d0;
@@ -70,30 +181,30 @@ html[data-orbit-family] body.aio-orbit-site {
   .aio-orbit-site :is(.site-footer,.aio-ia-footer) strong {color:var(--ao-text)!important;}
   .aio-orbit-site .ao-trail > nav {background:transparent!important;border:0!important;padding:0!important;margin:0!important;}
   @media(min-width:78rem) {
-    html[data-orbit-shell="portal"] body.aio-orbit-site .page-shell {
+    html[data-orbit-shell="portal"]:not([data-orbit-embedded="owner"]) body.aio-orbit-site .page-shell {
       width:auto!important;max-width:none!important;margin:0 0 0 var(--ao-rail)!important;padding:0!important;
       overflow:visible!important;transform:none!important;contain:none!important;filter:none!important;}
-    .aio-orbit-site .site-header {position:static!important;overflow:visible!important;transform:none!important;
+    html[data-orbit-shell="portal"]:not([data-orbit-embedded="owner"]) .aio-orbit-site .site-header {position:static!important;overflow:visible!important;transform:none!important;
       contain:none!important;filter:none!important;backdrop-filter:none!important;z-index:auto!important;}
-    .aio-orbit-site .site-header .main-nav {position:fixed!important;inset:0 auto 0 0!important;z-index:48!important;display:flex!important;
+    html[data-orbit-shell="portal"]:not([data-orbit-embedded="owner"]) .aio-orbit-site .site-header .main-nav {position:fixed!important;inset:0 auto 0 0!important;z-index:48!important;display:flex!important;
       flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:.27rem!important;
       width:var(--ao-rail)!important;min-width:0!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;
       box-sizing:border-box!important;overflow:auto!important;padding:1.35rem .7rem 7rem!important;
       border:0!important;border-inline-end:1px solid var(--ao-line)!important;border-radius:0!important;background:linear-gradient(160deg,#2c2131,#191622 54%)!important;}
-    .aio-orbit-site .site-header .main-nav > a[href],.aio-orbit-site .site-header .main-nav > .nav-more > summary {
+    html[data-orbit-shell="portal"]:not([data-orbit-embedded="owner"]) .aio-orbit-site .site-header .main-nav > a[href],.aio-orbit-site .site-header .main-nav > .nav-more > summary {
       display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:.65rem!important;
       width:100%!important;max-width:none!important;min-height:2.72rem!important;flex:0 0 auto!important;box-sizing:border-box!important;
       padding:.53rem .65rem!important;font:650 .9rem/1.25 var(--ao-sans)!important;
       letter-spacing:0!important;border:1px solid transparent!important;border-radius:.48rem!important;
       white-space:normal!important;text-align:start!important;}
-    .aio-orbit-site .site-header .main-nav > .nav-more {width:100%!important;max-width:none!important;flex:none!important;position:relative!important;order:unset!important;}
-    .aio-orbit-site .site-header .main-nav > .nav-more[open] > .nav-more-menu {display:grid!important;grid-template-columns:1fr!important;
+    html[data-orbit-shell="portal"]:not([data-orbit-embedded="owner"]) .aio-orbit-site .site-header .main-nav > .nav-more {width:100%!important;max-width:none!important;flex:none!important;position:relative!important;order:unset!important;}
+    html[data-orbit-shell="portal"]:not([data-orbit-embedded="owner"]) .aio-orbit-site .site-header .main-nav > .nav-more[open] > .nav-more-menu {display:grid!important;grid-template-columns:1fr!important;
       position:static!important;inset:auto!important;width:100%!important;max-width:none!important;max-height:none!important;
       border:0!important;padding:.18rem!important;gap:.55rem!important;box-shadow:none!important;background:#201b2a!important;}
-    .aio-orbit-site .site-header .main-nav :is(.ao-rail-atlas,.ao-rail-pins) {display:flex!important;}
-    .aio-orbit-site .site-header .main-nav > .ao-rail-atlas {flex:none!important;margin:0 0 1.1rem!important;min-height:3rem!important;
+    html[data-orbit-shell="portal"]:not([data-orbit-embedded="owner"]) .aio-orbit-site .site-header .main-nav :is(.ao-rail-atlas,.ao-rail-pins) {display:flex!important;}
+    html[data-orbit-shell="portal"]:not([data-orbit-embedded="owner"]) .aio-orbit-site .site-header .main-nav > .ao-rail-atlas {flex:none!important;margin:0 0 1.1rem!important;min-height:3rem!important;
       color:#ffcbab!important;background:#3e2d38!important;border:1px solid #76584e!important;font-size:1.05rem!important;}
-    .aio-orbit-site .site-header .main-nav > .ao-rail-pins {margin-top:.85rem!important;color:#dccde4!important;border-top:1px solid #554655!important;}
+    html[data-orbit-shell="portal"]:not([data-orbit-embedded="owner"]) .aio-orbit-site .site-header .main-nav > .ao-rail-pins {margin-top:.85rem!important;color:#dccde4!important;border-top:1px solid #554655!important;}
     .aio-orbit-site .ao-routebar {width:min(78rem,calc(100% - 3rem));}
     html[data-orbit-shell="portal"] .ao-route-actions .ao-context-atlas {display:none!important;}
   }

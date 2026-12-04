@@ -1,0 +1,49 @@
+name: AIO Orbit layout regression
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '*.html'
+      - 'assets/css/**'
+      - 'assets/js/aio-orbit*'
+      - 'functions/_owner_hub_markup.js'
+      - 'functions/owner-*.js'
+      - 'functions/aio-account-cleanup.js'
+      - 'tests/aio-orbit*'
+      - '.github/workflows/aio-orbit-layout-v1.yml'
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - 'assets/css/**'
+      - 'assets/js/aio-orbit*'
+      - 'functions/_owner_hub_markup.js'
+      - 'functions/owner-*.js'
+      - 'functions/aio-account-cleanup.js'
+      - 'tests/aio-orbit*'
+      - '.github/workflows/aio-orbit-layout-v1.yml'
+permissions:
+  contents: read
+jobs:
+  orbit-layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Static coverage and syntax
+        run: |
+          node --check assets/js/aio-orbit.js
+          node --test tests/aio-orbit-coverage.mjs
+          python3 tests/aio-orbit-repair-v1.py
+      - name: Browser dependency
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Chromium layout smoke
+        run: python3 tests/aio-orbit-browser-v1.py
