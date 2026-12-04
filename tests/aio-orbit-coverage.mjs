@@ -35,7 +35,7 @@ test('Every public Atlas destination and fragment resolves to existing authored 
 test('All assets referenced directly by the new presentation exist in the checkout', () => {
   const exists = path => existsSync(new URL('../' + path,import.meta.url));
   for (const file of docs) {
-    for (const match of read(file).matchAll(/(?:src|srcset|href)="\/(assets\/(?:js|css)\/aio-orbit[^"?]+|assets\/branding\/orbit-[^"?]+)"/g)) {
+    for (const match of read(file).matchAll(/(?:src|srcset|href)="\/(assets\/(?:js|css)\/aio-orbit[^"?]+|assets\/branding\/orbit-[^"?]+)(?:\?v=[^"\s]+)?"/g)) {
       assert.ok(exists(match[1]),match[1]);
     }
   }
