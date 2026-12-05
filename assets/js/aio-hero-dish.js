@@ -74,6 +74,27 @@
       gl_FragColor = vec4(clamp(color, 0., 1.), max(dish, max(smoothstep(0., .24, halo), smoothstep(.001, .008, length(planet)))));
     }`;
 
+  // Positions on each original photo (the grids use half-resolution pixels),
+  // clear of the dish, planet and horizon. Follow the actual object-fit crop.
+  const starFields = {
+    desktop: [[357,37], [456,46], [526,65], [595,48], [671,33], [713,62],
+      [447,117], [524,152], [590,105], [483,196], [545,198], [422,166]],
+    mobile: [[28,86], [67,99], [103,81], [140,95], [194,68], [231,71],
+      [41,123], [86,144], [116,113], [50,178]]
+  };
+  const phases = [0.2, 4.7, 8.8, 1.7, 10.1, 6.4, 3.1, 11.6, 8.1, 5.4, 12.9, 2.7];
+  const sizes = [8, 13, 9, 11, 8, 10, 10, 8, 12, 8, 10, 9];
+  const stars = document.createElement('div');
+  stars.className = 'ao-sky-stars';
+  const points = [];
+  for (let i = 0; i < phases.length; i++) {
+    const star = document.createElement('i');
+    star.style.setProperty('--ao-star-start', phases[i] + 's');
+    star.style.setProperty('--ao-star-size', sizes[i] + 'px');
+    stars.append(star);
+    points.push(star);
+  }
+
   let ended = false, started = false, visible = !('IntersectionObserver' in window);
   let paused = false, observer, resize, raf = 0, canvas, gl, texture, program, buffer;
   let redraw, align, elapsed = 0, last;
@@ -83,21 +104,28 @@
     raf = 0;
     last = undefined;
   }
+  function stopDish() {
+    stopClock();
+    if (texture) gl.deleteTexture(texture);
+    if (buffer) gl.deleteBuffer(buffer);
+    if (program) gl.deleteProgram(program);
+    texture = buffer = program = null;
+    redraw = align = undefined;
+    canvas?.remove();
+  }
   function finish() {
     if (ended) return;
     ended = true;
-    stopClock();
+    stopDish();
+    stars.remove();
+    delete sky.dataset.aioSkyPlaying;
     observer?.disconnect();
     resize?.disconnect();
     media.removeEventListener?.('change', reduce);
     document.removeEventListener('visibilitychange', sync);
-    photo.removeEventListener('load', onLoad);
+    photo.removeEventListener('load', alignScene);
     toggle.removeEventListener('click', change);
     toggle.hidden = true;
-    if (texture) gl.deleteTexture(texture);
-    if (buffer) gl.deleteBuffer(buffer);
-    if (program) gl.deleteProgram(program);
-    canvas?.remove();
   }
   function reduce(e) { if (e.matches) finish(); }
   function change() {
@@ -105,7 +133,6 @@
     label.textContent = paused ? 'Wznów animację grafiki' : 'Wstrzymaj animację grafiki';
     sync();
   }
-  function onLoad() { if (align) align(); }
   function frame(now) {
     raf = 0;
     if (!canPlay() || !redraw) { last = undefined; return; }
@@ -120,6 +147,7 @@
     raf = requestAnimationFrame(frame);
   }
   function sync() {
+    sky.dataset.aioSkyPlaying = String(canPlay());
     if (!canPlay()) { stopClock(); return; }
     if (!started) { void start(); return; }
     if (redraw && !raf) raf = requestAnimationFrame(frame);
@@ -129,6 +157,35 @@
     if (value === 'left' || value === 'top') return 0;
     if (value === 'right' || value === 'bottom') return 1;
     return value?.endsWith('%') ? Number.parseFloat(value) / 100 : .5;
+  }
+
+  function imageBox() {
+    if (!photo.complete || !photo.naturalWidth) return;
+    const rect = photo.getBoundingClientRect();
+    const scale = Math.max(rect.width / photo.naturalWidth, rect.height / photo.naturalHeight);
+    if (!(scale > 0)) return;
+    const w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
+    const [x, y] = getComputedStyle(photo).objectPosition.split(' ');
+    return {
+      scale, w, h,
+      left: (rect.width - w) * positionFraction(x),
+      top: (rect.height - h) * positionFraction(y)
+    };
+  }
+  function alignScene() {
+    const box = imageBox();
+    if (!box) return;
+    const field = photo.currentSrc.includes('orbit-aio-mobile.webp') ? starFields.mobile :
+      photo.currentSrc.includes('orbit-aio-hero.webp') ? starFields.desktop : [];
+    points.forEach((star, i) => {
+      const spot = field[i];
+      star.hidden = !spot;
+      if (!spot) return;
+      star.style.left = (box.left + spot[0] * 2 * box.scale) + 'px';
+      star.style.top = (box.top + spot[1] * 2 * box.scale) + 'px';
+    });
+    stars.hidden = !field.length;
+    align?.(box);
   }
 
   // Tilt, pause briefly, then settle back at the original position.
@@ -150,13 +207,23 @@
     try {
       await photo.decode();
       if (ended || !photo.naturalWidth) { finish(); return; }
+      stars.hidden = true;
+      sky.append(stars);
+      alignScene();
+      if ('ResizeObserver' in window) {
+        resize = new ResizeObserver(alignScene);
+        resize.observe(photo);
+      }
+      photo.addEventListener('load', alignScene);
+      toggle.addEventListener('click', change);
+      toggle.hidden = stars.hidden;
       canvas = document.createElement('canvas');
       canvas.className = 'ao-dish-motion';
       canvas.setAttribute('aria-hidden', 'true');
-      canvas.addEventListener('webglcontextlost', finish, { once: true });
+      canvas.addEventListener('webglcontextlost', stopDish, { once: true });
       gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false,
         stencil: false, premultipliedAlpha: false, powerPreference: 'low-power' });
-      if (!gl) { finish(); return; }
+      if (!gl) { stopDish(); return; }
       function compile(type, code) {
         const shader = gl.createShader(type);
         gl.shaderSource(shader, code);
@@ -175,7 +242,7 @@
       gl.linkProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { finish(); return; }
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { stopDish(); return; }
       gl.useProgram(program);
       buffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -204,7 +271,7 @@
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       };
 
-      align = () => {
+      align = ({w, h, left, top}) => {
         if (ended || !photo.complete || !photo.naturalWidth) return;
         if (photo.currentSrc !== source) {
           source = photo.currentSrc;
@@ -213,14 +280,8 @@
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
           gl.uniform4f(crop, mobile ? 860 : 0, 0, mobile ? 1080 : 1942, 809);
         }
-        const rect = photo.getBoundingClientRect();
-        const scale = Math.max(rect.width / photo.naturalWidth, rect.height / photo.naturalHeight);
-        if (!(scale > 0)) return;
-        const w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
-        const [x, y] = getComputedStyle(photo).objectPosition.split(' ');
         Object.assign(canvas.style, {
-          left: (rect.width - w) * positionFraction(x) + 'px',
-          top: (rect.height - h) * positionFraction(y) + 'px',
+          left: left + 'px', top: top + 'px',
           width: w + 'px', height: h + 'px'
         });
         const ratio = Math.min(1.35, devicePixelRatio || 1, 1500 / w, 880 / h);
@@ -233,20 +294,12 @@
         gl.viewport(0, 0, iw, ih);
         if (visible && !document.hidden) redraw(elapsed);
       };
-      sky.append(canvas);
-      align();
-      if (ended) return;
-      if ('ResizeObserver' in window) {
-        resize = new ResizeObserver(align);
-        resize.observe(photo);
-      }
-      photo.addEventListener('load', onLoad);
-      toggle.addEventListener('click', change);
-      toggle.hidden = false;
+      sky.insertBefore(canvas, stars);
+      alignScene();
       sync();
     } catch (_) {
-      // The unmodified photo stays visible on browsers without WebGL.
-      finish();
+      // The photograph and CSS-based stars do not depend on WebGL.
+      stopDish();
     }
   }
 

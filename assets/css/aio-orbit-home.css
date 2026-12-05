@@ -1,7 +1,29 @@
 /* AIO observing station. The photograph and the copy share a grid cell on wide screens. */
-.ao-sky {display:block;position:relative;align-self:stretch;min-height:0;overflow:hidden;}
+.ao-sky {display:block;position:relative;align-self:stretch;min-height:0;overflow:hidden;isolation:isolate;}
 .ao-sky img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:67% 44%;}
 .ao-sky .ao-dish-motion {position:absolute;display:block;max-width:none;pointer-events:none;}
+.ao-sky-stars {position:absolute;z-index:1;inset:0;pointer-events:none;}
+.ao-sky-stars i {
+  position:absolute;display:block;width:var(--ao-star-size);height:var(--ao-star-size);
+  translate:-50% -50%;opacity:0;transform-origin:center;
+  --ao-star-rgb:226,231,255;
+  background:radial-gradient(circle,rgba(var(--ao-star-rgb),.55) 0%,rgba(var(--ao-star-rgb),.12) 36%,transparent 68%);
+  animation:ao-sky-twinkle 14.6s ease-in-out var(--ao-star-start) infinite paused;
+}
+.ao-sky-stars i:nth-child(3n+2) {--ao-star-rgb:255,218,190;}
+.ao-sky-stars i:nth-child(3n) {--ao-star-rgb:198,220,255;}
+.ao-sky-stars i::before,.ao-sky-stars i::after {
+  content:"";position:absolute;inset:0;margin:auto;border-radius:50%;
+  width:82%;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--ao-star-rgb)) 47% 53%,transparent);
+}
+.ao-sky-stars i::after {rotate:90deg;width:100%;}
+.ao-sky[data-aio-sky-playing="true"] .ao-sky-stars i {animation-play-state:running;}
+@keyframes ao-sky-twinkle {
+  0%, 32%, 100% {opacity:0;scale:.52;}
+  7% {opacity:.48;scale:.81;}
+  13% {opacity:.94;scale:1;}
+  21% {opacity:.37;scale:.75;}
+}
 /* The photograph is the hit area. Only keyboard focus reveals its label. */
 .ao-home-stage > .ao-hero-motion-toggle {
   grid-area:sky;align-self:stretch;justify-self:stretch;position:relative;z-index:0;
@@ -21,7 +43,7 @@
   font:650 .75rem/1.2 var(--ao-sans,system-ui,sans-serif);
 }
 @media (prefers-reduced-motion: reduce) {
-  .ao-sky .ao-dish-motion,.ao-home-stage > .ao-hero-motion-toggle {display:none!important;}
+  .ao-sky .ao-dish-motion,.ao-sky-stars,.ao-home-stage > .ao-hero-motion-toggle {display:none!important;}
 }
 .ao-sky::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,13,26,.76),rgba(22,16,30,.56) 42%,transparent 68%);}
 .ao-launch {display:flex;align-items:stretch;gap:.55rem;flex-wrap:wrap;margin-top:1.15rem;}
