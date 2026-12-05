@@ -75,13 +75,49 @@
 
 
   const santa = panel.querySelector('[data-aio-ny-santa]');
-  if (santa && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      santa.toggleAttribute('data-walking', entry.isIntersecting);
-    }, { threshold: 0.6 });
-    observer.observe(santa);
-  } else if (santa) {
-    santa.setAttribute('data-walking', '');
+  if (santa) {
+    const rail = santa.querySelector('.aio-ny__santa-rail');
+    const runner = santa.querySelector('.aio-ny__santa-runner');
+    const pause = santa.querySelector('.aio-ny__santa-toggle');
+    const mobile = window.matchMedia('(max-width: 46rem)');
+    let inView = !('IntersectionObserver' in window);
+
+    function setMotionVisibility() {
+      santa.toggleAttribute('data-in-view', inView && !document.hidden);
+    }
+    function fitWalk() {
+      const room = rail.clientWidth - runner.offsetWidth;
+      if (room <= 0) return;
+      // Preserve the phone's original pace. Cap the desktop pace in pixels per second.
+      const speed = mobile.matches ? (santa.clientWidth - runner.offsetWidth) / 4.65 : 58;
+      santa.style.setProperty('--santa-distance', room + 'px');
+      santa.style.setProperty('--santa-leg-time', (room / speed) + 's');
+      santa.setAttribute('data-walking', '');
+    }
+    pause.hidden = false;
+    pause.addEventListener('click', () => {
+      const stopped = santa.toggleAttribute('data-paused');
+      const label = stopped ? 'Wznów animację Mikołaja' : 'Wstrzymaj animację Mikołaja';
+      pause.setAttribute('aria-label', label);
+      pause.title = label;
+    });
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) fitWalk();
+        setMotionVisibility();
+      }, { threshold: 0.6 });
+      observer.observe(santa);
+    }
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(fitWalk).observe(rail);
+    } else {
+      window.addEventListener('resize', fitWalk);
+      window.addEventListener('pageshow', fitWalk);
+    }
+    document.addEventListener('visibilitychange', setMotionVisibility);
+    setMotionVisibility();
+    requestAnimationFrame(fitWalk);
   }
 
   document.addEventListener('visibilitychange', tick);

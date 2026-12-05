@@ -26,19 +26,34 @@
 .aio-ny__clock time{white-space:nowrap}
 .aio-ny__clock time:first-of-type{color:#a6fff2;font-size:.81rem;font-weight:800}
 
-/* Festive walker in its own row, below the clock and timer. */
-.aio-ny__santa-lane{position:relative;grid-column:1/-1;min-width:0;height:3.1rem;margin-top:-.6rem;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,#6be1d51f,transparent 65%)}
-.aio-ny__santa-lane::before{content:"";position:absolute;inset:auto 0 .11rem;height:1px;background:repeating-linear-gradient(90deg,#6bdcd659 0 5px,transparent 5px 13px);opacity:.65}
-.aio-ny__santa{position:absolute;bottom:.03rem;left:100%;width:3.6rem;height:auto;transform:translateX(-100%);overflow:visible}
-.aio-ny__santa-lane[data-walking] .aio-ny__santa{animation:aio-ny-santa-cross 4.65s linear both}
+/* Festive walker: consistent walking speed, turnaround, and manual pause. */
+.aio-ny__santa-lane{display:flex;align-items:flex-end;gap:.45rem;grid-column:1/-1;min-width:0;height:3.1rem;margin-top:-.6rem}
+.aio-ny__santa-rail{position:relative;flex:1;min-width:0;height:100%;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,#6be1d51f,transparent 65%)}
+.aio-ny__santa-rail::before{content:"";position:absolute;inset:auto 0 .11rem;height:1px;background:repeating-linear-gradient(90deg,#6bdcd659 0 5px,transparent 5px 13px);opacity:.65}
+.aio-ny__santa-runner{position:absolute;bottom:.03rem;right:0;width:3.6rem}
+.aio-ny__santa{display:block;width:100%;height:auto;overflow:visible}
+.aio-ny__santa-lane[data-walking] .aio-ny__santa-runner{left:0;right:auto;animation:aio-ny-santa-cross var(--santa-leg-time) linear infinite alternate}
+.aio-ny__santa-lane[data-walking] .aio-ny__santa{animation:aio-ny-santa-turn calc(2 * var(--santa-leg-time)) step-end infinite}
 .aio-ny__santa-leg{transform-box:view-box}
 .aio-ny__santa-leg--back{transform-origin:58px 59px}
 .aio-ny__santa-leg--front{transform-origin:46px 58px}
-.aio-ny__santa-lane[data-walking] .aio-ny__santa-leg{animation:aio-ny-santa-step .575s ease-in-out 8}
+.aio-ny__santa-lane[data-walking] .aio-ny__santa-leg{animation:aio-ny-santa-step .575s ease-in-out infinite}
 .aio-ny__santa-lane[data-walking] .aio-ny__santa-leg--front{animation-direction:reverse}
-.aio-ny__santa-lane[data-walking] .aio-ny__santa-upper{animation:aio-ny-santa-bob .2875s ease-in-out 16}
-@keyframes aio-ny-santa-cross{from{left:0;transform:translateX(0)}to{left:100%;transform:translateX(-100%)}}
+.aio-ny__santa-lane[data-walking] .aio-ny__santa-upper{animation:aio-ny-santa-bob .2875s ease-in-out infinite}
+.aio-ny__santa-lane[data-walking]:is([data-paused],:not([data-in-view])) :is(.aio-ny__santa-runner,.aio-ny__santa,.aio-ny__santa-leg,.aio-ny__santa-upper){animation-play-state:paused}
+.aio-ny__santa-toggle{display:grid;place-items:center;flex:none;width:2rem;height:2rem;margin-bottom:.05rem;padding:0;border:1px solid #39606a;border-radius:.45rem;color:#c1e9e9;background:#0b2732;cursor:pointer}
+.aio-ny__santa-toggle:hover{background:#1b3c47}
+.aio-ny__santa-toggle:focus-visible{outline:2px solid #a6fff2;outline-offset:2px}
+.aio-ny__santa-toggle svg{width:.9rem;height:.9rem;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.aio-ny__santa-play,.aio-ny__santa-lane[data-paused] .aio-ny__santa-pause{display:none}
+.aio-ny__santa-lane[data-paused] .aio-ny__santa-play{display:block}
+@keyframes aio-ny-santa-cross{from{transform:translateX(0)}to{transform:translateX(var(--santa-distance))}}
+@keyframes aio-ny-santa-turn{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
 @keyframes aio-ny-santa-step{0%,100%{transform:rotate(0)}25%{transform:rotate(27deg)}75%{transform:rotate(-25deg)}}
 @keyframes aio-ny-santa-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.9px)}}
-@media(max-width:46rem){.aio-ny__santa-lane{height:2.6rem;margin-top:-.5rem}.aio-ny__santa{width:3.05rem}}
-@media(prefers-reduced-motion:reduce){.aio-ny__santa-lane[data-walking] :is(.aio-ny__santa,.aio-ny__santa-leg,.aio-ny__santa-upper){animation:none}}
+@media(max-width:46rem){.aio-ny__santa-lane{height:2.6rem;margin-top:-.5rem}.aio-ny__santa-runner{width:3.05rem}}
+@media(prefers-reduced-motion:reduce){
+  .aio-ny__santa-toggle{display:none}
+  .aio-ny__santa-lane[data-walking] .aio-ny__santa-runner{left:auto;right:0}
+  .aio-ny__santa-lane[data-walking] :is(.aio-ny__santa-runner,.aio-ny__santa,.aio-ny__santa-leg,.aio-ny__santa-upper){animation:none}
+}
