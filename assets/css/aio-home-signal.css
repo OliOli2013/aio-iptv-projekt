@@ -1,0 +1,113 @@
+/* Home only: four task accents, a graphite bulletin and calmer transitions. */
+.aio-tone-start { --aio-spot:#9cceff; --aio-spot-wash:#203144; }
+.aio-tone-lists { --aio-spot:#7ee4d4; --aio-spot-wash:#193633; }
+.aio-tone-plugin { --aio-spot:#ffc184; --aio-spot-wash:#3c2b26; }
+.aio-tone-help { --aio-spot:#cbb5ff; --aio-spot-wash:#332a46; }
+
+.aio-start-home .aio-task-card {
+  position:relative;
+  border-inline-start:3px solid var(--aio-spot);
+  background:linear-gradient(145deg,var(--aio-spot-wash),#1a1927 70%);
+  color:#faf6f8;
+  padding:.85rem .92rem .95rem;
+  gap:.35rem;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.aio-start-home .aio-task-card:hover,.aio-start-home .aio-task-card:focus-visible {
+  border-color:var(--aio-spot);
+  color:#fff;
+  box-shadow:0 6px 21px #100f1960;
+}
+.aio-start-home .aio-task-card strong {font-weight:770;}
+.aio-start-home .aio-task-card > span:not(.aio-task-top) {color:#cfceda;}
+.aio-start-home .aio-task-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:var(--aio-spot);
+  margin-bottom:.2rem;
+}
+.aio-task-icon {
+  display:block;width:2.05rem;height:2.05rem;padding:.38rem;
+  background:var(--aio-spot-wash);color:var(--aio-spot);border-radius:.5rem;
+  outline:1px solid #ffffff24;
+}
+.aio-start-home .aio-task-arrow {color:var(--aio-spot);font-size:1.04rem;transition:transform .18s ease;}
+
+.aio-home-signal {
+  min-width:0;
+  background:linear-gradient(115deg,#222832,#1a1e2a 65%,#211d2b);
+  padding:clamp(.85rem,2.4vw,1.55rem);
+  border:1px solid #4e4e63;
+  border-radius:1rem;
+  color:#faf5f7;
+}
+.aio-home-signal__head {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  gap:.7rem;margin:0 0 .85rem;
+}
+.aio-home-signal__mark {
+  display:grid;place-items:center;
+  width:2.35rem;height:2.35rem;border-radius:.68rem;
+  background:#243c3b;border:1px solid #47736f;color:#a0f1df;
+}
+.aio-home-signal__icon {width:1.43rem;height:1.43rem;}
+.aio-home-signal__kicker {
+  margin:0 0 .2rem;color:#a0e9dc;letter-spacing:.13em;
+  font:750 .7rem/1.1 var(--ao-sans,system-ui,sans-serif);
+}
+.aio-home-signal h2 {margin:0;font:760 clamp(1.13rem,2vw,1.78rem)/1.13 var(--ao-sans,system-ui,sans-serif);letter-spacing:-.032em;}
+.aio-home-signal__history {
+  min-height:2.75rem;display:inline-flex;align-items:center;gap:.45rem;
+  color:#d5dcf2;font-size:.81rem;text-underline-offset:.2em;
+}
+.aio-home-signal__items {
+  list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.58rem;margin:0;padding:0;
+}
+.aio-home-signal__items li {min-width:0;}
+.aio-home-signal__card {
+  box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:.64rem;min-height:100%;padding:.69rem .76rem;
+  border:1px solid #484858;border-radius:.64rem;
+  background:#1b1b2a;color:#faf6f8;text-decoration:none;
+  transition:border-color .18s ease,background-color .18s ease;
+}
+.aio-home-signal__card:hover,.aio-home-signal__card:focus-visible {
+  border-color:var(--aio-spot);background:#242536;color:#fff;text-decoration:none;
+}
+.aio-home-signal__card-icon {
+  width:1.95rem;height:1.95rem;padding:.35rem;
+  background:var(--aio-spot-wash);color:var(--aio-spot);border-radius:.48rem;
+}
+.aio-home-signal__text {display:grid;min-width:0;gap:.14rem;overflow-wrap:anywhere;}
+.aio-home-signal__label {font-size:.72rem;font-weight:720;color:var(--aio-spot);}
+.aio-home-signal__text strong {font-size:.96rem;line-height:1.24;}
+.aio-home-signal__text small {color:#cccad6;font-size:.78rem;line-height:1.35;}
+.aio-home-signal__arrow {width:.9rem;height:.9rem;color:#c3c0d0;transition:transform .18s ease;}
+.aio-home-signal a:focus-visible {outline:2px solid #a9eaff;outline-offset:2px;}
+
+@layer ao-home {
+  html[data-orbit-family="home"] .aio-orbit-site .aio-v2-main .aio-home-graphite {
+    background:linear-gradient(135deg,#242732,#191d29)!important;
+    border-color:#4b4c61!important;
+  }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .aio-start-home .aio-task-card:hover {transform:translateY(-2px);}
+  .aio-start-home .aio-task-card:hover .aio-task-arrow {transform:translateX(3px);}
+  .aio-home-signal__card:hover .aio-home-signal__arrow {transform:translate(1px,-1px);}
+}
+@media (max-width:48rem) {
+  .aio-home-signal__items {grid-template-columns:1fr;}
+  .aio-home-signal__card {min-height:3.85rem;}
+}
+@media (max-width:25rem) {
+  .aio-start-home .aio-task-card {padding:.72rem .77rem;}
+  .aio-home-signal__head {grid-template-columns:auto minmax(0,1fr);}
+  .aio-home-signal__history {grid-column:2;min-height:1.75rem;margin-top:-.25rem;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .aio-start-home .aio-task-card,.aio-start-home .aio-task-arrow,
+  .aio-home-signal__card,.aio-home-signal__arrow {transition:none;}
+}

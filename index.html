@@ -48,6 +48,7 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit-home.css?v=20261205-observatory-clean">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-guided-start.css?v=1">
+<link rel="stylesheet" href="/assets/css/aio-home-signal.css?v=20261205-swiezy-sygnal">
 <link rel="stylesheet" href="/assets/css/aio-new-year.css?v=2027-lampki">
 </head>
 <body class="aio-orbit-site aio-portal-page aio-home-v2 aio-home-v3 aio-header-v2 aio-header-v3 aio-header-v4 aio-design-v4 site-final-v1">
@@ -86,17 +87,65 @@
   <section class="aio-start-home" aria-labelledby="aio-start-home-title">
     <h2 id="aio-start-home-title">Co chcesz zrobić?</h2>
     <nav class="aio-start-choices" aria-label="Wybierz zadanie">
-    <a href="start-here.html#pierwsze-uruchomienie"><strong>Uruchamiam tuner pierwszy raz</strong><span>Model, system i połączenie z siecią</span></a>
-    <a href="start-here.html#lista-kanalow"><strong>Chcę wgrać listę kanałów</strong><span>Wybierz listę AIO Team do swojej anteny</span></a>
-    <a href="start-here.html#instalacja-wtyczki"><strong>Chcę zainstalować wtyczkę</strong><span>Dobierz wersję AIO Panel i sposób instalacji</span></a>
-    <a href="start-here.html#pomoc-z-tunerem"><strong>Coś nie działa</strong><span>Sprawdź objaw i znajdź rozwiązanie</span></a>
-  </nav>
+      <a class="aio-task-card aio-tone-start" href="start-here.html#pierwsze-uruchomienie">
+        <span class="aio-task-top" aria-hidden="true"><svg class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10m-5-4v4m-3-10 2 2 4-4"/></svg><span class="aio-task-arrow">→</span></span>
+        <strong>Uruchamiam tuner pierwszy raz</strong><span>Model, system i połączenie z siecią</span>
+      </a>
+      <a class="aio-task-card aio-tone-lists" href="start-here.html#lista-kanalow">
+        <span class="aio-task-top" aria-hidden="true"><svg class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="aio-task-arrow">→</span></span>
+        <strong>Chcę wgrać listę kanałów</strong><span>Wybierz listę AIO Team do swojej anteny</span>
+      </a>
+      <a class="aio-task-card aio-tone-plugin" href="start-here.html#instalacja-wtyczki">
+        <span class="aio-task-top" aria-hidden="true"><svg class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5m6-5v5M7 8h10v4a5 5 0 0 1-10 0V8Zm5 9v4"/></svg><span class="aio-task-arrow">→</span></span>
+        <strong>Chcę zainstalować wtyczkę</strong><span>Dobierz wersję AIO Panel i sposób instalacji</span>
+      </a>
+      <a class="aio-task-card aio-tone-help" href="start-here.html#pomoc-z-tunerem">
+        <span class="aio-task-top" aria-hidden="true"><svg class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.4 6.4a4 4 0 0 0-5.7 5.7L4 16.8 7.2 20l4.7-4.7a4 4 0 0 0 5.7-5.7L15 12l-3-3 2.4-2.6Z"/></svg><span class="aio-task-arrow">→</span></span>
+        <strong>Coś nie działa</strong><span>Sprawdź objaw i znajdź rozwiązanie</span>
+      </a>
+    </nav>
     <nav class="aio-start-links" aria-label="Narzędzia tunera">
       <a href="smart-tuner.html">Smart Tuner</a>
       <a href="guides.html">Wszystkie poradniki</a>
       <a href="errors.html">Baza błędów</a>
     </nav>
   </section>
+</section>
+<section class="aio-home-signal" aria-labelledby="aio-signal-title" data-aio-home-signal>
+  <div class="aio-home-signal__head">
+    <span class="aio-home-signal__mark"><svg class="aio-home-signal__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 16v4m5-7v7m5-11v11m5-15v15"/></svg></span>
+    <div><p class="aio-home-signal__kicker">NA BIEŻĄCO</p><h2 id="aio-signal-title">Świeży sygnał AIO</h2></div>
+    <a class="aio-home-signal__history" href="updates.html">Historia wydań <span aria-hidden="true">→</span></a>
+  </div>
+  <ul class="aio-home-signal__items">
+    <li><a href="channel-lists.html" class="aio-home-signal__card aio-tone-lists" data-aio-signal="lists">
+      <svg class="aio-home-signal__card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      <span class="aio-home-signal__text">
+        <span class="aio-home-signal__label" data-aio-signal-label>Ostatnie wydanie list</span>
+        <strong data-aio-signal-name>Listy kanałów AIO Team</strong>
+        <small data-aio-signal-meta>Zobacz listy SAT</small>
+      </span>
+      <svg class="aio-home-signal__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M6 4h6v6"/></svg>
+    </a></li>
+    <li><a href="plugins.html" class="aio-home-signal__card aio-tone-plugin" data-aio-signal="plugin">
+      <svg class="aio-home-signal__card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5m6-5v5M7 8h10v4a5 5 0 0 1-10 0V8Zm5 9v4"/></svg>
+      <span class="aio-home-signal__text">
+        <span class="aio-home-signal__label" data-aio-signal-label>Wydanie wtyczki</span>
+        <strong data-aio-signal-name>Wtyczki Enigma2</strong>
+        <small data-aio-signal-meta>Przejrzyj aktualne wersje</small>
+      </span>
+      <svg class="aio-home-signal__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M6 4h6v6"/></svg>
+    </a></li>
+    <li><a href="guide-enigma2-pierwsze-kroki.html" class="aio-home-signal__card aio-tone-help" data-aio-signal="guide">
+      <svg class="aio-home-signal__card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12a1 1 0 0 1 1 1v15H7a2 2 0 0 1 0-4h12M6 3a1 1 0 0 0-1 1v13m4-8h6m-6 3h4"/></svg>
+      <span class="aio-home-signal__text">
+        <span class="aio-home-signal__label" data-aio-signal-label>Poradnik</span>
+        <strong data-aio-signal-name>Pierwsze kroki z Enigma2</strong>
+        <small data-aio-signal-meta>Od konfiguracji do pierwszego kanału</small>
+      </span>
+      <svg class="aio-home-signal__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M6 4h6v6"/></svg>
+    </a></li>
+  </ul>
 </section>
 <section id="nowy-rok" class="aio-ny" aria-labelledby="aio-ny-title" data-aio-new-year hidden>
   <div class="aio-ny__garland" aria-hidden="true" data-aio-ny-lights>
@@ -240,7 +289,7 @@
   </div><a href="systems-multiclick.html">Przeglądaj systemy →</a>
 </section>
 
-<section class="aio-v2-block">
+<section class="aio-v2-block aio-home-graphite">
   <div class="aio-v2-heading"><div><p class="aio-v2-kicker">CO NOWEGO</p><h2>Najnowsze pliki i aktualizacje</h2><p>Najświeższe pozycje z Centrum pobierania — od razu na stronie głównej.</p></div><a href="downloads.html">Wszystkie pliki →</a></div>
   <div class="aio-v2-grid4" data-aio-latest-downloads><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div></div>
 </section>
@@ -353,6 +402,7 @@
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 <script type="module" src="/assets/js/aio-guided-start.mjs?v=1"></script>
+<script type="module" src="/assets/js/aio-home-signal.mjs?v=20261205-swiezy-sygnal"></script>
 <script defer src="/assets/js/aio-new-year.js?v=2027-lampki"></script>
 <script defer src="/assets/js/aio-hero-dish.js?v=20261205-observatory-clean"></script>
 </body></html>

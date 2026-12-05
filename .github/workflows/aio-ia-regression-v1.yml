@@ -19,6 +19,10 @@ on:
       - 'data/community_config.json'
       - 'tests/aio-topics-v4.mjs'
       - 'tests/aio-ia-regression-v1.mjs'
+      - 'tests/aio-home-signal.mjs'
+      - 'assets/js/aio-home-signal.mjs'
+      - 'assets/css/aio-home-signal.css'
+      - 'assets/js/aio-list-manifest.mjs'
       - '.github/workflows/aio-ia-regression-v1.yml'
   pull_request:
     paths:
@@ -37,6 +41,10 @@ on:
       - 'data/community_config.json'
       - 'tests/aio-topics-v4.mjs'
       - 'tests/aio-ia-regression-v1.mjs'
+      - 'tests/aio-home-signal.mjs'
+      - 'assets/js/aio-home-signal.mjs'
+      - 'assets/css/aio-home-signal.css'
+      - 'assets/js/aio-list-manifest.mjs'
       - '.github/workflows/aio-ia-regression-v1.yml'
 permissions:
   contents: read
@@ -61,6 +69,7 @@ jobs:
       - name: Verify category, grouping and data contracts
         run: |
           node tests/aio-ia-regression-v1.mjs .
+          node --test tests/aio-home-signal.mjs
           node tests/aio-topics-v4.mjs .
       - name: Verify Cloudflare public build
         run: |
