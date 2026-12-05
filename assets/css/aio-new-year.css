@@ -21,3 +21,7 @@
 @keyframes aio-ny-tune{from{transform:rotate(-105deg);opacity:.28}55%{opacity:1}to{transform:rotate(720deg);opacity:.65}}
 @media(max-width:46rem){.aio-ny{grid-template-columns:minmax(0,1fr);gap:.72rem;border-radius:16px}.aio-ny__display strong{font-size:clamp(1.2rem,6vw,1.9rem)}}
 @media(prefers-reduced-motion:reduce){.aio-ny__scan{animation:none}}
+.aio-ny__clock{display:flex;flex-wrap:wrap;align-items:baseline;gap:.22rem .52rem;margin:.5rem 0 0;padding:.32rem .5rem;width:fit-content;max-width:100%;border:1px solid #284851;border-radius:.42rem;background:#061821;color:#c1d9df;font:600 .72rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.aio-ny__clock-label{font-size:.64rem;color:#91c8cc}
+.aio-ny__clock time{white-space:nowrap}
+.aio-ny__clock time:first-of-type{color:#a6fff2;font-size:.81rem;font-weight:800}

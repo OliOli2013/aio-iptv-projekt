@@ -11,7 +11,27 @@
   const fields = panel.querySelectorAll('[data-aio-ny-unit]');
   const title = panel.querySelector('#aio-ny-title');
   const greeting = panel.querySelector('[data-aio-ny-greeting]');
+  const clock = panel.querySelector('[data-aio-ny-clock]');
+  const clockTime = panel.querySelector('[data-aio-ny-clock-time]');
+  const clockDate = panel.querySelector('[data-aio-ny-clock-date]');
+  const warsaw = new Intl.DateTimeFormat('pl-PL', {
+    timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
   let timer;
+  let clockMinute;
+
+  function updateClock(now) {
+    const minute = Math.floor(now / 60000);
+    if (!clock || clockMinute === minute) return;
+    clockMinute = minute;
+    const parts = {};
+    warsaw.formatToParts(now).forEach(({type, value}) => { parts[type] = value; });
+    clockTime.textContent = clockTime.dateTime = parts.hour + ':' + parts.minute;
+    clockDate.textContent = parts.day + '.' + parts.month + '.' + parts.year;
+    clockDate.dateTime = parts.year + '-' + parts.month + '-' + parts.day;
+    clock.hidden = false;
+  }
 
   function tick() {
     clearTimeout(timer);
@@ -20,6 +40,7 @@
       panel.hidden = true;
       return;
     }
+    updateClock(now);
     const seconds = Math.max(0, Math.ceil((target - now) / 1000));
     if (seconds === 0) {
       display.hidden = true;
@@ -33,7 +54,7 @@
         greeting.hidden = false;
         greeting.textContent = 'Szczęśliwego Nowego Roku życzy AIO Team!';
       }
-      if (!document.hidden) timer = setTimeout(tick, expires - now);
+      if (!document.hidden) timer = setTimeout(tick, Math.min(expires - now, 60000 - now % 60000 + 10));
       return;
     }
     display.hidden = false;

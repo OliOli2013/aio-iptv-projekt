@@ -48,7 +48,7 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit-home.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-guided-start.css?v=1">
-<link rel="stylesheet" href="/assets/css/aio-new-year.css?v=2027-1">
+<link rel="stylesheet" href="/assets/css/aio-new-year.css?v=2027-clock">
 </head>
 <body class="aio-orbit-site aio-portal-page aio-home-v2 aio-home-v3 aio-header-v2 aio-header-v3 aio-header-v4 aio-design-v4 site-final-v1">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -111,6 +111,11 @@
       <p class="aio-ny__eyebrow"><span aria-hidden="true"></span>AIO TEAM / SYGNAŁ NOWOROCZNY</p>
       <h2 id="aio-ny-title">Stroimy się na 2027</h2>
       <p class="aio-ny__date"><time datetime="2027-01-01T00:00:00+01:00" data-aio-ny-target>1 stycznia, 00:00</time> <span>· czas polski</span></p>
+      <div class="aio-ny__clock" role="group" aria-label="Aktualna godzina i data w Polsce" data-aio-ny-clock hidden>
+        <span class="aio-ny__clock-label">Teraz w Polsce</span>
+        <time data-aio-ny-clock-time></time>
+        <time data-aio-ny-clock-date></time>
+      </div>
     </div>
   </div>
   <div class="aio-ny__display" data-aio-ny-display role="timer" aria-label="Czas do Nowego Roku" aria-live="off">
@@ -292,5 +297,5 @@
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 <script type="module" src="/assets/js/aio-guided-start.mjs?v=1"></script>
-<script defer src="/assets/js/aio-new-year.js?v=2027-1"></script>
+<script defer src="/assets/js/aio-new-year.js?v=2027-clock"></script>
 </body></html>
