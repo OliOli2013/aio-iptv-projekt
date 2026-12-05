@@ -1,18 +1,18 @@
 [
   {
-    "label": "E2 Security 1.1.1 — opis i instalacja",
+    "label": "E2 Security — opis i instalacja",
     "value": "https://aio-iptv-projekt.pages.dev/plugin-e2-security.html"
   },
   {
-    "label": "AIO Panel 17.0.0 — strona projektu",
+    "label": "AIO Panel — strona projektu",
     "value": "https://aio-iptv-projekt.pages.dev/plugin-aio-panel.html"
   },
   {
-    "label": "AIOHD NEXT 3.2.1 — strona projektu",
+    "label": "AIOHD NEXT — strona projektu",
     "value": "https://aio-iptv-projekt.pages.dev/skin-aiohd-next.html"
   },
   {
-    "label": "AIOHD NEXT 3.2.1 — instalacja IPK",
+    "label": "AIOHD NEXT 3.2.1-r3 — instalacja IPK",
     "value": "wget -q --no-check-certificate \"https://github.com/OliOli2013/AIOHD-NEXT-Skin/releases/download/3.2.1-r3/enigma2-plugin-skins-aiohd-next_3.2.1-r3_all.ipk\" -O /tmp/aiohd-next.ipk && opkg install /tmp/aiohd-next.ipk && rm -f /tmp/aiohd-next.ipk"
   },
   {
@@ -20,19 +20,19 @@
     "value": "wget -q -O - https://raw.githubusercontent.com/OliOli2013/PanelAIO-Plugin/main/installer.sh | /bin/sh"
   },
   {
-    "label": "IPTV Dream 9.0.0",
+    "label": "IPTV Dream",
     "value": "https://aio-iptv-projekt.pages.dev/plugin-iptv-dream.html"
   },
   {
-    "label": "PP Channel Sync 2.1.1",
+    "label": "PP Channel Sync",
     "value": "https://aio-iptv-projekt.pages.dev/plugin-pp-channel-sync.html"
   },
   {
-    "label": "E2 Doctor 2.3",
+    "label": "E2 Doctor",
     "value": "https://aio-iptv-projekt.pages.dev/plugin-e2-doctor.html"
   },
   {
-    "label": "AIO Panel Remote 1.4.6",
+    "label": "AIO Panel Remote",
     "value": "https://aio-iptv-projekt.pages.dev/app-aio-panel-remote.html"
   },
   {

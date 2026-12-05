@@ -5,8 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0d2633" name="theme-color"/>
-<title>E2 Doctor 2.3 | AIO TunerHub</title>
-<meta content="E2 Doctor 2.3 — centrum diagnostyki i bezpiecznej naprawy Enigma2 Python 3. Kontrola kondycji tunera, analiza problemów, bezpieczne działania naprawcze, raporty i aktualizacja z GitHub." name="description"/>
+<title>E2 Doctor 2.4.1 | AIO TunerHub</title>
+<meta content="Narzędzie diagnostyczne dla Enigma2. Oficjalne wydanie 2.4.1 zawiera pakiet IPK. Starsze paczki dostępne w archiwum." name="description"/>
 <link href="pliki/logo.png?v=20261024-tunerhub-v11" rel="icon"/>
 <link href="manifest.json" rel="manifest"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Caveat:wght@700&amp;display=swap" rel="stylesheet"/>
 <link href="assets/css/user-premium.css?v=20260724-v14" rel="stylesheet"/>
 <link href="assets/css/pro-suite.css?v=20260724-pro3" rel="stylesheet"/><meta content="dark" name="color-scheme"/>
-<meta content="E2 Doctor 2.3 | AIO TunerHub" property="og:title"/><meta content="E2 Doctor 2.3 — centrum diagnostyki i bezpiecznej naprawy Enigma2 Python 3. Kontrola kondycji tunera, analiza problemów, bezpieczne działania naprawcze, raporty i aktualizacja z GitHub." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-e2-doctor"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
+<meta content="E2 Doctor 2.4.1 | AIO TunerHub" property="og:title"/><meta content="E2 Doctor 2.3 — centrum diagnostyki i bezpiecznej naprawy Enigma2 Python 3. Kontrola kondycji tunera, analiza problemów, bezpieczne działania naprawcze, raporty i aktualizacja z GitHub." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-e2-doctor"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
 <link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
 <link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
 <link rel="canonical" href="https://aio-iptv-projekt.pages.dev/plugin-e2-doctor">
@@ -70,11 +70,18 @@
 <div class="content-layout">
 <aside class="side-panel"><h2>Pomoc użytkownika</h2><nav><a href="plugins.html">Wtyczki</a><a href="android-apps.html">Aplikacje Android</a><a href="guides.html">Poradniki</a><a href="one-liner.html">One‑Liner / FTP</a><a href="channel-lists.html">Listy kanałów</a><a href="systems.html">Multi‑Click i systemy</a><a href="ai-chat.html">AI Chat</a><a href="contact.html">Kontakt i wsparcie</a></nav><div class="side-help"><strong>Szybka pomoc</strong><a href="guide-terminal-openwebif.html">Terminal / OpenWebif</a><a href="guide-oscam.html">Dane do OSCam</a><a href="guide-xstremity.html">IPTV do Xstremity</a><a href="help-softcam-feed.html">SoftCam feed</a><a href="help-picons-serviceref.html">Picony / ServiceRef</a><a href="help-restart-gui.html">Restart GUI</a></div></aside>
 <main class="content-main" id="main-content">
+<section class="module" aria-labelledby="e2-doctor-current">
+  <p class="eyebrow">OFICJALNE WYDANIE · 10.09.2026</p>
+  <h1 id="e2-doctor-current">E2 Doctor 2.4.1</h1>
+  <p>Narzędzie diagnostyczne dla Enigma2. Oficjalne wydanie 2.4.1 zawiera pakiet IPK. Poniżej zachowaliśmy opis i pakiety wersji 2.3 jako archiwum.</p>
+  <a class="button primary" href="https://github.com/OliOli2013/E2-Doctor-Plugin/releases/tag/2.4.1" target="_blank" rel="noopener noreferrer">Otwórz wydanie na GitHub ↗</a>
+</section>
+
 <section class="hero-compact">
 <div>
 <p class="script-line">Witam na mojej stronie <span>Paweł Pawełek</span></p>
 <p class="eyebrow">Centrum diagnostyki i bezpiecznej naprawy</p>
-<h1>🩺 E2 Doctor 2.3</h1>
+<h2>Archiwum: 🩺 E2 Doctor 2.3</h2>
 <p class="lead">Codzienne narzędzie dla dekoderów Enigma2 z <strong>Pythonem 3</strong>. Sprawdza kondycję tunera, wykrywa problemy, wyjaśnia ich możliwe przyczyny i — tam, gdzie jest to bezpieczne — pozwala uruchomić odpowiednie działanie naprawcze.</p>
 <div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-e2doctor_2.3_all.ipk">Pobierz IPK 2.3</a><a class="button" href="#github">Instalacja z GitHub</a><a class="button" href="plugins.html">Wróć do wtyczek</a></div>
 </div>
@@ -178,7 +185,7 @@
 <section class="module" id="github">
 <h2>Instalacja bezpośrednio z GitHub</h2>
 <p>Polecenie wklej w terminalu SSH, Telnet lub konsoli dekodera. Po instalacji wykonaj restart GUI Enigma2.</p>
-<div class="command"><div><strong>E2 Doctor 2.3 — instalator GitHub</strong><button data-copy="wget -q -O - https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/main/installer.sh | /bin/sh" type="button">Kopiuj</button></div><pre><code>wget -q -O - https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/main/installer.sh | /bin/sh</code></pre><p class="command-note">Instalator pobiera aktualne wydanie z repozytorium projektu.</p></div>
+<div class="command"><div><strong>E2 Doctor — instalator z repozytorium</strong><button data-copy="wget -q -O - https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/main/installer.sh | /bin/sh" type="button">Kopiuj</button></div><pre><code>wget -q -O - https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/main/installer.sh | /bin/sh</code></pre><p class="command-note">Instalator pobiera aktualne wydanie z repozytorium projektu.</p></div>
 </section>
 <section class="module" id="ftp">
 <h2>Instalacja pobranego IPK przez FTP</h2>
@@ -198,7 +205,7 @@
 </footer>
 </div>
 <script defer="" src="assets/js/user-premium.js?v=20261127-slow-dialog-v2"></script>
-<script defer="True" src="assets/js/pro-suite.js?v=20260724-pro3"></script><script defer src="assets/js/aio-experience.js?v=20261008-cloudflare-clean1"></script>
+<script defer="True" src="assets/js/pro-suite.js?v=20261205-recommendations"></script><script defer src="assets/js/aio-experience.js?v=20261008-cloudflare-clean1"></script>
 <script defer src="assets/js/content-protection.js?v=20261009-protect1"></script>
 <script defer src="assets/js/aio-header-v2.js?v=20261204-orbit-complete-v3"></script>
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>

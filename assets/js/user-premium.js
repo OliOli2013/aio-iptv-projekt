@@ -1133,7 +1133,7 @@ function showAioRestriction(message){
   /* AIO STABILNOSC V2: prefer release identity over button text "Pobierz ↗". */
   function getDownloadLabel(anchor) {
     const normalized=value=>String(value||'').replace(/\s+/g,' ').trim().slice(0,140);
-    // Explicit accessible label in homepage cards: "Pobierz: AIO Panel 17.0.0".
+    // Explicit accessible label in homepage cards: "Pobierz: AIO Panel".
     const aria=normalized(anchor.getAttribute('aria-label'));
     const ariaMatch=aria.match(/^(?:pobierz|download|ściągnij)\s*[:–—-]\s*(.+)$/i);
     if(ariaMatch && ariaMatch[1] && !/^(?:plik|pobierz|download)$/i.test(ariaMatch[1]))return ariaMatch[1];

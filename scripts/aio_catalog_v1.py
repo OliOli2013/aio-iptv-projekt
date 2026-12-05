@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+from html import escape
 import json
 import re
 import sys
@@ -192,16 +193,58 @@ def serialized(data):
     return json.dumps(data,ensure_ascii=False,indent=2)+'\n'
 
 
+def update_project_version_views(catalog, check):
+    """Keep the rendered no-JS labels and compatibility metadata in sync."""
+    projects = {p['id']: p for p in catalog['projects']}
+    pages = {p.get('page'): p for p in projects.values() if p.get('page')}
+
+    def write_or_check(path, previous, current):
+        if previous == current:
+            return
+        if check:
+            raise ValueError(f'Nieaktualne wersje projektów: {path.name}. Uruchom: python3 scripts/aio_catalog_v1.py build')
+        path.write_text(current, encoding='utf-8')
+
+    def fill_label(match):
+        project_id = match.group(2)
+        project = projects.get(project_id)
+        if not project or not project.get('version'):
+            raise ValueError(f'Brak wersji w katalogu dla projektu {project_id}')
+        return match.group(1) + escape(str(project['version']), quote=False) + '</small>'
+
+    for name in ('compatibility.html', 'ecosystem.html'):
+        path = ROOT/name
+        if path.is_file():
+            previous = path.read_text(encoding='utf-8')
+            current = re.sub(r'(<small data-aio-project-version="([a-z0-9-]+)">)[^<]*</small>', fill_label, previous)
+            write_or_check(path, previous, current)
+
+    path = ROOT/'data/compatibility.json'
+    if path.is_file():
+        previous = path.read_text(encoding='utf-8')
+        rows = json.loads(previous)
+        changed = False
+        for row in rows:
+            project = pages.get(row.get('url'))
+            if project and project.get('version') and row.get('version') != project['version']:
+                row['version'] = project['version']
+                changed = True
+        if changed:
+            write_or_check(path, previous, serialized(rows))
+
+
 def build(check):
-    content=serialized(create_catalog())
+    data=create_catalog()
+    content=serialized(data)
     path=ROOT/OUTPUT
     if check:
         if not path.is_file() or path.read_text('utf-8')!=content:
             raise ValueError('Katalog wynikowy jest nieaktualny. Uruchom: python3 scripts/aio_catalog_v1.py build')
+        update_project_version_views(data, check=True)
         print('AIO KATALOG V1: sprawdzono poprawność oraz zgodność katalogu: OK')
     else:
+        update_project_version_views(data, check=False)
         path.write_text(content,encoding='utf-8')
-        data=json.loads(content)
         print('AIO KATALOG V1: %d projektów, %d plików, %d nowych publikacji' % (
             data['counts']['projects'],data['counts']['files'],data['counts']['new_publications']))
 

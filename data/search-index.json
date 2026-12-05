@@ -149,13 +149,12 @@
     ]
   },
   {
-    "title": "E2 Doctor 2.3",
-    "desc": "Centrum diagnostyki i bezpiecznej naprawy Enigma2 Python 3: kondycja tunera 0–100, diagnostyka systemu, pamięci, sieci, list kanałów, głowic, OPKG, OSCam, EPG, piconów, zgodności wtyczek oraz crashlogów.",
+    "title": "E2 Doctor 2.4.1",
+    "desc": "Narzędzie diagnostyczne dla Enigma2. Oficjalne wydanie 2.4.1 zawiera pakiet IPK.",
     "url": "plugin-e2-doctor.html",
     "tags": [
       "E2 Doctor",
       "e2doctor",
-      "2.3",
       "diagnostyka",
       "bezpieczna naprawa",
       "Enigma2",
@@ -185,7 +184,8 @@
       "GitHub",
       "SHA-256",
       "polski",
-      "angielski"
+      "angielski",
+      "2.4.1"
     ]
   },
   {
@@ -250,14 +250,12 @@
     ]
   },
   {
-    "title": "NeoRadio 3.0.0",
-    "desc": "Duża przebudowa NeoRadio po pełnym audycie: zoptymalizowany Radio-Browser, łączenie źródeł stacji, RDS/ICY, cache grafik, bezpieczniejsze aktualizacje SHA-256, atomowy zapis danych, nowy interfejs AIO, QR i poprawiony przycisk INFO.",
+    "title": "NeoRadio 3.2.1",
+    "desc": "Radio internetowe dla Enigma2. Oficjalne wydanie 3.2.1 zawiera pakiety IPK i DEB.",
     "url": "plugin-neoradio.html",
     "tags": [
       "neoradio",
       "NeoRadio",
-      "3.0.0",
-      "v3.0",
       "radio",
       "enigma2",
       "Radio-Browser",
@@ -281,7 +279,8 @@
       "ActionMap",
       "OpenATV",
       "OpenPLi",
-      "tmp"
+      "tmp",
+      "3.2.1"
     ]
   },
   {
@@ -318,12 +317,11 @@
     ]
   },
   {
-    "title": "OpenCamView 2.0.2 — kamery IP, PL/EN i aktualizacje dla Enigma2",
-    "desc": "Monitoring RTSP/ONVIF, PTZ, PiP i JPEG, automatyczny lub ręczny wybór języka PL/EN, sprawdzanie aktualizacji, Python 3.",
+    "title": "OpenCamView 2.0.3",
+    "desc": "Podgląd kamer IP dla Enigma2. Oficjalne wydanie 2.0.3 zawiera pakiety IPK i DEB.",
     "url": "plugin-opencamview.html",
     "tags": [
       "OpenCamView",
-      "2.0.2",
       "kamery IP",
       "RTSP",
       "ONVIF",
@@ -338,7 +336,8 @@
       "aktualizacje",
       "patrol",
       "bukiety",
-      "M3U"
+      "M3U",
+      "2.0.3"
     ]
   },
   {
@@ -1236,13 +1235,14 @@
     ]
   },
   {
-    "title": "Picon Updater 1.2",
-    "desc": "Pobieranie i aktualizacja piconów dla Enigma2.",
+    "title": "Picon Updater 2.0.1",
+    "desc": "Aktualna wersja w repozytorium: 2.0.1. Katalog piconów jest budowany dynamicznie, z filtrami m.in. dla satelity i formatu piconów.",
     "url": "plugin-picon-updater.html",
     "tags": [
       "plugin",
       "picon",
-      "updater"
+      "updater",
+      "2.0.1"
     ]
   },
   {

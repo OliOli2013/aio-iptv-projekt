@@ -100,7 +100,7 @@
       say('Zapisano profil w tej przeglądarce. Jest dostępny również w „Moim tunerze”.');
     }catch(_){say('Przeglądarka blokuje zapis lokalny. Dopasowanie działa nadal.',true);}
   }
-  async function loadJson(path){const r=await fetch(path,{cache:'default',credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status+': '+path);return r.json();}
+  async function loadJson(path){const r=await fetch(path,{cache:'no-cache',credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status+': '+path);return r.json();}
   function wire(){
     $('stModelSearch').addEventListener('input',e=>{populateModels(e.target.value);update();});
     $('stModel').addEventListener('change',()=>{chosen.model=$('stModel').value;update();});

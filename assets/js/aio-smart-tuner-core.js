@@ -53,7 +53,7 @@
     if (rule.caution) notes.push(rule.caution);
     if (blocked) return {state:'mismatch', label:'Niezgodne filtry', notes};
     if (unresolved || rule.needsVerification) return {state:'review', label:'Wymaga sprawdzenia', notes};
-    return {state:'candidate', label:'Wstępnie pasuje', notes};
+    return {state:'candidate', label:'Filtry spełnione', notes};
   }
   function select(projects, rules, profile, group, view, query) {
     const search = normalize(query);

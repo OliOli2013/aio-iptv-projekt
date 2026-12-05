@@ -12,18 +12,18 @@
   },
   {
     "name": "AIO Panel",
-    "version": "17.0.0",
+    "version": "18.2.1",
     "type": "Wtyczka Enigma2",
     "python": "Python 2 i 3",
     "systems": "OpenATV, OpenPLi, Egami, OpenViX, OpenBH, Pure2 i inne obrazy Enigma2",
     "requirements": "Enigma2; po instalacji zalecany Restart GUI",
-    "status": "Szeroka zgodność",
+    "status": "Sprawdź obraz i zależności",
     "url": "plugin-aio-panel.html",
     "notes": "Zgodność kodu z Python 2.7 i Python 3. Interfejs PL/EN. Skórki z feedu dobierane do pakietów dostępnych w obrazie."
   },
   {
     "name": "AIOHD NEXT",
-    "version": "3.2.1",
+    "version": "3.2.1-r3",
     "type": "Skin Enigma2",
     "python": "Python 3",
     "systems": "OpenATV / obrazy zgodne z komponentami skina",
@@ -56,7 +56,7 @@
   },
   {
     "name": "E2 Doctor",
-    "version": "2.3",
+    "version": "2.4.1",
     "type": "Wtyczka Enigma2",
     "python": "Python 3",
     "systems": "Obrazy Enigma2 z Pythonem 3",

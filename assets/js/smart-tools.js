@@ -194,47 +194,47 @@
 
   const PROJECTS = {
     aio: {
-      title: 'AIO Panel 17.0.0', url: 'plugin-aio-panel.html', kind: 'Wtyczka Enigma2', python: ['2', '3'], icon: '🧩',
+      title: 'AIO Panel', projectId: 'aio-panel', url: 'plugin-aio-panel.html', kind: 'Wtyczka Enigma2', python: ['2', '3'], icon: '🧩',
       summary: 'Nowe wtyczki, dodatki i skórki, weryfikacja list kanałów oraz usprawnione aktualizacje i instalatory. Interfejs PL/EN, Python 2.7 i Python 3.'
     },
     aiohd: {
-      title: 'AIOHD NEXT 3.2.1', url: 'skin-aiohd-next.html', kind: 'Skin Enigma2', python: ['3'], icon: '🎨',
+      title: 'AIOHD NEXT', projectId: 'aiohd-next', url: 'skin-aiohd-next.html', kind: 'Skin Enigma2', python: ['3'], icon: '🎨',
       summary: 'Nowoczesny skin Full HD dla OpenATV: MiniTV, EPG, pogoda inline, 3 rozmiary listy i 3 palety kolorów.'
     },
     doctor: {
-      title: 'E2 Doctor 2.3', url: 'plugin-e2-doctor.html', kind: 'Diagnostyka', python: ['3'], icon: '🩺',
+      title: 'E2 Doctor', projectId: 'e2-doctor', url: 'plugin-e2-doctor.html', kind: 'Diagnostyka', python: ['3'], icon: '🩺',
       summary: 'Kontrola kondycji tunera i naprawy powiązane z wykrytym problemem.'
     },
     sync: {
-      title: 'PP Channel Sync 2.1.1', url: 'plugin-pp-channel-sync.html', kind: 'Listy kanałów', python: ['2', '3'], icon: '📡',
+      title: 'PP Channel Sync', projectId: 'pp-channel-sync', url: 'plugin-pp-channel-sync.html', kind: 'Listy kanałów', python: ['2', '3'], icon: '📡',
       summary: 'Synchronizacja kanałów bez utraty kolejności i własnego układu bukietów.'
     },
     iptv: {
-      title: 'IPTV Dream 9.0.0', url: 'plugin-iptv-dream.html', kind: 'IPTV', python: ['3'], icon: '📺',
+      title: 'IPTV Dream', projectId: 'iptv-dream', url: 'plugin-iptv-dream.html', kind: 'IPTV', python: ['3'], icon: '📺',
       summary: 'Poprawiony eksport bez N/A, M3U/Xtream/MAC, MAC/Stalker, EPG, picony, WebIF z automatycznym portem i bezpieczniejsze bukiety.'
     },
     remote: {
-      title: 'AIO Panel Remote 1.4.6', url: 'app-aio-panel-remote.html', kind: 'Android', python: ['2', '3'], icon: '📱',
+      title: 'AIO Panel Remote', projectId: 'aio-remote', url: 'app-aio-panel-remote.html', kind: 'Android', icon: '📱',
       summary: 'Pilot, EPG, listy kanałów, picony i streaming przez LAN, ZeroTier lub VPN.'
     },
     cambridge: {
-      title: 'CamBridge PL', url: 'app-cambridge-android.html', kind: 'Android / Windows', python: ['2', '3'], icon: '🔐',
+      title: 'CamBridge PL', url: 'app-cambridge-android.html', kind: 'Android / Windows', icon: '🔐',
       summary: 'Offline konwerter linii CCcam do konfiguracji OSCam lub NCam.'
     },
     systems: {
-      title: 'Systemy Multi-Click', url: 'systems.html', kind: 'Systemy', python: ['2', '3'], icon: '💿',
+      title: 'Systemy Multi-Click', url: 'systems.html', kind: 'Systemy', icon: '💿',
       summary: 'Gotowe systemy z instrukcjami instalacji dopasowanymi do modeli tunerów.'
     },
     lists: {
-      title: 'Aktualne listy kanałów', url: 'channel-lists.html', kind: 'Listy', python: ['2', '3'], icon: '🗂️',
+      title: 'Aktualne listy kanałów', url: 'channel-lists.html', kind: 'Listy', icon: '🗂️',
       summary: 'Listy satelitarne i IPTV pobierane z aktualnego manifestu.'
     },
     qr: {
-      title: 'QR instalacji', url: 'qr-install.html', kind: 'Narzędzie', python: ['2', '3'], icon: '▦',
+      title: 'QR instalacji', url: 'qr-install.html', kind: 'Narzędzie', icon: '▦',
       summary: 'Przenieś link lub komendę instalacyjną na telefon za pomocą kodu QR.'
     },
     analyzer: {
-      title: 'Analizator logów', url: 'log-analyzer.html', kind: 'Narzędzie', python: ['2', '3'], icon: '🔎',
+      title: 'Analizator logów', url: 'log-analyzer.html', kind: 'Narzędzie', icon: '🔎',
       summary: 'Lokalna analiza crashlogów, błędów instalacji, sieci i zgodności Pythona.'
     }
   };
@@ -256,7 +256,10 @@
     if (!form) return;
     const profile = readProfile();
     const modelSelect = form.elements.namedItem('model');
-    await populateTunerSelect(modelSelect, profile.model);
+    const [ , catalogue] = await Promise.all([
+      populateTunerSelect(modelSelect, profile.model),
+      window.AIOCurrentProjects?.load() ?? Promise.resolve(new Map())
+    ]);
     fillProfileForm(form, profile);
 
     $('#assistantUseProfile')?.addEventListener('click', () => fillProfileForm(form, readProfile()));
@@ -265,10 +268,10 @@
       const data = profileFromForm(form);
       data.goal = String(new FormData(form).get('goal') || 'unknown');
       if ($('#assistantSaveProfile')?.checked) saveProfile(data);
-      renderRecommendations(data);
+      renderRecommendations(data, catalogue);
     });
 
-    if (profile.model || profile.system || profile.python) renderRecommendations({ ...profile, goal: 'unknown' });
+    if (profile.model || profile.system || profile.python) renderRecommendations({ ...profile, goal: 'unknown' }, catalogue);
   }
 
   function pythonNumber(value) {
@@ -278,23 +281,57 @@
     return '';
   }
 
-  function renderRecommendations(data) {
+  function renderRecommendations(data, catalogue) {
     const output = $('#assistantResults');
     if (!output) return;
     const keys = GOAL_MAP[data.goal] || GOAL_MAP.unknown;
     const selectedPython = pythonNumber(data.python);
-    const model = data.model || 'wybrany tuner';
-    const system = [data.system, data.systemVersion].filter(Boolean).join(' ') || 'wybrany system';
+    const hdSatelit = /\bhd[ -]*satell?it\b/i.test(normalize(data.system));
     const cards = keys.map((key, index) => {
       const project = PROJECTS[key];
-      const compatible = !selectedPython || project.python.includes(selectedPython);
-      const badge = compatible ? (index === 0 ? 'NAJLEPSZY WYBÓR' : 'ZGODNE') : 'UWAGA';
-      const reason = compatible
-        ? `Pasuje do profilu: ${model}, ${system}${selectedPython ? `, Python ${selectedPython}` : ''}.`
-        : `Projekt wymaga Python ${project.python.join(' lub ')}, a w profilu wybrano Python ${selectedPython}.`;
-      return `<article class="recommend-card ${compatible ? '' : 'is-warning'}">
+      const isPartnerVariant = key === 'aio' && hdSatelit;
+      const row = isPartnerVariant ? null : catalogue.get(project.projectId);
+      const version = typeof row?.version === 'string' ? row.version.trim() : '';
+      const title = isPartnerVariant ? 'AIO Panel dla HD Satelit'
+        : [project.title, version].filter(Boolean).join(' ');
+      const url = isPartnerVariant ? project.url + '#hd-satelit' : project.url;
+      const summary = isPartnerVariant ? 'Osobny wariant AIO Panel dla obrazu HD Satelit.'
+        : (typeof row?.summary === 'string' && row.summary.trim()) || project.summary;
+      let badge = 'PROPOZYCJA';
+      let reason = 'To propozycja dla wybranego zadania, nie test zgodności z tunerem.';
+      let warning = false;
+      if (isPartnerVariant) {
+        badge = 'OSOBNY WARIANT';
+        reason = 'Sprawdź pakiet w katalogu wtyczek HD Satelit. To nie jest standardowy pakiet AIO Panel.';
+      } else if (project.python?.length) {
+        if (!selectedPython) {
+          badge = 'SPRAWDŹ PYTHONA';
+          reason = 'Projekt deklaruje Python ' + project.python.join(' lub ') + '. Nie podano wersji Pythona.';
+        } else if (project.python.includes(selectedPython)) {
+          badge = 'PYTHON ZGODNY';
+          reason = 'Python ' + selectedPython + ' spełnia deklarowane wymaganie. Nie sprawdzono instalacji na tym modelu i obrazie.';
+        } else {
+          badge = 'NIEZGODNY PYTHON';
+          reason = 'Projekt wymaga Python ' + project.python.join(' lub ') + ', a wybrano Python ' + selectedPython + '.';
+          warning = true;
+        }
+      } else if (key === 'systems') {
+        badge = 'SPRAWDŹ MODEL';
+        reason = 'Wybierz obraz przeznaczony dokładnie dla modelu i wariantu odbiornika.';
+      } else if (key === 'lists') {
+        badge = 'SPRAWDŹ LISTĘ';
+        reason = 'Porównaj pozycje satelitarne i format listy z konfiguracją tunera.';
+      } else if (key === 'remote' || key === 'cambridge') {
+        badge = 'INNA PLATFORMA';
+        reason = 'To aplikacja pomocnicza, a nie wtyczka instalowana na tunerze.';
+      } else {
+        badge = 'NARZĘDZIE WWW';
+        reason = 'Narzędzie działa w przeglądarce; nie wymaga instalacji na tunerze.';
+      }
+
+      return `<article class="recommend-card ${warning ? 'is-warning' : ''}">
         <div class="recommend-icon">${project.icon}</div>
-        <div><span class="recommend-badge">${badge}</span><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.summary)}</p><small>${escapeHtml(reason)}</small><div class="recommend-actions"><a class="button ${index === 0 && compatible ? 'primary' : ''}" href="${escapeHtml(project.url)}">Otwórz projekt</a><button class="button qr-recommend" type="button" data-qr-text="${escapeHtml(new URL(project.url, location.href).href)}" data-qr-label="${escapeHtml(project.title)}">QR</button></div></div>
+        <div><span class="recommend-badge">${badge}</span><h3>${escapeHtml(title)}</h3><p>${escapeHtml(summary)}</p><small>${escapeHtml(reason)}</small><div class="recommend-actions"><a class="button ${index === 0 && !warning ? 'primary' : ''}" href="${escapeHtml(url)}">Otwórz projekt</a><button class="button qr-recommend" type="button" data-qr-text="${escapeHtml(new URL(url, location.href).href)}" data-qr-label="${escapeHtml(title)}">QR</button></div></div>
       </article>`;
     });
     output.innerHTML = `<div class="assistant-result-head"><div><p class="eyebrow">Wynik doboru</p><h2>Rekomendacje dla Twojego profilu</h2></div><a href="my-tuner.html">Edytuj profil tunera →</a></div><div class="recommend-grid">${cards.join('')}</div>`;
