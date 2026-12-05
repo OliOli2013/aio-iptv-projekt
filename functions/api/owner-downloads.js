@@ -43,7 +43,7 @@ export async function onRequestGet({ request, env }) {
     const [totalsRows, dailyRows, filesRows, usersRows, eventRows, activeRows] = await Promise.all([
       run(`SELECT COUNT(*) AS n,
         SUM(CASE WHEN d.user_id IS NULL THEN 1 ELSE 0 END) AS guests,
-        SUM(CASE WHEN d.access_reason='aio_panel_public' THEN 1 ELSE 0 END) AS aio_panel_public, // AIO_PUBLIC_PANEL_V1
+        SUM(CASE WHEN d.access_reason='aio_panel_public' THEN 1 ELSE 0 END) AS aio_panel_public,
         SUM(CASE WHEN d.user_id IS NOT NULL THEN 1 ELSE 0 END) AS accounts,
         SUM(CASE WHEN d.audience='account_7d' AND d.access_reason='grant' THEN 1 ELSE 0 END) AS on_7d,
         SUM(CASE WHEN d.access_reason='vip' THEN 1 ELSE 0 END) AS on_vip,
