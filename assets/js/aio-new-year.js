@@ -73,6 +73,17 @@
     if (!document.hidden) timer = setTimeout(tick, 1000 - ((now % 1000 + 1000) % 1000) + 10);
   }
 
+
+  const santa = panel.querySelector('[data-aio-ny-santa]');
+  if (santa && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      santa.toggleAttribute('data-walking', entry.isIntersecting);
+    }, { threshold: 0.6 });
+    observer.observe(santa);
+  } else if (santa) {
+    santa.setAttribute('data-walking', '');
+  }
+
   document.addEventListener('visibilitychange', tick);
   window.addEventListener('pageshow', tick);
   tick();
