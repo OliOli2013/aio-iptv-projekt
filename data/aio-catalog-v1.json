@@ -270,7 +270,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "e2-security--1-1-1"
     },
     {
       "title": "AIO Channel Editor 1.1.3 Free / Pro — APK",
@@ -291,7 +292,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "aio-channel-editor--1-1-3"
     },
     {
       "title": "AIOHD NEXT 3.2.1-r3 — IPK",
@@ -312,7 +314,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "aiohd-next--3-2-1"
     },
     {
       "title": "AIO Channel Editor 1.1.3 — poradnik PDF",
@@ -354,14 +357,15 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "zgodnie_ze_zrodlem"
+      "access": "zgodnie_ze_zrodlem",
+      "edition_id": "channel-lists--manifest-online"
     },
     {
       "title": "enigma2-plugin-extensions-dreamosatxsignal_2.0+pl2_all.ipk",
       "href": "pliki/enigma2-plugin-extensions-dreamosatxsignal_2.0+pl2_all.ipk",
       "category": "Wtyczki",
       "platform": "Enigma2",
-      "version": "",
+      "version": "2.0+pl2",
       "date": "",
       "status": "Aktualna",
       "sourcePage": "plugin-dreamosatx-signal.html",
@@ -375,7 +379,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "dreamosatx--2-0"
     },
     {
       "title": "enigma2-plugin-extensions-e2doctor_2.3_all.ipk",
@@ -396,7 +401,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "e2-doctor--2-3"
     },
     {
       "title": "enigma2-plugin-extensions-iptvdream_8.0.1_all.ipk",
@@ -417,14 +423,15 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "iptv-dream--8-0-1"
     },
     {
       "title": "enigma2-plugin-extensions-myupdater_5.1_all.ipk",
       "href": "pliki/enigma2-plugin-extensions-myupdater_5.1_all.ipk",
       "category": "Wtyczki",
       "platform": "Enigma2",
-      "version": "",
+      "version": "5.1",
       "date": "",
       "status": "Aktualna",
       "sourcePage": "plugin-myupdater.html",
@@ -438,7 +445,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "myupdater--5-1"
     },
     {
       "title": "enigma2-plugin-extensions-nagraniaondemand_3.0.0_all.ipk",
@@ -459,7 +467,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "recordings--3-0-0"
     },
     {
       "title": "enigma2-plugin-extensions-neoradio_3.0.0_all.ipk",
@@ -480,7 +489,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "neoradio--3-0-0"
     },
     {
       "title": "OpenCamView 2.0.2 — IPK",
@@ -501,7 +511,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "opencamview--2-0-2"
     },
     {
       "title": "OpenCamView 2.0.2 — DEB",
@@ -522,14 +533,15 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "opencamview--2-0-2"
     },
     {
       "title": "enigma2-plugin-extensions-piconupdater_1.2_all.ipk",
       "href": "pliki/enigma2-plugin-extensions-piconupdater_1.2_all.ipk",
       "category": "Wtyczki",
       "platform": "Enigma2",
-      "version": "",
+      "version": "1.2",
       "date": "",
       "status": "Aktualna",
       "sourcePage": "plugin-picon-updater.html",
@@ -543,7 +555,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "picon-updater--1-2"
     },
     {
       "title": "enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk",
@@ -564,11 +577,34 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "simple-iptv-epg--3-2-6-rc11-1"
+    },
+    {
+      "title": "AIO Panel 18.0.0 — IPK",
+      "href": "https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.0.0/enigma2-plugin-extensions-panelaio_18.0.0_all.ipk",
+      "category": "Wtyczki",
+      "platform": "Enigma2",
+      "version": "18.0.0",
+      "date": "07.11.2026",
+      "status": "Archiwalna",
+      "sourcePage": "plugin-aio-panel.html",
+      "sourceTitle": "AIO Panel",
+      "kind": "IPK",
+      "size": "418.5 KiB",
+      "official": "Oficjalny GitHub Releases",
+      "project_id": "aio-panel",
+      "release_id": "legacy-3b4eb4f2100abad0",
+      "origin": "legacy",
+      "published_at": null,
+      "verified_at": null,
+      "access": "zgodnie_ze_zrodlem",
+      "edition_id": "aio-panel--18-0-0"
     },
     {
       "title": "AIO Panel 18.2.1 — IPK",
       "href": "/api/aio-panel-ipk",
+      "exactHref": "https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.2.1/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk",
       "category": "Wtyczki",
       "platform": "Enigma2",
       "version": "18.2.1",
@@ -585,7 +621,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "zgodnie_ze_zrodlem"
+      "access": "zgodnie_ze_zrodlem",
+      "edition_id": "aio-panel--18-2-1"
     },
     {
       "title": "AIO Panel 18.2.1 — DEB",
@@ -606,7 +643,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "aio-panel--18-2-1"
     },
     {
       "title": "Pobierz IPK 2.1.1",
@@ -627,28 +665,30 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "pp-channel-sync--2-1-1"
     },
     {
-      "title": "Jedno miejsce dla wtyczek, konfiguracji i pomocy do Enigma2 — pobierz",
+      "title": "CamBridge PL Android 1.0.0 — APK",
       "href": "pliki/CamBridge_PL_Android_1.0.0.apk",
       "category": "Android",
       "platform": "Android",
-      "version": "",
+      "version": "1.0.0",
       "date": "",
       "status": "Aktualna",
-      "sourcePage": "index.html",
-      "sourceTitle": "Jedno miejsce dla wtyczek, konfiguracji i pomocy do Enigma2",
+      "sourcePage": "app-cambridge-android.html",
+      "sourceTitle": "CamBridge PL Android",
       "kind": "APK",
       "size": "25 KB",
       "sha256": "f2fb91f8f149b0f07085bacd233813f789f2f54662bbed93af2a06b7ca3a6a35",
       "official": "Plik na AIO TunerHub",
-      "project_id": "index",
+      "project_id": "cambridge-android",
       "release_id": "legacy-b35252a584b81e52",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "cambridge-android--1-0-0"
     },
     {
       "title": "PDF Poradnik Android 9 stron • 0,89 MB",
@@ -711,7 +751,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "aio-remote--1-4-6"
     },
     {
       "title": "32 BIT Windows x86 starsze systemy • 1,90 MB",
@@ -732,7 +773,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "cambridge-windows--1-0-0"
     },
     {
       "title": "64 BIT Windows x64 zalecana • 2,02 MB",
@@ -753,7 +795,8 @@
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
-      "access": "konto_AIO"
+      "access": "konto_AIO",
+      "edition_id": "cambridge-windows--1-0-0"
     },
     {
       "title": "Dane IPTV do Xstremity bez wpisywania pilotem — pobierz",
@@ -1194,7 +1237,8 @@
       "origin": "aio_v1",
       "access": "konto_AIO",
       "published_at": "2026-11-22",
-      "verified_at": null
+      "verified_at": null,
+      "edition_id": "iptv-dream--9-0-0"
     },
     {
       "title": "IPTV Dream 9.0.0 — DEB",
@@ -1215,7 +1259,8 @@
       "origin": "aio_v1",
       "access": "konto_AIO",
       "published_at": "2026-11-22",
-      "verified_at": null
+      "verified_at": null,
+      "edition_id": "iptv-dream--9-0-0"
     },
     {
       "title": "AIO HUB Radio 2.2.0 RC3 PL — instalator Windows x64",
@@ -1236,7 +1281,8 @@
       "origin": "aio_v1",
       "access": "konto_AIO",
       "published_at": "2026-11-30",
-      "verified_at": null
+      "verified_at": null,
+      "edition_id": "aio-hub-radio--2-2-0-rc3-pl"
     }
   ],
   "releases": [
@@ -1329,7 +1375,7 @@
       "id": "legacy-9bb19058b003cbe6",
       "project_id": "dreamosatx",
       "project_name": "DreamosatX Signal PL",
-      "version": "",
+      "version": "2.0+pl2",
       "date": null,
       "title": "enigma2-plugin-extensions-dreamosatxsignal_2.0+pl2_all.ipk",
       "summary": "Polskie wydanie narzędzia informacji o sygnale.",
@@ -1380,7 +1426,7 @@
       "id": "legacy-7698a9fafbc3f79a",
       "project_id": "myupdater",
       "project_name": "MyUpdater",
-      "version": "",
+      "version": "5.1",
       "date": null,
       "title": "enigma2-plugin-extensions-myupdater_5.1_all.ipk",
       "summary": "Listy, Softcam, OSCam, picony i restart GUI.",
@@ -1465,7 +1511,7 @@
       "id": "legacy-7e57548d0d2c311d",
       "project_id": "picon-updater",
       "project_name": "Picon Updater",
-      "version": "",
+      "version": "1.2",
       "date": null,
       "title": "enigma2-plugin-extensions-piconupdater_1.2_all.ipk",
       "summary": "Instalacja i aktualizacja piconów.",
@@ -1493,6 +1539,23 @@
       "verified_at": null,
       "files": [
         "pliki/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk"
+      ]
+    },
+    {
+      "id": "legacy-3b4eb4f2100abad0",
+      "project_id": "aio-panel",
+      "project_name": "AIO Panel",
+      "version": "18.0.0",
+      "date": "2026-11-07",
+      "title": "AIO Panel 18.0.0 — IPK",
+      "summary": "AIO Panel 18.2.1: nowoczesne kolorowe ikony, 9 motywów, prawdziwe podglądy skórek również z dalszych stron feedu, próbki przezroczystych piconów i podglądy wtyczek. INFO powiększa grafikę, EXIT wraca do tej samej pozycji. Zachowano bezpieczne aktualizacje list SAT.",
+      "page": "plugin-aio-panel.html",
+      "channel": "legacy",
+      "origin": "legacy",
+      "published_at": null,
+      "verified_at": null,
+      "files": [
+        "https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.0.0/enigma2-plugin-extensions-panelaio_18.0.0_all.ipk"
       ]
     },
     {
@@ -1548,13 +1611,13 @@
     },
     {
       "id": "legacy-b35252a584b81e52",
-      "project_id": "index",
-      "project_name": "Jedno miejsce dla wtyczek, konfiguracji i pomocy do Enigma2",
-      "version": "",
+      "project_id": "cambridge-android",
+      "project_name": "CamBridge PL Android",
+      "version": "1.0.0",
       "date": null,
-      "title": "Jedno miejsce dla wtyczek, konfiguracji i pomocy do Enigma2 — pobierz",
-      "summary": "",
-      "page": "index.html",
+      "title": "CamBridge PL Android 1.0.0 — APK",
+      "summary": "Offline konwerter linii CCcam do OSCam i NCam.",
+      "page": "app-cambridge-android.html",
       "channel": "legacy",
       "origin": "legacy",
       "published_at": null,
@@ -1989,6 +2052,22 @@
       ]
     },
     {
+      "id": "aio-panel-18-2-1-hds2",
+      "project_id": "aio-panel",
+      "project_name": "AIO Panel",
+      "version": "18.2.1+hds2",
+      "date": "2026-11-21",
+      "title": "AIO Panel 18.2.1+hds2",
+      "summary": "Osobne wydanie dla systemu HD Satelit. Opis oficjalnego wydania potwierdza testy statyczne. Dostępność w katalogu systemu sprawdź na odbiorniku.",
+      "page": "plugin-aio-panel.html",
+      "channel": "hd-satelit",
+      "installation": "plugin-aio-panel.html#hd-satelit",
+      "origin": "aio_v1",
+      "files": [],
+      "published_at": "2026-11-21",
+      "verified_at": null
+    },
+    {
       "id": "iptv-dream-9-0-0",
       "project_id": "iptv-dream",
       "project_name": "IPTV Dream",
@@ -1998,6 +2077,7 @@
       "summary": "IPTV Dream 9.0.0: intro z logo AIO Hub Enigma 2, przeglądarka i odtwarzacz LIVE/VOD, wyszukiwanie, filtry, ulubione, historia, praca w tle, poprawki M3U/Xtream/MAC, diagnostyka, bezpieczny zapis konfiguracji. Python 3; pakiety IPK i DEB.",
       "page": "plugin-iptv-dream.html",
       "channel": "stable",
+      "installation": null,
       "origin": "aio_v1",
       "files": [
         "pliki/enigma2-plugin-extensions-iptvdream_9.0.0_all.ipk",
@@ -2016,6 +2096,7 @@
       "summary": "Polskie alternatywne oprogramowanie iRadio UV98 Plus / RT-880: Triple Watch A/B/C, HF/VHF/UHF, radio FM z RDS, skanowanie, widmo i dedykowany instalator Windows x64. Wydanie testowe RC3.",
       "page": "aio-hub-radio.html",
       "channel": "rc",
+      "installation": null,
       "origin": "aio_v1",
       "files": [
         "pliki/AIO_HUB_Radio_2.2.0_RC3_Installer_PL_20261130.zip"
@@ -2024,10 +2105,400 @@
       "verified_at": null
     }
   ],
+  "editions": [
+    {
+      "id": "aio-hub-radio--2-2-0-rc3-pl",
+      "project_id": "aio-hub-radio",
+      "name": "AIO HUB Radio",
+      "version": "2.2.0 RC3 PL",
+      "track": "testing",
+      "date": "2026-11-30",
+      "page": "aio-hub-radio.html",
+      "summary": "Polskie alternatywne oprogramowanie iRadio UV98 Plus / RT-880: Triple Watch A/B/C, HF/VHF/UHF, radio FM z RDS, skanowanie, widmo i dedykowany instalator Windows x64. Wydanie testowe RC3.",
+      "tuner_tests": false,
+      "files": [
+        {
+          "href": "pliki/AIO_HUB_Radio_2.2.0_RC3_Installer_PL_20261130.zip",
+          "kind": "ZIP"
+        }
+      ]
+    },
+    {
+      "id": "iptv-dream--9-0-0",
+      "project_id": "iptv-dream",
+      "name": "IPTV Dream",
+      "version": "9.0.0",
+      "track": "stable",
+      "date": "2026-11-22",
+      "page": "plugin-iptv-dream.html",
+      "summary": "IPTV Dream 9.0.0: intro z logo AIO Hub Enigma 2, przeglądarka i odtwarzacz LIVE/VOD, wyszukiwanie, filtry, ulubione, historia, praca w tle, poprawki M3U/Xtream/MAC, diagnostyka, bezpieczny zapis konfiguracji. Python 3; pakiety IPK i DEB.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-extensions-iptvdream_9.0.0_all.ipk",
+          "kind": "IPK"
+        },
+        {
+          "href": "pliki/enigma2-plugin-extensions-iptvdream_9.0.0_all.deb",
+          "kind": "DEB"
+        }
+      ]
+    },
+    {
+      "id": "aio-panel--18-2-1-hds2",
+      "project_id": "aio-panel",
+      "name": "AIO Panel",
+      "version": "18.2.1+hds2",
+      "track": "hd-satelit",
+      "date": "2026-11-21",
+      "page": "plugin-aio-panel.html",
+      "summary": "Osobne wydanie dla systemu HD Satelit. Opis oficjalnego wydania potwierdza testy statyczne. Dostępność w katalogu systemu sprawdź na odbiorniku.",
+      "tuner_tests": true,
+      "files": [],
+      "installation": "plugin-aio-panel.html#hd-satelit"
+    },
+    {
+      "id": "aio-panel--18-2-1",
+      "project_id": "aio-panel",
+      "name": "AIO Panel",
+      "version": "18.2.1",
+      "track": "stable",
+      "date": "2026-11-21",
+      "page": "plugin-aio-panel.html",
+      "summary": "AIO Panel 18.2.1: nowoczesne kolorowe ikony, 9 motywów, prawdziwe podglądy skórek również z dalszych stron feedu, próbki przezroczystych piconów i podglądy wtyczek. INFO powiększa grafikę, EXIT wraca do tej samej pozycji. Zachowano bezpieczne aktualizacje list SAT.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "/api/aio-panel-ipk",
+          "kind": "IPK",
+          "exact_href": "https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.2.1/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk",
+          "moving": true
+        },
+        {
+          "href": "pliki/enigma2-plugin-extensions-panelaio_18.2.1_all.deb",
+          "kind": "DEB"
+        }
+      ]
+    },
+    {
+      "id": "aio-panel--18-0-0",
+      "project_id": "aio-panel",
+      "name": "AIO Panel",
+      "version": "18.0.0",
+      "track": "archive",
+      "date": "2026-11-07",
+      "page": "plugin-aio-panel.html",
+      "summary": "AIO Panel 18.2.1: nowoczesne kolorowe ikony, 9 motywów, prawdziwe podglądy skórek również z dalszych stron feedu, próbki przezroczystych piconów i podglądy wtyczek. INFO powiększa grafikę, EXIT wraca do tej samej pozycji. Zachowano bezpieczne aktualizacje list SAT.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.0.0/enigma2-plugin-extensions-panelaio_18.0.0_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "simple-iptv-epg--3-2-6-rc11-1",
+      "project_id": "simple-iptv-epg",
+      "name": "Simple IPTV EPG",
+      "version": "3.2.6 RC11.1",
+      "track": "testing",
+      "date": "2026-10-30",
+      "page": "plugin-simple-iptv-epg.html",
+      "summary": "Nowy ekran PL/EN i status importu; lepsze uzgadnianie referencji IPTV, pełne XMLTV EPG.PW w AUTO i prawdziwe picony zamiast tekstowych atrap.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "opencamview--2-0-2",
+      "project_id": "opencamview",
+      "name": "OpenCamView",
+      "version": "2.0.2",
+      "track": "stable",
+      "date": "2026-10-27",
+      "page": "plugin-opencamview.html",
+      "summary": "Monitoring IP/RTSP/ONVIF, PTZ, JPEG, PiP i skan LAN. Nowość 2.0.2: PL/EN, automatyczny/ręczny język i sprawdzanie aktualizacji; konfiguracje 2.0.1 zachowane.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-extensions-opencamview_2.0.2_all.ipk",
+          "kind": "IPK"
+        },
+        {
+          "href": "pliki/enigma2-plugin-extensions-opencamview_2.0.2_all.deb",
+          "kind": "DEB"
+        }
+      ]
+    },
+    {
+      "id": "e2-security--1-1-1",
+      "project_id": "e2-security",
+      "name": "E2 Security",
+      "version": "1.1.1",
+      "track": "stable",
+      "date": "2026-10-05",
+      "page": "plugin-e2-security.html",
+      "summary": "Ochrona sieciowa tunera Enigma2: zapora IPv4/IPv6, profile DOM, ZAUFANE i LOCKDOWN, audyt oraz ochrona logowania SSH. Python 2/3, interfejs PL/EN.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/E2-Security_1.1.1_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "aiohd-next--3-2-1",
+      "project_id": "aiohd-next",
+      "name": "AIOHD NEXT",
+      "version": "3.2.1",
+      "track": "stable",
+      "date": "2026-09-14",
+      "page": "skin-aiohd-next.html",
+      "summary": "Nowoczesny skin Full HD dla OpenATV / Enigma2 Python 3: MiniTV, rozbudowane EPG, 3 rozmiary listy kanałów, pogoda bezpośrednio w skinie i 3 warianty kolorystyczne.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-skins-aiohd-next_3.2.1-r3_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "iptv-dream--8-0-1",
+      "project_id": "iptv-dream",
+      "name": "IPTV Dream",
+      "version": "8.0.1",
+      "track": "archive",
+      "date": "2026-09-07",
+      "page": "plugin-iptv-dream.html",
+      "summary": "IPTV Dream 9.0.0: intro z logo AIO Hub Enigma 2, przeglądarka i odtwarzacz LIVE/VOD, wyszukiwanie, filtry, ulubione, historia, praca w tle, poprawki M3U/Xtream/MAC, diagnostyka, bezpieczny zapis konfiguracji. Python 3; pakiety IPK i DEB.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-extensions-iptvdream_8.0.1_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "aio-channel-editor--1-1-3",
+      "project_id": "aio-channel-editor",
+      "name": "AIO Channel Editor",
+      "version": "1.1.3",
+      "track": "stable",
+      "date": "2026-08-25",
+      "page": "app-aio-channel-editor.html",
+      "summary": "Aplikacja Android do edycji list kanałów i bukietów Enigma2 przez OpenWebif. Warianty Free / Pro.",
+      "tuner_tests": false,
+      "files": [
+        {
+          "href": "pliki/AIO_Channel_Editor_1.1.3_FREE_PRO.apk",
+          "kind": "APK"
+        }
+      ]
+    },
+    {
+      "id": "recordings--3-0-0",
+      "project_id": "recordings",
+      "name": "Nagrania On Demand",
+      "version": "3.0.0",
+      "track": "stable",
+      "date": "2026-08-15",
+      "page": "plugin-nagrania-on-demand.html",
+      "summary": "Narzędzie do nagrań i multimediów Enigma2 po pełnym audycie: biblioteka HDD/USB, pliki Enigma2 i segmenty, bezpieczniejsze usuwanie, EPG/timery, diagnostyka i nowy interfejs AIO.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-extensions-nagraniaondemand_3.0.0_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "neoradio--3-0-0",
+      "project_id": "neoradio",
+      "name": "NeoRadio",
+      "version": "3.0.0",
+      "track": "stable",
+      "date": "2026-08-14",
+      "page": "plugin-neoradio.html",
+      "summary": "Internetowe radio dla Enigma2 po pełnym audycie: Radio-Browser, RDS/ICY, cache grafik, bezpieczne aktualizacje SHA-256 i nowy interfejs AIO.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-extensions-neoradio_3.0.0_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "pp-channel-sync--2-1-1",
+      "project_id": "pp-channel-sync",
+      "name": "PP Channel Sync",
+      "version": "2.1.1",
+      "track": "stable",
+      "date": "2026-07-20",
+      "page": "plugin-pp-channel-sync.html",
+      "summary": "Bezpieczna synchronizacja kanałów z zachowaniem układu bukietów.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-extensions-ppchannelsync_2.1.1_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "cambridge-windows--1-0-0",
+      "project_id": "cambridge-windows",
+      "name": "CamBridge PL Windows",
+      "version": "1.0.0",
+      "track": "stable",
+      "date": "2026-07-18",
+      "page": "windows-apps.html",
+      "summary": "Przenośny konwerter dla Windows x64 i x86.",
+      "tuner_tests": false,
+      "files": [
+        {
+          "href": "pliki/CamBridge_PL_Windows_1.0.0_x86.exe",
+          "kind": "EXE"
+        },
+        {
+          "href": "pliki/CamBridge_PL_Windows_1.0.0_x64.exe",
+          "kind": "EXE"
+        }
+      ]
+    },
+    {
+      "id": "aio-remote--1-4-6",
+      "project_id": "aio-remote",
+      "name": "AIO Panel Remote",
+      "version": "1.4.6",
+      "track": "stable",
+      "date": "2026-07-18",
+      "page": "app-aio-panel-remote.html",
+      "summary": "Pilot, listy kanałów, EPG, picony i streaming przez LAN, ZeroTier lub VPN.",
+      "tuner_tests": false,
+      "files": [
+        {
+          "href": "pliki/AIO_Panel_Remote_1.4.6_FREE_PRO.apk",
+          "kind": "APK"
+        }
+      ]
+    },
+    {
+      "id": "e2-doctor--2-3",
+      "project_id": "e2-doctor",
+      "name": "E2 Doctor",
+      "version": "2.3",
+      "track": "stable",
+      "date": "2026-07-11",
+      "page": "plugin-e2-doctor.html",
+      "summary": "Diagnostyka kondycji tunera i naprawy kontekstowe.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-extensions-e2doctor_2.3_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "picon-updater--1-2",
+      "project_id": "picon-updater",
+      "name": "Picon Updater",
+      "version": "1.2",
+      "track": "stable",
+      "date": null,
+      "page": "plugin-picon-updater.html",
+      "summary": "Instalacja i aktualizacja piconów.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-extensions-piconupdater_1.2_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "myupdater--5-1",
+      "project_id": "myupdater",
+      "name": "MyUpdater",
+      "version": "5.1",
+      "track": "stable",
+      "date": null,
+      "page": "plugin-myupdater.html",
+      "summary": "Listy, Softcam, OSCam, picony i restart GUI.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-extensions-myupdater_5.1_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "dreamosatx--2-0",
+      "project_id": "dreamosatx",
+      "name": "DreamosatX Signal PL",
+      "version": "2.0",
+      "track": "stable",
+      "date": null,
+      "page": "plugin-dreamosatx-signal.html",
+      "summary": "Polskie wydanie narzędzia informacji o sygnale.",
+      "tuner_tests": true,
+      "files": [
+        {
+          "href": "pliki/enigma2-plugin-extensions-dreamosatxsignal_2.0+pl2_all.ipk",
+          "kind": "IPK"
+        }
+      ]
+    },
+    {
+      "id": "channel-lists--manifest-online",
+      "project_id": "channel-lists",
+      "name": "Listy kanałów AIO Panel",
+      "version": "manifest online",
+      "track": "stable",
+      "date": null,
+      "page": "channel-lists.html",
+      "summary": "Listy satelitarne i IPTV publikowane w aktualnym manifeście.",
+      "tuner_tests": false,
+      "files": [
+        {
+          "href": "channel-lists.html",
+          "kind": "LIVE"
+        }
+      ]
+    },
+    {
+      "id": "cambridge-android--1-0-0",
+      "project_id": "cambridge-android",
+      "name": "CamBridge PL Android",
+      "version": "1.0.0",
+      "track": "stable",
+      "date": null,
+      "page": "app-cambridge-android.html",
+      "summary": "Offline konwerter linii CCcam do OSCam i NCam.",
+      "tuner_tests": false,
+      "files": [
+        {
+          "href": "pliki/CamBridge_PL_Android_1.0.0.apk",
+          "kind": "APK"
+        }
+      ]
+    }
+  ],
   "counts": {
     "projects": 19,
-    "files": 47,
-    "releases": 46,
-    "new_publications": 2
+    "files": 48,
+    "releases": 48,
+    "new_publications": 3
   }
 }

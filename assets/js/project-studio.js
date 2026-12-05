@@ -30,8 +30,77 @@ info:{label:'INFO',short:'Pokazuje informacje o bieżącym programie.',long:'Zwy
 fav:{label:'FAV',short:'Otwiera ulubione lub listę bukietów.',long:'Może wywołać inne przypisanie użytkownika.',ctx:{channels:'Przejście do bukietów użytkownika.'}},pvr:{label:'PVR',short:'Otwiera listę nagrań.',long:'Może otworzyć odtwarzacz lub dodatkowe menu nagrań.',ctx:{playback:'Powrót do listy nagrań lub operacje PVR.'}},play:{label:'PLAY',short:'Rozpoczyna lub wznawia odtwarzanie.',long:'Może uruchomić timeshift albo odtwarzacz.',ctx:{tv:'W części konfiguracji uruchamia timeshift.',playback:'Wznawia materiał.'}},pause:{label:'PAUSE',short:'Wstrzymuje odtwarzanie lub program na żywo.',long:'Zależne od timeshiftu.',ctx:{tv:'Uruchamia lub zatrzymuje timeshift.',playback:'Pauza / wznowienie.'}},rew:{label:'REWIND',short:'Przewija nagranie lub timeshift do tyłu.',long:'Może zwiększyć prędkość przewijania.',ctx:{playback:'Kolejne naciśnięcia zmieniają prędkość.'}},ff:{label:'FAST FORWARD',short:'Przewija materiał do przodu.',long:'Może zwiększyć prędkość przewijania.',ctx:{playback:'Działa do końca zapisanej części timeshiftu.'}},stop:{label:'STOP',short:'Zatrzymuje odtwarzanie lub timeshift.',long:'Może pokazać dodatkowe potwierdzenie.',ctx:{playback:'Kończy odtwarzanie; przy nagrywaniu może wymagać potwierdzenia.'}},rec:{label:'REC',short:'Uruchamia opcje natychmiastowego nagrywania.',long:'Może otworzyć listę aktywnych nagrań.',ctx:{tv:'Nagrywanie do końca programu, przez czas lub bez limitu.',epg:'Dodanie timera nagrywania.'}},audio:{label:'AUDIO',short:'Otwiera wybór ścieżki dźwiękowej.',long:'Zależne od keymapy.',ctx:{tv:'Język, AC3/E-AC3/AAC, stereo, lewy/prawy kanał.',playback:'Ścieżki dostępne w pliku.'}},subtitle:{label:'SUBTITLE',short:'Otwiera wybór napisów.',long:'Może przełączyć aktywne napisy.',ctx:{tv:'Napisy DVB lub teletekstowe.',playback:'Napisy wbudowane albo zewnętrzne.'}},tvradio:{label:'TV/RADIO',short:'Przełącza między listą TV i radio.',long:'Zależne od pilota.',ctx:{channels:'Zmienia tryb listy usług.'}},minus:{label:'−',short:'Funkcja zależy od modelu pilota i keymapy.',long:'Może być przypisana przez użytkownika.',ctx:{}},prev:{label:'POPRZEDNI',short:'Skok do poprzedniego rozdziału, pliku lub fragmentu.',long:'Zależne od odtwarzacza.',ctx:{playback:'Poprzedni plik albo konfigurowalny skok.'}},red:{label:'CZERWONY',short:'Funkcja opisana na dole aktualnego ekranu.',long:'Może mieć osobne przypisanie.',ctx:{channels:'Najczęściej wszystkie kanały.',settings:'Najczęściej anulowanie zmian.',epg:'Akcja zależna od używanego EPG.'}},green:{label:'ZIELONY',short:'Funkcja opisana na dole aktualnego ekranu.',long:'Może mieć osobne przypisanie.',ctx:{channels:'Najczęściej satelity.',settings:'Najczęściej zapis ustawień.',epg:'Często dodanie timera.'}},yellow:{label:'ŻÓŁTY',short:'Funkcja opisana na dole aktualnego ekranu.',long:'Może mieć osobne przypisanie.',ctx:{channels:'Najczęściej operatorzy lub dostawcy.',settings:'Dodatkowa funkcja ekranu.'}},blue:{label:'NIEBIESKI',short:'Funkcja opisana na dole aktualnego ekranu.',long:'Często otwiera rozszerzenia lub inne menu.',ctx:{tv:'W OpenATV zwykle QuickMenu.',channels:'Najczęściej ulubione i bukiety.',settings:'Dodatkowe ustawienia.'},atv:'Krótki niebieski zwykle otwiera QuickMenu; długi może otwierać rozszerzenia.',pli:'Przypisanie zależy od obrazu i keymapy.'}}
 ;for(let n=0;n<=9;n++)REMOTE['num'+n]={label:'CYFRA '+n,short:n===0?'Najczęściej przełącza między dwoma ostatnimi kanałami.':'Wybiera kanał po numerze.',long:'Może mieć funkcję przypisaną przez keymapę.',ctx:{tv:n===0?'Powrót do poprzedniego kanału.':'Bezpośredni wybór kanału.',playback:[1,3,4,6,7,9].includes(n)?'Konfigurowalny skok w nagraniu lub timeshift.':'Zależne od odtwarzacza.'}};
 function initRemote(){const shell=$('#remoteShell'),out=$('#remoteInfo');if(!shell||!out)return;const context=$('#remoteContext'),system=$('#remoteSystem');function show(key){const d=REMOTE[key];if(!d)return;$$('.remote-key',shell).forEach(b=>b.classList.toggle('is-active',b.dataset.remoteKey===key));const ctx=d.ctx?.[context.value]||'Brak specjalnego działania dla wybranego ekranu albo zależy ono od keymapy.';const sys=system.value==='openatv'?(d.atv||'Działanie zgodne z typowym układem OpenATV, ale może być zmienione w ustawieniach przycisków.'):system.value==='openpli'?(d.pli||'Działanie zgodne z typowym układem OpenPLi, ale zależy od konfiguracji.'): 'Opis ogólny dla Enigma2.';out.innerHTML=`<div class="remote-info-icon">${esc(d.label.slice(0,8))}</div><h2>${esc(d.label)}</h2><p>${esc(d.short)}</p><div class="remote-detail-grid"><div><span>Długie naciśnięcie</span><strong>${esc(d.long)}</strong></div><div><span>Wybrany ekran</span><strong>${esc(ctx)}</strong></div><div><span>Wybrany system</span><strong>${esc(sys)}</strong></div></div>`;localStorage.setItem('aio_remote_last_key',key);}shell.addEventListener('click',e=>{const b=e.target.closest('[data-remote-key]');if(b)show(b.dataset.remoteKey);});[context,system].forEach(x=>x.addEventListener('change',()=>show($('.remote-key.is-active',shell)?.dataset.remoteKey||'ok')));show(localStorage.getItem('aio_remote_last_key')||'ok');}
-async function initErrors(){const root=$('#errorDatabase');if(!root)return;const data=await fetchJson('data/errors.json',[]),search=$('#errorSearch'),cat=$('#errorCategory'),sev=$('#errorSeverity'),summary=$('#errorSummary');[...new Set(data.map(x=>x.category))].sort((a,b)=>a.localeCompare(b,'pl')).forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;cat.append(o);});const params=new URLSearchParams(location.search);if(params.get('q'))search.value=params.get('q');function render(){const q=norm(search.value),c=cat.value,s=sev.value;const visible=data.filter(x=>(!c||x.category===c)&&(!s||x.severity===s)&&(!q||norm([x.code,x.title,x.category,x.symptom,...x.patterns,...x.causes].join(' ')).includes(q)));summary.innerHTML=`<span>Wyniki: ${visible.length}</span><span>Cała baza: ${data.length}</span><span>Analiza lokalna</span>`;root.innerHTML=visible.map(x=>`<details class="error-card" id="error-${esc(x.id)}"><summary><span class="error-code">${esc(x.code)}</span><h2>${esc(x.title)}</h2><span class="severity-pill severity-${esc(x.severity)}">${x.severity==='critical'?'Krytyczne':x.severity==='high'?'Ważne':'Sprawdź'}</span></summary><div class="error-content"><div class="error-patterns">${x.patterns.map(p=>`<code>${esc(p)}</code>`).join('')}</div><div class="error-sections"><section class="error-section"><h3>Objaw</h3><p>${esc(x.symptom)}</p></section><section class="error-section"><h3>Typowe przyczyny</h3><ul>${x.causes.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></section><section class="error-section"><h3>Bezpieczna kolejność działań</h3><ol>${x.steps.map(v=>`<li>${esc(v)}</li>`).join('')}</ol></section><section class="error-section"><h3>Czego nie robić</h3><ul>${x.avoid.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></section>${x.commands.length?`<section class="error-section error-commands"><h3>Komendy diagnostyczne</h3>${x.commands.map(v=>`<div class="error-command"><code>${esc(v)}</code><button class="inline-qr-button copy-error-command" type="button" data-command="${esc(v)}">Kopiuj</button></div>`).join('')}</section>`:''}</div><div class="error-related">${x.related.map(v=>`<a class="button" href="${esc(v.url)}">${esc(v.title)}</a>`).join('')}</div></div></details>`).join('')||'<div class="module empty-state"><h2>Brak wyników</h2><p>Spróbuj wpisać krótszy fragment komunikatu albo użyj analizatora całego logu.</p></div>';$$('.copy-error-command',root).forEach(b=>b.addEventListener('click',()=>copyText(b.dataset.command,b)));focusHash();}
-function focusHash(){if(!location.hash)return;const el=$(location.hash);if(el){el.open=true;el.classList.add('is-target');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),80);}}[search,cat,sev].forEach(x=>x.addEventListener(x===search?'input':'change',render));render();}
+function errorCard(item) {
+  const severity = { critical:'Krytyczne', high:'Ważne', medium:'Sprawdź' }[item.severity] || 'Sprawdź';
+  const listSection = (title, items, list = 'ul') => !items.length ? '' :
+    `<section class="error-section"><h3>${title}</h3><${list}>${items.map(value => `<li>${esc(value)}</li>`).join('')}</${list}></section>`;
+  const solution = item.solution ?
+    `<section class="error-section"><h3>Rozwiązanie</h3><p class="aio-tuner-multiline">${esc(item.solution)}</p></section>` :
+    listSection('Bezpieczna kolejność działań',item.steps,'ol');
+  const commands = item.commands.length ? `<section class="error-section error-commands"><h3>Komendy diagnostyczne</h3>${item.commands.map(value => `<div class="error-command"><code>${esc(value)}</code><button class="inline-qr-button copy-error-command" type="button" data-command="${esc(value)}">Kopiuj</button></div>`).join('')}</section>` : '';
+  return `<details class="error-card" id="error-${esc(item.id)}">
+    <summary><span class="error-code">${esc(item.code)}</span><h2>${esc(item.title)}</h2><span class="severity-pill severity-${esc(item.severity)}">${severity}</span></summary>
+    <div class="error-content">
+      <div class="error-patterns">${item.patterns.map(pattern => `<code>${esc(pattern)}</code>`).join('')}</div>
+      <div class="error-sections">
+        <section class="error-section"><h3>Objaw</h3><p class="aio-tuner-multiline">${esc(item.symptom)}</p></section>
+        ${listSection('Typowe przyczyny',item.causes)}${solution}${listSection('Czego nie robić',item.avoid)}${commands}
+      </div>
+      <div class="error-related">${item.related.map(entry => `<a class="button" href="${esc(entry.url)}">${esc(entry.title)}</a>`).join('')}</div>
+    </div>
+  </details>`;
+}
+
+async function initErrors() {
+  const root = $('#errorDatabase');
+  if (!root) return;
+  const reviewed = fetchJson('/api/aio-solved-guides',{});
+  let data = await fetchJson('data/errors.json',[]);
+  const search = $('#errorSearch'), category = $('#errorCategory'), severity = $('#errorSeverity'), summary = $('#errorSummary');
+  const query = new URLSearchParams(location.search).get('q');
+  if (query) search.value = query;
+
+  function fillCategories() {
+    const selected = category.value;
+    const names = [...new Set(data.map(item => item.category))].sort((a,b) => a.localeCompare(b,'pl'));
+    category.replaceChildren(new Option('Wszystkie kategorie',''),...names.map(name => new Option(name,name)));
+    if (names.includes(selected)) category.value = selected;
+  }
+  function render() {
+    const query = norm(search.value);
+    const visible = data.filter(item => (!category.value || item.category === category.value) &&
+      (!severity.value || item.severity === severity.value) &&
+      (!query || norm([item.code,item.title,item.category,item.symptom,item.solution,...item.patterns,...item.causes].join(' ')).includes(query)));
+    summary.innerHTML = `<span>Wyniki: ${visible.length}</span><span>Cała baza: ${data.length}</span>`;
+    root.innerHTML = visible.map(errorCard).join('') || '<div class="module empty-state"><h2>Brak wyników</h2><p>Spróbuj wpisać krótszy fragment komunikatu albo użyj analizatora całego logu.</p></div>';
+    $$('.copy-error-command',root).forEach(button => button.addEventListener('click',() => copyText(button.dataset.command,button)));
+    if (/^#error-[a-z0-9_-]+$/i.test(location.hash)) {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) {
+        target.open = true;
+        target.classList.add('is-target');
+        setTimeout(() => target.scrollIntoView({ behavior:'smooth',block:'start' }),80);
+      }
+    }
+  }
+  fillCategories();
+  search.addEventListener('input',render);
+  category.addEventListener('change',render);
+  severity.addEventListener('change',render);
+  render();
+  const { guides } = await reviewed;
+  if (!Array.isArray(guides) || !guides.length) return;
+  const entries = guides.filter(guide => /^[a-z0-9_-]{8,100}$/i.test(guide.post_id)).map(guide => ({
+    id:`community-${guide.post_id}`, code:'Społeczność AIO', category:'Rozwiązania Społeczności', severity:'medium',
+    title:guide.title, symptom:guide.symptom, solution:guide.solution,
+    patterns:[], causes:[], steps:[], avoid:[], commands:[],
+    related:[{ title:'Dyskusja źródłowa',url:`post.html?id=${encodeURIComponent(guide.post_id)}` }]
+  }));
+  data = [...data,...entries];
+  fillCategories();
+  render();
+}
+
 async function initProjectStatus(){const root=$('#projectStatusGrid');if(!root)return;const data=await fetchJson('data/projects.json',[]),search=$('#projectStatusSearch'),filter=$('#projectStatusFilter'),cat=$('#projectCategoryFilter'),summary=$('#projectStatusSummary');[...new Set(data.map(x=>x.category))].sort((a,b)=>a.localeCompare(b,'pl')).forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;cat.append(o);});function render(){const q=norm(search.value),s=filter.value,c=cat.value,visible=data.filter(x=>(!s||x.status===s)&&(!c||x.category===c)&&(!q||norm([x.name,x.version,x.summary,x.category,x.tested].join(' ')).includes(q)));const counts=data.reduce((a,x)=>(a[x.status]=(a[x.status]||0)+1,a),{});summary.innerHTML=[['active','Aktywnie rozwijane'],['stable','Stabilne'],['maintained','Utrzymywane'],['paused','Wstrzymane']].map(([k,l])=>`<div class="status-summary ${k==='active'?'online':k==='paused'?'warning':'unknown'}"><strong>${counts[k]||0}</strong><span>${l}</span></div>`).join('');root.innerHTML=visible.map(x=>`<article class="project-status-card status-${esc(x.status)}"><header><div><span class="project-state-pill status-${esc(x.status)}">${esc(x.statusLabel||statusLabel(x.status))}</span><h2>${esc(x.name)} ${esc(x.version||'')}</h2><small>${esc(x.category)}</small></div><a class="button" href="${esc(x.page)}">Otwórz</a></header><p>${esc(x.summary)}</p><div class="project-status-meta"><div><span>Ostatnia aktualizacja</span><strong>${esc(x.updated||'brak danych')}</strong></div><div><span>Testy / zgodność</span><strong>${esc(x.tested||'sprawdź stronę projektu')}</strong></div></div><div class="privacy-card"><strong>Co dalej</strong><p>${esc(x.next||'Brak ustalonej daty następnego wydania.')}</p></div></article>`).join('')||'<div class="module empty-state">Brak projektów dla wybranych filtrów.</div>';}
 [search,filter,cat].forEach(x=>x.addEventListener(x===search?'input':'change',render));render();}
 })();

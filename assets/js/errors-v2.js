@@ -101,7 +101,8 @@
     sev.addEventListener('change',syncFromSelects);
 
     new MutationObserver(function(){
-      if(cat.options.length>1 && !q('#errorsV2Categories [data-errors-category]')) buildCategoryChips();
+      buildCategoryChips();
+      syncFromSelects();
     }).observe(cat,{childList:true});
 
     setTimeout(buildCategoryChips,150);

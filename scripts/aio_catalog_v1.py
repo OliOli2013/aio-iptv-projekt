@@ -19,7 +19,68 @@ from aio_private_manifest import inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = 'data/aio-catalog-v1.json'
+TEST_EDITIONS = 'functions/_aio_test_editions.mjs'
 PUBLICATIONS = 'data/aio-publications-v1.json'
+
+TEST_VERSION = re.compile(r'(?:^|[^a-z])(?:rc|beta|alpha|test|dev|nightly)(?:\d|[^a-z]|$)', re.I)
+
+
+def release_track(version):
+    return 'testing' if TEST_VERSION.search(version) else 'stable'
+
+
+def base_version(version):
+    match = re.match(r'^(\d+(?:\.\d+)+)(?:[ -]?(rc\d+(?:\.\d+)?))?', version, re.I)
+    return ''.join(part or '' for part in match.groups()).lower() if match else version.lower()
+
+
+def create_editions(projects, files, releases):
+    projects_by_id = {project['id']: project for project in projects}
+    files_by_href = {file['href']: file for file in files}
+    editions = {}
+    for release in releases:
+        project = projects_by_id.get(release['project_id'])
+        if not project:
+            continue
+        current = str(project.get('version') or '')
+        version = release['version']
+        package = files_by_href.get(release['files'][0]) if release['files'] else None
+        channel = release['channel']
+        if channel == 'legacy':
+            if not package or package['kind'] not in {'IPK','DEB','APK','EXE','ZIP','LIVE'}:
+                continue
+            archived = package.get('status') == 'Archiwalna'
+            if not archived and current and (not version or base_version(version) == base_version(current)):
+                version = current
+        else:
+            archived = channel == 'archive'
+        if not version:
+            continue
+        track = 'hd-satelit' if channel == 'hd-satelit' else (
+            'testing' if channel in {'rc','testing'} else release_track(version))
+        if archived or (track == 'stable' and current and current != version and release_track(current) == 'stable'):
+            track = 'archive'
+        identity = f"{project['id']}--{slug(version)}"
+        edition = editions.setdefault(identity, {
+            'id':identity, 'project_id':project['id'], 'name':project['name'], 'version':version,
+            'track':track, 'date':release['date'], 'page':release['page'], 'summary':release['summary'],
+            'tuner_tests':bool(re.match(r'^(plugin-|skin-)', release['page'])), 'files':[]
+        })
+        if edition['version'] != version or edition['track'] != track:
+            raise ValueError('Niejednoznaczna tożsamość wydania: '+identity)
+        if release.get('installation'):
+            edition['installation'] = release['installation']
+        for href in release['files']:
+            record = files_by_href[href]
+            if record['kind'] == 'PDF':
+                continue
+            record['edition_id'] = identity
+            asset = {'href':href, 'kind':record['kind']}
+            if record.get('exactHref'):
+                asset['exact_href'] = valid_url(record['exactHref'])
+                asset['moving'] = True
+            edition['files'].append(asset)
+    return sorted(editions.values(), key=lambda edition: (edition['date'] or '', edition['id']), reverse=True)
 
 
 def read(path):
@@ -113,6 +174,9 @@ def create_catalog():
             raise ValueError('Powielone lub niepoprawne ID publikacji: '+release_id)
         known_pub_ids.add(release_id)
         date=iso_date(row['date'],required=True)
+        channel=row.get('channel') or release_track(row['version'])
+        if channel not in {'stable','rc','testing','hd-satelit','archive'}:
+            raise ValueError('Nieprawidłowy kanał wydania: '+release_id)
         page=str(row['page'])
         if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.-]*\.html',page) or not (ROOT/page).is_file():
             raise ValueError('Strona opisu nie istnieje: '+page)
@@ -120,7 +184,10 @@ def create_catalog():
         if not re.fullmatch('[a-z0-9][a-z0-9-]{2,100}',project_id):
             raise ValueError('Niepoprawny project_id: '+project_id)
         published_files=row.get('files')
-        if not isinstance(published_files,list) or not published_files:
+        fragment=row.get('installation_fragment', '')
+        if fragment and (not re.fullmatch(r'[a-z0-9-]+', fragment) or f'id="{fragment}"' not in (ROOT/page).read_text('utf-8')):
+            raise ValueError('Sekcja instalacji nie istnieje: '+release_id)
+        if not isinstance(published_files,list) or (not published_files and not fragment):
             raise ValueError('Publikacja wymaga przynajmniej jednego pliku/linku: '+release_id)
         if project_id not in ids:
             new_proj={
@@ -134,7 +201,9 @@ def create_catalog():
             item=project_lookup[project_id]
             # Update latest version only when the publication is newer than the stored release date.
             old_date=iso_date(item.get('updated'))
-            if not old_date or date>=old_date:
+            track=release_track(item['version'])
+            ordinary=(track == 'testing' or channel == 'stable')
+            if channel not in {'hd-satelit','archive'} and ordinary and (not old_date or date>=old_date):
                 item['version']=row['version'];item['updated']=date
                 item['summary']=row['summary']
         asset_urls=[]
@@ -175,15 +244,17 @@ def create_catalog():
         releases.append({
             'id':release_id,'project_id':project_id,'project_name':row['name'],'version':row['version'],
             'date':date,'title':row.get('title') or f"{row['name']} {row['version']}",
-            'summary':row['summary'],'page':page,'channel':row.get('channel') or 'stable',
+            'summary':row['summary'],'page':page,'channel':channel,
+            'installation':f'{page}#{fragment}' if fragment else None,
             'origin':'aio_v1','files':asset_urls,
             'published_at':str(row.get('published_at') or date),
             'verified_at':str(row.get('verified_at') or '') or None
         })
+    editions=create_editions(projects,files,releases)
     return {
         'schema_version':1,
         'note':'Katalog scalony: dawne dane zachowane; nowe wydania publikuj tylko przez data/aio-publications-v1.json. Nie edytuj tego pliku wynikowego.',
-        'projects':projects,'files':files,'releases':releases,
+        'projects':projects,'files':files,'releases':releases,'editions':editions,
         'counts':{'projects':len(projects),'files':len(files),'releases':len(releases),'new_publications':len(publication_rows)}
     }
 
@@ -193,15 +264,20 @@ def serialized(data):
 
 
 def build(check):
-    content=serialized(create_catalog())
-    path=ROOT/OUTPUT
+    data=create_catalog()
+    editions=[e['id'] for e in data['editions'] if e['tuner_tests']]
+    outputs={OUTPUT:serialized(data), TEST_EDITIONS:(
+        '// Wygenerowano przez scripts/aio_catalog_v1.py.\n'
+        'export const testEditionIds = new Set('+serialized(editions).rstrip()+');\n')}
     if check:
-        if not path.is_file() or path.read_text('utf-8')!=content:
-            raise ValueError('Katalog wynikowy jest nieaktualny. Uruchom: python3 scripts/aio_catalog_v1.py build')
+        for name, content in outputs.items():
+            path=ROOT/name
+            if not path.is_file() or path.read_text('utf-8')!=content:
+                raise ValueError(name+' jest nieaktualny. Uruchom: python3 scripts/aio_catalog_v1.py build')
         print('AIO KATALOG V1: sprawdzono poprawność oraz zgodność katalogu: OK')
     else:
-        path.write_text(content,encoding='utf-8')
-        data=json.loads(content)
+        for name, content in outputs.items():
+            (ROOT/name).write_text(content,encoding='utf-8')
         print('AIO KATALOG V1: %d projektów, %d plików, %d nowych publikacji' % (
             data['counts']['projects'],data['counts']['files'],data['counts']['new_publications']))
 
@@ -230,7 +306,7 @@ def add():
     if id_ in {p.get('id') for p in items}:raise ValueError('To ID wydania już istnieje.')
     item={'id':id_,'project_id':project_id,'name':name,'version':version,
           'date':date,'page':page,'summary':summary,'category':category,
-          'platform':platform,'channel':'stable','files':[{'href':href,'kind':kind,'size':size,'sha256':sha}]}
+          'platform':platform,'channel':release_track(version),'files':[{'href':href,'kind':kind,'size':size,'sha256':sha}]}
     items.append(item)
     orig=(ROOT/PUBLICATIONS).read_text('utf-8')
     (ROOT/PUBLICATIONS).write_text(serialized(items),encoding='utf-8')

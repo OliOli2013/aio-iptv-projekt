@@ -80,6 +80,7 @@ export function catalogProjects(catalog) {
 }
 
 function watchedProjects() {
+  if (window.AIOTunerSync) return window.AIOTunerSync.readWatches();
   const entries = new Map();
   try {
     const storage = window.localStorage;
@@ -100,17 +101,19 @@ function watchedProjects() {
   return entries;
 }
 
-function setWatchedProject(id, entry) {
+async function setWatchedProject(id, entry) {
+  if (window.AIOTunerSync) return window.AIOTunerSync.saveWatch(id,entry);
   try {
     if (entry) window.localStorage.setItem(storagePrefix + id, JSON.stringify(entry));
     else window.localStorage.removeItem(storagePrefix + id);
-    return true;
+    return 'local';
   } catch {
-    return false;
+    throw new Error('Przeglądarka zablokowała zapis listy.');
   }
 }
 
 function listenForWatchChanges(callback) {
+  document.addEventListener('aio:watches-updated',callback);
   window.addEventListener('storage', event => {
     if (event.key === null || event.key.startsWith(storagePrefix)) callback();
   });
@@ -184,11 +187,16 @@ function mountPanel(panel) {
     submit.textContent = entry ? 'Zapisz wersję' : 'Obserwuj wydania';
   }
 
-  function save(id, entry, message) {
-    if (!setWatchedProject(id, entry)) {
-      status.textContent = 'Przeglądarka zablokowała zapis listy.';
+  let saving = false;
+  async function save(id, entry, message) {
+    if (saving) return false;
+    saving = true;
+    status.textContent = 'Zapisuję…';
+    try { await setWatchedProject(id, entry); }
+    catch (error) {
+      status.textContent = error.message;
       return false;
-    }
+    } finally { saving = false; }
     status.textContent = message;
     updateForm();
     render();
@@ -231,15 +239,15 @@ function mountPanel(panel) {
       }));
     }
     if (state === 'changed') {
-      actions.append(cardButton('Wydanie sprawdzone', `Oznacz wydanie ${name} jako sprawdzone`, () => {
+      actions.append(cardButton('Wydanie sprawdzone', `Oznacz wydanie ${name} jako sprawdzone`, async () => {
         const current = watchedProjects().get(id);
-        if (current && save(id, { ...current, seen: project.version }, 'Oznaczono wydanie jako sprawdzone.')) {
+        if (current && await save(id, { ...current, seen: project.version }, 'Oznaczono wydanie jako sprawdzone.')) {
           select.focus();
         }
       }));
     }
-    actions.append(cardButton('Usuń z listy', `Usuń ${name} z obserwowanych`, () => {
-      if (save(id, null, 'Usunięto projekt z obserwowanych.')) {
+    actions.append(cardButton('Usuń z listy', `Usuń ${name} z obserwowanych`, async () => {
+      if (await save(id, null, 'Usunięto projekt z obserwowanych.')) {
         if (form.hidden) retry.focus();
         else select.focus();
       }

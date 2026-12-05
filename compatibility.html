@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
+<link rel="stylesheet" href="/assets/css/aio-tuner-features.css?v=1">
 </head><body class="aio-orbit-site aio-header-v2 aio-header-v3 aio-header-v4 aio-compat-v2 site-final-v1"><a class="skip-link" href="#main-content">Przejdź do treści</a><div class="page-shell"><header class="site-header"><div class="brand-row"><a class="brand" href="index.html"><img alt="AIO TunerHub" src="pliki/logo.png?v=20261024-tunerhub-v11"/><span><strong>AIO TunerHub</strong><small>Enigma2 • IPTV • pomoc</small></span></a><a aria-label="Otwórz Społeczność AIO" class="header-download header-community" href="community.html">Społeczność AIO</a></div><nav aria-label="Główna nawigacja" class="main-nav" data-menu="">
 <a href="index.html">Start</a>
 <a class="nav-community" href="community.html">Społeczność</a>
@@ -93,6 +94,35 @@
 
 <div class="compat-v2-info"><strong>Ważne:</strong> zgodność w Enigma2 może zależeć również od konkretnego image, jego feedu i dostępnych komponentów systemowych. Karta pokazuje wymagania potwierdzone na stronach projektu; nie oznacza automatycznej gwarancji działania na każdym obrazie.</div>
 
+<section class="module aio-tuner-panel" id="wyniki-testow" aria-labelledby="wyniki-testow-heading" data-aio-edition-picker>
+  <h2 id="wyniki-testow-heading">Wyniki testów na tunerach</h2>
+  <p>Wyniki dodają użytkownicy, a zatwierdza je właściciel AIO. Każdy wynik dotyczy wskazanego wydania, modelu i wersji systemu.</p>
+  <div class="aio-tuner-fields"><label>Wydanie <select data-edition-select disabled><option value="">Wybierz wydanie</option></select></label></div>
+  <div data-edition-detail aria-live="polite">Wczytuję katalog wydań…</div>
+  <div data-tuner-results hidden>
+    <div class="aio-tuner-fields"><label>Szukaj modelu lub systemu <input type="search" data-tuner-results-filter></label></div>
+    <button class="button" type="button" data-tuner-use-profile aria-pressed="false" hidden>Pokaż wyniki dla mojego tunera</button>
+    <div data-tuner-results-list aria-live="polite"></div>
+    <details data-tuner-test-details>
+      <summary>Zgłoś test na tunerze</summary>
+      <p data-tuner-tests-login><a href="konto.html">Zaloguj się do AIO</a>, aby dodać wynik testu.</p>
+      <form data-tuner-test-form hidden>
+        <div class="aio-tuner-fields">
+          <label>Dokładny model tunera <input name="model" maxlength="100" placeholder="np. Octagon SF8008 V3 Supreme Twin" required></label>
+          <label>System (image) <input name="image" maxlength="60" placeholder="np. OpenATV" required></label>
+          <label>Wersja systemu <input name="imageVersion" maxlength="60" placeholder="np. 8.0.1" required></label>
+          <label>Data testu <input name="testedOn" type="date" min="2000-01-01" required></label>
+          <label>Wynik <select name="outcome" required><option value="">Wybierz wynik</option><option value="works">Działa</option><option value="partial">Działa częściowo</option><option value="fails">Nie działa</option></select></label>
+        </div>
+        <label>Co udało się sprawdzić? <textarea name="notes" maxlength="800"></textarea></label>
+        <label><input type="checkbox" name="permission" required> Zgadzam się na opublikowanie wyniku i opisu po zatwierdzeniu.</label>
+        <button class="button primary" type="submit">Wyślij do sprawdzenia</button>
+      </form>
+      <p data-tuner-test-status role="status"></p>
+    </details>
+  </div>
+</section>
+
 <section class="compat-grid" id="projekty">
 
 <article class="compat-card" data-compat-card data-python="Python 2 i 3" data-type="Wtyczka Enigma2" data-search="E2 Security 1.1.1 Enigma2 IPv4 IPv6 firewall nftables iptables Python 2 i 3 netfilter SSH">
@@ -101,8 +131,8 @@
 <p>Audyt działa szerzej, ale aktywna zapora wymaga obsługi mechanizmów sieciowych przez image.</p><a class="button primary" href="plugin-e2-security.html">Opis projektu</a>
 </article>
 
-<article class="compat-card" data-compat-card data-python="Python 2 i 3" data-type="Wtyczka Enigma2" data-search="AIO Panel 17.0.0 Python 2 i 3 OpenATV OpenPLi Egami OpenViX OpenBH Pure2 Enigma2">
-<div class="compat-head"><div><span class="download-badge">Wtyczka Enigma2</span><h3>AIO Panel <small>17.0.0</small></h3></div><span class="compat-status">Szeroka zgodność</span></div>
+<article class="compat-card" data-compat-card data-python="Python 2 i 3" data-type="Wtyczka Enigma2" data-search="AIO Panel 18.2.1 Python 2 i 3 OpenATV OpenPLi Egami OpenViX OpenBH Pure2 Enigma2">
+<div class="compat-head"><div><span class="download-badge">Wtyczka Enigma2</span><h3>AIO Panel <small>18.2.1</small></h3></div><span class="compat-status">Szeroka zgodność</span></div>
 <dl><div><dt>Python</dt><dd>Python 2 i 3</dd></div><div><dt>Platforma</dt><dd>OpenATV, OpenPLi, Egami, OpenViX, OpenBH, Pure2 i inne Enigma2</dd></div><div><dt>Wymagania</dt><dd>Enigma2; po instalacji zalecany Restart GUI</dd></div></dl>
 <p>Interfejs PL/EN. Dodatki z feedu są dobierane według pakietów dostępnych w obrazie.</p><a class="button primary" href="plugin-aio-panel.html">Opis projektu</a>
 </article>
@@ -189,4 +219,6 @@
 <script defer src="assets/js/aio-mascot-widget.js?v=20261014-mascot-v21-fix1"></script>
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
+<script defer src="/assets/js/aio-tuner-sync.js?v=1"></script>
+<script type="module" src="/assets/js/aio-release-pages.mjs?v=1"></script>
 </body></html>

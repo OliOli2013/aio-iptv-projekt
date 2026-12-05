@@ -1,0 +1,24 @@
+.aio-tuner-panel {
+  margin-block: 1.15rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 1rem;
+  scroll-margin-top: 6rem;
+  min-width: 0;
+}
+.aio-tuner-panel :is(h2,h3,h4,p) { margin: 0 0 .65rem; overflow-wrap: anywhere; }
+.aio-tuner-panel [hidden], [data-aio-test-moderation][hidden] { display: none !important; }
+.aio-tuner-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .75rem; align-items: start; }
+.aio-tuner-panel label { display: block; min-width: 0; }
+.aio-tuner-panel :is(input:not([type="checkbox"]),select,textarea) { box-sizing: border-box; width: 100%; margin-top: .25rem; }
+.aio-tuner-panel textarea { min-height: 5rem; resize: vertical; }
+.aio-tuner-panel > :is(details,div,form), .aio-tuner-panel form > :is(label,div,p) { margin-block: .65rem; }
+.aio-tuner-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .5rem; }
+.aio-tuner-actions .button { margin: 0; white-space: normal; }
+.aio-tuner-multiline { white-space: pre-wrap; overflow-wrap: anywhere; }
+.aio-tuner-result { padding: .8rem 0; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+.aio-tuner-panel details { padding-block: .5rem; }
+.aio-tuner-panel summary { cursor: pointer; font-weight: 650; }
+.compat-card > .aio-edition-link { margin: .35rem 0 0 .35rem; }
+.aio-tuner-panel :is(button,a,select,input,textarea):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

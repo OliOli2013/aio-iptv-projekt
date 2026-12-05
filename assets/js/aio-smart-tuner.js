@@ -1,4 +1,4 @@
-/* AIO Smart Tuner V1 — public, client-side project selector. No backend writes. */
+/* AIO Smart Tuner — project selector with optional account profile. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -8,7 +8,13 @@
   const categories = {plugins:'Wtyczka Enigma2', skins:'Skórka', lists:'Listy kanałów', systems:'System', companion:'Aplikacja dodatkowa'};
   let tuners = [], projects = [], rules = {}, chosen = {}, ready = false;
   let hasResults = false;
-  function safeRead() { try { const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}'); return p && typeof p==='object' && !Array.isArray(p)?p:{}; }catch(_){return {};} }
+  let dirty = false;
+  let snapshot;
+  const sync = window.AIOTunerSync;
+  function safeRead() {
+    if (sync) return sync.readProfile();
+    try { const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}'); return p && typeof p==='object' && !Array.isArray(p)?p:{}; }catch(_){return {};}
+  }
   const esc = engine ? engine.escapes : (v=>String(v||''));
   function readForm() {
     return {
@@ -44,7 +50,8 @@
     $('stModelSearch').setAttribute('aria-label','Wyszukiwanie: '+(groups.size?'wyświetlono pasujące modele':'nie znaleziono modelu'));
   }
   function assignValue(element,value){
-    const el=$(element);if(!el || !value)return;
+    const el=$(element);if(!el)return;
+    if(!value){el.value='';return;}
     if(el.tagName==='SELECT' && ![...el.options].some(o=>o.value===value))el.add(makeOption(value,value,false));
     el.value=value;
   }
@@ -89,19 +96,28 @@
     hardware();
     if(hasResults || allowAuto)render();
   }
-  function save(){
+  async function save(){
     const p=readForm();
     if(!p.model){say('Wybierz model przed zapisaniem profilu.',true);return;}
     const current=safeRead();
     const data={...current,...p,updatedAt:new Date().toISOString()};
-    try{
-      localStorage.setItem(PROFILE_KEY,JSON.stringify(data));
-      document.dispatchEvent(new CustomEvent('aio:profile-updated',{detail:data}));
-      say('Zapisano profil w tej przeglądarce. Jest dostępny również w „Moim tunerze”.');
-    }catch(_){say('Przeglądarka blokuje zapis lokalny. Dopasowanie działa nadal.',true);}
+    $('stSave').disabled=true;
+    try {
+      let saved = 'local';
+      if (sync) saved=await sync.saveProfile(data,snapshot);
+      else {
+        localStorage.setItem(PROFILE_KEY,JSON.stringify(data));
+        document.dispatchEvent(new CustomEvent('aio:profile-updated',{detail:data}));
+      }
+      dirty=false;
+      snapshot=sync?.profileSnapshot();
+      say(saved==='account'?'Zapisano profil na koncie.':'Zapisano profil w tej przeglądarce.');
+    }catch(error){say(error.message,true);}
+    finally{$('stSave').disabled=false;}
   }
   async function loadJson(path){const r=await fetch(path,{cache:'default',credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status+': '+path);return r.json();}
   function wire(){
+    $('stForm').addEventListener('input',()=>{ dirty=true; });
     $('stModelSearch').addEventListener('input',e=>{populateModels(e.target.value);update();});
     $('stModel').addEventListener('change',()=>{chosen.model=$('stModel').value;update();});
     ['stSystem','stPython','stSatellites'].forEach(id=>$(id).addEventListener('change',update));
@@ -114,12 +130,34 @@
     });
     $('stSave').addEventListener('click',save);
     $('stClear').addEventListener('click',()=>{
+      dirty=true;
       $('stForm').reset();chosen={};$('stModelSearch').value='';populateModels();hardware();
       hasResults=false;$('stCount').textContent='—';$('stResultsSubtitle').textContent='Wybierz tuner i kliknij „Dopasuj oprogramowanie”.';
       $('stResults').innerHTML='<div class="st-placeholder">Uzupełnij profil tunera, aby wyświetlić sugestie.</div>';say('Wyczyszczono formularz. Zapisany profil „Mój tuner” pozostaje bez zmian.');
     });
     ['stCategory','stConfidence'].forEach(id=>$(id).addEventListener('change',render));
     $('stProjectSearch').addEventListener('input',render);
+  }
+  function useSavedProfile() {
+    if (!ready) return;
+    snapshot=sync?.profileSnapshot();
+    chosen=safeRead();
+    $('stModel').value='';
+    $('stModelSearch').value='';
+    populateModels();
+    fill(chosen);
+    hardware();
+    if (chosen.model) {
+      hasResults=true;
+      render();
+      say('Wczytano zapisany profil z „Mojego tunera”.');
+    } else {
+      hasResults=false;
+      $('stResults').textContent='Wybierz model tunera, aby wyświetlić dopasowanie.';
+      $('stCount').textContent='—';
+      $('stResultsSubtitle').textContent='Wybierz tuner i kliknij „Dopasuj oprogramowanie”.';
+      say('');
+    }
   }
   async function init(){
     if(!engine){say('Nie udało się uruchomić mechanizmu zgodności.',true);return;}
@@ -143,13 +181,12 @@
       });
       projects=p.filter(x=>x&&x.id&&x.name);
       rules=c.rules;
-      chosen=safeRead();
-      populateModels();
-      fill(chosen);
       ready=true;
-      hardware();
-      $('stResults').innerHTML='<div class="st-placeholder">Wybierz model tunera, aby wyświetlić dopasowanie.</div>';
-      if(chosen.model){hasResults=true;render();say('Wczytano zapisany profil z „Mojego tunera”.');}
+      useSavedProfile();
+      document.addEventListener('aio:profile-updated',()=>{
+        const now=sync?.profileSnapshot();
+        if (!dirty || now?.account!==snapshot?.account || now?.key!==snapshot?.key) useSavedProfile();
+      });
       if(c.disclaimer)$('stDisclaimer').textContent=c.disclaimer;
       const count=document.querySelector('.st-hero-badges span');
       if(count)count.textContent='◉ '+tuners.length+' modeli w bazie AIO';
