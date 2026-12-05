@@ -1,10 +1,11 @@
-/* One short, local motion pass over the existing photograph. No extra media. */
+/* Decorative motion layered over the original photograph; no extra media. */
 (() => {
   'use strict';
   const sky = document.querySelector('[data-aio-hero-dish]');
   const photo = sky?.querySelector('img');
+  const toggle = document.querySelector('[data-aio-hero-motion-toggle]');
   const media = matchMedia('(prefers-reduced-motion: reduce)');
-  if (!photo || media.matches || navigator.connection?.saveData) return;
+  if (!photo || !toggle || media.matches || navigator.connection?.saveData) return;
 
   const vertex = `
     attribute vec2 position;
@@ -23,40 +24,105 @@
     uniform sampler2D photo;
     uniform vec4 crop;
     uniform float tilt;
+    uniform float spin;
+    uniform float pulse;
+
+    // Rotate cloud bands across a spherical surface, but keep the sunlit limb fixed.
+    vec3 planetGlow(vec2 p) {
+      vec2 n = (p - vec2(1660., 302.)) / 263.;
+      float r2 = dot(n, n);
+      if (p.y > 409. || p.x < 1540. || r2 > 1.025) return vec3(0.);
+      // Mask against the foreground dish, including while it tilts.
+      float behind = max(smoothstep(1741., 1779., p.x), 1. - smoothstep(81., 102., p.y));
+      float edge = 1. - smoothstep(.96, 1.015, r2);
+      float light = smoothstep(.16, .92, dot(n, vec2(.62, -.78)));
+      float z = sqrt(max(.001, 1. - r2));
+      float lon = atan(n.x, z) - spin;
+      float lat = .90 * n.y + .24 * n.x;
+      float bands = .5 + .27*sin(4.*lon + 26.*lat + .9*sin(2.*lon))
+        + .15*cos(7.*lon - 18.*lat) + .08*sin(11.*lon + 41.*lat);
+      return vec3(.145, .087, .069) * (bands - .27) * behind * edge * light;
+    }
+
     void main() {
       // Both source crops use the same material coordinates (desktop pixels).
       vec2 p = crop.xy + uv * crop.zw;
       float area = smoothstep(1020., 1090., p.x) *
         (1. - smoothstep(1737., 1774., p.x)) *
         smoothstep(75., 117., p.y) * (1. - smoothstep(536., 581., p.y));
-      if (area < .005) { gl_FragColor = vec4(0.); return; }
+      float dish = abs(tilt) > .00006 ? smoothstep(.005, .42, area) : 0.;
+      vec2 lampDelta = (p - vec2(1567., 625.)) * vec2(.83, 1.);
+      float lampR = length(lampDelta);
+      float halo = (1. - smoothstep(1., 30., lampR));
+      vec3 planet = planetGlow(p);
+      if (dish < .005 && halo < .005 && length(planet) < .001) {
+        gl_FragColor = vec4(0.); return;
+      }
+
       vec2 arm = p - vec2(1510., 541.);
       float a = tilt * area;
       float c = cos(a), s = sin(a);
       vec2 moved = vec2(c * arm.x + s * arm.y, -s * arm.x + c * arm.y);
       vec2 src = clamp(uv + (moved - arm) / crop.zw, 0., 1.);
-      gl_FragColor = vec4(texture2D(photo, src).rgb, smoothstep(.005, .42, area));
+      vec3 color = texture2D(photo, src).rgb;
+
+      float center = 1. - smoothstep(1., 16., lampR);
+      color *= 1. - (1. - pulse) * center * .68;
+      color += pulse * halo * halo * vec3(.39, .17, .035);
+      color += planet;
+      gl_FragColor = vec4(clamp(color, 0., 1.), max(dish, max(smoothstep(0., .24, halo), smoothstep(.001, .008, length(planet)))));
     }`;
 
-  let ended = false, running = false, visibility, raf = 0, canvas, gl, texture, program, buffer;
-  let resize;
+  let ended = false, started = false, visible = !('IntersectionObserver' in window);
+  let paused = false, observer, resize, raf = 0, canvas, gl, texture, program, buffer;
+  let redraw, align, elapsed = 0, last;
+  function canPlay() { return !ended && visible && !paused && !document.hidden; }
+  function stopClock() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    last = undefined;
+  }
   function finish() {
     if (ended) return;
     ended = true;
-    cancelAnimationFrame(raf);
-    visibility?.disconnect();
+    stopClock();
+    observer?.disconnect();
     resize?.disconnect();
     media.removeEventListener?.('change', reduce);
-    document.removeEventListener('visibilitychange', hide);
-    if (gl) {
-      gl.deleteTexture(texture);
-      gl.deleteBuffer(buffer);
-      gl.deleteProgram(program);
-    }
+    document.removeEventListener('visibilitychange', sync);
+    photo.removeEventListener('load', onLoad);
+    toggle.removeEventListener('click', change);
+    toggle.hidden = true;
+    if (texture) gl.deleteTexture(texture);
+    if (buffer) gl.deleteBuffer(buffer);
+    if (program) gl.deleteProgram(program);
     canvas?.remove();
   }
   function reduce(e) { if (e.matches) finish(); }
-  function hide() { if (document.hidden && running) finish(); }
+  function change() {
+    paused = !paused;
+    toggle.textContent = paused ? 'Wznów efekty' : 'Wstrzymaj efekty';
+    sync();
+  }
+  function onLoad() { if (align) align(); }
+  function frame(now) {
+    raf = 0;
+    if (!canPlay() || !redraw) { last = undefined; return; }
+    last ??= now;
+    const dt = now - last;
+    // The effect is slow; cap sustained painting at around 20–24 fps.
+    if (dt >= 40) {
+      elapsed += Math.min(dt, 180) / 1000;
+      last = now;
+      redraw(elapsed);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function sync() {
+    if (!canPlay()) { stopClock(); return; }
+    if (!started) { void start(); return; }
+    if (redraw && !raf) raf = requestAnimationFrame(frame);
+  }
 
   function positionFraction(value) {
     if (value === 'left' || value === 'top') return 0;
@@ -78,15 +144,11 @@
     return 0;
   }
   async function start() {
-    if (ended || running || document.hidden) return;
-    running = true;
+    if (!canPlay() || started) return;
+    started = true;
     try {
       await photo.decode();
-      if (ended || document.hidden || !photo.naturalWidth) { finish(); return; }
-      const source = photo.currentSrc;
-      const mobile = source.includes('orbit-aio-mobile.webp');
-      if (!mobile && !source.includes('orbit-aio-hero.webp')) { finish(); return; }
-
+      if (ended || !photo.naturalWidth) { finish(); return; }
       canvas = document.createElement('canvas');
       canvas.className = 'ao-dish-motion';
       canvas.setAttribute('aria-hidden', 'true');
@@ -122,21 +184,37 @@
       gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
       texture = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.uniform1i(gl.getUniformLocation(program, 'photo'), 0);
-      gl.uniform4f(gl.getUniformLocation(program, 'crop'),
-        mobile ? 860 : 0, 0, mobile ? 1080 : 1942, 809);
+      const crop = gl.getUniformLocation(program, 'crop');
       const tilt = gl.getUniformLocation(program, 'tilt');
+      const spin = gl.getUniformLocation(program, 'spin');
+      const pulse = gl.getUniformLocation(program, 'pulse');
+      let source = '';
 
-      function align() {
-        if (photo.currentSrc !== source) { finish(); return; }
+      redraw = (time) => {
+        gl.uniform1f(tilt, angle(time));
+        gl.uniform1f(spin, (time % 34) * Math.PI * 2 / 34);
+        const beat = .5 - .5 * Math.cos((time % 2.8) * Math.PI * 2 / 2.8);
+        gl.uniform1f(pulse, .10 + .90 * Math.pow(beat, 1.45));
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      };
+
+      align = () => {
+        if (ended || !photo.complete || !photo.naturalWidth) return;
+        if (photo.currentSrc !== source) {
+          source = photo.currentSrc;
+          const mobile = source.includes('orbit-aio-mobile.webp');
+          if (!mobile && !source.includes('orbit-aio-hero.webp')) { finish(); return; }
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
+          gl.uniform4f(crop, mobile ? 860 : 0, 0, mobile ? 1080 : 1942, 809);
+        }
         const rect = photo.getBoundingClientRect();
         const scale = Math.max(rect.width / photo.naturalWidth, rect.height / photo.naturalHeight);
-        if (!(scale > 0)) { finish(); return; }
+        if (!(scale > 0)) return;
         const w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
         const [x, y] = getComputedStyle(photo).objectPosition.split(' ');
         Object.assign(canvas.style, {
@@ -144,33 +222,27 @@
           top: (rect.height - h) * positionFraction(y) + 'px',
           width: w + 'px', height: h + 'px'
         });
-        const ratio = Math.min(1.35, devicePixelRatio || 1, 1600 / w, 960 / h);
-        canvas.width = Math.max(1, Math.round(w * ratio));
-        canvas.height = Math.max(1, Math.round(h * ratio));
-        gl.viewport(0, 0, canvas.width, canvas.height);
-      }
+        const ratio = Math.min(1.35, devicePixelRatio || 1, 1500 / w, 880 / h);
+        const iw = Math.max(1, Math.round(w * ratio));
+        const ih = Math.max(1, Math.round(h * ratio));
+        if (canvas.width !== iw || canvas.height !== ih) {
+          canvas.width = iw;
+          canvas.height = ih;
+        }
+        gl.viewport(0, 0, iw, ih);
+        if (visible && !document.hidden) redraw(elapsed);
+      };
+      sky.append(canvas);
       align();
       if (ended) return;
-      sky.append(canvas);
       if ('ResizeObserver' in window) {
         resize = new ResizeObserver(align);
         resize.observe(photo);
       }
-      let begin, last = -Infinity;
-      function frame(now) {
-        if (ended || document.hidden || photo.currentSrc !== source) { finish(); return; }
-        begin ??= now;
-        const elapsed = (now - begin) / 1000;
-        if (elapsed >= 4.5) { finish(); return; }
-        // The slow mechanical motion does not need 60 paints per second.
-        if (now - last >= 29) {
-          gl.uniform1f(tilt, angle(elapsed));
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-          last = now;
-        }
-        raf = requestAnimationFrame(frame);
-      }
-      raf = requestAnimationFrame(frame);
+      photo.addEventListener('load', onLoad);
+      toggle.addEventListener('click', change);
+      toggle.hidden = false;
+      sync();
     } catch (_) {
       // The unmodified photo stays visible on browsers without WebGL.
       finish();
@@ -178,12 +250,12 @@
   }
 
   media.addEventListener?.('change', reduce);
-  document.addEventListener('visibilitychange', hide);
+  document.addEventListener('visibilitychange', sync);
   if ('IntersectionObserver' in window) {
-    visibility = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) void start();
-      else if (running) finish();
+    observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .12;
+      sync();
     }, { threshold: .12 });
-    visibility.observe(sky);
-  } else void start();
+    observer.observe(sky);
+  } else sync();
 })();
