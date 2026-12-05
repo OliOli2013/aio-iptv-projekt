@@ -206,19 +206,28 @@ function updateNews(catalog) {
 }
 
 function updateStarter(catalog) {
+  function setLink(selector, href) {
+    const anchor = document.querySelector(selector);
+    if (anchor.getAttribute('href') === href) return anchor;
+    // Let the download guard register a fresh anchor with the current release URL.
+    const updated = anchor.cloneNode(true);
+    updated.removeAttribute('data-aio-download-protected');
+    updated.href = href;
+    anchor.replaceWith(updated);
+    return updated;
+  }
   const deb = currentEdition(catalog,'aio-panel','stable');
   const asset = deb?.files.find(file => file.kind === 'DEB');
   const ipk = deb?.files.find(file => file.kind === 'IPK');
-  if (ipk) document.querySelector('[data-start-release-ipk]').href = ipk.href;
+  if (ipk) setLink('[data-start-release-ipk]',ipk.href);
   if (asset) {
-    const button = document.querySelector('[data-start-release-deb]');
-    button.href = asset.href;
+    const button = setLink('[data-start-release-deb]',asset.href);
     button.textContent = `Pobierz AIO Panel ${deb.version} dla DreamOS`;
     for (const node of document.querySelectorAll('[data-start-release-version="deb"]')) node.textContent = deb.version;
   }
   const hd = currentEdition(catalog,'aio-panel','hd-satelit');
   if (hd?.installation) {
-    document.querySelector('[data-start-release-hd]').href = hd.installation;
+    setLink('[data-start-release-hd]',hd.installation);
     for (const node of document.querySelectorAll('[data-start-release-version="hd"]')) node.textContent = hd.version;
   }
 }
@@ -231,11 +240,11 @@ function updateDownloads(catalog) {
       const actions = card.querySelector('.download-actions, .aio-catalog-v1-actions');
       if (!actions || actions.querySelector('.aio-edition-link')) continue;
       const stored = [...actions.querySelectorAll('a[href]')].map(a => files.get(a.href)).find(Boolean);
-      const edition = editions.get(stored?.edition_id);
+      const edition = editions.get(stored?.edition_id || card.dataset.aioEdition);
       if (!edition) continue;
       const badge = card.querySelector('.download-badges .download-badge[class*="status-"]');
       if (badge && ['testing','archive'].includes(edition.track)) badge.textContent = channelNames[edition.track];
-      if (stored.exactHref && !actions.querySelector('[data-aio-exact-download]')) {
+      if (stored?.exactHref && !actions.querySelector('[data-aio-exact-download]')) {
         const exact = link(`IPK ${edition.version}`,stored.exactHref);
         exact.dataset.aioExactDownload = '';
         actions.append(exact);

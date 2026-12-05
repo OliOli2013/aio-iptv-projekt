@@ -37,7 +37,7 @@
           const title=(version && !name.includes(version))?name+' '+version:name;
           const description=safe(f.sourcePage)||'downloads.html';
           const link=safe(f.href);
-          return '<article class="aio-catalog-v1-item"><div class="aio-catalog-v1-item-main"><span>'+esc(f.kind||'PLIK')+' · '+esc(f.date)+'</span><strong>'+esc(title)+'</strong><small>'+esc(f.category||'AIO')+' · '+esc(f.platform||'')+'</small></div><div class="aio-catalog-v1-actions"><a href="'+esc(description)+'">Opis</a><a class="aio-catalog-v1-download" href="'+esc(link)+'"'+(/^https?:\/\//i.test(link)?' target="_blank" rel="noopener noreferrer"':'')+' aria-label="Pobierz: '+esc(title)+'">Pobierz ↗</a></div></article>';
+          return '<article class="aio-catalog-v1-item" data-aio-edition="'+esc(f.edition_id||'')+'"><div class="aio-catalog-v1-item-main"><span>'+esc(f.kind||'PLIK')+' · '+esc(f.date)+'</span><strong>'+esc(title)+'</strong><small>'+esc(f.category||'AIO')+' · '+esc(f.platform||'')+'</small></div><div class="aio-catalog-v1-actions"><a href="'+esc(description)+'">Opis</a><a class="aio-catalog-v1-download" href="'+esc(link)+'"'+(/^https?:\/\//i.test(link)?' target="_blank" rel="noopener noreferrer"':'')+' aria-label="Pobierz: '+esc(title)+'">Pobierz ↗</a></div></article>';
         }).join('')+'</div>';
       // New publications also appear among the EXISTING filterable download cards.
       // Legacy cards stay as they are; no duplicated Multi-Click entries.
@@ -58,6 +58,7 @@
         card.setAttribute('data-download-card','');
         card.dataset.aioTitle=title;
         card.dataset.aioUrl=page;
+        card.dataset.aioEdition=String(file.edition_id||'');
         card.dataset.category=String(file.category||'Inne');
         card.dataset.platform=String(file.platform||'Inne');
         card.dataset.status=String(file.status||'Aktualna');
