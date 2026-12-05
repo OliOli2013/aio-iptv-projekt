@@ -111,8 +111,10 @@
   function mascotGestures(avatar) {
     const figure = qs('[data-aio-mascot-figure]', avatar);
     const art = figure?.querySelector('img');
+    const widget = avatar.closest('.aio-mascot-widget');
+    const control = qs('[data-aio-mascot-motion]',widget);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (!figure || !art || motion.matches || navigator.connection?.saveData) return () => {};
+    if (!figure || !art || !control || motion.matches || navigator.connection?.saveData) return () => {};
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d',{alpha:true,willReadFrequently:true});
@@ -132,7 +134,12 @@
       const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
       return t*t*(3-2*t);
     };
-    let source, output, frameId=0, ready=false, pending=null, bob=null, lastEnd=-Infinity;
+    const cycle = ['wave','nod','wink'];
+    const pauseBetween = [14000,18000,21000];
+    const pref = 'aio_mascot_gestures_paused';
+    let paused=false, timer=0, next=0;
+    try{paused=localStorage.getItem(pref)==='1';}catch(_){}
+    let source, output, frameId=0, ready=false, bob=null, lastEnd=-Infinity;
 
     function prepare() {
       if(ready || art.naturalWidth!==aw || art.naturalHeight!==ah) return;
@@ -192,55 +199,101 @@
       }
       ctx.putImageData(output,0,0);
     }
+    function canPlay() {
+      return ready&&!paused&&!motion.matches&&!document.hidden&&avatar.isConnected;
+    }
+    function clearIdle() { clearTimeout(timer);timer=0; }
+    function schedule(delay=pauseBetween[next]) {
+      clearIdle();
+      if(!canPlay()||frameId) return;
+      timer=setTimeout(()=>{
+        timer=0;
+        if(!canPlay())return;
+        if(!avatar.getClientRects().length || document.activeElement?.matches('.aio-mascot-form textarea')) {
+          schedule();return;
+        }
+        const kind=cycle[next];
+        if(play(kind))next=(next+1)%cycle.length;
+        else schedule();
+      },delay);
+    }
     function end() {
       cancelAnimationFrame(frameId);frameId=0;
       bob?.cancel();bob=null;
       art.style.visibility='';canvas.style.display='none';
+      delete canvas.dataset.gesture;
       lastEnd=performance.now();
+      schedule();
     }
-    function play(quick=false) {
-      if(motion.matches || document.hidden || frameId || performance.now()-lastEnd<900) return;
-      if(!ready){pending=quick;return;}
+    function play(kind) {
+      if(!canPlay()||frameId||performance.now()-lastEnd<900||!avatar.getClientRects().length)return false;
+      clearIdle();
       let first,last=-Infinity;
-      const duration=quick?2300:3650;
+      const duration=({greet:3650,react:2300,wave:1550,nod:1250,wink:1000})[kind];
+      canvas.dataset.gesture=kind;
       canvas.style.display='block';
       art.style.visibility='hidden';
-      bob=figure.animate([
-        {transform:'translateY(0)'},{transform:'translateY(-3px)',offset:.23},
-        {transform:'translateY(-1px)',offset:.72},{transform:'translateY(0)'}
-      ],{duration,easing:'ease-in-out'});
+      if(kind==='greet'||kind==='react') {
+        bob=figure.animate([
+          {transform:'translateY(0)'},{transform:'translateY(-3px)',offset:.23},
+          {transform:'translateY(-1px)',offset:.72},{transform:'translateY(0)'}
+        ],{duration,easing:'ease-in-out'});
+      }
       const step=now=>{
         first??=now;
-        if(document.hidden||motion.matches||now-first>=duration){end();return;}
+        if(!canPlay()||now-first>=duration){end();return;}
         if(now-last>=33){
           const p=(now-first)/duration;
-          const envelope=smooth(.04,.18,p)*(1-smooth(.55,.78,p));
-          const nod=Math.sin(p*Math.PI*2)*.067*smooth(0,.14,p)*(1-smooth(.75,1,p));
-          const wave=(.072+.151*Math.sin(p*8.6*Math.PI))*envelope;
-          const blinkAt=quick ? .43 : .69;
-          const wink=smooth(blinkAt-.04,blinkAt,p)*(1-smooth(blinkAt+.045,blinkAt+.11,p));
+          const all=kind==='greet'||kind==='react';
+          const envelope=smooth(.04,.18,p)*(1-smooth(.62,.85,p));
+          const nod=all||kind==='nod'?Math.sin(p*Math.PI*2)*.067*smooth(0,.14,p)*(1-smooth(.75,1,p)):0;
+          const speed=all?8.6:5.1;
+          const wave=all||kind==='wave'?(.072+.151*Math.sin(p*speed*Math.PI))*envelope:0;
+          const blinkAt=kind==='greet' ? .69 : kind==='react' ? .43 : .47;
+          const blinkWidth=kind==='wink' ? .16 : .045;
+          const wink=all||kind==='wink'?smooth(blinkAt-blinkWidth,blinkAt,p)*(1-smooth(blinkAt+blinkWidth,blinkAt+blinkWidth*2.15,p)):0;
           pose(nod,wave,wink);last=now;
         }
         frameId=requestAnimationFrame(step);
       };
       pose(0,0,0);frameId=requestAnimationFrame(step);
+      return true;
+    }
+    function syncControl() {
+      control.hidden=!ready||motion.matches;
+      control.textContent=paused?'Włącz gesty robocika':'Wstrzymaj gesty robocika';
     }
     function load() {
       try {
         prepare();
-        if(ready) {
-          art.style.animation='none';
-          if(pending!==null){const quick=pending;pending=null;play(quick);}
+        if(!ready)return;
+        art.style.animation='none';
+        syncControl();
+        if(canPlay()){
+          timer=setTimeout(()=>{timer=0;if(!play('greet'))schedule();},700);
         }
-      } catch (_) { end(); }
+      } catch (_) { clearIdle(); }
     }
+    control.addEventListener('click',()=>{
+      paused=!paused;
+      try{localStorage.setItem(pref,paused?'1':'0');}catch(_){}
+      syncControl();
+      if(paused){clearIdle();if(frameId)end();}
+      else schedule(1400);
+    });
     if(art.complete)load();else art.addEventListener('load',load,{once:true});
-    setTimeout(()=>play(false),700);
-    avatar.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')play(true);});
-    avatar.addEventListener('focus',()=>{if(avatar.matches(':focus-visible'))play(true);});
-    motion.addEventListener?.('change',()=>{if(motion.matches&&frameId)end();});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden&&frameId)end();});
-    return () => play(true);
+    avatar.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')play('react');});
+    avatar.addEventListener('focus',()=>{if(avatar.matches(':focus-visible'))play('react');});
+    motion.addEventListener?.('change',()=>{
+      syncControl();
+      if(motion.matches){clearIdle();if(frameId)end();}
+      else schedule();
+    });
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){clearIdle();if(frameId)end();}
+      else schedule();
+    });
+    return () => play('react');
   }
 
   function start(){
@@ -278,6 +331,7 @@
           <button class="aio-mascot-send" type="submit">Przejdź z pytaniem do AI Chat <span aria-hidden="true">→</span></button>
         </form>
         <p class="aio-mascot-foot">Pytanie zostanie tylko wpisane w AI Chat — sam zdecydujesz, czy je wysłać.</p>
+        <button class="aio-mascot-chip" style="margin-top:8px" type="button" data-aio-mascot-motion hidden>Wstrzymaj gesty robocika</button>
       </div>
       <button class="aio-mascot-mobile-nudge" type="button" aria-label="Cześć. Jestem tu, żeby pomóc. Dotknij, aby zacząć.">
         <strong>Cześć! 👋</strong><span>Jestem tu, żeby pomóc. Dotknij, aby zacząć.</span>
