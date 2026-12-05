@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="assets/css/aio-2026.css?v=20261014-uxperf-v1">
 <link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
 <link rel="stylesheet" href="assets/css/site-final.css?v=20261010-final1">
-<link rel="stylesheet" href="assets/css/aio-latest-posts-v11.css?v=20261024-tunerhub-v11">
+<link rel="stylesheet" href="assets/css/aio-latest-posts-v11.css?v=20261205-katalog">
 <link rel="stylesheet" href="assets/css/aio-ia-v1.css?v=20261031-ia-v1">
 <link rel="stylesheet" href="assets/css/community-posts-v3.css?v=20261111-posts-v3">
 <link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
@@ -37,14 +37,16 @@
 <p class="latest-kicker">AIO TunerHub • Społeczność</p>
 <h1>Najnowsze Posty</h1>
 <p>Najświeższe publikacje członków Społeczności AIO i oficjalne wpisy administratora — w jednym miejscu, od najnowszych.</p>
-<div class="latest-quick"><a href="community.html">+ Dodaj własny post →</a><a href="news.html">Oficjalne aktualności →</a></div>
+<div class="latest-quick"><a href="community.html?topics=1#aio-topics-v4">Przeglądaj tematy</a><a href="community.html#nowy-wpis">+ Dodaj własny post →</a><a href="news.html">Oficjalne aktualności →</a></div>
 </section>
 <section aria-label="Lista najnowszych postów" class="latest-panel">
 <div class="latest-toolbar"><div class="latest-tabs" role="group" aria-label="Filtr wpisów"><button type="button" class="is-active" data-latest-mode="recent" aria-pressed="true">Wszystkie posty</button><button type="button" data-latest-mode="official" aria-pressed="false">Oficjalne</button></div>
 <form id="latest-search-form" class="latest-search" role="search"><label for="latest-search-input">Szukaj w postach</label><div><input id="latest-search-input" type="search" maxlength="80" placeholder="Tytuł, wtyczka, tuner…" autocomplete="off"><button type="submit">Szukaj</button></div></form></div>
 <div class="aio-ia-latest-filter" aria-label="Filtrowanie postów">
   <label for="latest-category">Temat publikacji<select id="latest-category"><option value="">Wszystkie kategorie</option></select></label>
+  <label for="latest-subcategory" hidden>Podtemat<select id="latest-subcategory"><option value="">Wszystkie podtematy</option></select></label>
   <label for="latest-type">Rodzaj wpisu<select id="latest-type"><option value="">Wszystkie rodzaje</option></select></label>
+  <button type="button" class="latest-clear" id="latest-clear" hidden>Wyczyść filtry</button>
 </div>
 <p id="latest-feedback" class="latest-feedback" role="status" aria-live="polite">Ładowanie najnowszych wpisów…</p>
 <div id="latest-grid" class="latest-grid" aria-live="off"></div>
@@ -56,7 +58,7 @@
 </div>
 <script defer src="assets/js/user-premium.js?v=20261127-slow-dialog-v2"></script>
 <script defer src="assets/js/aio-header-v2.js?v=20261204-orbit-complete-v3"></script>
-<script defer src="assets/js/aio-latest-posts-v11.js?v=20261024-tunerhub-v11"></script>
+<script defer src="assets/js/aio-latest-posts-v11.js?v=20261205-katalog"></script>
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 </body>

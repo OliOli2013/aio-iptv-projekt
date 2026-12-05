@@ -48,10 +48,11 @@
 
   function renderPost(){
     const root=q('[data-community-post]');if(!root||!post)return;
+    const topic=window.AIOTopicsV4?.badge(post,true)||'';
     if(post.teaser){
       const image=post.attachments?.[0]?.url||'assets/branding/aio-iptv-share-20261010.png';
       root.innerHTML=`<article class="community-post-card aio-community-teaser"><div class="community-post-content">
-        <span class="aio-teaser-eyebrow">PODGLĄD WPISU SPOŁECZNOŚCI AIO</span><h1>${AIOCommunity.escape(post.title)}</h1>
+        <span class="aio-teaser-eyebrow">PODGLĄD WPISU SPOŁECZNOŚCI AIO</span><div class="aio-topic-meta">${topic}</div><h1>${AIOCommunity.escape(post.title)}</h1>
         ${image?`<div class="aio-teaser-photo"><img src="${AIOCommunity.escapeAttr(image)}" alt="Grafika wpisu" data-community-image></div>`:''}
         <div class="aio-teaser-gate"><strong>🔒 Dalsza treść wymaga konta</strong>
         <p>Zarejestruj się lub zaloguj, aby przeczytać cały wpis, zobaczyć pozostałe zdjęcia i komentarze.</p>
@@ -59,13 +60,13 @@
         <a class="aio-teaser-link" href="community.html">Zobacz inne wpisy →</a></div></div></article>`;
       return;
     }
-    const a=post.author||{},cat=AIOCommunity.category(post.category),type=AIOCommunity.postType(post.post_type),imgs=(post.attachments||[]).filter(x=>x.url);
+    const a=post.author||{},type=AIOCommunity.postType(post.post_type),imgs=(post.attachments||[]).filter(x=>x.url);
     const canManage=AIOCommunity.isOwner(post.author_id)||AIOCommunity.isAdmin();
     const canSolve=AIOCommunity.user&&canManage&&post.post_type==='problem';
 
     root.innerHTML=`<article data-post-id="${AIOCommunity.escapeAttr(post.id)}" class="community-post-card ${post.kind==='official'?'official':''}">
       <header class="community-post-head">${AIOCommunity.avatarHtml(a,a.display_name)}<div class="community-post-author"><strong><a href="profile.html?id=${AIOCommunity.escapeAttr(post.author_id)}">${AIOCommunity.escape(a.display_name||'Użytkownik')}</a></strong><small>${AIOCommunity.escape(AIOCommunity.timeAgo(post.created_at))}</small></div></header>
-      <div class="community-post-content"><div class="community-post-tags">${post.kind==='official'?'<span class="community-status-pill official">✓ Oficjalne</span>':''}${post.pinned?'<span class="community-status-pill pinned">📌 Przypięte</span>':''}${post.featured?'<span class="community-status-pill featured">★ Wyróżnione</span>':''}<span class="community-status-pill post-type ${AIOCommunity.escapeAttr(type.id)}">${AIOCommunity.escape(type.icon+' '+type.label)}</span>${post.solved?'<span class="community-status-pill solved">✅ Rozwiązane</span>':''}<span class="community-category">${AIOCommunity.escape(cat.icon+' '+cat.label)}</span></div><div class="aio-topic-meta">${window.AIOTopicsV4?.badge(post)||''}</div><h1>${AIOCommunity.escape(post.title)}</h1><div class="community-post-text">${AIOCommunity.formatText(post.content)}</div>${post.edited_at?`<p class="community-edit-note">✏️ Wpis edytowany ${AIOCommunity.escape(AIOCommunity.timeAgo(post.edited_at))}${post.edit_reason?' • '+AIOCommunity.escape(post.edit_reason):''}</p>`:''}${imgs.length?`<div class="community-media-grid ${imgs.length===1?'one':''}">${imgs.map(x=>`<img src="${AIOCommunity.escapeAttr(x.url)}" alt="Zdjęcie do wpisu" loading="lazy" data-community-image>`).join('')}</div>`:''}</div>
+      <div class="community-post-content"><div class="community-post-tags">${post.kind==='official'?'<span class="community-status-pill official">✓ Oficjalne</span>':''}${post.pinned?'<span class="community-status-pill pinned">📌 Przypięte</span>':''}${post.featured?'<span class="community-status-pill featured">★ Wyróżnione</span>':''}<span class="community-status-pill post-type ${AIOCommunity.escapeAttr(type.id)}">${AIOCommunity.escape(type.icon+' '+type.label)}</span>${post.solved?'<span class="community-status-pill solved">✅ Rozwiązane</span>':''}</div><div class="aio-topic-meta">${topic}</div><h1>${AIOCommunity.escape(post.title)}</h1><div class="community-post-text">${AIOCommunity.formatText(post.content)}</div>${post.edited_at?`<p class="community-edit-note">✏️ Wpis edytowany ${AIOCommunity.escape(AIOCommunity.timeAgo(post.edited_at))}${post.edit_reason?' • '+AIOCommunity.escape(post.edit_reason):''}</p>`:''}${imgs.length?`<div class="community-media-grid ${imgs.length===1?'one':''}">${imgs.map(x=>`<img src="${AIOCommunity.escapeAttr(x.url)}" alt="Zdjęcie do wpisu" loading="lazy" data-community-image>`).join('')}</div>`:''}</div>
       <footer class="community-post-footer">${reaction('helpful','👍 Pomocne')}${reaction('works','✅ Działa')}${reaction('thanks','❤️ Dziękuję')}${canSolve?`<button class="community-action solution-action" type="button" data-toggle-solved>${post.solved?'↩ Otwórz ponownie':'✅ Oznacz jako rozwiązane'}</button>`:''}${AIOCommunity.user?`<button class="community-action" type="button" data-follow-post>${post.following?'🔔 Obserwujesz':'🔕 Obserwuj'}</button><button class="community-action" type="button" data-report-current-post>⚑ Zgłoś</button>`:''}${AIOCommunity.isAdmin()?`<button class="community-action" type="button" data-pin-current-post>${post.pinned?'📌 Odepnij':'📌 Przypnij'}</button><button class="community-action" type="button" data-feature-current-post>${post.featured?'★ Usuń wyróżnienie':'★ Wyróżnij'}</button>`:''}${canManage?'<button class="community-action" type="button" data-edit-current-post>✏️ Edytuj wpis</button><button class="community-action danger" type="button" data-delete-current-post>Usuń wpis</button>':''}</footer>
     </article>`;
   }

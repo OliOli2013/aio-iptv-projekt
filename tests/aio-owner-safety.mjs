@@ -84,8 +84,20 @@ test('podgląd limitu nie zmienia bazy; odróżnia brak danych, grupę, 7D i VIP
 });
 // Isolate the session-provider dependency of the route under test; no actual sessions used.
 const adapter='data:text/javascript,'+encodeURIComponent(`export async function requireAdmin(_r,e){if(e.fixtureRole!=='owner')throw Object.assign(new Error('Odmowa'),{status:e.fixtureRole?403:401});return {user:{id:'${owner}'}}}export const clientIp=()=>null;export const moderationLog=()=>{};`);
-registerHooks({resolve(spec,ctx,next){if(spec.endsWith('_community.js')&&/\/(?:owner-safety|owner-security-actions)\.js$/.test(ctx.parentURL||''))return {url:adapter,shortCircuit:true};return next(spec,ctx);}});
+registerHooks({resolve(spec,ctx,next){
+  const parent=ctx.parentURL||'';
+  if(spec.endsWith('_community.js')&&/\/(?:owner-safety|owner-security-actions)\.js$/.test(parent))return {url:adapter,shortCircuit:true};
+  if(parent.endsWith('/_middleware.js')&&spec.endsWith('_community.js')){
+    return {url:'data:text/javascript,export async function getSession(){return null}',shortCircuit:true};
+  }
+  if(parent.endsWith('/_middleware.js')&&spec.endsWith('_aio_session_network_v1.js')){
+    const network='export async function checkProtectedSessionNetwork(){return {allowed:true}}';
+    return {url:'data:text/javascript,'+encodeURIComponent(network),shortCircuit:true};
+  }
+  return next(spec,ctx);
+}});
 const desk=await import('../functions/api/owner-safety.js'),page=await import('../functions/owner-safety.js'),actions=await import('../functions/api/owner-security-actions.js');
+const {onRequest:siteMiddleware}=await import('../functions/_middleware.js');
 const req=(body,origin='https://fixture.invalid')=>new Request('https://fixture.invalid/api/owner-safety',body?{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
 test('strona i API: tylko właściciel, bez cache; obce źródło nie zapisuje danych',async()=>{
   for(const fixtureRole of [null,'user'])for(const h of [page,desk]){const r=await h.onRequestGet({request:req(),env:{fixtureRole}});assert.equal(r.status,fixtureRole?403:401);assert.match(r.headers.get('cache-control'),/no-store/);}
@@ -112,4 +124,26 @@ test('publiczna rejestracja zawsze zwykła; obie ścieżki logowania sprawdzają
   assert.match(p,/\.bind\(id,email,displayName,"user",0,/);assert.ok(!p.includes(' : firstAccount'));
   assert.ok(p.indexOf('if (!safeEqual(calc.hash')<p.indexOf('await checkVpnAtLogin'));assert.ok(p.indexOf('await checkVpnAtLogin')<p.lastIndexOf('INSERT INTO community_sessions'));
   assert.match(s,/const network=await checkVpnAtLogin/);assert.match(s,/const networkWarning=await blockLoginByPolicy[\s\S]*?INSERT INTO community_sessions/);
+});
+test('middleware chroni operacje zapisu i zachowuje politykę odpowiedzi trasy',async()=>{
+  const endpoint='https://fixture.invalid/api/test';
+  let calls=0;
+  const next=()=>{calls++;return new Response('{"ok":true}',{headers:{'content-type':'application/json'}});};
+  const foreign=new Request(endpoint,{method:'POST',headers:{Origin:'https://other.invalid'}});
+  const denied=await siteMiddleware({request:foreign,next});
+  assert.equal(denied.status,403);
+  assert.equal(calls,0);
+  const local=new Request(endpoint,{method:'POST',headers:{Origin:'https://fixture.invalid'}});
+  const permitted=await siteMiddleware({request:local,next});
+  assert.equal(calls,1);
+  assert.equal(permitted.headers.get('x-content-type-options'),'nosniff');
+  assert.match(permitted.headers.get('cache-control'),/no-store/);
+
+  const policy="default-src 'none'; frame-ancestors 'none'";
+  const page=await siteMiddleware({request:new Request('https://fixture.invalid/owner'),next:()=>new Response('Page',{
+    headers:{'content-type':'text/html','content-security-policy':policy,'referrer-policy':'no-referrer'},
+  })});
+  assert.equal(page.headers.get('content-security-policy'),policy);
+  assert.equal(page.headers.get('referrer-policy'),'no-referrer');
+  assert.equal(page.headers.get('x-frame-options'),'DENY');
 });

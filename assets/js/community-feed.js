@@ -27,16 +27,26 @@
     const select=q('[data-community-category]');
     const opts=(AIOCommunity.config?.categories||[]).map(x=>`<option value="${AIOCommunity.escapeAttr(x.id)}">${AIOCommunity.escape(x.icon+' '+x.label)}</option>`).join('');
     if(select){select.innerHTML='<option value="">Wszystkie kategorie</option>'+opts;select.value=state.category;}
-    const compose=q('[data-compose-category]');if(compose)compose.innerHTML=opts;
+    const compose=q('[data-compose-category]');if(compose)compose.innerHTML='<option value="">Wybierz temat</option>'+opts;
   }
   function syncTabs(){qa('[data-community-mode]').forEach(b=>b.classList.toggle('active',b.dataset.communityMode===state.mode));}
+  function syncFeedUrl(){
+    const url=new URL(location.href);
+    const filters={category:state.category,search:state.search,subcategory:state.subcategory,brand:state.brand,
+      model:state.model,listingStatus:state.listingStatus,mode:news||state.mode==='latest'?'':state.mode};
+    for(const [key,value] of Object.entries(filters)){
+      if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
+    }
+    history.replaceState(null,'',url.pathname+url.search+url.hash);
+  }
   function bind(){
     const search=q('[data-community-search]'),cat=q('[data-community-category]'),more=q('[data-community-more]');
-    if(search){search.value=state.search;let t;search.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{state.search=search.value.trim();load(true);},300);};}
+    if(search){search.value=state.search;search.maxLength=80;let t;search.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{state.search=search.value.trim().slice(0,80);syncFeedUrl();load(true);},300);};}
     if(cat)cat.onchange=()=>{
       state.category=cat.value;
       state.subcategory='';state.brand='';state.model='';state.listingStatus='';
       document.dispatchEvent(new CustomEvent('aio:topics-category-changed',{detail:{category:cat.value}}));
+      syncFeedUrl();
       load(true);
     };
     document.addEventListener('aio:topics-filter',e=>{
@@ -49,9 +59,10 @@
       state.category=d.category||'';state.subcategory=d.subcategory||'';
       state.brand=d.brand||'';state.model=d.model||'';state.listingStatus=d.listingStatus||'';
       if(cat)cat.value=state.category;
+      syncFeedUrl();
       load(true);
     });
-    qa('[data-community-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.communityMode;syncTabs();load(true);});
+    qa('[data-community-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.communityMode;syncTabs();syncFeedUrl();load(true);});
     if(more)more.onclick=()=>load(false);
     document.addEventListener('aio-community-auth',async()=>{renderAccess();renderCompose();await load(true);await loadStats();});
     document.addEventListener('click',handleAction);
@@ -155,22 +166,24 @@
     const feed=q('[data-community-feed]');
     if(!state.rows.length){
       const cat=(AIOCommunity.config?.categories||[]).find(x=>x.id===state.category);
-      const title=cat?`Brak wpisów w dziale „${AIOCommunity.escape(cat.label)}”.`:'Brak opublikowanych wpisów.';
       const narrowed=Boolean(state.search||state.subcategory||state.brand||state.model||state.listingStatus||state.mode!=='latest');
+      const title=cat?`Brak wpisów w dziale „${AIOCommunity.escape(cat.label)}”.`:narrowed?'Brak wyników':'Brak opublikowanych wpisów.';
       const message=cat
         ?(narrowed?'Żaden wpis nie spełnia wybranych filtrów. Zmień filtry lub wybierz inny dział.':'W tym dziale nie opublikowano jeszcze żadnego postu. Możesz dodać pierwszy wpis.')
-        :'Na razie nie ma wpisów do wyświetlenia.';
+        :(narrowed?'Zmień frazę wyszukiwania lub wybierz inny temat.':'Na razie nie ma wpisów do wyświetlenia.');
       feed.innerHTML=`<div class="community-empty" role="status"><strong>${title}</strong><p>${message}</p></div>`;
       return;
     }
     feed.innerHTML=state.rows.map(card).join('');
   }
   function card(post){
+    const cat=AIOCommunity.category(post.category);
+    const topic=window.AIOTopicsV4?.badge(post,true)||`<span class="community-category">${AIOCommunity.escape(cat.label)}</span>`;
     if(post.teaser){
       const image=post.attachments?.[0]?.url||'assets/branding/aio-iptv-share-20261010.png';
       const photo=image?`<img src="${AIOCommunity.escapeAttr(image)}" alt="Grafika wpisu" loading="lazy" decoding="async" data-community-image>`:'';
       return `<article class="community-post-card aio-community-teaser" data-post-id="${AIOCommunity.escapeAttr(post.id)}">
-        <div class="community-post-content"><span class="aio-teaser-eyebrow">${post.solved?'ROZWIĄZANE · PODGLĄD WPISU':'PODGLĄD WPISU'}</span>
+        <div class="community-post-content"><span class="aio-teaser-eyebrow">${post.solved?'ROZWIĄZANE · PODGLĄD WPISU':'PODGLĄD WPISU'}</span><div class="aio-topic-meta">${topic}</div>
         <h2><a href="post.html?id=${AIOCommunity.escapeAttr(post.id)}">${AIOCommunity.escape(post.title)}</a></h2>
         ${photo?`<div class="aio-teaser-photo">${photo}</div>`:''}
         <div class="aio-teaser-gate"><strong>🔒 Pozostała treść dla zarejestrowanych</strong>
@@ -179,15 +192,15 @@
           <a class="aio-teaser-link" href="post.html?id=${AIOCommunity.escapeAttr(post.id)}">Otwórz podgląd →</a>
         </div></div></article>`;
     }
-    const a=post.author||{},cat=AIOCommunity.category(post.category),type=AIOCommunity.postType(post.post_type);
+    const a=post.author||{},type=AIOCommunity.postType(post.post_type);
     const allImages=(post.attachments||[]).filter(x=>x?.url);
      const images=allImages.slice(0,4);
     const canDelete=AIOCommunity.isOwner(post.author_id)||AIOCommunity.isAdmin();
     const limit=Number(post.kind==='official'?(AIOCommunity.config?.officialPreviewLength||3200):(AIOCommunity.config?.postPreviewLength||1400));
     return `<article class="community-post-card ${post.pinned?'pinned ':''}${post.kind==='official'?'official':''}${post.featured?' featured':''}" data-post-id="${AIOCommunity.escapeAttr(post.id)}">
       <header class="community-post-head">${AIOCommunity.avatarHtml(a,a.display_name)}<div class="community-post-author"><strong><a href="profile.html?id=${AIOCommunity.escapeAttr(post.author_id)}">${AIOCommunity.escape(a.display_name||'Użytkownik')}</a>${a.role&&a.role!=='user'?` <span class="community-role ${AIOCommunity.escapeAttr(a.role)}">${AIOCommunity.escape(AIOCommunity.roleLabel(a.role))}</span>`:''}</strong><small>${AIOCommunity.escape([a.tuner_model,a.system_name].filter(Boolean).join(' • ')||(post.kind==='official'?'Oficjalny wpis AIO TunerHub':'Użytkownik Społeczności AIO'))}</small></div><div class="community-post-meta">${AIOCommunity.escape(AIOCommunity.timeAgo(post.created_at))}</div></header>
-      <div class="community-post-content"><div class="community-post-tags">${post.kind==='official'?'<span class="community-status-pill official">✓ Oficjalne</span>':''}${post.pinned?'<span class="community-status-pill pinned">📌 Przypięte</span>':''}${post.featured?'<span class="community-status-pill featured">★ Wyróżnione</span>':''}<span class="community-status-pill post-type ${AIOCommunity.escapeAttr(type.id)}">${AIOCommunity.escape(type.icon+' '+type.label)}</span>${post.solved?'<span class="community-status-pill solved">✅ Rozwiązane</span>':''}<span class="community-category">${AIOCommunity.escape(cat.icon+' '+cat.label)}</span></div>
-      <div class="aio-topic-meta">${window.AIOTopicsV4?.badge(post)||''}</div><h2><a href="post.html?id=${AIOCommunity.escapeAttr(post.id)}">${AIOCommunity.escape(post.title)}</a></h2>
+      <div class="community-post-content"><div class="community-post-tags">${post.kind==='official'?'<span class="community-status-pill official">✓ Oficjalne</span>':''}${post.pinned?'<span class="community-status-pill pinned">📌 Przypięte</span>':''}${post.featured?'<span class="community-status-pill featured">★ Wyróżnione</span>':''}<span class="community-status-pill post-type ${AIOCommunity.escapeAttr(type.id)}">${AIOCommunity.escape(type.icon+' '+type.label)}</span>${post.solved?'<span class="community-status-pill solved">✅ Rozwiązane</span>':''}</div>
+      <div class="aio-topic-meta">${topic}</div><h2><a href="post.html?id=${AIOCommunity.escapeAttr(post.id)}">${AIOCommunity.escape(post.title)}</a></h2>
       <div class="community-post-text">${AIOCommunity.formatText(post.content,limit)}</div>${images.length?`<div class="community-media-grid ${images.length===1?'one':''}">${images.map(x=>`<img src="${AIOCommunity.escapeAttr(x.url)}" alt="Zdjęcie do wpisu" loading="lazy" decoding="async" data-community-image>`).join('')}${allImages.length>4?`<a class="aio-media-more" href="post.html?id=${AIOCommunity.escapeAttr(post.id)}">+${allImages.length-4} zdjęć · Zobacz galerię</a>`:''}</div>`:''}</div>
       <footer class="community-post-footer">${reaction(post,'helpful','👍 Pomocne')}${reaction(post,'works','✅ Działa')}${reaction(post,'thanks','❤️ Dziękuję')}<a class="community-action community-open" href="post.html?id=${AIOCommunity.escapeAttr(post.id)}">${AIOCommunity.user?'💬 '+Number(post.comment_count||0)+' odpowiedzi':'🔐 Dyskusja po zalogowaniu'}</a>${AIOCommunity.user?'<button class="community-action" type="button" data-report-post>⚑ Zgłoś</button>':''}${AIOCommunity.isAdmin()?`<button class="community-action" type="button" data-pin-post>${post.pinned?'📌 Odepnij':'📌 Przypnij'}</button><button class="community-action" type="button" data-feature-post>${post.featured?'★ Usuń wyróżnienie':'★ Wyróżnij'}</button>`:''}${canDelete?'<button class="community-action danger" type="button" data-delete-post>Usuń</button>':''}</footer>
     </article>`;

@@ -4,14 +4,17 @@
   const $ = id => document.getElementById(id);
   const list = $('latest-grid'), feedback = $('latest-feedback'), more = $('latest-more');
   const form = $('latest-search-form'), input = $('latest-search-input');
-  const topicSelect=$('latest-category'), typeSelect=$('latest-type');
+  const topicSelect=$('latest-category'), subSelect=$('latest-subcategory'), typeSelect=$('latest-type'), clear=$('latest-clear');
   const validId=x=>/^[a-z0-9-]{1,60}$/i.test(x||'')?x:'';
   const urlState=new URLSearchParams(location.search);
   let category=validId(urlState.get('category')||''),postType=validId(urlState.get('postType')||'');
-  let categoryLabels={},typeLabels={};
+  let subcategory=validId(urlState.get('subcategory')||'');
+  const categoryLabels={},typeLabels={};
+  let subcategories={};
   if (!list || !feedback || !more || !form || !input) return;
   const buttons = [...document.querySelectorAll('[data-latest-mode]')];
-  let mode = 'recent', search = '', page = 0, busy = false, hasMore = true, serial = 0, controller = null;
+  let mode = urlState.get('mode')==='official'?'official':'recent';
+  let search = (urlState.get('search')||'').trim().slice(0,80), page = 0, busy = false, hasMore = true, serial = 0, controller = null;
   const el = (tag, className, text) => {
     const n = document.createElement(tag);
     if (className) n.className = className;
@@ -29,6 +32,14 @@
       return (u.protocol === 'https:' || (u.protocol === 'http:' && u.origin === location.origin)) ? u.href : '';
     } catch (_) { return ''; }
   };
+  function topicPill(categoryId,label,subId=''){
+    const query=new URLSearchParams({category:categoryId});
+    if(subId)query.set('subcategory',subId);
+    if(mode==='official')query.set('mode',mode);
+    const link=el('a','aio-ia-latest-pill',label);
+    link.href='latest-posts.html?'+query;
+    return link;
+  }
   function card(p) {
     const article = el('article','latest-card'+(p.pinned?' is-pinned':'')+(p.featured?' is-featured':''));
     const teaser = p.teaser === true;
@@ -49,7 +60,11 @@
     wrap.append(badge);
      if(p.pinned)wrap.append(el('span','latest-badge aio-latest-pinned','📌 PRZYPIĘTY'));
      if(p.featured)wrap.append(el('span','latest-badge aio-latest-featured','★ WYRÓŻNIONY'));
-    if(p.category)wrap.append(el('span','aio-ia-latest-pill',categoryLabels[p.category]||p.category));
+    if(Object.hasOwn(categoryLabels,p.category)){
+      wrap.append(topicPill(p.category,categoryLabels[p.category]));
+      const subtopic=subcategories[p.category]?.find(item=>item.id===p.subcategory);
+      if(subtopic)wrap.append(topicPill(p.category,subtopic.label,subtopic.id));
+    }
     if(p.post_type)wrap.append(el('span','aio-ia-latest-pill',typeLabels[p.post_type]||p.post_type));
     wrap.append(el('time','latest-time',safeDate(p.published_at||p.created_at)));
     const h = el('h2','latest-title'); const link = el('a','',p.title||'Post Społeczności AIO'); link.href=href;h.append(link);wrap.append(h);
@@ -84,6 +99,7 @@
       const params = new URLSearchParams({action:'feed',mode,page:String(requestedPage),pageSize:'12'});
       if (search) params.set('search',search);
       if (category) params.set('category',category);
+      if (subcategory) params.set('subcategory',subcategory);
       if (postType) params.set('postType',postType);
       const response = await fetch('/api/community?'+params,{credentials:'include',cache:'no-store',signal:ac.signal,headers:{accept:'application/json'}});
       const data = await response.json();
@@ -94,6 +110,7 @@
       hasMore=Boolean(data.hasMore) && rows.length>0;
       if (hasMore) page=requestedPage+1;
       more.hidden=!hasMore;
+      more.textContent='Pokaż kolejne posty ↓';
       feedback.textContent=list.children.length?`Wyświetlono ${list.children.length} wpisów${hasMore?' • dostępne kolejne':''}.`:'Nie znaleziono opublikowanych postów spełniających kryteria.';
     } catch (err) {
       if(ac.signal.aborted || serial!==seq)return;
@@ -104,22 +121,47 @@
       if(serial===seq){busy=false; if(controller===ac)controller=null; if(more.hidden)more.textContent='Pokaż kolejne posty ↓';}
     }
   }
-  buttons.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.latestMode===mode)return;mode=b.dataset.latestMode;setFilter();void load(true);}));
-  form.addEventListener('submit',e=>{e.preventDefault();search=input.value.trim().slice(0,80);void load(true);});
-  input.addEventListener('search',()=>{if(!input.value){search='';void load(true);}});
+  function applyFilters(){syncFilterUrl();setFilter();void load(true);}
+  buttons.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.latestMode===mode)return;mode=b.dataset.latestMode;applyFilters();}));
+  input.value=search;
+  form.addEventListener('submit',e=>{e.preventDefault();search=input.value.trim().slice(0,80);applyFilters();});
+  input.addEventListener('search',()=>{if(!input.value){search='';applyFilters();}});
   function syncFilterUrl(){
     const u=new URL(location.href);
-    if(category)u.searchParams.set('category',category);else u.searchParams.delete('category');
-    if(postType)u.searchParams.set('postType',postType);else u.searchParams.delete('postType');
+    const filters={category,subcategory,postType,search,mode:mode==='official'?mode:''};
+    for(const [key,value] of Object.entries(filters)){
+      if(value)u.searchParams.set(key,value);else u.searchParams.delete(key);
+    }
+    if(clear)clear.hidden=!Object.values(filters).some(Boolean);
     history.replaceState(null,'',u.pathname+u.search+u.hash);
   }
-  topicSelect?.addEventListener('change',()=>{category=validId(topicSelect.value);syncFilterUrl();void load(true);});
-  typeSelect?.addEventListener('change',()=>{postType=validId(typeSelect.value);syncFilterUrl();void load(true);});
+  function refreshSubtopics(){
+    if(!subSelect)return;
+    const choices=subcategories[category]||[];
+    subSelect.replaceChildren(el('option','','Wszystkie podtematy'));
+    subSelect.options[0].value='';
+    for(const item of choices){
+      const option=el('option','',item.label);option.value=item.id;subSelect.append(option);
+    }
+    subcategory=choices.some(item=>item.id===subcategory)?subcategory:'';
+    subSelect.value=subcategory;
+    subSelect.closest('label').hidden=choices.length===0;
+  }
+  topicSelect?.addEventListener('change',()=>{category=validId(topicSelect.value);subcategory='';refreshSubtopics();applyFilters();});
+  subSelect?.addEventListener('change',()=>{subcategory=validId(subSelect.value);applyFilters();});
+  typeSelect?.addEventListener('change',()=>{postType=validId(typeSelect.value);applyFilters();});
+  clear?.addEventListener('click',()=>{
+    category='';subcategory='';postType='';search='';mode='recent';
+    if(topicSelect)topicSelect.value='';
+    if(typeSelect)typeSelect.value='';
+    input.value='';refreshSubtopics();applyFilters();input.focus();
+  });
   // The same definitions as the post creation form — no duplicated category list.
   (async()=>{try{
     const r=await fetch('data/community_config.json',{cache:'no-store'});
     if(!r.ok)throw new Error('Config unavailable');
     const cfg=await r.json();
+    subcategories=cfg.topicHierarchy?.subcategories||{};
     const build=(node,items,labels,selected)=>{
       if(!node||!Array.isArray(items))return '';
       for(const item of items){if(!validId(item.id)||typeof item.label!=='string')continue;
@@ -130,10 +172,10 @@
     };
     category=build(topicSelect,cfg.categories,categoryLabels,category);
     postType=build(typeSelect,cfg.postTypes,typeLabels,postType);
-    void load(true);
-  }catch(_){category='';postType='';void load(true);}})();
+    refreshSubtopics();applyFilters();
+  }catch(_){category='';subcategory='';postType='';applyFilters();}})();
   more.addEventListener('click',()=>void load(false));
   // Keep list in sync if login changes; the API decides what may be returned.
   document.addEventListener('aio-community-auth',()=>void load(true));
-  setFilter();void load(true);
+  setFilter();
 })();

@@ -4,6 +4,36 @@ import {checkProtectedSessionNetwork} from './_aio_session_network_v1.js';
 import {ACCOUNT_RESTRICTED} from './_aio_public_notices_v1.js';
 import {PUBLIC_IPK_PATH,isAioPanelIpkAlias} from './_aio_panel_public_v1.js'; // AIO_PUBLIC_PANEL_V1
 const notice=ACCOUNT_RESTRICTED;
+const browserHeaders = {
+  'X-Frame-Options':'SAMEORIGIN',
+  'X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'strict-origin-when-cross-origin',
+  'Permissions-Policy':'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+  'X-Permitted-Cross-Domain-Policies':'none',
+};
+const documentPolicy = "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'";
+const readMethods = new Set(['GET','HEAD','OPTIONS']);
+
+function protectResponse(response, url) {
+  if (response.status < 200) return response;
+  const next = new Response(response.body,response);
+  for (const [name,value] of Object.entries(browserHeaders)) {
+    if (next.headers.has(name)) continue;
+    const denyFrames = name==='X-Frame-Options' && next.headers.get('content-security-policy')?.includes("frame-ancestors 'none'");
+    next.headers.set(name,denyFrames?'DENY':value);
+  }
+  const type = next.headers.get('content-type') || '';
+  if (type.startsWith('text/html') && !next.headers.has('content-security-policy')) {
+    next.headers.set('content-security-policy',documentPolicy);
+  }
+  if (type.startsWith('application/json') && !next.headers.has('cache-control')) {
+    next.headers.set('cache-control','private, no-store');
+  }
+  if (url.protocol==='https:' && !next.headers.has('strict-transport-security')) {
+    next.headers.set('strict-transport-security','max-age=31536000');
+  }
+  return next;
+}
 const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const html=()=>`<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>AIO — dostęp wstrzymany</title><style>body{box-sizing:border-box;min-height:100vh;margin:0;padding:24px;display:grid;place-items:center;background:#13111e;color:#f6f1e9;font:16px/1.6 system-ui}main{width:min(600px,100%);border:1px solid #795b54;border-radius:18px;padding:clamp(20px,5vw,38px);background:#242031;box-shadow:0 20px 70px #0007}h1{font-size:1.6rem}a{color:#ffc091}p{overflow-wrap:anywhere}.note{background:#342a39;padding:12px;border-radius:8px}</style></head><body><main><h1>⛔ Dostęp do konta AIO został zablokowany</h1><p>${notice}</p><p><a href="/appeal.html">Formularz odwołania</a> · <a href="mailto:aio-iptv@wp.pl?subject=AIO%20%E2%80%94%20odwo%C5%82anie%20od%20blokady">Napisz e-mail</a></p><p>Podaj nazwę konta i przybliżoną godzinę zdarzenia. Nie wysyłaj haseł ani tokenów.</p></main></body></html>`;
 /* AIO Pages Public Isolation V1: extra fail-closed gate for legacy root deployments.
@@ -16,12 +46,24 @@ function isAioInternalRepoPath(path) {
   const segments=decoded.replace(/\\/g,'/').toLowerCase().split('/').filter(Boolean);
   if(segments.some(s=>s==='.'||s==='..'||/[\x00-\x1f\x7f]/.test(s)))return true;
   const first=segments[0]||'';
-  if(/^(?:scripts|tests|supabase|worker|functions|archiwum|\.wrangler|\.github|\.git|node_modules|\.cache)$/.test(first))return true;
+  if(/^(?:scripts|tests|docs|integrity|supabase|worker|functions|archiwum|\.wrangler|\.github|\.git|node_modules|\.cache)$/.test(first))return true;
   if(segments.length===1 && /^(?:audyt_[^/]*\.md|apply_[^/]*\.sh|readme\.md|security\.md|license|\.gitignore|_headers|_redirects|_routes\.json|\.env(?:\..*)?|\.dev\.vars(?:\..*)?)$/.test(first))return true;
   return false;
 }
 export async function onRequest(context){
-  const {request,env}=context;const url=new URL(request.url);const path=url.pathname;
+  const {request}=context;
+  const url=new URL(request.url);
+  const origin=request.headers.get('Origin');
+  if(!readMethods.has(request.method) &&
+      ((origin&&origin!==url.origin)||request.headers.get('Sec-Fetch-Site')==='cross-site')){
+    return protectResponse(new Response(JSON.stringify({ok:false,error:'Niedozwolone źródło żądania.'}),{
+      status:403,headers:{'content-type':'application/json; charset=utf-8','cache-control':'private, no-store'},
+    }),url);
+  }
+  return protectResponse(await authorizeRequest(context,url),url);
+}
+async function authorizeRequest(context,url){
+  const {request,env}=context;const path=url.pathname;
   if(isAioInternalRepoPath(path))return new Response(request.method==='HEAD'?null:'Not Found',{status:404,headers:{'Cache-Control':'private, no-store','Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'}});
   // AIO_PUBLIC_PANEL_V1: a public author package stays available even to accounts with holds.
   // This does NOT exempt any other /api/, /pliki/, login, or admin route.

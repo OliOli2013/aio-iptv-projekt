@@ -25,6 +25,41 @@ function extFor(type,name){
  */
 const IMAGE_TYPES = new Set(['image/jpeg','image/png','image/webp','image/gif']);
 const IMAGE_EXT = {jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'};
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_FORM_BYTES = MAX_IMAGE_BYTES + 64 * 1024;
+
+async function uploadForm(request) {
+  const type = request.headers.get('content-type') || '';
+  if (!/^multipart\/form-data(?:;|$)/i.test(type) || !request.body) {
+    throw Object.assign(new Error('Oczekiwano formularza z obrazem.'), {status:400});
+  }
+  const tooLarge = () => Object.assign(new Error('Plik jest większy niż 5 MB.'), {status:413});
+  if (Number(request.headers.get('content-length')) > MAX_FORM_BYTES) throw tooLarge();
+  let length = 0;
+  const bounded = request.body.pipeThrough(new TransformStream({
+    transform(chunk, controller) {
+      length += chunk.byteLength;
+      if (length > MAX_FORM_BYTES) throw tooLarge();
+      controller.enqueue(chunk);
+    },
+  }));
+  try {
+    return await new Response(bounded,{headers:{'content-type':type}}).formData();
+  } catch {
+    if (length > MAX_FORM_BYTES) throw tooLarge();
+    throw Object.assign(new Error('Nie można odczytać formularza z obrazem.'), {status:400});
+  }
+}
+
+async function detectedImageMime(file) {
+  const bytes = new Uint8Array(await file.slice(0,12).arrayBuffer());
+  const text = (start,end) => String.fromCharCode(...bytes.slice(start,end));
+  if ([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a].every((byte,index)=>bytes[index]===byte)) return 'image/png';
+  if (bytes[0]===0xff && bytes[1]===0xd8 && bytes[2]===0xff) return 'image/jpeg';
+  if (text(0,6)==='GIF87a' || text(0,6)==='GIF89a') return 'image/gif';
+  if (text(0,4)==='RIFF' && text(8,12)==='WEBP') return 'image/webp';
+  return '';
+}
 function readAttachments(raw){
   let arr;
   try{arr=Array.isArray(raw)?raw:JSON.parse(raw||'[]');}catch(_){return [];}
@@ -133,18 +168,20 @@ export async function onRequestPost({request,env}) {
     await ensureSchema(env);
     const s=await requireUser(request,env);
 
-    const form=await request.formData();
+    const form=await uploadForm(request);
     const file=form.get("file");
     const kind=cleanText(form.get("kind")||"post",30);
 
     if(!(file instanceof File)) return json({ok:false,error:"Nie wybrano pliku."},400);
 
-    if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){
+    if(!IMAGE_TYPES.has(file.type)){
       return json({ok:false,error:"Dozwolone są obrazy JPG, PNG, WEBP i GIF."},400);
     }
 
-    const max=5*1024*1024;
-    if(file.size>max) return json({ok:false,error:"Plik jest większy niż 5 MB."},413);
+    if(file.size>MAX_IMAGE_BYTES) return json({ok:false,error:"Plik jest większy niż 5 MB."},413);
+    if(await detectedImageMime(file)!==file.type){
+      return json({ok:false,error:"Zawartość pliku nie odpowiada wybranemu formatowi obrazu."},415);
+    }
 
     const ext=extFor(file.type,file.name);
     const safeKind=kind==="avatar"?"avatar":kind==="chat"?"chat":"post";

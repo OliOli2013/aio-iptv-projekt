@@ -15,6 +15,9 @@ on:
       - 'assets/js/aio-downloads-v2.js'
       - 'assets/js/aio-latest-posts-v11.js'
       - 'functions/api/community.js'
+      - 'functions/_aio_post_topic*.js'
+      - 'data/community_config.json'
+      - 'tests/aio-topics-v4.mjs'
       - 'tests/aio-ia-regression-v1.mjs'
       - '.github/workflows/aio-ia-regression-v1.yml'
   pull_request:
@@ -30,6 +33,9 @@ on:
       - 'assets/js/aio-downloads-v2.js'
       - 'assets/js/aio-latest-posts-v11.js'
       - 'functions/api/community.js'
+      - 'functions/_aio_post_topic*.js'
+      - 'data/community_config.json'
+      - 'tests/aio-topics-v4.mjs'
       - 'tests/aio-ia-regression-v1.mjs'
       - '.github/workflows/aio-ia-regression-v1.yml'
 permissions:
@@ -53,7 +59,9 @@ jobs:
           node --check assets/js/aio-latest-posts-v11.js
           node --check functions/api/community.js
       - name: Verify category, grouping and data contracts
-        run: node tests/aio-ia-regression-v1.mjs .
+        run: |
+          node tests/aio-ia-regression-v1.mjs .
+          node tests/aio-topics-v4.mjs .
       - name: Verify Cloudflare public build
         run: |
           python3 scripts/aio_pages_public_build_v1.py

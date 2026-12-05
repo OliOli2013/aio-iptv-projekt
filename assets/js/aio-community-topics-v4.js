@@ -86,14 +86,19 @@
     }
     return values;
   }
-  function badge(post){
+  function badge(post, showCategory=false){
     if(!post)return '';
-    const t=def(),sub=subList(post.category).find(x=>x.id===post.subcategory);
+    const category=labels().find(x=>x.id===post.category);
+    const sub=subList(post.category).find(x=>x.id===post.subcategory);
     const brand=brands()[post.device_brand],model=post.device_model;
     const listing=statuses().find(x=>x.id===post.listing_status);
     const escape=s=>window.AIOCommunity?.escape?.(s)||String(s).replace(/</g,'&lt;');
-    let html='';
-    if(sub)html+=`<span class="aio-topic-pill">${escape(sub.label)}</span>`;
+    const topicLink=(label,filter)=>{
+      const query=new URLSearchParams({category:category.id,...filter});
+      return `<a class="aio-topic-pill" href="community.html?${escape(query.toString())}">${escape(label)}</a>`;
+    };
+    let html=showCategory&&category?topicLink(category.label):'';
+    if(sub&&category)html+=topicLink(sub.label,{subcategory:sub.id});
     if(brand)html+=`<span class="aio-topic-pill">${escape(brand.label)}${model?' • '+escape(model):''}</span>`;
     if(listing)html+=`<span class="aio-topic-pill aio-topic-market">${escape(listing.label)}</span>`;
     return html;
@@ -102,7 +107,7 @@
   let controls,topicBoard,topicGrid,changeButton,resultHeader,resultName,resultInfo,resultChangeButton;
   // V4.3: oddzielne widoki wyboru dzialu i listy postow.
   // Nie ukrywaj pojedynczych wpisow przez przesuwanie ogromnej siatki.
-  function setBoardExpanded(expanded){
+  function setBoardExpanded(expanded,updateUrl=true){
     if(!topicBoard||!topicGrid)return;
     const directoryOpen=Boolean(expanded);
     topicBoard.hidden=!directoryOpen;
@@ -111,6 +116,13 @@
     if(changeButton){
       changeButton.textContent='Pokaż wpisy';
       changeButton.setAttribute('aria-expanded',String(directoryOpen));
+    }
+    if(updateUrl){
+      const url=new URL(location.href);
+      if(directoryOpen)url.searchParams.set('topics','1');
+      else url.searchParams.delete('topics');
+      if(url.hash==='#aio-topics-v4')url.hash='';
+      history.replaceState(null,'',url.pathname+url.search+url.hash);
     }
   }
   function scrollToNode(node){
@@ -171,16 +183,28 @@
     choose.onclick=()=>{setBoardExpanded(false);showResults();};
     const actions=E('div','aio-topics-actions');actions.append(choose,all);
     header.append(headerText,actions);section.append(header);
-    const grid=E('div','aio-topics-grid');grid.id='aio-topics-v4-grid';topicGrid=grid;
-    for(const cat of labels()){
+    const grid=E('div','aio-topics-grid aio-topic-groups');grid.id='aio-topics-v4-grid';topicGrid=grid;
+    const byId=new Map(labels().map(cat=>[cat.id,cat]));
+    const groups=def().groups||[{label:'Tematy wpisów',topics:[...byId.keys()]}];
+    function topicCard(cat){
       const b=E('button','aio-topic-card');b.type='button';b.dataset.aioTopicCard=cat.id;b.setAttribute('aria-pressed','false');
-      b.append(E('span','aio-topic-icon',cat.icon||'•'),E('span','aio-topic-label',cat.label),E('small','aio-topic-count','Zobacz wpisy'));
+      const icon=E('span','aio-topic-icon',cat.icon||'•');icon.setAttribute('aria-hidden','true');
+      b.append(icon,E('span','aio-topic-label',cat.label),E('small','aio-topic-count'));
       b.onclick=()=>{
         publishFilter({category:cat.id},{resetContext:true});
         setBoardExpanded(false);
         showResults();
       };
-      grid.append(b);
+      return b;
+    }
+    for(const group of groups){
+      const topics=group.topics.map(id=>byId.get(id)).filter(Boolean);
+      if(!topics.length)continue;
+      const panel=E('section','aio-topic-group');
+      const list=E('div','aio-topic-group-grid');
+      list.append(...topics.map(topicCard));
+      panel.append(E('h3','aio-topic-group-title',group.label),list);
+      grid.append(panel);
     }
     section.append(grid);
     const filter=E('div','aio-topic-filters');controls=filter;
@@ -217,16 +241,16 @@
     }
     state._lastCategory=state.category;
     updateCards();
-    setBoardExpanded(params.get('topics')==='1'||location.hash==='#aio-topics-v4');
+    setBoardExpanded(params.get('topics')==='1'||location.hash==='#aio-topics-v4',false);
     if(params.get('topics')==='1'||location.hash==='#aio-topics-v4')scrollToNode(section);
     else if(state.category)showResults();
     document.addEventListener('aio:topics-results',e=>{
       if(!resultInfo)return;
       const n=Number(e.detail?.shown||0);
       if(state.category){
-        resultInfo.textContent=n?`Wyświetlono ${n} wpisów w tym dziale.`:'W tym dziale nie ma jeszcze opublikowanych postów.';
+        resultInfo.textContent=n?`Wyświetlono ${n} wpisów w tym dziale.`:'Brak wyników dla aktualnych filtrów.';
       }else{
-        resultInfo.textContent=n?`Wyświetlono ${n} najnowszych wpisów.`:'Brak opublikowanych wpisów.';
+        resultInfo.textContent=n?`Wyświetlono ${n} wpisów.`:'Brak wyników dla aktualnych filtrów.';
       }
     });
     fetch('/api/community?action=topic_counts',{credentials:'include',cache:'no-store'})
@@ -234,13 +258,14 @@
         const counts=new Map((d?.rows||[]).map(r=>[r.category,Number(r.n||0)]));
         grid.querySelectorAll('[data-aio-topic-card]').forEach(b=>{
           const n=counts.get(b.dataset.aioTopicCard)||0;
-          b.querySelector('.aio-topic-count').textContent=n===1?'1 post':`${n} postów`;
+          const mod=n%10,teens=n%100>=12&&n%100<=14;
+          b.querySelector('.aio-topic-count').textContent=`${n} ${n===1?'wpis':mod>=2&&mod<=4&&!teens?'wpisy':'wpisów'}`;
         });
       }).catch(()=>{});
   }
   function boot(){
     if(!window.AIOCommunity)return;
-    const init=()=>{makeBoard();bindForm($('[data-compose-form]'));
+    const init=()=>{if(document.body.dataset.communityPage==='feed')makeBoard();bindForm($('[data-compose-form]'));
       document.addEventListener('aio:topics-category-changed',e=>{
         const v=e.detail?.category||'';
         // Lista w community-feed.js juz laduje nowe wpisy przy zmianie selecta.

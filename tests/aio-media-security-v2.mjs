@@ -103,9 +103,22 @@ await check('Cross-origin writes remain blocked',async()=>{
  const r=await media.onRequestPost({request:new Request('https://aio-iptv-projekt.pages.dev/api/community-media',{method:'POST',headers:{origin:'https://evil.example'}}),env});assert.equal(r.status,403);
 });
 await check('Uploads keep user-owned R2 keys and no-store metadata',async()=>{
- const f=new File(['abc'],'one.jpg',{type:'image/jpeg'});const form=new FormData();form.append('file',f);form.append('kind','post');
+ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0S8AAAAASUVORK5CYII=','base64');
+ const f=new File([png],'one.png',{type:'image/png'});const form=new FormData();form.append('file',f);form.append('kind','post');
  const r=await media.onRequestPost({request:new Request('https://aio-iptv-projekt.pages.dev/api/community-media',{method:'POST',headers:{'x-test-user':'author'},body:form}),env});
  assert.equal(r.status,201);assert.ok(data.uploads.at(-1).key.startsWith('author/post/'));assert.match(data.uploads.at(-1).meta.httpMetadata.cacheControl,/no-store/);
+});
+await check('Uploads require a matching image header before storing files',async()=>{
+ const previous=data.uploads.length;
+ const form=new FormData();form.append('file',new File(['ordinary text'],'x.jpg',{type:'image/jpeg'}));
+ const r=await media.onRequestPost({request:new Request('https://aio-iptv-projekt.pages.dev/api/community-media',{method:'POST',headers:{'x-test-user':'author'},body:form}),env});
+ assert.equal(r.status,415);assert.equal(data.uploads.length,previous);
+});
+await check('Upload request size is bounded even without a content length',async()=>{
+ const previous=data.uploads.length;
+ const form=new FormData();form.append('file',new File([new Uint8Array(6*1024*1024)],'x.png',{type:'image/png'}));
+ const r=await media.onRequestPost({request:new Request('https://aio-iptv-projekt.pages.dev/api/community-media',{method:'POST',headers:{'x-test-user':'author'},body:form}),env});
+ assert.equal(r.status,413);assert.equal(data.uploads.length,previous);
 });
 await check('Uploads reject SVG/HTML',async()=>{
  const form=new FormData();form.append('file',new File(['<svg/>'],'x.svg',{type:'image/svg+xml'}));
