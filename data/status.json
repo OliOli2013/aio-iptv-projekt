@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T06:00:08.721750+00:00",
+  "generatedAt": "2026-12-05T14:26:14.147104+00:00",
   "items": [
     {
       "id": "e2-security-ipk",
@@ -8,7 +8,7 @@
       "category": "Pliki",
       "status": "warning",
       "httpStatus": 401,
-      "checkedAt": "2026-12-04T05:59:56.122552+00:00",
+      "checkedAt": "2026-12-05T14:26:03.887337+00:00",
       "message": "Serwer działa, ale blokuje test automatyczny (HTTP 401)."
     },
     {
@@ -18,7 +18,7 @@
       "category": "Strona",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T05:59:57.384632+00:00",
+      "checkedAt": "2026-12-05T14:26:05.363680+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -28,7 +28,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T05:59:57.508767+00:00",
+      "checkedAt": "2026-12-05T14:26:05.592850+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 8646 B."
     },
     {
@@ -38,7 +38,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T05:59:57.637920+00:00",
+      "checkedAt": "2026-12-05T14:26:05.731334+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 9531 B."
     },
     {
@@ -48,7 +48,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T05:59:57.728542+00:00",
+      "checkedAt": "2026-12-05T14:26:05.912332+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 2469 B."
     },
     {
@@ -58,7 +58,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T05:59:57.827430+00:00",
+      "checkedAt": "2026-12-05T14:26:06.065745+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 11971 B."
     },
     {
@@ -68,8 +68,8 @@
       "category": "Listy kanałów",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T05:59:57.911738+00:00",
-      "message": "Usługa odpowiada prawidłowo • text/plain • 7152 B."
+      "checkedAt": "2026-12-05T14:26:06.208977+00:00",
+      "message": "Usługa odpowiada prawidłowo • text/plain • 8676 B."
     },
     {
       "id": "aio-ipk",
@@ -78,7 +78,7 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T05:59:58.010238+00:00",
+      "checkedAt": "2026-12-05T14:26:06.383496+00:00",
       "message": "Usługa odpowiada prawidłowo • application/octet-stream • 8792694 B."
     },
     {
@@ -88,7 +88,7 @@
       "category": "Pliki",
       "status": "warning",
       "httpStatus": 401,
-      "checkedAt": "2026-12-04T05:59:58.518765+00:00",
+      "checkedAt": "2026-12-05T14:26:06.908995+00:00",
       "message": "Serwer działa, ale blokuje test automatyczny (HTTP 401)."
     },
     {
@@ -98,7 +98,7 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T05:59:59.724212+00:00",
+      "checkedAt": "2026-12-05T14:26:07.403014+00:00",
       "message": "Usługa odpowiada prawidłowo • application/octet-stream • 1565388 B."
     },
     {
@@ -108,7 +108,7 @@
       "category": "Pliki",
       "status": "warning",
       "httpStatus": 401,
-      "checkedAt": "2026-12-04T06:00:00.011554+00:00",
+      "checkedAt": "2026-12-05T14:26:07.773020+00:00",
       "message": "Serwer działa, ale blokuje test automatyczny (HTTP 401)."
     },
     {
@@ -118,8 +118,8 @@
       "category": "Systemy Multi-Click",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T06:00:01.246275+00:00",
-      "message": "Usługa odpowiada prawidłowo • application/zip • 214085499 B."
+      "checkedAt": "2026-12-05T14:26:09.138080+00:00",
+      "message": "Usługa odpowiada prawidłowo • text/html • 36652 B."
     },
     {
       "id": "sf8008-system",
@@ -128,8 +128,8 @@
       "category": "Systemy Multi-Click",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T06:00:04.128759+00:00",
-      "message": "Usługa odpowiada prawidłowo • application/zip • 306874699 B."
+      "checkedAt": "2026-12-05T14:26:11.185187+00:00",
+      "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
       "id": "buycoffee",
@@ -138,7 +138,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T06:00:07.653973+00:00",
+      "checkedAt": "2026-12-05T14:26:12.940831+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -148,7 +148,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T06:00:08.089203+00:00",
+      "checkedAt": "2026-12-05T14:26:13.513181+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -158,7 +158,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T06:00:08.343702+00:00",
+      "checkedAt": "2026-12-05T14:26:13.815094+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     }
   ]
