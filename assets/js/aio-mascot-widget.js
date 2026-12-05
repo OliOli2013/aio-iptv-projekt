@@ -106,6 +106,143 @@
     set(k,v){try{sessionStorage.setItem(k,v)}catch(_){}}
   };
 
+  // Pose the original transparent artwork in a small canvas. Keep the
+  // launcher, panel and accessible controls independent of the animation.
+  function mascotGestures(avatar) {
+    const figure = qs('[data-aio-mascot-figure]', avatar);
+    const art = figure?.querySelector('img');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!figure || !art || motion.matches || navigator.connection?.saveData) return () => {};
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d',{alpha:true,willReadFrequently:true});
+    if (!ctx || !figure.animate) return () => {};
+    canvas.className = 'aio-mascot-gesture';
+    canvas.setAttribute('aria-hidden','true');
+    Object.assign(canvas.style,{
+      position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',
+      pointerEvents:'none',display:'none'
+    });
+    figure.append(canvas);
+
+    const aw=460, ah=575, w=224, h=280;
+    const px=aw/w, py=ah/h;
+    const head=new Float32Array(w*h), hand=new Float32Array(w*h);
+    const smooth=(a,b,x)=>{
+      const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
+      return t*t*(3-2*t);
+    };
+    let source, output, frameId=0, ready=false, pending=null, bob=null, lastEnd=-Infinity;
+
+    function prepare() {
+      if(ready || art.naturalWidth!==aw || art.naturalHeight!==ah) return;
+      canvas.width=w;canvas.height=h;
+      ctx.drawImage(art,0,0,w,h);
+      source=ctx.getImageData(0,0,w,h).data;
+      output=ctx.createImageData(w,h);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const sx=x*px, sy=y*py, i=y*w+x;
+        const split=78 + 62*smooth(146,258,sy);
+        head[i]=smooth(split,split+30,sx)*(1-smooth(242,301,sy));
+        hand[i]=smooth(134,180,sy)*(1-smooth(255,329,sy))*(1-smooth(split-22,split+1,sx));
+      }
+      canvas.style.filter=getComputedStyle(art).filter;
+      ready=true;
+    }
+    function rotate(x,y,cx,cy,angle) {
+      const dx=x-cx,dy=y-cy,c=Math.cos(angle),s=Math.sin(angle);
+      return [cx+c*dx+s*dy,cy-s*dx+c*dy];
+    }
+    function sample(sx,sy,d,k) {
+      const x=Math.floor(sx),y=Math.floor(sy);
+      if(x<0 || y<0 || x>=w-1 || y>=h-1) {
+        d[k]=d[k+1]=d[k+2]=d[k+3]=0;return;
+      }
+      const fx=sx-x,fy=sy-y,i=(y*w+x)*4,j=i+w*4;
+      const wa=(1-fx)*(1-fy)*source[i+3], wb=fx*(1-fy)*source[i+7];
+      const wc=(1-fx)*fy*source[j+3], wd=fx*fy*source[j+7];
+      const a=wa+wb+wc+wd;
+      if(a<.3){d[k]=d[k+1]=d[k+2]=d[k+3]=0;return;}
+      for(let c=0;c<3;c++)d[k+c]=(source[i+c]*wa+source[i+4+c]*wb+source[j+c]*wc+source[j+4+c]*wd)/a;
+      d[k+3]=a;
+    }
+    function pose(nod,wave,wink) {
+      const d=output.data;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const i=y*w+x,k=i*4;
+        if(!head[i]&&!hand[i]&&(wink<.015||x<137||x>179||y>122)){
+          d[k]=source[k];d[k+1]=source[k+1];d[k+2]=source[k+2];d[k+3]=source[k+3];continue;
+        }
+        let sx=x*px,sy=y*py;
+        if(head[i]&&Math.abs(nod)>.001) [sx,sy]=rotate(sx,sy,223,277,nod*head[i]);
+        if(hand[i]&&Math.abs(wave)>.001) [sx,sy]=rotate(sx,sy,95,307,wave*hand[i]);
+        sample(sx/px,sy/py,d,k);
+        // Flat LED visor: tuck the right eye behind a short curved blue eyelid.
+        if(wink>.015&&d[k+3]>185&&sx>274&&sx<359&&sy>160&&sy<242){
+          const dx=sx-319,dy=sy-199;
+          const ex=.96*dx+.28*dy,ey=-.28*dx+.96*dy;
+          const eye=Math.sqrt((ex/39)**2+(ey/36)**2);
+          const shade=(1-smooth(.79,1.08,eye))*wink;
+          const line=(1-smooth(1.0,4.6,Math.abs(ey-(-2+.010*ex*ex))))*(1-smooth(23,29,Math.abs(ex)));
+          const glow=(1-smooth(3,10,Math.abs(ey-(-2+.010*ex*ex))))*(1-smooth(25,34,Math.abs(ex)));
+          d[k]=d[k]*(1-shade)+shade*(6+55*line);
+          d[k+1]=d[k+1]*(1-shade)+shade*(18+139*line+36*glow);
+          d[k+2]=d[k+2]*(1-shade)+shade*(34+171*line+48*glow);
+        }
+      }
+      ctx.putImageData(output,0,0);
+    }
+    function end() {
+      cancelAnimationFrame(frameId);frameId=0;
+      bob?.cancel();bob=null;
+      art.style.visibility='';canvas.style.display='none';
+      lastEnd=performance.now();
+    }
+    function play(quick=false) {
+      if(motion.matches || document.hidden || frameId || performance.now()-lastEnd<900) return;
+      if(!ready){pending=quick;return;}
+      let first,last=-Infinity;
+      const duration=quick?2300:3650;
+      canvas.style.display='block';
+      art.style.visibility='hidden';
+      bob=figure.animate([
+        {transform:'translateY(0)'},{transform:'translateY(-3px)',offset:.23},
+        {transform:'translateY(-1px)',offset:.72},{transform:'translateY(0)'}
+      ],{duration,easing:'ease-in-out'});
+      const step=now=>{
+        first??=now;
+        if(document.hidden||motion.matches||now-first>=duration){end();return;}
+        if(now-last>=33){
+          const p=(now-first)/duration;
+          const envelope=smooth(.04,.18,p)*(1-smooth(.55,.78,p));
+          const nod=Math.sin(p*Math.PI*2)*.067*smooth(0,.14,p)*(1-smooth(.75,1,p));
+          const wave=(.072+.151*Math.sin(p*8.6*Math.PI))*envelope;
+          const blinkAt=quick ? .43 : .69;
+          const wink=smooth(blinkAt-.04,blinkAt,p)*(1-smooth(blinkAt+.045,blinkAt+.11,p));
+          pose(nod,wave,wink);last=now;
+        }
+        frameId=requestAnimationFrame(step);
+      };
+      pose(0,0,0);frameId=requestAnimationFrame(step);
+    }
+    function load() {
+      try {
+        prepare();
+        if(ready) {
+          art.style.animation='none';
+          if(pending!==null){const quick=pending;pending=null;play(quick);}
+        }
+      } catch (_) { end(); }
+    }
+    if(art.complete)load();else art.addEventListener('load',load,{once:true});
+    setTimeout(()=>play(false),700);
+    avatar.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')play(true);});
+    avatar.addEventListener('focus',()=>{if(avatar.matches(':focus-visible'))play(true);});
+    motion.addEventListener?.('change',()=>{if(motion.matches&&frameId)end();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&frameId)end();});
+    return () => play(true);
+  }
+
   function start(){
     if (qs('[data-aio-mascot-v2]')) return;
     const root = document.createElement('aside');
@@ -116,7 +253,9 @@
     root.innerHTML = `
       <button class="aio-mascot-avatar" type="button" aria-label="AIO: otwórz pomoc" aria-expanded="false" aria-controls="aio-mascot-panel-v2">
         <span class="aio-mascot-aura" aria-hidden="true"></span>
-        <img src="assets/mascot/aio-mascot-20261011-v2.webp" alt="" width="112" height="139" decoding="async">
+        <span data-aio-mascot-figure aria-hidden="true" style="position:relative;display:block;width:100%;height:100%">
+          <img src="assets/mascot/aio-mascot-20261011-v2.webp" alt="" width="112" height="139" decoding="async">
+        </span>
         <span class="aio-mascot-dot" aria-hidden="true"></span>
         <span class="aio-mascot-label" aria-hidden="true">AIO AI GPT</span>
       </button>
@@ -148,6 +287,7 @@
     document.body.appendChild(root);
 
     const avatar = qs('.aio-mascot-avatar',root);
+    const react = mascotGestures(avatar);
     const panel = qs('.aio-mascot-panel',root);
     const typed = qs('[data-aio-mascot-typed]',root);
     const live = qs('[data-aio-mascot-live]',root);
@@ -265,7 +405,7 @@
       panel.setAttribute('aria-hidden','true');
       if(panel.contains(document.activeElement)) avatar.focus();
     }
-    avatar.addEventListener('click',()=>root.classList.contains('is-open')?closePanel():openPanel());
+    avatar.addEventListener('click',()=>{react();root.classList.contains('is-open')?closePanel():openPanel();});
     close.addEventListener('click',closePanel);
     nudge.addEventListener('click',()=>openPanel());
     document.addEventListener('keydown',e=>{if(e.key==='Escape') closePanel()});
