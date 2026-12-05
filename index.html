@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-home.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
+<link rel="stylesheet" href="/assets/css/aio-guided-start.css?v=1">
 </head>
 <body class="aio-orbit-site aio-portal-page aio-home-v2 aio-home-v3 aio-header-v2 aio-header-v3 aio-header-v4 aio-design-v4 site-final-v1">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -78,34 +79,40 @@
     <button class="aio-v2-searchbox" type="button" data-aio-search-open aria-haspopup="dialog" aria-label="Otwórz wyszukiwarkę AIO TunerHub"><span class="aio-home-search-icon" aria-hidden="true">⌕</span><span>Wpisz np. H7S, OpenATV, EPG, AIO Panel…</span><kbd>Ctrl K</kbd></button></div>
     <div class="aio-v2-hero-actions"><a class="aio-v2-btn primary" href="downloads.html">↓ Centrum pobierania</a><a class="aio-v2-btn" href="community.html">◎ Społeczność AIO</a><a class="aio-v2-btn" href="community.html?topics=1#aio-topics-v4" aria-label="Przeglądaj działy tematyczne Społeczności AIO">▦ Działy tematyczne</a></div>
   </div>
-  <div class="ao-mission">
-    <div class="ao-mission-controls" data-mission-controls hidden>
-      <p>Co chcesz zrobić?</p>
-      <div role="tablist" aria-label="Wybierz zadanie" class="ao-mission-tabs">
-        <button type="button" role="tab" id="ao-tab-fit" aria-controls="ao-task-fit" aria-selected="true">Dobrać system</button>
-        <button type="button" role="tab" id="ao-tab-get" aria-controls="ao-task-get" aria-selected="false" tabindex="-1">Pobrać plik</button>
-        <button type="button" role="tab" id="ao-tab-fix" aria-controls="ao-task-fix" aria-selected="false" tabindex="-1">Usunąć usterkę</button>
-      </div>
+  <section class="aio-start-home" aria-labelledby="aio-start-home-title">
+    <h2 id="aio-start-home-title">Co chcesz zrobić?</h2>
+    <nav class="aio-start-choices" aria-label="Wybierz zadanie">
+    <a href="start-here.html#pierwsze-uruchomienie"><strong>Uruchamiam tuner pierwszy raz</strong><span>Model, system i połączenie z siecią</span></a>
+    <a href="start-here.html#lista-kanalow"><strong>Chcę wgrać listę kanałów</strong><span>Wybierz listę AIO Team do swojej anteny</span></a>
+    <a href="start-here.html#instalacja-wtyczki"><strong>Chcę zainstalować wtyczkę</strong><span>Dobierz wersję AIO Panel i sposób instalacji</span></a>
+    <a href="start-here.html#pomoc-z-tunerem"><strong>Coś nie działa</strong><span>Sprawdź objaw i znajdź rozwiązanie</span></a>
+  </nav>
+    <nav class="aio-start-links" aria-label="Narzędzia tunera">
+      <a href="smart-tuner.html">Smart Tuner</a>
+      <a href="guides.html">Wszystkie poradniki</a>
+      <a href="errors.html">Baza błędów</a>
+    </nav>
+  </section>
+</section>
+<section class="aio-start-home-context" aria-label="Twój tuner i aktualizacje">
+  <article class="aio-start-context-card">
+    <div><h2>Mój tuner</h2><p data-start-profile>Zapisz model i system, aby mieć je pod ręką.</p></div>
+    <a href="my-tuner.html" class="button">Otwórz Mój tuner</a>
+  </article>
+  <article class="aio-start-context-card" data-start-resume hidden>
+    <div><h2>Wróć do poradnika</h2><p data-start-resume-title></p></div>
+    <a href="guides.html" class="button" data-start-resume-link>Kontynuuj poradnik</a>
+  </article>
+  <article class="aio-start-context-card" data-start-list-home hidden>
+    <div><h2>Moja lista kanałów</h2><p data-start-list-title></p><p data-start-list-date aria-live="polite"></p></div>
+    <a href="start-here.html#lista-kanalow" class="button">Otwórz wybraną listę</a>
+  </article>
+  <div class="aio-updates-entry aio-start-context-card" data-my-updates-home>
+    <div>
+      <h2>Moje aktualizacje</h2>
+      <p data-updates-summary>Obserwuj wydania wtyczek, których używasz.</p>
     </div>
-  <aside id="ao-task-fit" class="aio-v3-tuner ao-task-panel" aria-labelledby="aio-v3-tuner-heading">
-    <div class="aio-home-tuner-copy">
-      <span class="aio-v3-tuner-eyebrow">Dopasowanie do odbiornika</span>
-      <h2 id="aio-v3-tuner-heading">Twój tuner. Właściwe oprogramowanie.</h2>
-      <p>Wybierz model, system i wersję Pythona. Smart Tuner podpowie projekty i wskaże wymagania przed instalacją.</p>
-    </div>
-    <div class="aio-home-tuner-actions">
-      <a class="aio-v3-tuner-main" href="smart-tuner.html">Uruchom Smart Tuner</a>
-      <div class="aio-v3-tuner-links"><a href="my-tuner.html">Mój tuner →</a><a href="errors.html">Baza błędów →</a></div>
-    </div>
-  </aside>
-    <div id="ao-task-get" class="ao-task-panel" hidden>
-      <div><span class="aio-v3-tuner-eyebrow">Centrum pobierania</span><h2>Wybierz pakiet dla swojego tunera.</h2><p>Przejrzyj wtyczki, listy kanałów i gotowe obrazy. W katalogu możesz zawęzić wyniki do swojego odbiornika.</p></div>
-      <div class="aio-home-tuner-actions"><a class="aio-v3-tuner-main" href="downloads.html">Otwórz katalog</a><div class="aio-v3-tuner-links"><a href="channel-lists.html">Listy kanałów</a><a href="plugins.html">Wtyczki</a></div></div>
-    </div>
-    <div id="ao-task-fix" class="ao-task-panel" hidden>
-      <div><span class="aio-v3-tuner-eyebrow">Pomoc przy odbiorniku</span><h2>Od komunikatu błędu do rozwiązania.</h2><p>Znajdź komunikat w bazie błędów, otwórz instrukcję lub zapytaj innych użytkowników o swój model.</p></div>
-      <div class="aio-home-tuner-actions"><a class="aio-v3-tuner-main" href="errors.html">Otwórz bazę błędów</a><div class="aio-v3-tuner-links"><a href="guides.html">Poradniki</a><a href="community.html">Zapytaj społeczność</a></div></div>
-    </div>
+    <a class="button" href="my-tuner.html#moje-aktualizacje" data-updates-link>Wybierz wtyczki</a>
   </div>
 </section>
 <!-- AIO_HOME_V3_CATEGORIES: START -->
@@ -147,13 +154,6 @@
 
 <section class="aio-v2-block">
   <div class="aio-v2-heading"><div><p class="aio-v2-kicker">CO NOWEGO</p><h2>Najnowsze pliki i aktualizacje</h2><p>Najświeższe pozycje z Centrum pobierania — od razu na stronie głównej.</p></div><a href="downloads.html">Wszystkie pliki →</a></div>
-  <div class="aio-updates-entry" data-my-updates-home>
-    <div>
-      <h3>Moje aktualizacje</h3>
-      <p data-updates-summary>Obserwuj wydania wtyczek, których używasz.</p>
-    </div>
-    <a class="button" href="my-tuner.html#moje-aktualizacje" data-updates-link>Wybierz wtyczki</a>
-  </div>
   <div class="aio-v2-grid4" data-aio-latest-downloads><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div></div>
 </section>
 <section class="aio-v2-block">
@@ -254,7 +254,7 @@
 <script defer src="assets/js/aio-experience.js?v=20261116-stabil1"></script>
 <script defer src="assets/js/portal-ux3.js?v=20260911-homeux4"></script>
 <script defer src="assets/js/community-home.js?v=20261116-stabil1"></script>
-<script defer src="assets/js/aio-home-v2.js?v=20261116-stabil1"></script>
+<script defer src="assets/js/aio-home-v2.js?v=20261205-rozwiazania"></script>
 <script defer src="assets/js/content-protection.js?v=20261116-stabil1"></script>
 <script defer src="assets/js/aio-header-v2.js?v=20261204-orbit-complete-v3"></script>
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>
@@ -264,4 +264,5 @@
 <script type="module" src="assets/js/aio-my-updates.mjs?v=1"></script>
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
+<script type="module" src="/assets/js/aio-guided-start.mjs?v=1"></script>
 </body></html>

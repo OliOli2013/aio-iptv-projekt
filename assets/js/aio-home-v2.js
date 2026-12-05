@@ -147,16 +147,27 @@ async function getIndex(){
   return idx;
 }
 
+async function findPosts(q,mode,pageSize,signal){
+  try{
+    const query=new URLSearchParams({action:'feed',mode,pageSize,search:q});
+    const r=await fetch('/api/community?'+query,{cache:'no-store',credentials:'include',signal});
+    const d=await r.json();
+    if(r.ok&&d.ok&&Array.isArray(d.rows))return d.rows;
+  }catch(_){}
+  return [];
+}
+
 async function doSearch(q,signal){
   const terms=q.toLowerCase().split(/\s+/);
-  const downloads=(await getIndex()).filter(x=>terms.every(t=>(x.title+' '+x.search).toLowerCase().includes(t))).slice(0,8);
-  let posts=[];
-  try{
-    const r=await fetch('/api/community?action=feed&mode=latest&pageSize=5&page=0&search='+encodeURIComponent(q),{cache:'no-store',credentials:'include',signal});
-    const d=await r.json();
-    if(r.ok&&d.ok)posts=d.rows||[];
-  }catch(_){}
-  return{downloads,posts:posts.slice(0,5)};
+  const [index,solved,recent]=await Promise.all([
+    getIndex(),findPosts(q,'solved','3',signal),findPosts(q,'latest','5',signal)
+  ]);
+  const downloads=index.filter(x=>terms.every(t=>(x.title+' '+x.search).toLowerCase().includes(t))).slice(0,8);
+  const posts=new Map();
+  for(const post of [...solved.filter(post=>post.solved),...recent]){
+    if(!posts.has(post.id))posts.set(post.id,post);
+  }
+  return{downloads,posts:[...posts.values()].slice(0,5)};
 }
 
 function render(o){
@@ -167,7 +178,7 @@ function render(o){
   }
   if(o.posts.length){
     p.push('<div class="aio-v2-result-group-title">Społeczność AIO</div>');
-    o.posts.forEach(x=>p.push(`<a class="aio-v2-result" href="post.html?id=${encodeURIComponent(x.id)}"><div><strong>${esc(x.title||'Wpis')}</strong><small>${esc(short(x.content,90))}</small></div><span>→</span></a>`));
+    o.posts.forEach(x=>p.push(`<a class="aio-v2-result" href="post.html?id=${encodeURIComponent(x.id)}"><div><strong>${esc(x.title||'Wpis')}</strong><small>${esc([x.solved?'Rozwiązane':'',short(x.content,90)].filter(Boolean).join(' · '))}</small></div><span>→</span></a>`));
   }
   b.innerHTML=p.length?p.join(''):'<div class="aio-v2-empty">Brak wyników. Spróbuj innej nazwy.</div>';
 }

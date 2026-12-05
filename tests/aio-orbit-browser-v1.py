@@ -6,6 +6,7 @@ Other scripts are deliberately blocked to test presentation independently.
 import re, sys, os, threading, functools
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import expect, sync_playwright
 root=Path(__file__).resolve().parents[1]
 class Handler(SimpleHTTPRequestHandler):
@@ -22,10 +23,17 @@ http=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str
 threading.Thread(target=http.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{http.server_port}'
 allowed={'aio-orbit.js','aio-orbit-atlas.js','aio-my-updates.mjs','aio-ia-core-v1.mjs'}
+guided={'aio-orbit-reader.js','aio-guided-start.mjs','aio-guide-solutions.mjs','aio-list-manifest.mjs',
+        'channel-lists-v2.js','aio-home-v2.js','community-core.js','community-feed.js'}
 def route(r):
     url=r.request.url
     if not url.startswith(base+'/') or (r.request.resource_type=='script' and url.split('?')[0].rsplit('/',1)[-1] not in allowed): return r.abort()
     return r.continue_()
+def guided_route(r):
+    url=r.request.url
+    if url.startswith(base+'/assets/js/') and urlsplit(url).path.rsplit('/',1)[-1] in guided:
+        return r.continue_()
+    return route(r)
 def open_page(p,url):
     p.goto(base+url,wait_until='domcontentloaded',timeout=20000)
     p.wait_for_timeout(120)
@@ -62,6 +70,105 @@ def verify_watched_releases(page, width):
     panel.get_by_role('button', name='Usuń AIO Panel z obserwowanych').click()
     page.reload(wait_until='domcontentloaded')
     expect(panel.get_by_text('Brak obserwowanych projektów.', exact=True)).to_be_visible()
+
+def verify_guided_start(page, width):
+    manifest = [
+        {'id': 'polska_13e_aio_panel', 'name': 'Polska 13E AIO Panel', 'author': 'AIO Team',
+         'version': '2026-12-05', 'url': 'https://example.test/13e.zip'},
+        {'id': 'polska_13e_19e_aio_panel', 'name': 'Polska 13E 19.2E AIO Panel', 'author': 'AIO Team',
+         'version': '2026-12-04', 'url': 'https://example.test/dual.zip'},
+    ]
+    page.route('https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/main/manifest.json',
+               lambda request: request.fulfill(json=manifest, headers={'access-control-allow-origin': '*'}))
+    solution = {'id': 'solved-epg', 'title': 'EPG udało się odzyskać', 'category': 'picony',
+                'solved': True, 'teaser': True}
+    writes = []
+    auth = {'authenticated': False}
+
+    def community(request):
+        if request.request.method != 'GET':
+            writes.append(request.request.method)
+            return request.abort()
+        params = parse_qs(urlsplit(request.request.url).query)
+        rows = [solution] if params.get('mode') == ['solved'] and params.get('search') == ['EPG'] else []
+        request.fulfill(json={'ok': True, 'rows': rows})
+
+    page.route(base+'/api/community?**', community)
+    page.route(base+'/api/community', community)
+    page.route(base+'/api/community-auth', lambda request: request.fulfill(json=auth))
+    open_page(page, '/index.html')
+    actions = page.locator('.aio-start-home .aio-start-choices')
+    assert actions.get_by_role('link').count() == 4
+    assert fits(page, '.aio-start-home .aio-start-choices'), ('goal navigation', width)
+    actions.get_by_role('link', name='Chcę zainstalować wtyczkę', exact=False).click()
+    plugin = page.locator('#instalacja-wtyczki')
+    expect(plugin).to_be_visible()
+    assert fits(page, '#instalacja-wtyczki'), ('installation path', width)
+    plugin.get_by_label('Którą wtyczkę chcesz zainstalować?').select_option('panel')
+    system = plugin.get_by_label('Jaki system jest zainstalowany na tunerze?')
+    system.select_option('unknown')
+    expect(plugin.get_by_text('MENU', exact=True)).to_be_visible()
+    expect(plugin.get_by_role('link', name='Pobierz standardowy AIO Panel', exact=True)).to_be_hidden()
+    system.select_option('hds')
+    expect(plugin.get_by_role('link', name='Pokaż instrukcję dla HD Satelit')).to_have_attribute('href', 'plugin-aio-panel.html#hd-satelit')
+    expect(plugin.get_by_role('link', name='Pobierz standardowy AIO Panel', exact=True)).to_be_hidden()
+    system.select_option('dreamos')
+    expect(plugin.get_by_role('link', name='Pobierz AIO Panel 18.2.1 dla DreamOS')).to_have_attribute('href', '/pliki/enigma2-plugin-extensions-panelaio_18.2.1_all.deb')
+    system.select_option('openpli')
+    expect(plugin.get_by_role('link', name='Instrukcja przesłania i instalacji pakietu przez sieć')).to_have_attribute('href', 'guide-instalacja-pakietow-enigma2.html#instalacja-ipk-terminal')
+    system.select_option('openatv')
+    expect(plugin.get_by_role('link', name='Pobierz standardowy AIO Panel', exact=True)).to_have_attribute('href', '/api/aio-panel-ipk')
+    plugin.get_by_role('link', name='Instrukcja instalacji z pendrive’a').click()
+    expect(page.locator('#ipk-z-pendrive')).to_be_visible()
+    page.get_by_role('switch', name='Tryb przy tunerze').click()
+    open_page(page, '/index.html')
+    resume = page.get_by_role('link', name='Kontynuuj poradnik')
+    expect(resume).to_have_attribute('href', 'guide-enigma2-pierwsze-kroki.html#ipk-z-pendrive')
+    resume.click()
+    expect(page.get_by_role('switch', name='Tryb przy tunerze')).to_have_attribute('aria-checked', 'true')
+
+    open_page(page, '/start-here.html#lista-kanalow')
+    lists = page.locator('#lista-kanalow')
+    lists.get_by_label('Które satelity odbierasz?').select_option('unknown')
+    expect(lists.get_by_text('Sprawdź ustawienia anteny w tunerze')).to_be_visible()
+    lists.get_by_label('Które satelity odbierasz?').select_option('dual')
+    expect(lists.get_by_text('Najnowsze wydanie z 04.12.2026', exact=True)).to_be_visible()
+    lists.get_by_role('button', name='Zapamiętaj tę listę').click()
+    lists.get_by_label('Jak chcesz wgrać listę?').select_option('zip')
+    lists.get_by_role('link', name='Zobacz listę i pobierz ZIP').click()
+    chosen = page.locator('#lista-polska_13e_19e_aio_panel')
+    expect(chosen.get_by_role('link', name='Pobierz ZIP')).to_have_attribute('href', 'https://example.test/dual.zip')
+    expect(chosen).to_be_focused()
+    manifest[1]['version'] = '2026-12-06'
+    open_page(page, '/index.html')
+    expect(page.locator('[data-start-list-home]').get_by_text('Najnowsze wydanie z 06.12.2026', exact=True)).to_be_visible()
+
+    page.get_by_role('button', name='Otwórz wyszukiwarkę AIO TunerHub').click()
+    page.locator('[data-aio-search-input]').fill('EPG')
+    expect(page.locator('[data-aio-search-results]').get_by_role('link', name=re.compile('EPG udało się odzyskać.*Rozwiązane'))).to_be_visible()
+    page.keyboard.press('Escape')
+    open_page(page, '/guide-kopie-i-serwis-enigma2.html#epg-picony')
+    related = page.locator('#epg-picony .aio-guide-solutions')
+    related.locator('summary').click()
+    expect(related.get_by_role('link', name=solution['title'])).to_be_visible()
+
+    open_page(page, '/start-here.html#pomoc-z-tunerem')
+    help_section = page.locator('#pomoc-z-tunerem')
+    help_section.get_by_label('Wybierz objaw').select_option('epg')
+    expect(help_section.get_by_role('link', name='Otwórz poradnik')).to_have_attribute('href', 'guide-kopie-i-serwis-enigma2.html#epg-picony')
+    help_section.get_by_text('Rozwiązane pytania ze społeczności', exact=True).click()
+    expect(help_section.get_by_role('link', name=solution['title'])).to_have_attribute('href', 'post.html?id=solved-epg')
+    help_section.get_by_text('Przygotuj pytanie do społeczności', exact=True).click()
+    help_section.get_by_label('Model tunera (opcjonalnie)').fill('Octagon SF8008')
+    help_section.get_by_label('System i wersja (opcjonalnie)').fill('OpenATV 7.6')
+    help_section.get_by_role('link', name='Otwórz szkic w Społeczności AIO').click()
+    expect(page.locator('[data-compose-draft-note]')).to_contain_text('Zaloguj się')
+    expect(page.locator('[data-compose-form]')).to_be_hidden()
+    auth.update(authenticated=True, user={'id': 'fixture-member', 'role': 'user', 'display_name': 'Fixture'})
+    page.reload(wait_until='domcontentloaded')
+    expect(page.locator('[data-compose-title]')).to_have_value('Brakuje programu TV lub ikon kanałów')
+    expect(page.locator('[data-compose-content]')).to_have_value(re.compile(r'Octagon SF8008\nSystem i wersja: OpenATV 7\.6'))
+    assert writes == [], ('draft unexpectedly sent a request', writes)
 
 checks=0
 with sync_playwright() as pw:
@@ -109,6 +216,10 @@ with sync_playwright() as pw:
             if over>3: warnings.append(f'{name} {w}px: +{over}px')
             checks+=1
         verify_watched_releases(p,w)
+        checks+=1
+        p.close()
+        p=browser.new_page(viewport={'width':w,'height':900});p.route('**/*',guided_route)
+        verify_guided_start(p,w)
         checks+=1
         p.close()
     browser.close()

@@ -1,0 +1,227 @@
+.aio-start-flow,
+.aio-start-home,
+.aio-start-home-context {
+  min-width: 0;
+  color: var(--ao-text, #f6f1e9);
+  overflow-wrap: anywhere;
+}
+
+.aio-start-flow {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100%, 55rem);
+  margin: 0 auto 2rem;
+}
+
+.aio-start-home,
+.aio-start-intro,
+.aio-start-step,
+.aio-start-context-card {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--ao-line, #494253);
+  border-radius: 1rem;
+  background: var(--ao-panel, #201d32);
+}
+
+.aio-start-home {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.aio-start-home h2,
+.aio-start-intro h1,
+.aio-start-step h2,
+.aio-start-result h3,
+.aio-start-context-card h2 {
+  margin: 0 0 .4rem;
+  line-height: 1.22;
+}
+
+.aio-start-intro h1 {
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+}
+
+.aio-start-flow p,
+.aio-start-context-card p {
+  margin: .4rem 0 .85rem;
+  line-height: 1.55;
+  color: var(--ao-muted, #c4c0d0);
+}
+
+.aio-start-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
+  margin: .8rem 0;
+}
+
+.aio-start-home .aio-start-choices {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.aio-start-choices a {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: .28rem;
+  padding: .8rem .9rem;
+  text-decoration: none;
+  border: 1px solid var(--ao-line, #494253);
+  border-radius: .65rem;
+  background: var(--ao-ink, #11101c);
+  color: var(--ao-text, #f6f1e9);
+}
+
+.aio-start-choices a strong {
+  font-size: 1.02rem;
+  line-height: 1.3;
+}
+
+.aio-start-choices a span {
+  color: var(--ao-muted, #c4c0d0);
+  font-size: .88rem;
+  line-height: 1.35;
+}
+
+.aio-start-choices a:hover,
+.aio-start-choices a[aria-current="true"] {
+  border-color: var(--ao-accent, #ffad79);
+  color: var(--ao-accent, #ffad79);
+}
+
+.aio-start-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+}
+
+.aio-start-links a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+.aio-start-step {
+  scroll-margin-top: 6rem;
+}
+
+.aio-start-flow [hidden],
+.aio-start-home-context [hidden] {
+  display: none !important;
+}
+
+.aio-start-fields {
+  display: grid;
+  gap: .65rem;
+}
+
+.aio-start-fields label {
+  font-weight: 650;
+}
+
+.aio-start-fields :is(select, input) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--ao-line, #494253);
+  border-radius: .55rem;
+  background: var(--ao-ink, #11101c);
+  color: var(--ao-text, #f6f1e9);
+  font: inherit;
+}
+
+.aio-start-result {
+  margin: .25rem 0 .5rem;
+  padding: .9rem;
+  border: 1px solid var(--ao-line, #494253);
+  border-radius: .7rem;
+  background: var(--ao-ink, #11101c);
+}
+
+.aio-start-flow details,
+.aio-guide-solutions {
+  padding: .65rem .8rem;
+  margin-block: .7rem;
+  border: 1px solid var(--ao-line, #494253);
+  border-radius: .55rem;
+}
+
+.aio-guide-solutions summary,
+.aio-start-flow summary {
+  padding: .45rem 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.aio-start-flow :is(button, a).portal-btn {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 2.75rem;
+  white-space: normal;
+  text-align: center;
+}
+
+.aio-start-flow :focus-visible,
+.aio-start-home :focus-visible,
+.aio-start-home-context :focus-visible {
+  outline: 2px solid var(--ao-accent, #ffad79);
+  outline-offset: 3px;
+}
+
+.aio-start-home-context {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin: .8rem 0 1.35rem;
+}
+
+.aio-start-context-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem 1rem;
+  margin: 0;
+}
+
+.aio-start-context-card h2 {
+  font-size: 1.15rem;
+}
+
+.aio-start-context-card p {
+  margin: 0;
+}
+
+.aio-start-context-card a.button {
+  min-height: 2.75rem;
+  text-align: center;
+}
+
+.aio-start-flow [role="status"]:empty,
+.aio-start-flow [data-start-solutions-list]:empty,
+.aio-guide-solutions [data-start-solutions-list]:empty {
+  display: none;
+}
+
+@media (max-width: 70rem) {
+  .aio-start-home .aio-start-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .aio-start-home-context {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 27rem) {
+  .aio-start-choices,
+  .aio-start-home .aio-start-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
