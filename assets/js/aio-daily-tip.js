@@ -14,16 +14,16 @@
     const banner = document.createElement('a');
     banner.className = 'aio-h4-maintenance-banner';
     banner.href = 'support.html#wesprzyj-projekt';
-    banner.setAttribute('aria-label', 'Dołóż cegiełkę do AIO TunerHub. Zobacz sposoby wsparcia: BuyCoffee, Ko-fi i Revolut.');
+    banner.setAttribute('aria-label', 'Pomóż rozwijać AIO TunerHub. Wesprzyj projekt: 3 sposoby wsparcia, BuyCoffee, Ko-fi i Revolut.');
     banner.innerHTML = '' +
       '<span class="aio-h4-maintenance-badge" aria-hidden="true">♥</span>' +
       '<span class="aio-h4-maintenance-copy">' +
         '<span class="aio-h4-maintenance-kicker">DOBROWOLNE WSPARCIE SERWISU</span>' +
-        '<strong>Pomóż pokrywać koszty utrzymania AIO TunerHub</strong>' +
+        '<strong>Pomóż rozwijać AIO TunerHub</strong>' +
         '<small>Utrzymanie strony, plików i zaplecza technicznego wiąże się z wydatkami.</small>' +
       '</span>' +
-      '<span class="aio-h4-maintenance-cta"><span class="aio-h4-maintenance-cta-full">Dołóż cegiełkę</span>' +
-        '<span class="aio-h4-maintenance-cta-short">Dołóż cegiełkę</span> <span aria-hidden="true">↗</span></span>';
+      '<span class="aio-h4-maintenance-cta"><span class="aio-h4-maintenance-cta-full">3 sposoby wsparcia</span>' +
+        '<span class="aio-h4-maintenance-cta-short">Wesprzyj</span> <span aria-hidden="true">↗</span></span>';
     row.insertBefore(banner, support || null);
     if (support) support.remove(); // Home: banner replaces the redundant side CTA.
   }
