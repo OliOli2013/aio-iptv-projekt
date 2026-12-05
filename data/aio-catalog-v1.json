@@ -1071,21 +1071,21 @@
       "access": "zgodnie_ze_zrodlem"
     },
     {
-      "title": "Zgemma H9s oraz H9.2s — OpenATV 7.6",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=144",
+      "title": "Zgemma H9s / Zgemma H9.2s — OpenATV 8.0.1",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=161&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
-      "version": "7.6",
-      "date": "",
-      "status": "Stabilna",
+      "version": "8.0.1",
+      "date": "02.12.2026",
+      "status": "Aktualna",
       "sourcePage": "systems.html",
-      "sourceTitle": "Zgemma H9s oraz H9.2s — OpenATV 7.6",
+      "sourceTitle": "Zgemma H9s / Zgemma H9.2s — OpenATV 8.0.1",
       "kind": "LINK",
-      "size": "zewnętrzny link",
+      "size": "173,83 MB",
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-962cf55e437a1422",
+      "release_id": "legacy-b470c0ef02954dbf",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -1904,12 +1904,12 @@
       ]
     },
     {
-      "id": "legacy-962cf55e437a1422",
+      "id": "legacy-b470c0ef02954dbf",
       "project_id": "systems",
-      "project_name": "Zgemma H9s oraz H9.2s — OpenATV 7.6",
-      "version": "7.6",
-      "date": null,
-      "title": "Zgemma H9s oraz H9.2s — OpenATV 7.6",
+      "project_name": "Zgemma H9s / Zgemma H9.2s — OpenATV 8.0.1",
+      "version": "8.0.1",
+      "date": "2026-12-02",
+      "title": "Zgemma H9s / Zgemma H9.2s — OpenATV 8.0.1",
       "summary": "",
       "page": "systems.html",
       "channel": "legacy",
@@ -1917,7 +1917,7 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=144"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=161&bcf_download=1"
       ]
     },
     {
