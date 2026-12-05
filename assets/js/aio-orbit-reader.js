@@ -110,10 +110,34 @@
     hero.after(bar);
 
     const prefix = 'aio:guide-marks:v1:' + page + ':';
+    const resumeKey = 'aio:guide-resume:v1';
     const seen = new Map();
     const byKey = new Map();
     let storage;
     try { storage = window.localStorage; } catch { /* The in-page controls remain usable. */ }
+
+    function readResume() {
+      try { return JSON.parse(storage?.getItem(resumeKey) || 'null'); } catch { return null; }
+    }
+
+    function clearResume() {
+      try {
+        if (readResume()?.page === page) storage?.removeItem(resumeKey);
+      } catch { /* Reader controls still work. */ }
+    }
+
+    function rememberNext(from = 0) {
+      const next = units.slice(from).find(entry => !entry.input.checked) ||
+        units.find(entry => !entry.input.checked);
+      if (!next) {
+        clearResume();
+        return;
+      }
+      const title = hero.querySelector('h1,h2')?.textContent.trim() || document.title;
+      try {
+        storage?.setItem(resumeKey, JSON.stringify({ page, title, anchor: next.node.id }));
+      } catch { /* Reader controls still work. */ }
+    }
 
     function saveMark(unit) {
       try {
@@ -141,6 +165,7 @@
       const occurrence = (seen.get(hash) || 0) + 1;
       seen.set(hash, occurrence);
       unit.key = prefix + hash + (occurrence > 1 ? '-' + occurrence : '');
+      if (!unit.node.id) unit.node.id = 'ao-reader-' + unit.key.slice(prefix.length);
       const mark = element('label', 'ao-reader-check');
       const input = element('input');
       input.type = 'checkbox';
@@ -153,15 +178,25 @@
       unit.node.append(mark);
       unit.mark = mark;
       byKey.set(unit.key, unit);
-      input.addEventListener('change', () => { saveMark(unit); render(); });
+      input.addEventListener('change', () => {
+        saveMark(unit);
+        render();
+        rememberNext(units.indexOf(unit));
+      });
     }
 
-    toggle.addEventListener('click', () => {
-      const enabled = main.classList.toggle('ao-reader-running');
+    function setEnabled(enabled) {
+      main.classList.toggle('ao-reader-running', enabled);
       toggle.setAttribute('aria-checked', String(enabled));
       panel.hidden = !enabled;
       for (const unit of units) unit.mark.hidden = !enabled;
       render();
+    }
+
+    toggle.addEventListener('click', () => {
+      const enabled = !main.classList.contains('ao-reader-running');
+      setEnabled(enabled);
+      if (enabled) rememberNext(Math.max(0, units.findIndex(unit => '#' + unit.node.id === location.hash)));
     });
     jump.addEventListener('click', () => {
       const unit = units.find(entry => !entry.input.checked);
@@ -171,6 +206,7 @@
       if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
       target.focus({preventScroll: true});
       target.scrollIntoView({block: 'start'});
+      rememberNext();
     });
     reset.addEventListener('click', () => {
       for (const unit of units) {
@@ -178,6 +214,7 @@
         unit.input.checked = false;
         saveMark(unit);
       }
+      clearResume();
       render();
       jump.focus();
     });
@@ -192,7 +229,13 @@
       }
       render();
     });
-    render();
+    const resume = readResume();
+    const continued = resume?.page === page && location.hash === '#' + resume.anchor &&
+      units.find(unit => unit.node.id === resume.anchor && !unit.input.checked);
+    if (continued) {
+      setEnabled(true);
+      requestAnimationFrame(() => continued.node.scrollIntoView({block: 'start'}));
+    } else render();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });

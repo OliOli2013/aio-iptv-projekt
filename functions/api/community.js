@@ -106,7 +106,7 @@ function guestPostTeaser(row){
   const key=image?String(image.key||image.path):'';
   return {
     id:row.id,kind:'community',teaser:true,pinned:Boolean(row.pinned),featured:Boolean(row.featured),title:cleanText(row.title,140),
-    category:row.category,post_type:row.post_type,created_at:row.created_at,
+    category:row.category,post_type:row.post_type,created_at:row.created_at,solved:Boolean(row.solved),
     attachments:key?[{url:'/api/community-media?key='+encodeURIComponent(key),type:String(image.type)}]:[]
   };
 }
@@ -226,8 +226,8 @@ export async function onRequestGet({request, env}) {
         where.push(`p.status='published'`);
         if (mode === "questions") where.push(`p.post_type='problem'`);
         if (mode === "unanswered") where.push(`p.post_type='problem' AND p.kind='community' AND p.solved=0 AND p.comment_count=0`);
-        if (mode === "solved") where.push(`p.post_type='problem' AND p.kind='community' AND p.solved=1`);
       }
+      if (mode === "solved") where.push(`p.post_type='problem' AND p.kind='community' AND p.solved=1`);
       if (category) { where.push(`p.category=?`); params.push(allowedCategory(category)); }
       for(const [key,value,column] of [
         ['subcategory',subcategory,'subcategory'],['brand',brand,'brand'],

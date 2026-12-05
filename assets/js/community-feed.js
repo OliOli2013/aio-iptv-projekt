@@ -4,7 +4,7 @@
   'use strict';
   // AIO_TOPICS_V4_20261111: server-side filters, shareable URLs.
   const urlFilters=new URLSearchParams(location.search);
-  const state={page:0,search:'',category:urlFilters.get('category')||'',subcategory:urlFilters.get('subcategory')||'',brand:urlFilters.get('brand')||'',model:urlFilters.get('model')||'',listingStatus:urlFilters.get('listingStatus')||'',mode:'latest',loading:false,rows:[],pageSize:12,requestSeq:0,activeController:null};
+  const state={page:0,search:(urlFilters.get('search')||'').trim().slice(0,80),category:urlFilters.get('category')||'',subcategory:urlFilters.get('subcategory')||'',brand:urlFilters.get('brand')||'',model:urlFilters.get('model')||'',listingStatus:urlFilters.get('listingStatus')||'',mode:'latest',loading:false,rows:[],pageSize:12,requestSeq:0,activeController:null};
   const q=(s,c=document)=>c.querySelector(s), qa=(s,c=document)=>Array.from(c.querySelectorAll(s));
   let news=false;
 
@@ -32,7 +32,7 @@
   function syncTabs(){qa('[data-community-mode]').forEach(b=>b.classList.toggle('active',b.dataset.communityMode===state.mode));}
   function bind(){
     const search=q('[data-community-search]'),cat=q('[data-community-category]'),more=q('[data-community-more]');
-    if(search){let t;search.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{state.search=search.value.trim();load(true);},300);};}
+    if(search){search.value=state.search;let t;search.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{state.search=search.value.trim();load(true);},300);};}
     if(cat)cat.onchange=()=>{
       state.category=cat.value;
       state.subcategory='';state.brand='';state.model='';state.listingStatus='';
@@ -78,6 +78,35 @@
     q('[data-compose-form]',wrap)?.toggleAttribute('hidden',!AIOCommunity.user);
     const official=q('[data-compose-official-wrap]',wrap);if(official)official.hidden=!AIOCommunity.isAdmin();
     const note=q('[data-compose-approval]',wrap);if(note&&AIOCommunity.user)note.textContent=(AIOCommunity.isAdmin()||AIOCommunity.profile?.trusted)?'Twój wpis zostanie opublikowany od razu.':'Pierwszy wpis może wymagać zatwierdzenia.';
+    restoreGuidedDraft(wrap);
+  }
+  function restoreGuidedDraft(wrap){
+    if(location.hash!=='#nowy-wpis' || wrap.id!=='nowy-wpis')return;
+    const key='aio:community-problem-draft:v1';
+    const note=q('[data-compose-draft-note]',wrap);
+    if(!note)return;
+    let draft;
+    try { draft=JSON.parse(sessionStorage.getItem(key)); } catch { return; }
+    if(typeof draft?.title!=='string' || typeof draft.content!=='string')return;
+    note.hidden=false;
+    if(!AIOCommunity.user){
+      note.textContent='Szkic pytania jest gotowy. Zaloguj się, aby uzupełnić go przed publikacją.';
+      return;
+    }
+    const title=q('[data-compose-title]',wrap),content=q('[data-compose-content]',wrap);
+    if(!title || !content || title.value || content.value)return;
+    title.value=draft.title.slice(0,140);
+    content.value=draft.content.slice(0,1200);
+    const category=q('[data-compose-category]',wrap);
+    if(category && [...category.options].some(option=>option.value===draft.category)){
+      category.value=draft.category;
+      category.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    const type=q('[data-compose-post-type]',wrap);
+    if(type)type.value='problem';
+    content.dispatchEvent(new Event('input',{bubbles:true}));
+    note.textContent='Uzupełnij szkic i opublikuj go, gdy będzie gotowy.';
+    try { sessionStorage.removeItem(key); } catch { /* The compose form already holds the draft. */ }
   }
   async function load(reset){
     const feed=q('[data-community-feed]'),more=q('[data-community-more]');
@@ -141,7 +170,7 @@
       const image=post.attachments?.[0]?.url||'assets/branding/aio-iptv-share-20261010.png';
       const photo=image?`<img src="${AIOCommunity.escapeAttr(image)}" alt="Grafika wpisu" loading="lazy" decoding="async" data-community-image>`:'';
       return `<article class="community-post-card aio-community-teaser" data-post-id="${AIOCommunity.escapeAttr(post.id)}">
-        <div class="community-post-content"><span class="aio-teaser-eyebrow">PODGLĄD WPISU</span>
+        <div class="community-post-content"><span class="aio-teaser-eyebrow">${post.solved?'ROZWIĄZANE · PODGLĄD WPISU':'PODGLĄD WPISU'}</span>
         <h2><a href="post.html?id=${AIOCommunity.escapeAttr(post.id)}">${AIOCommunity.escape(post.title)}</a></h2>
         ${photo?`<div class="aio-teaser-photo">${photo}</div>`:''}
         <div class="aio-teaser-gate"><strong>🔒 Pozostała treść dla zarejestrowanych</strong>

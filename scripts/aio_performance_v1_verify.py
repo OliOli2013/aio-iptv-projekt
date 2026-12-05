@@ -13,8 +13,8 @@ checks=[
  ('Feed images use native lazy loading', 'alt="Zdjęcie do wpisu" loading="lazy" decoding="async" data-community-image' in S['assets/js/community-feed.js']),
  ('No modification to VIP, auth and access', all('user-premium.js' in S[p] for p in ['index.html','community.html','news.html'])),
  ('Home cache busts',
-  all('assets/js/'+asset+'.js?v=20261116-stabil1' in S['index.html']
-      for asset in ('community-home','aio-home-v2'))
+  'assets/js/community-home.js?v=20261116-stabil1' in S['index.html']
+  and 'assets/js/aio-home-v2.js?v=20261205-rozwiazania' in S['index.html']
   and 'assets/js/aio-catalog-version-v1.js?v=20261018-performance-v1' in S['index.html']
   and all('community-feed.js?v=' in S[p] for p in ('community.html','news.html'))),
  ('Access still defined only by login in feed', 'Boolean(AIOCommunity.user)' in S['assets/js/community-feed.js']),
