@@ -7,17 +7,22 @@ const assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-function testGuestOfficial(){
+function testCommunityFeedFilters(){
   const s=read('functions/api/community.js');
   const section=s.split('if (action === "feed")')[1].split('if (action === "post")')[0];
-  const match=section.match(/if \(!user\) \{([\s\S]*?)\}\s*else if \(mode === "official"\)/);
-  assert.ok(match,'Guest filter branch should be present');
-  const fn=new Function('mode',`const where=[];${match[1]}\nreturn where;`);
-  const official=fn('official').join(' ');
+  const start=section.indexOf('const params=[];');
+  const end=section.indexOf('if (category) {');
+  assert.ok(start>=0&&end>start,'Community mode filters should be present');
+  const whereFor=new Function('mode','user',section.slice(start,end)+'\nreturn where;');
+  const official=whereFor('official',null).join(' ');
   assert.match(official,/p\.status='published'/);
   assert.match(official,/p\.kind='official'/);
-  assert.doesNotMatch(fn('latest').join(' '),/kind='official'/);
-  assert.match(fn('mine').join(' '),/1=0/);
+  assert.doesNotMatch(whereFor('latest',null).join(' '),/kind='official'/);
+  assert.match(whereFor('mine',null).join(' '),/1=0/);
+  for(const user of [null,{id:'member'}]){
+    assert.deepEqual(whereFor('solved',user),["p.status='published'","p.kind='community' AND p.solved=1"],
+      'Every published solved community post should appear regardless of its original type');
+  }
 }
 
 async function testLatestResponseWins(){
@@ -81,7 +86,7 @@ async function testLatestResponseWins(){
 }
 
 (async()=>{
-  testGuestOfficial();
+  testCommunityFeedFilters();
   await testLatestResponseWins();
   console.log('AIO AUDIT FIX V1: test trybu oficjalnego i wyścigów wyszukiwania: OK.');
 })().catch(err=>{console.error(err);process.exitCode=1;});

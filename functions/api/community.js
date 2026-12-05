@@ -227,7 +227,7 @@ export async function onRequestGet({request, env}) {
         if (mode === "questions") where.push(`p.post_type='problem'`);
         if (mode === "unanswered") where.push(`p.post_type='problem' AND p.kind='community' AND p.solved=0 AND p.comment_count=0`);
       }
-      if (mode === "solved") where.push(`p.post_type='problem' AND p.kind='community' AND p.solved=1`);
+      if (mode === "solved") where.push(`p.kind='community' AND p.solved=1`);
       if (category) { where.push(`p.category=?`); params.push(allowedCategory(category)); }
       for(const [key,value,column] of [
         ['subcategory',subcategory,'subcategory'],['brand',brand,'brand'],
