@@ -74,6 +74,22 @@
   }
 
 
+  const garland = panel.querySelector('[data-aio-ny-lights]');
+  if (garland) {
+    let lightsVisible = !('IntersectionObserver' in window);
+    function showLights() {
+      panel.toggleAttribute('data-lights-in-view', lightsVisible && !document.hidden);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        lightsVisible = entry.isIntersecting;
+        showLights();
+      }, { threshold: 0.1 }).observe(garland);
+    }
+    document.addEventListener('visibilitychange', showLights);
+    showLights();
+  }
+
   const santa = panel.querySelector('[data-aio-ny-santa]');
   if (santa) {
     const rail = santa.querySelector('.aio-ny__santa-rail');
@@ -101,7 +117,8 @@
     reduced.addEventListener?.('change', updateControl);
     rail.addEventListener('click', () => {
       const stopped = santa.toggleAttribute('data-paused');
-      rail.setAttribute('aria-label', stopped ? 'Wznów animację Mikołaja' : 'Wstrzymaj animację Mikołaja');
+      panel.toggleAttribute('data-lights-paused', stopped);
+      rail.setAttribute('aria-label', stopped ? 'Wznów animacje świąteczne' : 'Wstrzymaj animacje świąteczne');
     });
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(([entry]) => {
