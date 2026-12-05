@@ -48,7 +48,7 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit-home.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-guided-start.css?v=1">
-<link rel="stylesheet" href="/assets/css/aio-new-year.css?v=2027-santa-walk">
+<link rel="stylesheet" href="/assets/css/aio-new-year.css?v=2027-girlanda">
 </head>
 <body class="aio-orbit-site aio-portal-page aio-home-v2 aio-home-v3 aio-header-v2 aio-header-v3 aio-header-v4 aio-design-v4 site-final-v1">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -96,6 +96,9 @@
   </section>
 </section>
 <section id="nowy-rok" class="aio-ny" aria-labelledby="aio-ny-title" data-aio-new-year hidden>
+  <div class="aio-ny__garland" aria-hidden="true">
+    <i></i><i></i><i class="aio-ny__bauble"></i><i></i><i></i><i></i><i></i><i class="aio-ny__bauble"></i><i></i><i></i><i></i><i></i>
+  </div>
   <div class="aio-ny__identity">
     <div class="aio-ny__scope" aria-hidden="true">
       <svg viewBox="0 0 64 64" fill="none" focusable="false">
@@ -126,8 +129,8 @@
   </div>
   <p class="aio-ny__greeting" data-aio-ny-greeting role="status" hidden></p>
   <div class="aio-ny__santa-lane" data-aio-ny-santa>
-    <div class="aio-ny__santa-rail" aria-hidden="true">
-      <div class="aio-ny__santa-runner">
+    <button class="aio-ny__santa-rail" type="button" aria-label="Wstrzymaj animację Mikołaja" disabled>
+      <span class="aio-ny__santa-runner" aria-hidden="true">
         <svg class="aio-ny__santa" viewBox="0 0 96 81" focusable="false">
           <ellipse cx="48" cy="76" rx="33" ry="3" fill="#06151d" opacity=".7"/>
           <g class="aio-ny__santa-leg aio-ny__santa-leg--back">
@@ -162,10 +165,7 @@
             <circle cx="42" cy="18" r="4" fill="#fff5e8" stroke="#d7bab6" stroke-width="1"/>
           </g>
         </svg>
-      </div>
-    </div>
-    <button class="aio-ny__santa-toggle" type="button" aria-label="Wstrzymaj animację Mikołaja" title="Wstrzymaj animację Mikołaja" hidden>
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="aio-ny__santa-pause" d="M5 3v10m6-10v10"/><path class="aio-ny__santa-play" d="m6 3 6 5-6 5z"/></svg>
+      </span>
     </button>
   </div>
 </section>
@@ -340,5 +340,5 @@
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 <script type="module" src="/assets/js/aio-guided-start.mjs?v=1"></script>
-<script defer src="/assets/js/aio-new-year.js?v=2027-santa-walk"></script>
+<script defer src="/assets/js/aio-new-year.js?v=2027-girlanda"></script>
 </body></html>

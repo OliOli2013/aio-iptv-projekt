@@ -78,7 +78,7 @@
   if (santa) {
     const rail = santa.querySelector('.aio-ny__santa-rail');
     const runner = santa.querySelector('.aio-ny__santa-runner');
-    const pause = santa.querySelector('.aio-ny__santa-toggle');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const mobile = window.matchMedia('(max-width: 46rem)');
     let inView = !('IntersectionObserver' in window);
 
@@ -94,12 +94,14 @@
       santa.style.setProperty('--santa-leg-time', (room / speed) + 's');
       santa.setAttribute('data-walking', '');
     }
-    pause.hidden = false;
-    pause.addEventListener('click', () => {
+    function updateControl() {
+      rail.disabled = reduced.matches;
+      fitWalk();
+    }
+    reduced.addEventListener?.('change', updateControl);
+    rail.addEventListener('click', () => {
       const stopped = santa.toggleAttribute('data-paused');
-      const label = stopped ? 'Wznów animację Mikołaja' : 'Wstrzymaj animację Mikołaja';
-      pause.setAttribute('aria-label', label);
-      pause.title = label;
+      rail.setAttribute('aria-label', stopped ? 'Wznów animację Mikołaja' : 'Wstrzymaj animację Mikołaja');
     });
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(([entry]) => {
@@ -117,7 +119,7 @@
     }
     document.addEventListener('visibilitychange', setMotionVisibility);
     setMotionVisibility();
-    requestAnimationFrame(fitWalk);
+    requestAnimationFrame(updateControl);
   }
 
   document.addEventListener('visibilitychange', tick);
