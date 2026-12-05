@@ -1,6 +1,8 @@
 /* AIO observing station. The photograph and the copy share a grid cell on wide screens. */
 .ao-sky {display:block;position:relative;align-self:stretch;min-height:0;overflow:hidden;}
 .ao-sky img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:67% 44%;}
+.ao-sky .ao-dish-motion {position:absolute;display:block;max-width:none;pointer-events:none;}
+@media (prefers-reduced-motion: reduce) {.ao-sky .ao-dish-motion {display:none;}}
 .ao-sky::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,13,26,.76),rgba(22,16,30,.56) 42%,transparent 68%);}
 .ao-launch {display:flex;align-items:stretch;gap:.55rem;flex-wrap:wrap;margin-top:1.15rem;}
 .ao-launch-atlas {display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:3rem;padding:.65rem 1.15rem;

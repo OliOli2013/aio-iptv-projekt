@@ -45,7 +45,7 @@
 <link rel="stylesheet" href="/assets/css/aio-design-v4.css?v=20261031-v4" data-aio-design-v4>
 <link rel="stylesheet" href="/assets/css/aio-navigation-home-v1.css?v=20261203-portal" data-aio-navigation-home-v2>
 <link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
-<link rel="stylesheet" href="/assets/css/aio-orbit-home.css?v=20261204-orbit-palette-v4">
+<link rel="stylesheet" href="/assets/css/aio-orbit-home.css?v=20261205-hero-dish">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-guided-start.css?v=1">
 <link rel="stylesheet" href="/assets/css/aio-new-year.css?v=2027-lampki">
@@ -66,10 +66,12 @@
 </header>
 <main id="main-content" class="aio-v2-main">
 <section class="aio-v2-hero ao-home-stage">
-  <picture class="ao-sky" aria-hidden="true">
-    <source media="(max-width: 46rem)" srcset="/assets/branding/orbit-aio-mobile.webp">
-    <img src="/assets/branding/orbit-aio-hero.webp" alt="" width="1942" height="809" fetchpriority="high" decoding="async">
-  </picture>
+  <div class="ao-sky" data-aio-hero-dish aria-hidden="true">
+    <picture>
+      <source media="(max-width: 46rem)" srcset="/assets/branding/orbit-aio-mobile.webp">
+      <img src="/assets/branding/orbit-aio-hero.webp" alt="" width="1942" height="809" fetchpriority="high" decoding="async">
+    </picture>
+  </div>
   <div class="aio-v2-hero-copy">
     <div class="aio-home-heading">
       <p class="aio-v2-kicker">AIO TunerHub • CENTRUM ENIGMA2</p>
@@ -351,4 +353,5 @@
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 <script type="module" src="/assets/js/aio-guided-start.mjs?v=1"></script>
 <script defer src="/assets/js/aio-new-year.js?v=2027-lampki"></script>
+<script defer src="/assets/js/aio-hero-dish.js?v=20261205-hero-dish"></script>
 </body></html>
