@@ -32,6 +32,7 @@ assert.match(read('assets/js/aio-latest-posts-v11.js'),/aio-latest-pinned/);
 assert.match(read('assets/js/aio-latest-posts-v11.js'),/aio-latest-featured/);
 for(const p of ['community.html','post.html','community-admin.html'])assert.match(read(p),/community-editor-v3\.js/);
 for(const p of ['community.html','post.html','community-admin.html','latest-posts.html'])assert.match(read(p),/community-posts-v3\.css/);
-assert.doesNotMatch(read('assets/js/community-editor-v3.js'),/contenteditable|execCommand\(/i);
+const editor=read('assets/js/community-editor-v3.js').replace(/^\/\*[\s\S]*?\*\//,'');
+assert.doesNotMatch(editor,/contenteditable|execCommand\(/i);
 assert.doesNotMatch(read('assets/js/community-editor-v3.js'),/api\/(?:access|owner)/i);
 console.log('AIO COMMUNITY POSTS V3: PASS — limit, owner controls, sort, moderation, escapes, protected URLs, UI links.');

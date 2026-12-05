@@ -20,6 +20,7 @@ import {checkUsername,claimUsernameStatement} from '../_aio_username_policy_v1.j
 import {ensureManualResetReasonSchema} from '../_aio_password_reset_auto_v1.js'; // AIO_RESET_REASONS_V1_1
 import {ensureEmailVerificationSchema} from '../_aio_email_verification.js';
 import {ensureTopicsV4,topicWriteV4,taxonomyColumns,validTopicFilterV4} from "../_aio_post_taxonomy_v4.js"; // AIO_TOPICS_V4_20261111
+import {applyPublishedPostTopics} from '../_aio_post_topics_migration_v1.js';
 
 async function optionalSession(request, env) {
   try { return await getSession(request, env); } catch (_) { return null; }
@@ -106,7 +107,8 @@ function guestPostTeaser(row){
   const key=image?String(image.key||image.path):'';
   return {
     id:row.id,kind:'community',teaser:true,pinned:Boolean(row.pinned),featured:Boolean(row.featured),title:cleanText(row.title,140),
-    category:row.category,post_type:row.post_type,created_at:row.created_at,solved:Boolean(row.solved),
+    category:row.category,subcategory:row.subcategory||'',post_type:row.post_type,
+    created_at:row.created_at,solved:Boolean(row.solved),
     attachments:key?[{url:'/api/community-media?key='+encodeURIComponent(key),type:String(image.type)}]:[]
   };
 }
@@ -172,6 +174,11 @@ export async function onRequestGet({request, env}) {
     }
     const user = session?.user || null;
     const db = env.COMMUNITY_DB;
+    if (action === 'feed' || action === 'topic_counts' || action === 'post') {
+      await applyPublishedPostTopics(db,url.hostname).catch(error => {
+        console.error('[AIO topic catalogue]',String(error?.message||error).slice(0,140));
+      });
+    }
 
     if (action === "health") {
       // Public monitoring: no database table names or internal structure.
@@ -182,8 +189,9 @@ export async function onRequestGet({request, env}) {
 
     if (action === "topic_counts") {
       // Only aggregated counts of published items, never the body or author.
+      const official = url.searchParams.get('mode') === 'official';
       const rr=await db.prepare(`SELECT category,COUNT(*) AS n FROM community_posts
-        WHERE status='published' GROUP BY category`).all();
+        WHERE status='published' AND (?=0 OR kind='official') GROUP BY category`).bind(official?1:0).all();
       return json({ok:true,rows:rr.results||[]});
     }
 
@@ -209,8 +217,12 @@ export async function onRequestGet({request, env}) {
       const model=String(url.searchParams.get('model')||'');
       const listingStatus=String(url.searchParams.get('listingStatus')||'');
       const search = cleanText(url.searchParams.get("search") || "",80);
-      const page = Math.max(0,Number(url.searchParams.get("page")||0));
-      const pageSize = Math.min(30,Math.max(1,Number(url.searchParams.get("pageSize")||12)));
+      const page = Number(url.searchParams.get("page")||0);
+      const requestedSize = Number(url.searchParams.get("pageSize")||12);
+      if (!Number.isSafeInteger(page) || page < 0 || !Number.isSafeInteger(requestedSize) || page > Math.floor(Number.MAX_SAFE_INTEGER / 30)) {
+        return json({ok:false,error:'Nieprawidłowa strona wyników.'},400);
+      }
+      const pageSize = Math.min(30,Math.max(1,requestedSize));
       const params=[];
       const where=[];
       if (!user) {
@@ -224,11 +236,14 @@ export async function onRequestGet({request, env}) {
         where.push(`p.author_id=?`); params.push(user.id);
       } else {
         where.push(`p.status='published'`);
-        if (mode === "questions") where.push(`p.post_type='problem'`);
-        if (mode === "unanswered") where.push(`p.post_type='problem' AND p.kind='community' AND p.solved=0 AND p.comment_count=0`);
       }
+      if (mode === "questions") where.push(`p.post_type='problem'`);
+      if (mode === "unanswered") where.push(`p.post_type='problem' AND p.kind='community' AND p.solved=0 AND p.comment_count=0`);
       if (mode === "solved") where.push(`p.kind='community' AND p.solved=1`);
-      if (category) { where.push(`p.category=?`); params.push(allowedCategory(category)); }
+      if (category) {
+        if (allowedCategory(category) !== category) return json({ok:false,error:'Nieprawidłowy dział.'},400);
+        where.push(`p.category=?`); params.push(category);
+      }
       for(const [key,value,column] of [
         ['subcategory',subcategory,'subcategory'],['brand',brand,'brand'],
         ['model',model,'model'],['listingStatus',listingStatus,'listing_status']
@@ -236,12 +251,12 @@ export async function onRequestGet({request, env}) {
         if(!value)continue;
         if(!category || validTopicFilterV4(category,key,value)!==value)
           return json({ok:false,error:'Nieprawidłowy filtr działu.'},400);
-        if(key==='model' && brand){
-          // Inconsistent brand/model combinations only return an empty result.
-        }
         where.push(`t.${column}=?`);params.push(value);
       }
-      if (postType) { where.push(`p.post_type=?`); params.push(allowedPostType(postType)); }
+      if (postType) {
+        if (allowedPostType(postType) !== postType) return json({ok:false,error:'Nieprawidłowy rodzaj wpisu.'},400);
+        where.push(`p.post_type=?`); params.push(postType);
+      }
       if (search) {
         // D1 limits LIKE patterns to 50 bytes. Search for a literal substring.
         const titleMatch = 'instr(lower(p.title), lower(?)) > 0';

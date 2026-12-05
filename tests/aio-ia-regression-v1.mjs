@@ -61,7 +61,8 @@ check('HTML has accessible controls and canonical project link',()=>{
 check('Latest-post types are server-filtered, not client-only',()=>{
   const c=readFileSync(resolve(root,'functions/api/community.js'),'utf8');
   assert(c.includes('const postType = url.searchParams.get("postType")'));
-  assert(c.includes('params.push(allowedPostType(postType))'));
+  assert(c.includes('allowedPostType(postType) !== postType'));
+  assert.match(c,/where\.push\(`p\.post_type=\?`\); params\.push\(postType\)/);
 });
 check('No changes to auth, sessions, D1 or R2 download implementation',()=>{
   const page=readFileSync(resolve(root,'downloads.html'),'utf8');

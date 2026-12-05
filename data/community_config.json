@@ -1,5 +1,5 @@
 {
-  "version": "20261111-topics-v4",
+  "version": "20261205-katalog-tematow",
   "enabled": true,
   "siteName": "Społeczność AIO",
   "siteUrl": "https://aio-iptv-projekt.pages.dev/",
@@ -15,19 +15,49 @@
       "icon": "🛠️"
     },
     {
-      "id": "aio-panel",
-      "label": "AIO Panel",
-      "icon": "🧩"
+      "id": "systemy",
+      "label": "Systemy Enigma2",
+      "icon": "💿"
     },
     {
-      "id": "iptv",
-      "label": "IPTV i listy M3U",
-      "icon": "📺"
+      "id": "backupy",
+      "label": "Gotowe systemy i kopie",
+      "icon": "💿"
     },
     {
       "id": "kanaly",
       "label": "Listy kanałów",
       "icon": "📡"
+    },
+    {
+      "id": "porady",
+      "label": "Poradniki",
+      "icon": "📖"
+    },
+    {
+      "id": "aio-panel",
+      "label": "AIO Panel",
+      "icon": "🧩"
+    },
+    {
+      "id": "wtyczki",
+      "label": "Wtyczki",
+      "icon": "🔌"
+    },
+    {
+      "id": "skorki",
+      "label": "Skórki i wygląd",
+      "icon": "🎨"
+    },
+    {
+      "id": "aplikacje",
+      "label": "Aplikacje Android i Windows",
+      "icon": "📱"
+    },
+    {
+      "id": "iptv",
+      "label": "IPTV i listy M3U",
+      "icon": "📺"
     },
     {
       "id": "picony",
@@ -40,44 +70,19 @@
       "icon": "🔐"
     },
     {
-      "id": "systemy",
-      "label": "Systemy Enigma2",
-      "icon": "💿"
-    },
-    {
-      "id": "wtyczki",
-      "label": "Wtyczki",
-      "icon": "🔌"
-    },
-    {
-      "id": "aplikacje",
-      "label": "Aplikacje",
-      "icon": "📱"
-    },
-    {
       "id": "testy",
       "label": "Testy i opinie",
       "icon": "✅"
     },
     {
-      "id": "inne",
-      "label": "Inne",
-      "icon": "💬"
-    },
-    {
-      "id": "backupy",
-      "label": "Kopie systemów",
-      "icon": "💿"
-    },
-    {
-      "id": "porady",
-      "label": "Poradniki",
-      "icon": "📖"
-    },
-    {
       "id": "gielda",
       "label": "Kup / Sprzedaj",
       "icon": "🛍️"
+    },
+    {
+      "id": "inne",
+      "label": "Serwis i dyskusje",
+      "icon": "💬"
     }
   ],
   "privacyMode": "authenticated-community-public-official",
@@ -157,6 +162,10 @@
         {
           "id": "bledy",
           "label": "Błędy i zgłoszenia"
+        },
+        {
+          "id": "hdsatelit",
+          "label": "Wariant HD Satelit"
         }
       ],
       "iptv": [
@@ -170,7 +179,7 @@
         },
         {
           "id": "odtwarzacze",
-          "label": "Odtwarzacze IPTV"
+          "label": "Wtyczki i odtwarzacze IPTV"
         }
       ],
       "kanaly": [
@@ -189,6 +198,10 @@
         {
           "id": "aktualizacje",
           "label": "Aktualizacje list"
+        },
+        {
+          "id": "udostepnianie",
+          "label": "Udostępnianie i edycja"
         }
       ],
       "picony": [
@@ -207,12 +220,20 @@
       ],
       "oscam": [
         {
+          "id": "wydania",
+          "label": "Wydania OSCam i NCam"
+        },
+        {
           "id": "instalacja",
           "label": "Instalacja i konfiguracja"
         },
         {
           "id": "diagnostyka",
           "label": "Diagnostyka"
+        },
+        {
+          "id": "pliki",
+          "label": "Pliki konfiguracyjne"
         }
       ],
       "systemy": [
@@ -353,6 +374,36 @@
         {
           "id": "ogloszenia",
           "label": "Inne ogłoszenia"
+        },
+        {
+          "id": "konto",
+          "label": "Konto AIO"
+        },
+        {
+          "id": "bezpieczenstwo",
+          "label": "Bezpieczeństwo serwisu"
+        },
+        {
+          "id": "wsparcie",
+          "label": "Wsparcie projektu"
+        }
+      ],
+      "skorki": [
+        {
+          "id": "wydania",
+          "label": "Wydania skórek"
+        },
+        {
+          "id": "konfiguracja",
+          "label": "Konfiguracja wyglądu"
+        },
+        {
+          "id": "bootlogo",
+          "label": "Logotypy startowe"
+        },
+        {
+          "id": "problemy",
+          "label": "Problemy i zgodność"
         }
       ]
     },
@@ -410,6 +461,19 @@
       "inne": {
         "label": "Inna marka",
         "models": []
+      },
+      "gtmedia": {
+        "label": "GTMedia",
+        "models": [
+          "GT Combo",
+          "GTX Combo"
+        ]
+      },
+      "pulse": {
+        "label": "PULSe",
+        "models": [
+          "4K"
+        ]
       }
     },
     "listingStatuses": [
@@ -424,6 +488,43 @@
       {
         "id": "sprzedane",
         "label": "Sprzedane"
+      }
+    ],
+    "groups": [
+      {
+        "label": "Tuner, system i kanały",
+        "topics": [
+          "pomoc",
+          "systemy",
+          "backupy",
+          "kanaly",
+          "porady"
+        ]
+      },
+      {
+        "label": "Wtyczki i aplikacje",
+        "topics": [
+          "aio-panel",
+          "wtyczki",
+          "skorki",
+          "aplikacje"
+        ]
+      },
+      {
+        "label": "Telewizja i odbiór",
+        "topics": [
+          "iptv",
+          "picony",
+          "oscam"
+        ]
+      },
+      {
+        "label": "Społeczność AIO",
+        "topics": [
+          "testy",
+          "gielda",
+          "inne"
+        ]
       }
     ]
   }

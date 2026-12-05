@@ -24,6 +24,14 @@
 .aio-topic-market-warning{grid-column:1/-1;margin:0;padding:11px 12px;border-radius:9px;border:1px solid #977046;background:#322b20;color:#ffebce;font-size:.81rem;line-height:1.5}
 .aio-topic-market-warning[hidden]{display:none!important}
 
+.aio-topics-v4 .aio-topic-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.aio-topic-group{min-width:0}
+.aio-topic-group-title{margin:0 0 .45rem;font-size:1rem}
+.aio-topic-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.aio-topic-group-grid .aio-topic-card{min-height:84px}
+a.aio-topic-pill:hover,a.aio-topic-pill:focus-visible{text-decoration:underline}
+@media(max-width:720px){.aio-topics-v4 .aio-topic-groups{grid-template-columns:minmax(0,1fr);gap:13px}}
+
 /* AIO Topics V4.1 — zwijany wybor dzialu, widoczne wyniki po kliknieciu. */
 .aio-topics-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
 .aio-topic-change{cursor:pointer;border:1px solid rgb(var(--orbit-p4-line-strong, 127 187 182));background:rgb(var(--orbit-p4-control, 30 80 87));color:#f3ffff;padding:10px 15px;border-radius:10px;font-weight:800;min-height:44px}

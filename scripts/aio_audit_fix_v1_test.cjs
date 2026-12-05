@@ -27,6 +27,8 @@ function testCommunityFeedFilters(){
   for(const user of [null,{id:'member'}]){
     assert.deepEqual(whereFor('solved',user),["p.status='published'","p.kind='community' AND p.solved=1"],
       'Every published solved community post should appear regardless of its original type');
+    assert.ok(whereFor('questions',user).includes("p.post_type='problem'"));
+    assert.ok(whereFor('unanswered',user).some(clause=>clause.includes('p.comment_count=0')));
   }
 
   const phrase='📺 Konfiguracja wtyczki oraz wznowienie poradnika po restarcie';

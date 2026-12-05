@@ -43,3 +43,7 @@ body.aio-latest-posts-v11{margin:0;background:radial-gradient(circle at 70% 0,rg
 @media(min-width:761px) and (max-width:1190px){body.aio-header-v4 .main-nav>a,body.aio-header-v4 .site-nav>a,body.aio-header-v4 .nav-more>summary{font-size:9.7px!important;padding-inline:6px!important}body.aio-header-v4 .nav-more>summary{min-width:88px!important}}
 @media(max-width:950px){.aio-latest-posts-v11 .latest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.aio-latest-posts-v11 .latest-grid{grid-template-columns:1fr}.aio-latest-posts-v11 .latest-search,.aio-latest-posts-v11 .latest-search>div{width:100%}.aio-latest-posts-v11 .latest-toolbar{align-items:stretch}.aio-latest-posts-v11 .latest-hero{border-radius:15px}.aio-latest-posts-v11 .latest-thumb{height:190px}}
+.aio-latest-posts-v11 .aio-ia-latest-filter [hidden]{display:none}
+.aio-latest-posts-v11 .aio-ia-latest-filter{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.aio-latest-posts-v11 .latest-clear{align-self:end;min-height:44px;padding:8px 12px;border:1px solid rgb(var(--orbit-p4-line-strong, 72 138 160));border-radius:8px;background:rgb(var(--orbit-p4-panel, 11 43 58));color:inherit;cursor:pointer}
+.aio-latest-posts-v11 a.aio-ia-latest-pill:hover,.aio-latest-posts-v11 a.aio-ia-latest-pill:focus-visible{text-decoration:underline}

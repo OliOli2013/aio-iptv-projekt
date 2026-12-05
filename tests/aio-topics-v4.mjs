@@ -3,9 +3,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {createHash} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
 const root=resolve(process.argv[2]||'.');
 const get=p=>readFileSync(resolve(root,p),'utf8');
-const module=await import('data:text/javascript;base64,'+Buffer.from(get('functions/_aio_post_taxonomy_v4.js')).toString('base64'));
+const dataModule=source=>'data:text/javascript;base64,'+Buffer.from(source).toString('base64');
+const taxonomyUrl=dataModule(get('functions/_aio_post_taxonomy_v4.js'));
+const module=await import(taxonomyUrl);
 const config=JSON.parse(get('data/community_config.json'));
 let checks=0;
 function check(name,fn){fn();console.log('OK '+(++checks)+': '+name)}
@@ -48,6 +52,75 @@ check('Pola w publikacji i edycji, bez zmiany archiwalnych identyfikatorów',()=
   assert.ok(get('post.html').includes('aio-community-topics-v4.js'));
 });
 check('Statystyka działów liczy wyłącznie opublikowane wpisy',()=>{
-  assert.match(get('functions/api/community.js'),/WHERE status='published' GROUP BY category/);
+  assert.match(get('functions/api/community.js'),/WHERE status='published' AND \(\?=0 OR kind='official'\) GROUP BY category/);
+});
+const {archivedPostTopics}=await import(dataModule(get('functions/_aio_post_topics_archive_v1.js')));
+check('Każdy wpis z archiwum ma poprawny i niepowtarzalny temat',()=>{
+  assert.equal(archivedPostTopics.length,new Set(archivedPostTopics.map(row=>row[0])).size);
+  assert.equal(archivedPostTopics.length,109);
+  for(const [id,digest,,[category,postType,subcategory,deviceBrand,deviceModel]] of archivedPostTopics){
+    assert.match(id,/^[a-f0-9-]+$/);
+    assert.match(digest,/^[a-f0-9]{64}$/);
+    assert.ok(config.postTypes.some(type=>type.id===postType));
+    assert.equal(module.parseTopicV4(category,{subcategory,deviceBrand,deviceModel}).subcategory,subcategory);
+  }
+});
+
+const title='Wydanie testowej skórki';
+const digest=createHash('sha256').update(title).digest('hex');
+const fixture=['published','hidden','changed','manual','edited'].map(id=>[
+  id,digest,['pomoc','problem',null],['skorki','update','wydania','',''],
+]);
+const fixtureUrl=dataModule('export const archivedPostTopics='+JSON.stringify(fixture));
+const migrationUrl=dataModule(get('functions/_aio_post_topics_migration_v1.js')
+  .replace("'./_aio_post_topics_archive_v1.js'",JSON.stringify(fixtureUrl))
+  .replace("'./_aio_post_taxonomy_v4.js'",JSON.stringify(taxonomyUrl)));
+const {applyPublishedPostTopics}=await import(migrationUrl);
+const sql=new DatabaseSync(':memory:');
+sql.exec(`CREATE TABLE community_posts (id TEXT PRIMARY KEY,title TEXT,category TEXT,post_type TEXT,status TEXT,content TEXT);
+  CREATE TABLE aio_post_taxonomy_v4 (post_id TEXT PRIMARY KEY,subcategory TEXT,brand TEXT,model TEXT,listing_status TEXT,updated_at TEXT)`);
+const insert=sql.prepare('INSERT INTO community_posts VALUES(?,?,?,?,?,?)');
+for(const [id] of fixture)insert.run(id,id==='edited'?'Tytuł po edycji':title,'pomoc','problem',id==='hidden'?'pending':'published','Treść wpisu');
+sql.exec("UPDATE community_posts SET category='porady' WHERE id='changed'");
+sql.prepare('INSERT INTO aio_post_taxonomy_v4 VALUES(?,?,?,?,?,?)').run('manual','awarie','','','','2026-12-05');
+const db=()=>({
+  prepare(query){
+    const statement=sql.prepare(query);
+    let args=[];
+    return {
+      bind(...values){args=values;return this;},
+      first(){return statement.get(...args);},
+      all(){return {results:statement.all(...args)};},
+      run(){return statement.run(...args);},
+    };
+  },
+  batch(statements){
+    sql.exec('BEGIN');
+    try {
+      for(const statement of statements)statement.run();
+      sql.exec('COMMIT');
+    } catch(error) {
+      sql.exec('ROLLBACK');
+      throw error;
+    }
+  },
+});
+await applyPublishedPostTopics(db(),'preview.aio-iptv-projekt.pages.dev');
+assert.equal(sql.prepare("SELECT category FROM community_posts WHERE id='published'").get().category,'pomoc');
+await Promise.all([applyPublishedPostTopics(db(),'aio-iptv-projekt.pages.dev'),applyPublishedPostTopics(db(),'aio-iptv-projekt.pages.dev')]);
+check('Porządkowanie zapisuje kopię metadanych i zostawia wpisy po ręcznych zmianach',()=>{
+  const rows=sql.prepare('SELECT id,category,post_type,content FROM community_posts ORDER BY id').all();
+  assert.deepEqual(rows.map(({id,category,post_type})=>[id,category,post_type]),[
+    ['changed','porady','problem'],['edited','pomoc','problem'],['hidden','pomoc','problem'],['manual','pomoc','problem'],['published','skorki','update'],
+  ]);
+  assert.ok(rows.every(row=>row.content==='Treść wpisu'));
+  const snapshot=JSON.parse(sql.prepare('SELECT changes FROM aio_post_topic_releases').get().changes);
+  assert.deepEqual(snapshot.map(({id,before,after})=>[id,before.category,after.category]),[['published','pomoc','skorki']]);
+  assert.equal(sql.prepare("SELECT subcategory FROM aio_post_taxonomy_v4 WHERE post_id='published'").get().subcategory,'wydania');
+});
+sql.exec("UPDATE community_posts SET category='testy' WHERE id='published'");
+await applyPublishedPostTopics(db(),'aio-iptv-projekt.pages.dev');
+check('Ponowne uruchomienie zachowuje późniejsze poprawki moderatora',()=>{
+  assert.equal(sql.prepare("SELECT category FROM community_posts WHERE id='published'").get().category,'testy');
 });
 console.log(`PASS: AIO Topics V4 — ${checks} kontroli zakończonych.`);
