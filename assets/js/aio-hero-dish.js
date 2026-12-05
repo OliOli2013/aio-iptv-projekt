@@ -4,8 +4,9 @@
   const sky = document.querySelector('[data-aio-hero-dish]');
   const photo = sky?.querySelector('img');
   const toggle = document.querySelector('[data-aio-hero-motion-toggle]');
+  const label = toggle?.querySelector('span');
   const media = matchMedia('(prefers-reduced-motion: reduce)');
-  if (!photo || !toggle || media.matches || navigator.connection?.saveData) return;
+  if (!photo || !toggle || !label || media.matches || navigator.connection?.saveData) return;
 
   const vertex = `
     attribute vec2 position;
@@ -101,7 +102,7 @@
   function reduce(e) { if (e.matches) finish(); }
   function change() {
     paused = !paused;
-    toggle.textContent = paused ? 'Wznów efekty' : 'Wstrzymaj efekty';
+    label.textContent = paused ? 'Wznów animację grafiki' : 'Wstrzymaj animację grafiki';
     sync();
   }
   function onLoad() { if (align) align(); }
