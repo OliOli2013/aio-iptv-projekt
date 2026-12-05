@@ -54,7 +54,7 @@ check('Pola w publikacji i edycji, bez zmiany archiwalnych identyfikatorów',()=
 check('Statystyka działów liczy wyłącznie opublikowane wpisy',()=>{
   assert.match(get('functions/api/community.js'),/WHERE status='published' AND \(\?=0 OR kind='official'\) GROUP BY category/);
 });
-const {archivedPostTopics}=await import(dataModule(get('functions/_aio_post_topics_archive_v1.js')));
+const {archivedPostTopics,reviewedPostTopics}=await import(dataModule(get('functions/_aio_post_topics_archive_v1.js')));
 check('Każdy wpis z archiwum ma poprawny i niepowtarzalny temat',()=>{
   assert.equal(archivedPostTopics.length,new Set(archivedPostTopics.map(row=>row[0])).size);
   assert.equal(archivedPostTopics.length,109);
@@ -64,14 +64,21 @@ check('Każdy wpis z archiwum ma poprawny i niepowtarzalny temat',()=>{
     assert.ok(config.postTypes.some(type=>type.id===postType));
     assert.equal(module.parseTopicV4(category,{subcategory,deviceBrand,deviceModel}).subcategory,subcategory);
   }
+  assert.equal(reviewedPostTopics.length,9);
+  for(const [id,,before] of reviewedPostTopics){
+    assert.ok(archivedPostTopics.some(row=>row[0]===id));
+    assert.ok(before[2]);
+  }
 });
 
 const title='Wydanie testowej skórki';
 const digest=createHash('sha256').update(title).digest('hex');
-const fixture=['published','hidden','changed','manual','edited'].map(id=>[
+const fixture=['published','hidden','changed','manual','edited','reviewed'].map(id=>[
   id,digest,['pomoc','problem',null],['skorki','update','wydania','',''],
 ]);
-const fixtureUrl=dataModule('export const archivedPostTopics='+JSON.stringify(fixture));
+const correction=[['reviewed',digest,['pomoc','problem','awarie'],['skorki','update','wydania','','']]];
+const fixtureUrl=dataModule('export const archivedPostTopics='+JSON.stringify(fixture)+
+  ';export const reviewedPostTopics='+JSON.stringify(correction));
 const migrationUrl=dataModule(get('functions/_aio_post_topics_migration_v1.js')
   .replace("'./_aio_post_topics_archive_v1.js'",JSON.stringify(fixtureUrl))
   .replace("'./_aio_post_taxonomy_v4.js'",JSON.stringify(taxonomyUrl)));
@@ -83,6 +90,7 @@ const insert=sql.prepare('INSERT INTO community_posts VALUES(?,?,?,?,?,?)');
 for(const [id] of fixture)insert.run(id,id==='edited'?'Tytuł po edycji':title,'pomoc','problem',id==='hidden'?'pending':'published','Treść wpisu');
 sql.exec("UPDATE community_posts SET category='porady' WHERE id='changed'");
 sql.prepare('INSERT INTO aio_post_taxonomy_v4 VALUES(?,?,?,?,?,?)').run('manual','awarie','','','','2026-12-05');
+sql.prepare('INSERT INTO aio_post_taxonomy_v4 VALUES(?,?,?,?,?,?)').run('reviewed','awarie','','','','2026-12-05');
 const db=()=>({
   prepare(query){
     const statement=sql.prepare(query);
@@ -111,11 +119,14 @@ await Promise.all([applyPublishedPostTopics(db(),'aio-iptv-projekt.pages.dev'),a
 check('Porządkowanie zapisuje kopię metadanych i zostawia wpisy po ręcznych zmianach',()=>{
   const rows=sql.prepare('SELECT id,category,post_type,content FROM community_posts ORDER BY id').all();
   assert.deepEqual(rows.map(({id,category,post_type})=>[id,category,post_type]),[
-    ['changed','porady','problem'],['edited','pomoc','problem'],['hidden','pomoc','problem'],['manual','pomoc','problem'],['published','skorki','update'],
+    ['changed','porady','problem'],['edited','pomoc','problem'],['hidden','pomoc','problem'],['manual','pomoc','problem'],
+    ['published','skorki','update'],['reviewed','skorki','update'],
   ]);
   assert.ok(rows.every(row=>row.content==='Treść wpisu'));
-  const snapshot=JSON.parse(sql.prepare('SELECT changes FROM aio_post_topic_releases').get().changes);
+  const snapshots=sql.prepare('SELECT changes FROM aio_post_topic_releases ORDER BY release').all();
+  const snapshot=JSON.parse(snapshots[0].changes);
   assert.deepEqual(snapshot.map(({id,before,after})=>[id,before.category,after.category]),[['published','pomoc','skorki']]);
+  assert.deepEqual(JSON.parse(snapshots[1].changes).map(({id})=>id),['reviewed']);
   assert.equal(sql.prepare("SELECT subcategory FROM aio_post_taxonomy_v4 WHERE post_id='published'").get().subcategory,'wydania');
 });
 sql.exec("UPDATE community_posts SET category='testy' WHERE id='published'");
