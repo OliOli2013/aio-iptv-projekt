@@ -226,7 +226,7 @@
   },
   {
     "title": "AIO Panel 18.2.1 — IPK",
-    "href": "/api/aio-panel-ipk",
+    "href": "/api/aio-panel-ipk?version=18.2.1",
     "category": "Wtyczki",
     "platform": "Enigma2",
     "version": "18.2.1",
@@ -237,7 +237,7 @@
     "kind": "IPK",
     "size": "8.39 MiB",
     "sha256": "daea5a21daa8f9d7122b9ecf5bdfb76eba915aa3d791f5486eca53007af73236",
-    "official": "Oficjalne wydanie GitHub · identyczny plik na AIO TunerHub"
+    "official": "Oficjalne wydanie GitHub"
   },
   {
     "title": "AIO Panel 18.2.1 — DEB",

@@ -25,6 +25,7 @@ jobs:
           node tests/aio-vpn-guard-v1.mjs
           node tests/aio-owner-focus-v5.mjs
           node --test tests/aio-account-navigation-v1.mjs
+          node --test tests/aio-owner-download-history.mjs tests/aio-panel-release-links.mjs
           node tests/aio-security-core-v1-regression.mjs
           node tests/aio-security-core-owner-v12.mjs
           node tests/aio-security-exports-v1.mjs

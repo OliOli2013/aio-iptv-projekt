@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id);
   let latest = null;
   let pageOffset=0;
+  let refreshRevision=0;
   const txt = (name, value) => { const node = $(name); if(node) node.textContent = String(value); };
   const fmt = n => Number(n || 0).toLocaleString('pl-PL');
   const date = v => { const n = new Date(v); return Number.isNaN(n.getTime()) ? String(v || '') : n.toLocaleString('pl-PL'); };
@@ -38,7 +39,7 @@
     });
     const r = await fetch('/api/owner-downloads?' + opts,{credentials:'include',cache:'no-store'});
     const data = await r.json().catch(()=>({}));
-    if(!r.ok || !data.ok) throw new Error(data.error || 'Nie można odczytać statystyk.');
+    if(!r.ok || !data.ok) throw Object.assign(new Error(data.error || 'Nie można odczytać statystyk.'),{status:r.status});
     return data;
   }
   function render(d) {
@@ -77,12 +78,41 @@
     $('aoc-prev').disabled=d.offset===0;
     $('aoc-next').disabled=!d.has_more;
   }
+  async function confirmOwner() {
+    try {
+      const r=await fetch('/api/community-auth',{credentials:'include',cache:'no-store'});
+      const d=await r.json();
+      return r.ok && d.authenticated===true && d.user?.is_owner===true;
+    } catch (_) { return false; }
+  }
   async function refresh() {
     const b=$('aoc-refresh'),s=$('aoc-status');
+    const revision=++refreshRevision;
     b.disabled=true;s.textContent='Ładuję dane…';
-    try { render(await retrieve());s.textContent='Zaktualizowano: '+new Date().toLocaleString('pl-PL'); }
-    catch(e) { s.textContent='Błąd: '+e.message; }
-    finally {b.disabled=false;}
+    try {
+      const data=await retrieve();
+      if(revision!==refreshRevision)return;
+      render(data);s.textContent='Zaktualizowano: '+new Date().toLocaleString('pl-PL');
+    } catch(e) {
+      if(revision!==refreshRevision)return;
+      if(e.status===401 || e.status===403) {
+        latest=null;
+        $('aio-owner-center').hidden=true;
+        $('aio-owner-downloads').hidden=true;
+      } else {
+        const panel=$('aio-owner-downloads');
+        if(panel.hidden) {
+          const owner=await confirmOwner();
+          if(revision!==refreshRevision)return;
+          if(owner) {
+            panel.hidden=false;
+            txt('aoc-summary','Serwer nie zwrócił historii pobrań.');
+          }
+        }
+        s.textContent='Nie można odczytać historii. Użyj „Odśwież”, aby spróbować ponownie.';
+      }
+    }
+    finally {if(revision===refreshRevision)b.disabled=false;}
   }
   async function clearHistory(mode){
     const day=$('aoc-date').value;
@@ -119,7 +149,7 @@
   function boot() {
     if (!$('aio-owner-center') || !$('aio-owner-downloads')) return;
     document.querySelectorAll('[data-aoc-tab]').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.aocTab)));
-    $('aoc-refresh').addEventListener('click',refresh);
+    $('aoc-refresh').addEventListener('click',()=>{pageOffset=0;void refresh();});
     $('aoc-days').addEventListener('change',()=>{pageOffset=0;$('aoc-date').value='';void refresh();});
     $('aoc-date').addEventListener('change',()=>{pageOffset=0;if($('aoc-date').value)$('aoc-days').value='all';void refresh();});
     $('aoc-prev').addEventListener('click',()=>{pageOffset=Math.max(0,pageOffset-100);void refresh();});

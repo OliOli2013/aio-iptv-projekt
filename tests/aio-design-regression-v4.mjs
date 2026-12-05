@@ -58,15 +58,18 @@ check('Project pages still separate',()=>{
 });
 check('All HTML references to shared header have fresh cache-busting',()=>{
  const paths=fs.readdirSync(root).filter(f=>f.endsWith('.html'));
+ const versions=new Set();
  let count=0;
  for(const p of paths){
   const s=read(p);
-  if(!s.includes('aio-header-v2.js'))continue;
-  count++;
-  assert(!/aio-header-v2\.js\?v=(?!20261031-design-v4)/.test(s),`stale cache in ${p}`);
-  assert(s.includes('aio-header-v2.js?v=20261031-design-v4'),`missing cache-bust in ${p}`);
+  for(const match of s.matchAll(/aio-header-v2\.js([^"\s<>]*)/g)){
+   count++;
+   assert.match(match[1],/^\?v=\d{8}-[a-z0-9-]+$/i,`missing active cache-bust in ${p}`);
+   versions.add(match[1]);
+  }
  }
  assert(count>=5,'unexpectedly few pages use global header');
+ assert.equal(versions.size,1,'active pages use mixed header versions');
 });
 check('SVG illustrations and icon files included',()=>{
  const icons=['home','download','layers','satellite','newspaper','book','users','user','grid','list','palette','smartphone','monitor','settings'];

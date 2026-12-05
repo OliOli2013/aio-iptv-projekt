@@ -4,24 +4,31 @@
  */
 import {latestPanelIpk} from '../_aio_panel_public_v1.js';
 import {recordPublicPanelHandoff,readPublicPanelCount} from '../_aio_owner_downloads.js';
+// The catalog publishes the checksum of this exact standard release.
+const PINNED=Object.freeze({
+  version:'18.2.1', filename:'enigma2-plugin-extensions-panelaio_18.2.1_all.ipk',
+  url:'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.2.1/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk',
+  published_at:'2026-11-21T17:05:20Z', size:8792694
+});
 const HEADERS={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...HEADERS,'content-type':'application/json; charset=utf-8'}});
 async function handle(context){
   const {request,env}=context;
   try{
-    const latest=await latestPanelIpk(context).catch(error=>{
-      // Only when official GitHub release discovery fails; an internal static mirror,
-      // served outside /pliki/ and its account restrictions. No general access bypass.
+    const params=new URL(request.url).searchParams;
+    const version=params.get('version');
+    if(version!==null && version!==PINNED.version)
+      return json({ok:false,error:'Nieobsługiwana wersja pakietu AIO Panel.'},404);
+    const latest=version===PINNED.version?PINNED:await latestPanelIpk(context).catch(error=>{
+      // GitHub metadata can be unavailable while the published asset still works.
       console.warn('[AIO Panel IPK fallback]', String(error?.message||error).slice(0,120));
-      return {version:'18.2.1',filename:'enigma2-plugin-extensions-panelaio_18.2.1_all.ipk',
-        url:new URL('/assets/releases/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk',request.url).href,
-        published_at:'2026-11-21T17:05:20Z',size:8792694};
+      return PINNED;
     });
-    if(new URL(request.url).searchParams.get('info')==='1'){
+    if(params.get('info')==='1'){
       const count=await readPublicPanelCount(env).catch(()=>null);
       return json({ok:true,version:latest.version,file_name:latest.filename,
         public_handoffs:count,published_at:latest.published_at,
-        message:'Publiczny AIO Panel IPK — bez konta i bez limitu. Licznik obejmuje przekierowania do GitHub albo lokalnego lustra, nie ukończone pobrania.'});
+        message:'Publiczny AIO Panel IPK — bez konta i bez limitu. Licznik obejmuje przekierowania do oficjalnych wydań GitHub, nie ukończone pobrania.'});
     }
     if(request.method==='HEAD')return new Response(null,{status:302,headers:{...HEADERS,Location:latest.url}});
     // Never block the download because statistics could not be written.

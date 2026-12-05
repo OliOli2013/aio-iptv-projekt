@@ -80,7 +80,7 @@ class Tests(unittest.TestCase):
             key=r['href'];entry=next(x for x in gen['files'] if x['href']==key)
             self.assertEqual(entry['release_id'],'legacy-'+hashlib.sha256(key.encode()).hexdigest()[:16])
             if r['kind']=='DEB':self.assertEqual((key,entry['access']),(manifest.DEB,'konto_AIO'))
-            else:self.assertEqual(key,'/api/aio-panel-ipk')
+            else:self.assertEqual(key,'/api/aio-panel-ipk?version=18.2.1')
     def test_guard_keeps_public_standard_ipk_only(self):
         self.assertTrue(guard.allowed('assets/releases/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk'))
         self.assertFalse(guard.allowed(manifest.DEB));self.assertFalse(guard.allowed('pliki/new-source.zip'))
