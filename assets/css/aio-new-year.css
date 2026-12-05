@@ -1,0 +1,23 @@
+/* AIO TunerHub / New Year receiver display */
+.aio-ny[hidden],.aio-ny [hidden]{display:none!important}
+.aio-ny{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(.85rem,2.2vw,2rem);min-width:0;scroll-margin-top:6rem;margin:1rem 0;padding:clamp(.85rem,2.2vw,1.5rem);border:1px solid #29616c;border-radius:20px;overflow:hidden;color-scheme:dark;color:#ecfeff;background:radial-gradient(ellipse at 2% 48%,#10424c 0,transparent 58%),linear-gradient(115deg,#102a37,#071821 70%);box-shadow:inset 0 1px 0 #80eef52b,0 8px 26px #03121a45}
+.aio-ny__identity{display:flex;align-items:center;gap:clamp(.65rem,1.8vw,1.15rem);min-width:0}
+.aio-ny__identity>div:last-child{min-width:0}
+.aio-ny__scope{display:grid;place-items:center;flex:0 0 auto;width:clamp(2.6rem,6.3vw,4.6rem);aspect-ratio:1;border-radius:50%;color:#78f3eb;background:#082a32;box-shadow:0 0 20px #51e4dd26}
+.aio-ny__scope svg{display:block;width:94%;height:auto}
+.aio-ny__grid{stroke:#61d9d35c;stroke-width:.7}
+.aio-ny__dish{stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.aio-ny__scan{fill:#4ef2db36;transform-origin:32px 32px;animation:aio-ny-tune 4.5s cubic-bezier(.15,.55,.42,1) both}
+.aio-ny__eyebrow{display:flex;align-items:center;gap:.45rem;margin:0 0 .28rem;color:#91ede7;font:700 .65rem/1.35 ui-monospace,monospace;letter-spacing:.085em}
+.aio-ny__eyebrow span{flex:0 0 auto;width:.42rem;height:.42rem;border-radius:50%;background:#83fff0;box-shadow:0 0 .6rem #6cfaf0}
+.aio-ny h2{margin:0;color:#f0ffff!important;font-size:clamp(1.28rem,2.6vw,2rem);line-height:1.13;letter-spacing:-.03em}
+.aio-ny__date{margin:.35rem 0 0;color:#b9d1da;font-size:.81rem;line-height:1.3}
+.aio-ny__display{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.28rem,1vw,.65rem);min-width:0}
+.aio-ny__display>div{min-width:0;display:grid;justify-items:center;gap:.2rem;padding:.56rem .12rem .48rem;border:1px solid #315762;border-radius:.65rem;background:linear-gradient(180deg,#0b202b,#06151f);box-shadow:inset 0 3px 7px #0005}
+.aio-ny__display strong{font:800 clamp(1.2rem,4vw,2.35rem)/1 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;color:#a6fff2;letter-spacing:-.045em;text-shadow:0 0 13px #60e8d855}
+.aio-ny__display>div:last-child strong{color:#ffdc94;text-shadow:0 0 12px #efbb6c42}
+.aio-ny__display span{font-size:.67rem;line-height:1.2;color:#bcd3d9}
+.aio-ny__greeting{margin:0;color:#ffe1a3;font-size:clamp(1rem,2.2vw,1.3rem);font-weight:750}
+@keyframes aio-ny-tune{from{transform:rotate(-105deg);opacity:.28}55%{opacity:1}to{transform:rotate(720deg);opacity:.65}}
+@media(max-width:46rem){.aio-ny{grid-template-columns:minmax(0,1fr);gap:.72rem;border-radius:16px}.aio-ny__display strong{font-size:clamp(1.2rem,6vw,1.9rem)}}
+@media(prefers-reduced-motion:reduce){.aio-ny__scan{animation:none}}

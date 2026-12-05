@@ -48,6 +48,7 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit-home.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-guided-start.css?v=1">
+<link rel="stylesheet" href="/assets/css/aio-new-year.css?v=2027-1">
 </head>
 <body class="aio-orbit-site aio-portal-page aio-home-v2 aio-home-v3 aio-header-v2 aio-header-v3 aio-header-v4 aio-design-v4 site-final-v1">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -93,6 +94,32 @@
       <a href="errors.html">Baza błędów</a>
     </nav>
   </section>
+</section>
+<section id="nowy-rok" class="aio-ny" aria-labelledby="aio-ny-title" data-aio-new-year hidden>
+  <div class="aio-ny__identity">
+    <div class="aio-ny__scope" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" focusable="false">
+        <circle cx="32" cy="32" r="30" class="aio-ny__grid"/><circle cx="32" cy="32" r="21" class="aio-ny__grid"/>
+        <path d="M32 2v60M2 32h60" class="aio-ny__grid"/>
+        <path d="M32 32V2a30 30 0 0 1 26 15z" class="aio-ny__scan"/>
+        <path d="M18 29a15 15 0 0 0 21 21L18 29Zm9 19-4 7m-6 0h19m-13-21 12-12" class="aio-ny__dish"/>
+        <circle cx="36" cy="21" r="2" fill="currentColor"/>
+        <path d="M33 15a9 9 0 0 1 9 9m-9-15a15 15 0 0 1 15 15" class="aio-ny__dish"/>
+      </svg>
+    </div>
+    <div>
+      <p class="aio-ny__eyebrow"><span aria-hidden="true"></span>AIO TEAM / SYGNAŁ NOWOROCZNY</p>
+      <h2 id="aio-ny-title">Stroimy się na 2027</h2>
+      <p class="aio-ny__date"><time datetime="2027-01-01T00:00:00+01:00" data-aio-ny-target>1 stycznia, 00:00</time> <span>· czas polski</span></p>
+    </div>
+  </div>
+  <div class="aio-ny__display" data-aio-ny-display role="timer" aria-label="Czas do Nowego Roku" aria-live="off">
+    <div><strong data-aio-ny-unit>00</strong><span>dni</span></div>
+    <div><strong data-aio-ny-unit>00</strong><span>godz.</span></div>
+    <div><strong data-aio-ny-unit>00</strong><span>min</span></div>
+    <div><strong data-aio-ny-unit>00</strong><span>sek.</span></div>
+  </div>
+  <p class="aio-ny__greeting" data-aio-ny-greeting role="status" hidden></p>
 </section>
 <section class="aio-start-home-context" aria-label="Twój tuner i aktualizacje">
   <article class="aio-start-context-card">
@@ -265,4 +292,5 @@
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 <script type="module" src="/assets/js/aio-guided-start.mjs?v=1"></script>
+<script defer src="/assets/js/aio-new-year.js?v=2027-1"></script>
 </body></html>
