@@ -12,8 +12,13 @@ function testCommunityFeedFilters(){
   const section=s.split('if (action === "feed")')[1].split('if (action === "post")')[0];
   const start=section.indexOf('const params=[];');
   const end=section.indexOf('if (category) {');
+  const searchStart=section.indexOf('if (search) {');
+  const searchEnd=section.indexOf('let order=',searchStart);
   assert.ok(start>=0&&end>start,'Community mode filters should be present');
-  const whereFor=new Function('mode','user',section.slice(start,end)+'\nreturn where;');
+  assert.ok(searchStart>end&&searchEnd>searchStart,'Community search filters should be present');
+  const filtersFor=new Function('mode','user','search',
+    section.slice(start,end)+section.slice(searchStart,searchEnd)+'\nreturn {where,params};');
+  const whereFor=(mode,user)=>filtersFor(mode,user,'').where;
   const official=whereFor('official',null).join(' ');
   assert.match(official,/p\.status='published'/);
   assert.match(official,/p\.kind='official'/);
@@ -22,6 +27,18 @@ function testCommunityFeedFilters(){
   for(const user of [null,{id:'member'}]){
     assert.deepEqual(whereFor('solved',user),["p.status='published'","p.kind='community' AND p.solved=1"],
       'Every published solved community post should appear regardless of its original type');
+  }
+
+  const phrase='📺 Konfiguracja wtyczki oraz wznowienie poradnika po restarcie';
+  const guest=filtersFor('solved',null,phrase);
+  const member=filtersFor('solved',{id:'member'},phrase);
+  assert.ok(Buffer.byteLength(phrase,'utf8')>50,'Use a phrase longer than the D1 LIKE limit');
+  for(const [filters,expected] of [
+    [guest,"(instr(lower(p.title), lower(?)) > 0 OR (p.kind='official' AND instr(lower(p.content), lower(?)) > 0))"],
+    [member,'(instr(lower(p.title), lower(?)) > 0 OR instr(lower(p.content), lower(?)) > 0)'],
+  ]){
+    assert.equal(filters.where.at(-1),expected);
+    assert.deepEqual(filters.params,[phrase,phrase]);
   }
 }
 

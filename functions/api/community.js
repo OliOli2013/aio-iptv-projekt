@@ -242,7 +242,15 @@ export async function onRequestGet({request, env}) {
         where.push(`t.${column}=?`);params.push(value);
       }
       if (postType) { where.push(`p.post_type=?`); params.push(allowedPostType(postType)); }
-      if (search) { where.push(user ? `(p.title LIKE ? OR p.content LIKE ?)` : `(p.title LIKE ? OR (p.kind='official' AND p.content LIKE ?))`); params.push(`%${search}%`,`%${search}%`); }
+      if (search) {
+        // D1 limits LIKE patterns to 50 bytes. Search for a literal substring.
+        const titleMatch = 'instr(lower(p.title), lower(?)) > 0';
+        const contentMatch = 'instr(lower(p.content), lower(?)) > 0';
+        where.push(user
+          ? `(${titleMatch} OR ${contentMatch})`
+          : `(${titleMatch} OR (p.kind='official' AND ${contentMatch}))`);
+        params.push(search, search);
+      }
       let order=`p.pinned DESC, p.featured DESC, p.created_at DESC, p.id DESC`;
       // True publication order for Najnowsze Posty. Other feeds keep existing pin priority.
       if (mode === "recent") order=`p.pinned DESC, p.featured DESC, COALESCE(p.published_at,p.created_at) DESC, p.created_at DESC, p.id DESC`;
