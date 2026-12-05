@@ -2,6 +2,7 @@
    in #downloadCatalog, so Cloudflare /pliki/ and AIO Access enforcement are unchanged. */
 import {downloadIdentity, safePage} from './aio-ia-core-v1.mjs';
 import {createComparison} from './aio-orbit-compare.mjs';
+import {readCardEdition,editionBadge} from './aio-catalog-edition.mjs';
 const catalog=document.getElementById('downloadCatalog');
 const container=document.getElementById('aio-grouped-downloads');
 const grid=document.getElementById('aio-grouped-grid');
@@ -57,9 +58,13 @@ if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
         info.append(badge);article.append(info);
       }
       article.append(el('h3','aio-ia-card-title',group.label));
+      const kinds=new Set(group.items.map(item=>readCardEdition(item.card)));
+      const statuses=el('div','aio-edition-list');
+      for(const kind of ['stable','current','test','archive'])if(kinds.has(kind))statuses.append(editionBadge(kind));
+      if(statuses.childNodes.length){statuses.setAttribute('role','group');statuses.setAttribute('aria-label','Statusy dostępnych plików');article.append(statuses);}
       article.append(el('p','aio-ia-group-types',[...group.types].join(' · ')+' · '+group.items.length+' '+(group.items.length===1?'pozycja':'pozycje')));
       const row=el('div','aio-ia-actions');
-      const choose=el('button','aio-ia-action','Zobacz warianty i pobierz');choose.type='button';
+      const choose=el('button','aio-ia-action','Wybierz plik');choose.type='button';
       choose.addEventListener('click',()=>{
         selected=group.identity;setMode(false);catalog.scrollIntoView({behavior:'smooth',block:'start'});
       });row.append(choose);

@@ -1,0 +1,139 @@
+/* Shared visual language from the home task cards; scoped to catalog pages. */
+body[data-aio-catalog-visual] {
+  --cv-blue:#9cceff;--cv-blue-wash:#203144;
+  --cv-mint:#7ee4d4;--cv-mint-wash:#193633;
+  --cv-amber:#ffc184;--cv-amber-wash:#3c2b26;
+  --cv-lilac:#cbb5ff;--cv-lilac-wash:#332a46;
+  --cv-base:#1a1927;--cv-muted:#d1cfdb;--cv-line:#595162;
+}
+body[data-aio-catalog-visual] :where([data-category],[data-dv2-category],.system-card,
+.aio-mc-card,#czyste-systemy .choice-card,[data-guides-v2-category],[data-aio-guide-tone]) {
+  --cv-tone:var(--cv-lilac);--cv-wash:var(--cv-lilac-wash);
+}
+body[data-aio-catalog-visual] :where([data-category="Systemy"],[data-dv2-category="Systemy"],
+[data-category="Windows"],[data-dv2-category="Windows"],.system-card,.aio-mc-card,#czyste-systemy .choice-card,
+[data-guides-v2-category~="system"],[data-guides-v2-category~="start"],[data-guides-v2-topic~="system"],[data-guides-v2-topic~="start"],[data-aio-guide-tone="system"]) {
+  --cv-tone:var(--cv-blue);--cv-wash:var(--cv-blue-wash);
+}
+body[data-aio-catalog-visual] :where([data-category="Listy kanałów"],[data-dv2-category="Listy kanałów"],
+[data-category="Android"],[data-dv2-category="Android"],[data-guides-v2-category~="channels"],[data-guides-v2-topic~="channels"]) {
+  --cv-tone:var(--cv-mint);--cv-wash:var(--cv-mint-wash);
+}
+body[data-aio-catalog-visual] :where([data-category="Wtyczki"],[data-dv2-category="Wtyczki"],
+[data-guides-v2-category~="packages"],[data-guides-v2-category~="oscam"],[data-guides-v2-topic~="packages"],[data-aio-guide-tone="packages"]) {
+  --cv-tone:var(--cv-amber);--cv-wash:var(--cv-amber-wash);
+}
+body[data-aio-catalog-visual] :where([data-guides-v2-topic^="start "],[data-guides-v2-category^="start "]) {
+  --cv-tone:var(--cv-blue);--cv-wash:var(--cv-blue-wash);
+}
+
+body[data-aio-catalog-visual] .aio-vc-edition-legend,
+body[data-aio-catalog-visual] .aio-edition-list {
+  display:flex;flex-wrap:wrap;align-items:center;gap:.32rem;
+}
+.aio-vc-edition-legend {margin:.3rem 0 .75rem;}
+.aio-vc-edition-legend strong {font-size:.77rem;margin-right:.22rem;color:#d9d3e2;}
+body[data-aio-catalog-visual] .aio-edition,
+body[data-aio-catalog-visual] :is(.download-badge,.aio-edition-status)[data-edition] {
+  box-sizing:border-box;display:inline-flex!important;align-items:center;align-self:start;justify-self:start;
+  width:fit-content;max-width:100%;min-height:1.55rem;padding:.19rem .52rem!important;
+  border:1px solid var(--cv-badge-line,#676077)!important;border-radius:999px;
+  background:var(--cv-badge-bg,#302a41)!important;color:var(--cv-badge-ink,#e2dbf4)!important;
+  font:750 .72rem/1.2 system-ui,sans-serif!important;letter-spacing:0;text-transform:none;
+}
+body[data-aio-catalog-visual] [data-edition="stable"] {
+  --cv-badge-bg:#173a32;--cv-badge-ink:#a5f2d5;--cv-badge-line:#568e7b;
+}
+body[data-aio-catalog-visual] [data-edition="current"] {
+  --cv-badge-bg:#22334a;--cv-badge-ink:#b8d9ff;--cv-badge-line:#587895;
+}
+body[data-aio-catalog-visual] [data-edition="test"] {
+  --cv-badge-bg:#413323;--cv-badge-ink:#ffe1ad;--cv-badge-line:#9b794e;
+}
+body[data-aio-catalog-visual] [data-edition="archive"] {
+  --cv-badge-bg:#312d3a;--cv-badge-ink:#d8d1df;--cv-badge-line:#6f647c;
+}
+body[data-aio-catalog-visual] [data-edition-slot]:empty {display:none!important;}
+
+@layer ao-theme-v2 {
+  html body[data-aio-catalog-visual].aio-orbit-site :is(.download-v2-hero,.systems-v2-hero,.aio-guides-v2-hero,.aio-mc-hero) {
+    border-color:var(--cv-line)!important;background-color:#211d2b!important;
+  }
+  html body[data-aio-catalog-visual="systems"].aio-orbit-site :is(.systems-v2-hero,.aio-mc-hero) {
+    border-inline-start:3px solid var(--cv-blue)!important;
+  }
+  html body[data-aio-catalog-visual="guides"].aio-orbit-site .aio-guides-v2-hero {
+    border-inline-start:3px solid var(--cv-lilac)!important;
+  }
+  html body[data-aio-catalog-visual].aio-orbit-site :is(
+    .download-v2-route:not(.is-active,[aria-pressed=true]),.aio-ia-group-card,#downloadCatalog .download-card,.aio-catalog-v1-item,
+    .system-card,.aio-mc-card,#czyste-systemy .choice-card,
+    [data-guides-v2-group] .choice-card,.aio-guides-v2-quick a,.aio-guides-v2-chip[data-guides-v2-category]:not(.is-active,[aria-pressed=true])
+  ) {
+    --cv-accent:var(--cv-tone,var(--cv-lilac));
+    box-sizing:border-box;min-width:0;
+    border-color:var(--cv-line)!important;
+    border-inline-start:3px solid var(--cv-accent)!important;
+    background:linear-gradient(145deg,var(--cv-wash,#332a46),var(--cv-base) 75%)!important;
+  }
+  html body[data-aio-catalog-visual].aio-orbit-site :is(.download-v2-route,.aio-ia-group-card,#downloadCatalog .download-card,
+    .system-card,.aio-mc-card,#czyste-systemy .choice-card,[data-guides-v2-group] .choice-card,.aio-guides-v2-quick a,.aio-guides-v2-chip):hover {
+    border-color:var(--cv-accent,var(--cv-tone,var(--cv-lilac)))!important;
+  }
+  html body[data-aio-catalog-visual].aio-orbit-site :is(.download-v2-route.is-active,.download-v2-route[aria-pressed=true],
+    .aio-guides-v2-chip.is-active,.aio-guides-v2-chip[aria-pressed=true]) {
+    background:var(--cv-tone,var(--cv-lilac))!important;border-color:var(--cv-tone,var(--cv-lilac))!important;color:#161420!important;
+  }
+  html body[data-aio-catalog-visual].aio-orbit-site :is(.download-v2-route.is-active,.download-v2-route[aria-pressed=true],
+    .aio-guides-v2-chip.is-active,.aio-guides-v2-chip[aria-pressed=true]) :is(small,strong,i) {color:#261e2d!important;}
+  html body[data-aio-catalog-visual].aio-orbit-site :is(.download-v2-route .ico,.aio-ia-group-category,
+    .download-badges .download-badge:first-child:not([data-edition]),.aio-guides-v2-quick b,
+    .aio-mc-card-icon,.aio-vc-image-version) {
+    color:var(--cv-accent,var(--cv-tone,var(--cv-blue)))!important;
+  }
+  html body[data-aio-catalog-visual].aio-orbit-site .aio-ia-group-card::before {
+    content:none!important;display:none!important;
+  }
+  html body[data-aio-catalog-visual].aio-orbit-site :is(
+    #downloadCatalog .download-actions>a.primary:not([aria-disabled=true]),.aio-catalog-v1-download,
+    .aio-ia-group-card .aio-ia-action:not(.secondary),.system-card-head>a.primary,.aio-mc-card-actions>a.aio-ia-action:not(.secondary)
+  ) {
+    display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px!important;
+    padding:.55rem .78rem!important;white-space:normal!important;
+    background:var(--cv-accent,var(--cv-tone,var(--cv-blue)))!important;
+    color:#191622!important;border-color:var(--cv-accent,var(--cv-tone,var(--cv-blue)))!important;
+    font-weight:800!important;
+  }
+  html body[data-aio-catalog-visual].aio-orbit-site :is(#downloadCatalog .download-actions,.aio-catalog-v1-actions) a:hover,
+    html body[data-aio-catalog-visual].aio-orbit-site :is(.aio-ia-group-card .aio-ia-action,.system-card-head>a.primary,.aio-mc-card-actions>a):hover {
+    text-underline-offset:.2em;
+  }
+  html body[data-aio-catalog-visual].aio-orbit-site :is(.system-card,.aio-mc-card) {border-radius:.88rem!important;}
+  html body[data-aio-catalog-visual].aio-orbit-site .system-card-head>a.primary { flex:0 0 auto; }
+}
+body[data-aio-catalog-visual] .aio-vc-image-source {
+  color:#bcd8ef!important;background:#222e42!important;border:1px solid #536a83!important;
+}
+body[data-aio-catalog-visual] .aio-edition-status {margin-top:.18rem;}
+body[data-aio-catalog-visual] :is(.aio-ia-group-card,.download-card,.choice-card) strong {overflow-wrap:anywhere;}
+@media (max-width:34rem) {
+  @layer ao-theme-v2 {
+    html body[data-aio-catalog-visual].aio-orbit-site :is(#downloadCatalog .download-actions,.aio-ia-group-card .aio-ia-actions,
+      .aio-mc-card-actions,.aio-catalog-v1-actions) {display:flex;flex-wrap:wrap;gap:.42rem;}
+    html body[data-aio-catalog-visual].aio-orbit-site :is(#downloadCatalog .download-actions>a.primary,
+      .aio-ia-group-card .aio-ia-action:not(.secondary),.aio-mc-card-actions>a.aio-ia-action:not(.secondary),
+      .aio-catalog-v1-actions>a.aio-catalog-v1-download) {flex:1 0 100%;width:100%;min-width:0;}
+    html body[data-aio-catalog-visual].aio-orbit-site #downloadCatalog .download-card .download-actions {
+      display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:.45rem;
+    }
+    html body[data-aio-catalog-visual].aio-orbit-site .system-card-head {display:flex;flex-direction:column;align-items:stretch;}
+    html body[data-aio-catalog-visual].aio-orbit-site .system-card-head>a.primary {width:100%;}
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  @layer ao-theme-v2 {
+    html body[data-aio-catalog-visual].aio-orbit-site :is(.download-v2-route,.aio-ia-group-card,.choice-card,.aio-mc-card) {
+      transition:none!important;transform:none!important;
+    }
+  }
+}

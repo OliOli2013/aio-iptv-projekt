@@ -6,6 +6,13 @@ on:
     paths:
       - 'index.html'
       - 'downloads.html'
+      - 'systems.html'
+      - 'systems-multiclick.html'
+      - 'guides.html'
+      - 'assets/css/aio-catalog-visual.css'
+      - 'assets/js/aio-catalog-*.mjs'
+      - 'assets/js/aio-catalog-downloads-v1.js'
+      - 'tests/aio-catalog-visual.mjs'
       - 'latest-posts.html'
       - 'projects-aio.html'
       - 'assets/js/aio-ia-*'
@@ -28,6 +35,13 @@ on:
     paths:
       - 'index.html'
       - 'downloads.html'
+      - 'systems.html'
+      - 'systems-multiclick.html'
+      - 'guides.html'
+      - 'assets/css/aio-catalog-visual.css'
+      - 'assets/js/aio-catalog-*.mjs'
+      - 'assets/js/aio-catalog-downloads-v1.js'
+      - 'tests/aio-catalog-visual.mjs'
       - 'latest-posts.html'
       - 'projects-aio.html'
       - 'assets/js/aio-ia-*'
@@ -69,7 +83,7 @@ jobs:
       - name: Verify category, grouping and data contracts
         run: |
           node tests/aio-ia-regression-v1.mjs .
-          node --test tests/aio-home-signal.mjs
+          node --test tests/aio-home-signal.mjs tests/aio-catalog-visual.mjs
           node tests/aio-topics-v4.mjs .
       - name: Verify Cloudflare public build
         run: |

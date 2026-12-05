@@ -21,6 +21,19 @@
       if(!res.ok) return;
       const catalog=await res.json();
       if(!catalog || !Array.isArray(catalog.files))return;
+      const channels=new Map((Array.isArray(catalog.releases)?catalog.releases:[]).filter(Boolean).map(r=>[r.id,r.channel]));
+      const classifyData=(card,f)=>{
+        card.dataset.editionVersion=String(f.version||'');
+        const channel=channels.get(f.release_id);
+        if(['stable','rc','beta','test','preview','archive'].includes(channel))card.dataset.editionChannel=channel;
+      };
+      const absoluteUrl=href=>{try{return new URL(href,location.href).href;}catch(_){return '';}};
+      const index=new Map(catalog.files.filter(f=>f && safe(f.href)).map(f=>[absoluteUrl(f.href),f]));
+      for(const card of root.querySelectorAll('[data-download-card]')){
+        const href=card.querySelector('.download-actions .primary[href]')?.getAttribute('href');
+        const f=href&&index.get(absoluteUrl(href));
+        if(f)classifyData(card,f);
+      }
       const top=catalog.files.map((f,i)=>({...f,order:i,dateValue:dateOf(f.date)}))
         .filter(f=>f.dateValue>0 && f.kind!=='LIVE' && safe(f.href))
         .sort((a,b)=>b.dateValue-a.dateValue || Number(b.origin==='aio_v1')-Number(a.origin==='aio_v1') || a.order-b.order)
@@ -37,7 +50,7 @@
           const title=(version && !name.includes(version))?name+' '+version:name;
           const description=safe(f.sourcePage)||'downloads.html';
           const link=safe(f.href);
-          return '<article class="aio-catalog-v1-item"><div class="aio-catalog-v1-item-main"><span>'+esc(f.kind||'PLIK')+' · '+esc(f.date)+'</span><strong>'+esc(title)+'</strong><small>'+esc(f.category||'AIO')+' · '+esc(f.platform||'')+'</small></div><div class="aio-catalog-v1-actions"><a href="'+esc(description)+'">Opis</a><a class="aio-catalog-v1-download" href="'+esc(link)+'"'+(/^https?:\/\//i.test(link)?' target="_blank" rel="noopener noreferrer"':'')+' aria-label="Pobierz: '+esc(title)+'">Pobierz ↗</a></div></article>';
+          return '<article class="aio-catalog-v1-item" data-catalog-visual-file data-category="'+esc(f.category||'Inne')+'" data-status="'+esc(f.status||'')+'" data-edition-version="'+esc(f.version||'')+'" data-edition-channel="'+esc(channels.get(f.release_id)||'')+'" data-aio-title="'+esc(title)+'"><div class="aio-catalog-v1-item-main"><span>'+esc(f.kind||'PLIK')+' · '+esc(f.date)+'</span><strong>'+esc(title)+'</strong><small>'+esc(f.category||'AIO')+' · '+esc(f.platform||'')+'</small><small class="aio-edition-status" data-edition-slot></small></div><div class="aio-catalog-v1-actions"><a href="'+esc(description)+'">Opis</a><a class="aio-catalog-v1-download" href="'+esc(link)+'"'+(/^https?:\/\//i.test(link)?' target="_blank" rel="noopener noreferrer"':'')+' aria-label="Pobierz: '+esc(title)+'">Pobierz ↗</a></div></article>';
         }).join('')+'</div>';
       // New publications also appear among the EXISTING filterable download cards.
       // Legacy cards stay as they are; no duplicated Multi-Click entries.
@@ -61,10 +74,11 @@
         card.dataset.category=String(file.category||'Inne');
         card.dataset.platform=String(file.platform||'Inne');
         card.dataset.status=String(file.status||'Aktualna');
+        classifyData(card,file);
         card.dataset.license='UNKNOWN'; // license must never be guessed from download access
         card.dataset.search=[file.title,file.sourceTitle,file.category,file.platform,file.version,file.kind].join(' ');
         const isExternal=/^https?:\/\//i.test(href);
-        card.innerHTML='<div class="download-card-top"><div class="download-badges"><span class="download-badge">'+esc(file.category||'Wydanie AIO')+'</span><span class="download-badge platform">'+esc(file.platform||'')+'</span><span class="download-badge status-aktualna">Aktualna</span></div><span class="file-kind">'+esc(file.kind||'PLIK')+'</span></div>'+
+        card.innerHTML='<div class="download-card-top"><div class="download-badges"><span class="download-badge">'+esc(file.category||'Wydanie AIO')+'</span><span class="download-badge platform">'+esc(file.platform||'')+'</span><span class="download-badge status-aktualna">'+esc(file.status||'Aktualna')+'</span></div><span class="file-kind">'+esc(file.kind||'PLIK')+'</span></div>'+
           '<h3>'+esc(title)+'</h3><p class="download-source">Wydanie z katalogu AIO</p>'+
           '<div class="download-meta"><span><b>Wersja</b>'+esc(file.version||'—')+'</span><span><b>Wydano</b>'+esc(file.date||'—')+'</span><span><b>Rozmiar</b>'+esc(file.size||'—')+'</span></div>'+
           '<div class="download-trust"><span>'+esc(file.official||'Źródło podane przez autora')+'</span>'+
@@ -77,8 +91,8 @@
       root.insertAdjacentElement('beforebegin',section);
       if(added){
         document.querySelector('#downloadSearch')?.dispatchEvent(new Event('input',{bubbles:true}));
-        document.dispatchEvent(new CustomEvent('aio:download-catalog-updated',{detail:{added}}));
       }
+      document.dispatchEvent(new CustomEvent('aio:download-catalog-updated',{detail:{added}}));
     }catch(e){console.warn('AIO Catalog V1: katalog opcjonalny niedostępny.',e);}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
