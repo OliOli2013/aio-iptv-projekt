@@ -156,6 +156,9 @@ function mountStart(root) {
 
   listField.addEventListener('change', showList);
   method.addEventListener('change', showListMethod);
+  addEventListener('storage', event => {
+    if (event.storageArea === localStorage && (event.key === listKey || event.key === null)) showList();
+  });
   remember.addEventListener('click', () => {
     const list = lists[listField.value];
     if (!list) return;

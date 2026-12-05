@@ -170,6 +170,26 @@ def verify_guided_start(page, width):
     expect(page.locator('[data-compose-content]')).to_have_value(re.compile(r'Octagon SF8008\nSystem i wersja: OpenATV 7\.6'))
     assert writes == [], ('draft unexpectedly sent a request', writes)
 
+    open_page(page, '/start-here.html#lista-kanalow')
+    list_choice = lists.get_by_label('Które satelity odbierasz?')
+    expect(lists.get_by_role('button', name='Lista zapamiętana')).to_be_disabled()
+
+    other_tab = page.context.new_page()
+    other_tab.route('**/*', guided_route)
+    open_page(other_tab, '/start-here.html#lista-kanalow')
+    other_tab.locator('#start-list').select_option('13e')
+    other_tab.get_by_role('button', name='Zapamiętaj tę listę').click()
+    expect(list_choice).to_have_value('dual')
+    remember_list = lists.get_by_role('button', name='Zapamiętaj tę listę')
+    expect(remember_list).to_be_enabled()
+    expect(lists.locator('[data-start-forget-list]')).to_be_hidden()
+
+    remember_list.click()
+    expect(other_tab.get_by_role('button', name='Zapamiętaj tę listę')).to_be_enabled()
+    other_tab.evaluate('localStorage.clear()')
+    expect(remember_list).to_be_enabled()
+    other_tab.close()
+
 checks=0
 with sync_playwright() as pw:
     exe=os.environ.get('CHROMIUM_BIN')
@@ -218,10 +238,12 @@ with sync_playwright() as pw:
         verify_watched_releases(p,w)
         checks+=1
         p.close()
-        p=browser.new_page(viewport={'width':w,'height':900});p.route('**/*',guided_route)
+        context = browser.new_context(viewport={'width': w, 'height': 900})
+        p = context.new_page()
+        p.route('**/*', guided_route)
         verify_guided_start(p,w)
         checks+=1
-        p.close()
+        context.close()
     browser.close()
 http.shutdown()
 print(f'PASS: {checks} kontrolowanych scenariuszy Chromium. Pozostałe ostrzeżenia szerokości (jeżeli są):')
