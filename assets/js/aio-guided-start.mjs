@@ -99,7 +99,7 @@ function mountStart(root) {
   const all = selector => [...root.querySelectorAll(selector)];
   const goals = all('[data-start-goal]');
   const choices = all('.aio-start-choices a');
-  const profile = read(profileKey) || {};
+  const profile = window.AIOTunerSync?.readProfile() || read(profileKey) || {};
 
   function showGoal(moveFocus) {
     const goal = goals.find(element => '#' + element.id === location.hash);
@@ -182,6 +182,7 @@ function mountStart(root) {
 
   const plugin = find('#start-plugin');
   const system = find('#start-system');
+  let systemEdited = false;
   system.value = profileSystem(profile.system);
   find('[data-start-saved-system]').hidden = !system.value;
 
@@ -197,6 +198,7 @@ function mountStart(root) {
   }
   plugin.addEventListener('change', showPlugin);
   system.addEventListener('change', () => {
+    systemEdited = true;
     find('[data-start-saved-system]').hidden = true;
     showPlugin();
   });
@@ -210,6 +212,18 @@ function mountStart(root) {
   const updateSolutions = wireSolutions(find('[data-start-solutions]'));
   model.value = typeof profile.model === 'string' ? profile.model : '';
   helpSystem.value = [profile.system, profile.systemVersion].filter(x => typeof x === 'string' && x).join(' ');
+  const edited = new Set();
+  for (const field of [model,helpSystem]) field.addEventListener('input', () => edited.add(field));
+  document.addEventListener('aio:profile-updated', event => {
+    const current = event.detail || {};
+    if (!systemEdited) {
+      system.value = profileSystem(current.system);
+      find('[data-start-saved-system]').hidden = !system.value;
+      showPlugin();
+    }
+    if (!edited.has(model)) model.value = current.model || '';
+    if (!edited.has(helpSystem)) helpSystem.value = [current.system,current.systemVersion].filter(Boolean).join(' ');
+  });
 
   function showHelp() {
     const problem = symptoms[symptom.value];
@@ -247,7 +261,7 @@ function mountStart(root) {
 }
 
 function refreshHome() {
-  const profile = read(profileKey);
+  const profile = window.AIOTunerSync?.readProfile() || read(profileKey);
   const tuner = document.querySelector('[data-start-profile]');
   const name = [profile?.model, profile?.system, profile?.systemVersion].filter(x => typeof x === 'string' && x).join(' · ');
   tuner.textContent = name || 'Zapisz model i system, aby mieć je pod ręką.';
@@ -277,6 +291,7 @@ const root = document.querySelector('[data-guided-start]');
 if (root) mountStart(root);
 if (document.querySelector('[data-start-profile]')) {
   refreshHome();
+  document.addEventListener('aio:profile-updated', refreshHome);
   addEventListener('pageshow', event => {
     if (event.persisted) {
       manifest = null;

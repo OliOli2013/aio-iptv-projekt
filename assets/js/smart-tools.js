@@ -32,6 +32,7 @@
   }
 
   function readProfile() {
+    if (window.AIOTunerSync) return window.AIOTunerSync.readProfile();
     try {
       const value = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
       return value && typeof value === 'object' ? value : {};
@@ -40,10 +41,12 @@
     }
   }
 
-  function saveProfile(profile) {
+  async function saveProfile(profile, snapshot) {
+    if (window.AIOTunerSync) return window.AIOTunerSync.saveProfile(profile, snapshot);
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...profile, updatedAt: new Date().toISOString() })); }
-    catch (error) { /* localStorage may be blocked */ }
+    catch { throw new Error('Przeglądarka zablokowała zapis lokalny.'); }
     document.dispatchEvent(new CustomEvent('aio:profile-updated', { detail: profile }));
+    return 'local';
   }
 
   function initSmartNavigation() {
@@ -132,10 +135,15 @@
   }
 
   function fillProfileForm(form, profile) {
-    Object.entries(profile || {}).forEach(([key, value]) => {
+    for (const key of ['model','system','systemVersion','python','satellites','connection']) {
       const field = form.elements.namedItem(key);
-      if (field && value != null) field.value = value;
-    });
+      if (!field) continue;
+      const value = profile?.[key] || '';
+      if (value && field.tagName === 'SELECT' && ![...field.options].some(option => option.value === value)) {
+        field.add(new Option(value,value));
+      }
+      field.value = value;
+    }
   }
 
   function renderProfileSummary(target, profile) {
@@ -153,48 +161,73 @@
   async function initProfileForm() {
     const form = $('#tunerProfileForm');
     if (!form) return;
-    const profile = readProfile();
     const select = form.elements.namedItem('model');
-    await populateTunerSelect(select, profile.model);
-    fillProfileForm(form, profile);
-    renderProfileSummary($('#profileSummary'), profile);
+    const sync = window.AIOTunerSync;
+    let dirty = false;
+    let snapshot;
+    await populateTunerSelect(select, readProfile().model);
 
     select?.addEventListener('change', () => {
       const option = select.selectedOptions[0];
       const hardware = $('#profileHardware');
-      if (!hardware || !option) return;
+      if (!hardware) return;
       const rows = [
-        ['Procesor', option.dataset.cpu],
-        ['RAM', option.dataset.ram],
-        ['Flash', option.dataset.flash],
-        ['Obraz', option.dataset.resolution]
+        ['Procesor', option?.dataset.cpu],
+        ['RAM', option?.dataset.ram],
+        ['Flash', option?.dataset.flash],
+        ['Obraz', option?.dataset.resolution]
       ].filter(([, value]) => value);
       hardware.innerHTML = rows.length ? rows.map(([label, value]) => `<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('') : '<p>Brak dodatkowych danych dla wybranego modelu.</p>';
     });
 
+    function refresh() {
+      const profile = readProfile();
+      const now = sync?.profileSnapshot();
+      if (!dirty || snapshot?.account !== now?.account || snapshot?.key !== now?.key) {
+        snapshot = now;
+        dirty = false;
+        fillProfileForm(form, profile);
+        select?.dispatchEvent(new Event('change', { bubbles:true }));
+      }
+      renderProfileSummary($('#profileSummary'), profile);
+    }
+    refresh();
+    form.addEventListener('input', () => { dirty = true; });
+    document.addEventListener('aio:tuner-sync', refresh);
+    const status = $('#profileSaveStatus');
+
+    async function persist(profile) {
+      const buttons = [...form.querySelectorAll('button')];
+      buttons.forEach(button => { button.disabled = true; });
+      if (status) status.textContent = 'Zapisuję profil…';
+      try {
+        const mode = await saveProfile(profile,snapshot);
+        dirty = false;
+        refresh();
+        if (status) status.textContent = Object.keys(profile).length ?
+          (mode === 'account' ? 'Profil został zapisany na koncie.' : 'Profil został zapisany w tej przeglądarce.') : 'Usunięto zapisany profil.';
+      } catch (error) {
+        if (status) status.textContent = error.message;
+        if (snapshot?.revision !== sync?.profileSnapshot().revision) {
+          dirty = false;
+          refresh();
+        }
+      } finally { buttons.forEach(button => { button.disabled = false; }); }
+    }
+
     form.addEventListener('submit', event => {
       event.preventDefault();
-      const updated = profileFromForm(form);
-      saveProfile(updated);
-      renderProfileSummary($('#profileSummary'), updated);
-      const status = $('#profileSaveStatus');
-      if (status) {
-        status.textContent = 'Profil został zapisany lokalnie w tej przeglądarce.';
-        setTimeout(() => { status.textContent = ''; }, 3500);
-      }
+      persist(profileFromForm(form));
     });
 
     $('#profileReset')?.addEventListener('click', () => {
-      try { localStorage.removeItem(PROFILE_KEY); } catch (error) {}
-      form.reset();
-      renderProfileSummary($('#profileSummary'), {});
-      document.dispatchEvent(new CustomEvent('aio:profile-updated', { detail: {} }));
+      persist({});
     });
   }
 
   const PROJECTS = {
     aio: {
-      title: 'AIO Panel 17.0.0', url: 'plugin-aio-panel.html', kind: 'Wtyczka Enigma2', python: ['2', '3'], icon: '🧩',
+      title: 'AIO Panel', url: 'plugin-aio-panel.html', kind: 'Wtyczka Enigma2', python: ['2', '3'], icon: '🧩',
       summary: 'Nowe wtyczki, dodatki i skórki, weryfikacja list kanałów oraz usprawnione aktualizacje i instalatory. Interfejs PL/EN, Python 2.7 i Python 3.'
     },
     aiohd: {
@@ -254,21 +287,49 @@
   async function initRecommendationAssistant() {
     const form = $('#assistantForm');
     if (!form) return;
-    const profile = readProfile();
+    const sync = window.AIOTunerSync;
+    let dirty = false;
+    let snapshot;
+    const catalog = import('./aio-release-catalog.mjs').then(module => module.releaseCatalog()).then(data => {
+      for (const project of Object.values(PROJECTS)) {
+        const found = data.projects.find(item => item.page === project.url);
+        if (found) project.title = `${found.name} ${found.version}`;
+      }
+    }).catch(() => {});
     const modelSelect = form.elements.namedItem('model');
-    await populateTunerSelect(modelSelect, profile.model);
-    fillProfileForm(form, profile);
-
-    $('#assistantUseProfile')?.addEventListener('click', () => fillProfileForm(form, readProfile()));
-    form.addEventListener('submit', event => {
+    await populateTunerSelect(modelSelect, readProfile().model);
+    function refresh() {
+      snapshot = sync?.profileSnapshot();
+      const profile = readProfile();
+      fillProfileForm(form, profile);
+      if (profile.model || profile.system || profile.python) renderRecommendations({ ...profile, goal:'unknown' });
+    }
+    refresh();
+    form.addEventListener('input', () => { dirty = true; });
+    document.addEventListener('aio:tuner-sync', () => {
+      const now = sync?.profileSnapshot();
+      if (!dirty || now?.account !== snapshot?.account || now?.key !== snapshot?.key) refresh();
+    });
+    $('#assistantUseProfile')?.addEventListener('click', () => { dirty = false; refresh(); });
+    form.addEventListener('submit', async event => {
       event.preventDefault();
       const data = profileFromForm(form);
       data.goal = String(new FormData(form).get('goal') || 'unknown');
-      if ($('#assistantSaveProfile')?.checked) saveProfile(data);
+      await catalog;
       renderRecommendations(data);
+      const status = $('#assistantSaveStatus');
+      if ($('#assistantSaveProfile')?.checked) {
+        try {
+          const current = readProfile();
+          const profile = Object.fromEntries(Object.keys(data).filter(key => key !== 'goal' && form.elements.namedItem(key)).map(key => [key,data[key]]));
+          await saveProfile({ ...current,...profile },snapshot);
+          snapshot = sync?.profileSnapshot();
+          if (status) status.textContent = 'Zapisano profil „Mój tuner”.';
+        } catch (error) { if (status) status.textContent = error.message; }
+      }
     });
 
-    if (profile.model || profile.system || profile.python) renderRecommendations({ ...profile, goal: 'unknown' });
+    catalog.then(() => { if (!dirty) refresh(); });
   }
 
   function pythonNumber(value) {

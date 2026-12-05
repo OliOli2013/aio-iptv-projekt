@@ -22,6 +22,7 @@ jobs:
       - name: Offline owner access and network policy
         run: |
           node --test tests/aio-owner-safety.mjs tests/aio-download-delivery.mjs tests/aio-anti-abuse-v1.mjs tests/aio-anti-abuse-v2.mjs
+          node --test tests/aio-tuner-features.mjs
           node tests/aio-vpn-guard-v1.mjs
           node tests/aio-owner-focus-v5.mjs
           node --test tests/aio-account-navigation-v1.mjs

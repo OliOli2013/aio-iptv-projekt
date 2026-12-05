@@ -1,5 +1,19 @@
 [
   {
+    "id": "aio-panel-18-2-1-hds2",
+    "project_id": "aio-panel",
+    "name": "AIO Panel",
+    "version": "18.2.1+hds2",
+    "date": "2026-11-21",
+    "page": "plugin-aio-panel.html",
+    "summary": "Osobne wydanie dla systemu HD Satelit. Opis oficjalnego wydania potwierdza testy statyczne. Dostępność w katalogu systemu sprawdź na odbiorniku.",
+    "category": "Wtyczki",
+    "platform": "Enigma2",
+    "channel": "hd-satelit",
+    "installation_fragment": "hd-satelit",
+    "files": []
+  },
+  {
     "id": "iptv-dream-9-0-0",
     "project_id": "iptv-dream",
     "name": "IPTV Dream",
