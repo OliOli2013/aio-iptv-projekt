@@ -1,9 +1,11 @@
-import { archivedPostTopics } from './_aio_post_topics_archive_v1.js';
+import { archivedPostTopics, reviewedPostTopics } from './_aio_post_topics_archive_v1.js';
 import { parseTopicV4 } from './_aio_post_taxonomy_v4.js';
 
-const release = 'catalogue-2026-12-05';
 const production = 'aio-iptv-projekt.pages.dev';
-const archives = new Map(archivedPostTopics.map(record => [record[0], record]));
+const releases = [
+  ['catalogue-2026-12-05',archivedPostTopics],
+  ['catalogue-2026-12-05-reviewed',reviewedPostTopics],
+];
 const runs = new WeakMap();
 
 async function titleHash(title) {
@@ -12,8 +14,8 @@ async function titleHash(title) {
   return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-async function prepareChange(row) {
-  const [, digest, previous, proposed] = archives.get(row.id);
+async function prepareChange(row, archive) {
+  const [, digest, previous, proposed] = archive;
   const [category, postType, subcategory, suggestedBrand, suggestedModel] = proposed;
   const before = {
     category: row.category, postType: row.post_type, subcategory: row.subcategory || '',
@@ -44,15 +46,20 @@ async function apply(db) {
     release TEXT PRIMARY KEY, operation_id TEXT NOT NULL,
     applied_at TEXT NOT NULL, changes TEXT NOT NULL
   )`).run();
+  for (const [release, topics] of releases) await applyRelease(db,release,topics);
+}
+
+async function applyRelease(db,release,topics) {
   const applied = await db.prepare('SELECT release FROM aio_post_topic_releases WHERE release=?').bind(release).first();
   if (applied) return;
 
+  const archives = new Map(topics.map(record=>[record[0],record]));
   const { results = [] } = await db.prepare(`SELECT p.id,p.title,p.category,p.post_type,
     t.subcategory,t.brand,t.model,t.listing_status,t.updated_at AS topic_revision
     FROM community_posts p JOIN json_each(?) ids ON p.id=ids.value
     LEFT JOIN aio_post_taxonomy_v4 t ON t.post_id=p.id
     WHERE p.status='published'`).bind(JSON.stringify([...archives.keys()])).all();
-  const changes = (await Promise.all(results.map(prepareChange))).filter(Boolean);
+  const changes = (await Promise.all(results.map(row=>prepareChange(row,archives.get(row.id))))).filter(Boolean);
   const operation = crypto.randomUUID();
   const now = new Date().toISOString();
 

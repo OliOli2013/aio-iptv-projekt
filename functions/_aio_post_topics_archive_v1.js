@@ -113,3 +113,21 @@ export const archivedPostTopics = [
   ["7f261dc2-8f9c-4e16-8610-2167666a632f", "c971753fb9dbe8a086eb7b894b81ab6564bfeb2ed4cf574f4107b60bf670ca56", ["wtyczki", "update", ""], ["iptv", "update", "odtwarzacze", "", ""]],
   ["e4338d8a-e07b-4455-9c4f-0dfdf7902dd2", "04dc8d0505346a812787d585af9fb5f9a8cdc9fb87afae189a1742d7895a0c9b", ["systemy", "update", ""], ["backupy", "update", "multiclick", "zgemma", "H11S"]],
 ];
+
+// Exact labels checked on the published posts after the first catalogue release.
+const reviewedSubcategories = {
+  '95215aab-ce15-41bf-9c8b-607b7bc517dd': 'instalacja',
+  'f5223c0b-6a7a-4f58-853c-4682620d3c7e': 'wydania',
+  '2e792300-51ec-429b-b913-23a170d51704': 'iptv',
+  'ef214515-b510-4481-a630-1a72af0d3c2e': 'wydania',
+  '34ab1543-2c23-4372-9c9a-0d1fcef1cac9': 'wydania',
+  '22774da6-0418-4552-b4d1-5637b86b925d': 'instalacja',
+  'b5e06ae7-4f83-4c7c-bf52-fe07c27c22ef': 'wydania',
+  '568be987-f79a-4b03-9106-3cde61d7a4dc': 'wydania',
+  'd5739366-cb30-4690-b2ff-28fd6ae2d313': 'iptv',
+};
+
+export const reviewedPostTopics = archivedPostTopics.flatMap(([id, digest, before, proposed]) =>
+  Object.hasOwn(reviewedSubcategories,id)
+    ? [[id,digest,[before[0],before[1],reviewedSubcategories[id]],proposed]]
+    : []);
