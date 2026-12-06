@@ -15,7 +15,8 @@ import {checkVpnAtRegistration,checkVpnAtLogin,vpnReply} from './_aio_vpn_guard_
 import {reserveRegistrationIp, rollbackRegistrationIp, permitRegistrationStatement, checkAfterValidLogin} from './_aio_ip_one_account_v7.js';
 import {strictSessionGate} from './_aio_strict_ip_v4.js';
 import {emailIsBlocked} from './_aio_email_blocks.js';
-import {ensureEmailVerificationSchema, sendVerificationEmail, emailVerificationStatus} from './_aio_email_verification.js';
+import {issueAppealSession} from './_aio_appeal_session_v2.js';
+import {ensureEmailVerificationSchema, sendVerificationEmail, emailVerificationStatus, emailSendingReady} from './_aio_email_verification.js';
 import {logSecurity} from './_aio_security_journal.js';
 
 const FLOW_TTL_MS = 10 * 60 * 1000;
@@ -29,9 +30,11 @@ const asString = v => String(v ?? '').trim();
 const asURL = req => new URL(req.url);
 const enabled = env => asString(env?.AIO_SOCIAL_LOGIN_ENABLED) === '1';
 const fbVersion = env => /^v\d+\.0$/.test(asString(env?.AIO_FACEBOOK_GRAPH_VERSION)) ? asString(env.AIO_FACEBOOK_GRAPH_VERSION) : DEFAULT_FB_VERSION;
-const configured = (env, p) => enabled(env) && (p === 'google'
+const credentialsReady=(env,p)=>p==='google'
   ? Boolean(asString(env?.AIO_GOOGLE_CLIENT_ID) && asString(env?.AIO_GOOGLE_CLIENT_SECRET))
-  : p === 'facebook' && Boolean(asString(env?.AIO_FACEBOOK_APP_ID) && asString(env?.AIO_FACEBOOK_APP_SECRET)));
+  : p==='facebook' && Boolean(asString(env?.AIO_FACEBOOK_APP_ID) && asString(env?.AIO_FACEBOOK_APP_SECRET));
+const configured=(env,p)=>enabled(env)&&credentialsReady(env,p);
+const registrationEnabled=env=>enabled(env)&&asString(env?.AIO_SOCIAL_REGISTRATION_ENABLED)==='1'&&emailSendingReady(env);
 const origin = env => {
   const value = asString(env?.AIO_SOCIAL_PUBLIC_ORIGIN || DEFAULT_ORIGIN);
   const u = new URL(value);
@@ -68,8 +71,19 @@ const verifierChallenge = async verifier => {
   return b64url(new Uint8Array(digest));
 };
 
-export function socialConfig(env){
-  return {ok:true,enabled:enabled(env),providers:{google:configured(env,'google'),facebook:configured(env,'facebook')}};
+export function socialConfig(env,req=null){
+  let correctOrigin=false;
+  try{correctOrigin=req===null||asURL(req).origin===origin(env);}catch{}
+  const google=correctOrigin&&configured(env,'google'),facebook=correctOrigin&&configured(env,'facebook');
+  return {ok:true,enabled:google||facebook,registration:(google||facebook)&&registrationEnabled(env),providers:{google,facebook}};
+}
+export function socialSetupStatus(env,req){
+  let callback=null;
+  try{callback=callbackURL(env);}catch{}
+  return {switch_on:enabled(env),google_configured:credentialsReady(env,'google'),
+    facebook_configured:credentialsReady(env,'facebook'),callback,
+    matching_origin:Boolean(callback&&new URL(callback).origin===asURL(req).origin),
+    signup_on:registrationEnabled(env)};
 }
 
 export async function ensureSocialSchema(env){
@@ -110,10 +124,12 @@ async function linkedStatus(env,userId){
   return d.results||[];
 }
 export async function getSocialStatus(req,env){
-  const base=socialConfig(env);
-  if(!base.enabled)return {...base,authenticated:false,linked:[]};
+  const base=socialConfig(env,req);
+  if(!req.headers.get('Cookie')?.includes('aio_community_session='))return {...base,authenticated:false,linked:[]};
   const s=await getSession(req,env,{touch:false,allowUnverified:true,allowRename:true});
   if(!s?.user||s.blocked||s.banned)return {...base,authenticated:false,linked:[]};
+  if(s.user.is_owner)return {...base,authenticated:true,linked:[],owner_setup:socialSetupStatus(env,req)};
+  if(!base.enabled)return {...base,authenticated:true,linked:[]};
   await ensureSocialSchema(env);
   return {...base,authenticated:true,linked:await linkedStatus(env,s.user.id)};
 }
@@ -153,12 +169,14 @@ export async function startSocial(req,env,body){
   const provider=asString(body?.provider),mode=asString(body?.mode);
   if(!configured(env,provider))throw msg(404,'Ten sposób logowania nie jest obecnie dostępny.');
   if(!['register','login','link'].includes(mode))throw msg(400,'Wybierz sposób rejestracji lub logowania.');
+  if(mode==='register'&&!registrationEnabled(env))throw msg(403,'Najpierw utwórz zwykłe konto AIO, a potem połącz dostawcę w Moim Koncie.');
   if(asURL(req).origin!==origin(env))throw msg(403,'Nieprawidłowa domena logowania.');
   const s=await getSession(req,env,{touch:false,allowUnverified:true,allowRename:true});
   const hasSession=Boolean(s?.user && !s.blocked && !s.banned);
   if(s?.blocked||s?.banned)throw msg(403,'Dostęp do bieżącego konta AIO jest wstrzymany.');
   if(mode==='link'){
     if(!hasSession)throw msg(401,'Zaloguj się na istniejące konto AIO.');
+    if(s.user.is_owner)throw msg(403,'Konto właściciela loguje się hasłem AIO.');
     await rateLimitedLinkPassword(env,s.user.id,body.password);
   }else if(hasSession)throw msg(409,'Najpierw wyloguj się z bieżącego konta.');
   const acceptedAt=mode==='register'?requireRules(body):null;
@@ -217,7 +235,10 @@ export async function verifyGoogleIdToken(token,clientId,expectedNonce,fetchKeys
   const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
   const valid=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decodeUrl(parts[2]),ENCODER.encode(parts[0]+'.'+parts[1]));
   if(!valid || claims.email_verified!==true || !safeEmail(claims.email))throw msg(401,'Google nie potwierdził adresu e-mail.');
-  return {provider:'google',subject:claims.sub,email:safeEmail(claims.email),verifiedEmail:true};
+  const email=safeEmail(claims.email),domain=email.split('@').at(-1);
+  // Google is authoritative for Gmail and the matching Workspace domain only.
+  const hosted=typeof claims.hd==='string'&&claims.hd.toLowerCase()===domain;
+  return {provider:'google',subject:claims.sub,email,verifiedEmail:domain==='gmail.com'||hosted};
 }
 
 async function facebookIdentity(env,accessToken){
@@ -266,15 +287,15 @@ async function existingEmailAccount(env,email){
 
 async function blockLoginByPolicy(env,req,account){
   const id=account.user_id,ip=clientIp(req);
-  if(await emailIsBlocked(env,account.email))throw msg(403,'Konto wymaga kontaktu z administracją.');
-  if(account.banned_until&&Date.parse(account.banned_until)>Date.now())throw msg(403,'Dostęp do konta został wstrzymany.');
+  if(await emailIsBlocked(env,account.email))throw msg(403,'Konto wymaga kontaktu z administracją.','AIO_APPEAL_ACCOUNT');
+  if(account.banned_until&&Date.parse(account.banned_until)>Date.now())throw msg(403,'Dostęp do konta został wstrzymany.','AIO_APPEAL_ACCOUNT');
   if(!await isOwnerId(env,id,account.role)){
-    if(await strictSessionGate(env,id,ip))throw msg(403,'Dostęp do konta wymaga weryfikacji.');
-    if(await checkAfterValidLogin(env,req,id,account.role))throw msg(403,'Dostęp do konta wymaga weryfikacji.');
+    if(await strictSessionGate(env,id,ip))throw msg(403,'Dostęp do konta wymaga weryfikacji.','AIO_APPEAL_ACCOUNT');
+    if(await checkAfterValidLogin(env,req,id,account.role))throw msg(403,'Dostęp do konta wymaga weryfikacji.','AIO_APPEAL_CONNECTION');
     if(ip){
       const b=await env.COMMUNITY_DB.prepare(`SELECT 1 yes FROM community_ip_blocks WHERE ip_address=? AND active=1
         AND (permanent=1 OR expires_at IS NULL OR datetime(expires_at)>datetime('now')) LIMIT 1`).bind(ip).first();
-      if(b)throw msg(403,'Dostęp do konta wymaga weryfikacji.');
+      if(b)throw msg(403,'Dostęp do konta wymaga weryfikacji.','AIO_APPEAL_CONNECTION');
     }
     // AIO_USERNAME_POLICY_V1_4_20261120 — social login uses the same chosen-user gate.
     // Normal features remain guarded by getSession until any required rename finishes.
@@ -336,6 +357,7 @@ async function linkExisting(env,req,flow,person){
   const s=await getSession(req,env,{touch:false,allowUnverified:true,allowRename:true});
   if(!s?.user||s.blocked||s.banned||s.user.id!==flow.user_id||s.tokenHash!==flow.session_hash)
     throw msg(403,'Sesja AIO zmieniła się. Powtórz łączenie kont.');
+  if(s.user.is_owner)throw msg(403,'Konto właściciela loguje się hasłem AIO.');
   const db=env.COMMUNITY_DB,existing=await db.prepare('SELECT user_id FROM aio_social_identities_v1 WHERE provider=? AND subject=?')
     .bind(person.provider,person.subject).first();
   if(existing){if(existing.user_id===s.user.id)return {code:'already_linked'};throw msg(409,'To konto dostawcy jest już połączone z innym kontem AIO.');}
@@ -357,7 +379,14 @@ async function loginExisting(env,req,person){
   }
   const account=await db.prepare(`SELECT a.*,p.* FROM community_auth a JOIN community_profiles p ON p.id=a.user_id WHERE a.user_id=?`).bind(linked.user_id).first();
   if(!account)throw msg(403,'Konto AIO jest niedostępne.');
-  const networkWarning=await blockLoginByPolicy(env,req,account);
+  if(account.role==='admin')throw msg(403,'Konto właściciela loguje się hasłem AIO.');
+  let networkWarning;
+  try{networkWarning=await blockLoginByPolicy(env,req,account);}
+  catch(error){
+    const category=error?.code==='AIO_APPEAL_CONNECTION'?'connection':error?.code==='AIO_APPEAL_ACCOUNT'?'account':null;
+    if(!category)throw error;
+    return {code:'appeal',appealCookie:await issueAppealSession(env,account.user_id,category)};
+  }
   const token=randomToken(),at=isoNow();
   await db.batch([
     db.prepare('INSERT INTO community_sessions(token_hash,user_id,expires_at,created_at,last_seen_at,ip_address,user_agent) VALUES(?,?,?,?,?,?,?)')
@@ -382,7 +411,10 @@ export async function finishSocial(req,env){
   const flow=await db.prepare('DELETE FROM aio_social_flows_v1 WHERE state_hash=? AND expires_at>? RETURNING *')
     .bind(stateHash,isoNow()).first();
   if(!flow)throw msg(409,'Logowanie wygasło lub zostało już wykorzystane.');
-  if(flow.mode==='register')flow.policy_accepted_at=await consumeOAuthRules(env,stateHash);
+  if(flow.mode==='register'){
+    flow.policy_accepted_at=await consumeOAuthRules(env,stateHash);
+    if(!registrationEnabled(env))throw msg(403,'Rejestracja przez dostawcę jest wyłączona.');
+  }
   if(!configured(env,flow.provider))throw msg(404,'Dostawca logowania jest wyłączony.');
   if(flow.ip_hash!==await hashIp(req))throw msg(403,'Adres sieci zmienił się podczas weryfikacji. Spróbuj ponownie.');
   if(url.searchParams.has('error'))throw msg(400,'Anulowano weryfikację u dostawcy.');
@@ -401,10 +433,11 @@ export async function finishSocial(req,env){
   throw msg(400,'Niedozwolona operacja.');
 }
 
-export function redirectSocial(code, sessionToken=null){
-  const headers=new Headers({'Location':ret(code),'Cache-Control':'no-store, private','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'});
+export function redirectSocial(code,sessionToken=null,appealCookie=null){
+  const headers=new Headers({'Location':code==='appeal'&&appealCookie?'/appeal.html':ret(code),'Cache-Control':'no-store, private','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'});
   headers.append('Set-Cookie',cookie('',0));
-  if(sessionToken)headers.append('Set-Cookie',sessionCookie(sessionToken));
+  if(code==='appeal'&&appealCookie)headers.append('Set-Cookie',appealCookie);
+  else if(sessionToken)headers.append('Set-Cookie',sessionCookie(sessionToken));
   return new Response(null,{status:303,headers});
 }
 

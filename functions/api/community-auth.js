@@ -71,9 +71,9 @@ async function clearAttempt(env, key) {
 
 
 // AIO_BLOCKED_APPEAL_V2: a separate cookie; no community session or ordinary permissions.
-async function blockedAppealResponse(env,request,db,userId,throttleKey){
+async function blockedAppealResponse(env,request,db,userId,throttleKey,loginCategory){
   await clearAttempt(env,throttleKey);
-  const cookie=await issueAppealSession(env,userId);
+  const cookie=await issueAppealSession(env,userId,loginCategory);
   await logSecurity(env,request,'login_review_blocked',userId,'Dostep wylacznie do formularza odwolania').catch(()=>{});
   return json({ok:false,code:'AIO_REVIEW_BLOCK',error:ACCOUNT_RESTRICTED,
     contact:'/appeal.html'},403,{'Set-Cookie':cookie});
@@ -306,13 +306,13 @@ export async function onRequestPost({request, env}) {
     }
     // AIO_BLOCKED_APPEAL_V2: valid password, but active ban / blocked email.
     if(emailBlocked || (auth.banned_until && Date.parse(auth.banned_until)>Date.now())){
-      return blockedAppealResponse(env,request,db,auth.user_id,throttleKey);
+      return blockedAppealResponse(env,request,db,auth.user_id,throttleKey,'account');
     }
     // V4.2: correct password allows ONLY an appeal session for an IP collision.
     // Rejected signups do not suspend existing accounts; only persisted collisions do.
     const multiIpHold=await strictSessionGate(env,auth.user_id,ip);
     if(multiIpHold){
-      return blockedAppealResponse(env,request,db,auth.user_id,throttleKey);
+      return blockedAppealResponse(env,request,db,auth.user_id,throttleKey,'account');
     }
     // Executed only after a valid password and the existing V6 ban check.
     const ipRestriction=await checkAfterValidLogin(env,request,auth.user_id,auth.role);
@@ -322,7 +322,8 @@ export async function onRequestPost({request, env}) {
       (permanent=1 OR expires_at IS NULL OR datetime(expires_at)>datetime('now')) LIMIT 1`)
       .bind(ip).first() : null;
     if(ipRestriction || activeIpBlock){
-      return blockedAppealResponse(env,request,db,auth.user_id,throttleKey);
+      const loginCategory=ipRestriction?.global===true?'account':'connection';
+      return blockedAppealResponse(env,request,db,auth.user_id,throttleKey,loginCategory);
     }
     // AIO_USERNAME_PROTECTION_V1_3_1_20261119:
     // A valid password may always create a rename-only session for a legacy duplicate.

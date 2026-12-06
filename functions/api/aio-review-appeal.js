@@ -51,13 +51,21 @@ async function reviewSession(req,env){
 async function ensureAppealDialog(env){
   await ensureListInbox(env);
   // No global request-bound D1 promise. A failed initialization doesn't grant access.
-  await env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_appeal_dialog_v1 (
-    notice_id TEXT PRIMARY KEY,
-    parent_id TEXT UNIQUE,
-    checked_state TEXT NOT NULL CHECK(checked_state IN ('active','not_confirmed','unknown','followup')),
-    FOREIGN KEY(notice_id) REFERENCES aio_list_inbox(id) ON DELETE CASCADE,
-    FOREIGN KEY(parent_id) REFERENCES aio_list_inbox(id) ON DELETE CASCADE
-  )`).run();
+  const db=env.COMMUNITY_DB;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS aio_appeal_dialog_v1 (
+      notice_id TEXT PRIMARY KEY,
+      parent_id TEXT UNIQUE,
+      checked_state TEXT NOT NULL CHECK(checked_state IN ('active','not_confirmed','unknown','followup')),
+      FOREIGN KEY(notice_id) REFERENCES aio_list_inbox(id) ON DELETE CASCADE,
+      FOREIGN KEY(parent_id) REFERENCES aio_list_inbox(id) ON DELETE CASCADE
+    )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS aio_appeal_receipt_context_v1 (
+      notice_id TEXT PRIMARY KEY,
+      category TEXT NOT NULL CHECK(category IN ('account','connection')),
+      FOREIGN KEY(notice_id) REFERENCES aio_appeal_dialog_v1(notice_id) ON DELETE CASCADE
+    )`)
+  ]);
 }
 async function checkOwnRestriction(env,id){
   try{
@@ -71,13 +79,18 @@ async function checkOwnRestriction(env,id){
     return 'not_confirmed';
   }catch{return 'unknown';}
 }
-function receipt(state){
+function receipt(state,loginCategory){
   const status=state==='active'
     ? 'W chwili przyjęcia zgłoszenia potwierdziliśmy aktywne ograniczenie przypisane do konta.'
     : state==='not_confirmed'
       ? 'W chwili przyjęcia zgłoszenia nie potwierdziliśmy aktywnej blokady przypisanej do samego konta. To nie oznacza, że dostęp działa lub że inne ograniczenia nie obowiązują.'
       : 'W chwili przyjęcia zgłoszenia nie udało się potwierdzić statusu ograniczenia.';
-  return 'Odwołanie zapisano w prywatnej skrzynce właściciela AIO. '+status+
+  const context=loginCategory==='connection'
+    ? ' Podczas logowania wystąpiło ograniczenie dotyczące połączenia. Jeśli problem się powtarza, w uzupełnieniu podaj przybliżony czas i etap, na którym pojawił się komunikat. Nie podawaj adresu IP, hasła ani kodów.'
+    : loginCategory==='account'
+      ? ' Podczas logowania wystąpiło ograniczenie przypisane do konta. W uzupełnieniu możesz wskazać datę komunikatu i okoliczności, które właściciel powinien sprawdzić. Nie podawaj hasła ani kodów.'
+      : '';
+  return 'Odwołanie zapisano w prywatnej skrzynce właściciela AIO. '+status+context+
     ' To automatyczne potwierdzenie, nie decyzja. Wysłanie odwołania nie odblokowuje konta. Odpowiedź właściciela pojawi się w historii odwołań.';
 }
 
@@ -87,15 +100,16 @@ export async function onRequestGet({request,env}){
     if(!u)return json({ok:true,eligible:false,authenticated:false,message:'Aby wysłać odwołanie, zaloguj się na zablokowane konto.',registration_help:REGISTRATION_HELP});
     await ensureAppealDialog(env);
     const rows=await env.COMMUNITY_DB.prepare(`SELECT n.id,n.created_at,n.status,n.admin_reply,n.replied_at,
-      d.checked_state,f.created_at AS followup_at,f.admin_reply AS followup_admin_reply
+      d.checked_state,c.category AS login_category,f.created_at AS followup_at,f.admin_reply AS followup_admin_reply
       FROM aio_list_inbox n
       LEFT JOIN aio_appeal_dialog_v1 d ON d.notice_id=n.id AND d.parent_id IS NULL
+      LEFT JOIN aio_appeal_receipt_context_v1 c ON c.notice_id=d.notice_id
       LEFT JOIN aio_appeal_dialog_v1 x ON x.parent_id=n.id
       LEFT JOIN aio_list_inbox f ON f.id=x.notice_id AND f.sender_id=n.sender_id AND f.kind='contact'
       WHERE n.sender_id=? AND n.kind='contact' AND n.subject IN (?,?)
       ORDER BY n.created_at DESC LIMIT 20`).bind(u.id,SUBJECT,LEGACY_SUBJECT).all();
-    const items=(rows.results||[]).map(({checked_state,...row})=>({...row,
-      automatic_reply:checked_state?receipt(checked_state):null,
+    const items=(rows.results||[]).map(({checked_state,login_category,...row})=>({...row,
+      automatic_reply:checked_state?receipt(checked_state,login_category):null,
       can_follow_up:Boolean(checked_state && !row.followup_at)
     }));
     return json({ok:true,eligible:u.canStart,authenticated:true,account_name:u.name,items,
@@ -131,6 +145,7 @@ export async function onRequestPost({request,env}){
     const fullBody=(following?'Uzupełnienie odwołania: '+parent:'Odwołanie dotyczące blokady konta AIO TunerHub.')+
       '\nID konta: '+u.id+'\nNazwa: '+u.name+'\n\n'+message;
     const state=following?'followup':await checkOwnRestriction(env,u.id);
+    const loginCategory=!following && (u.loginCategory==='account' || u.loginCategory==='connection')?u.loginCategory:null;
     // Both rows are committed together; the shared 24h and 5-minute caps
     // and the ownership/duplicate check also apply to simultaneous POSTs.
     const extra=following?` AND EXISTS (SELECT 1 FROM aio_list_inbox n JOIN aio_appeal_dialog_v1 d ON d.notice_id=n.id
@@ -138,14 +153,20 @@ export async function onRequestPost({request,env}){
       AND NOT EXISTS (SELECT 1 FROM aio_appeal_dialog_v1 WHERE parent_id=?)`:'';
     const args=[id,u.id,subject,fullBody,now,u.id,since,u.id,short];
     if(following)args.push(parent,u.id,SUBJECT,parent);
-    const [inserted]=await db.batch([
+    const writes=[
       db.prepare(`INSERT INTO aio_list_inbox (id,sender_id,kind,subject,body,status,created_at,email_status)
         SELECT ?,?,'contact',?,?,'new',?,'disabled'
         WHERE (SELECT COUNT(*) FROM aio_list_inbox WHERE sender_id=? AND kind='contact' AND created_at>=?)<3
           AND NOT EXISTS (SELECT 1 FROM aio_list_inbox WHERE sender_id=? AND kind='contact' AND created_at>=?)${extra}`).bind(...args),
       db.prepare(`INSERT INTO aio_appeal_dialog_v1 (notice_id,parent_id,checked_state)
         SELECT id,?,? FROM aio_list_inbox WHERE id=? AND sender_id=?`).bind(parent,state,id,u.id)
-    ]);
+    ];
+    // Only the server-issued limited session contributes a login category.
+    // Append it in the same transaction, and only for an accepted initial appeal.
+    if(loginCategory)writes.push(db.prepare(`INSERT INTO aio_appeal_receipt_context_v1 (notice_id,category)
+      SELECT d.notice_id,? FROM aio_appeal_dialog_v1 d JOIN aio_list_inbox n ON n.id=d.notice_id
+      WHERE d.notice_id=? AND n.sender_id=?`).bind(loginCategory,id,u.id));
+    const [inserted]=await db.batch(writes);
     if(!Number(inserted.meta?.changes||0)){
       if(following && await db.prepare(`SELECT 1 FROM aio_appeal_dialog_v1 d JOIN aio_list_inbox n ON n.id=d.notice_id
         WHERE d.parent_id=? AND n.sender_id=?`).bind(parent,u.id).first())
@@ -158,6 +179,6 @@ export async function onRequestPost({request,env}){
     const emailStatus=await sendListNoticeEmail(env,{id,kind:'contact',subject,body:fullBody}).catch(()=> 'error');
     await db.prepare('UPDATE aio_list_inbox SET email_status=? WHERE id=?')
       .bind(String(emailStatus).slice(0,40),id).run().catch(()=>{});
-    return json({ok:true,message:receipt(state)});
+    return json({ok:true,message:receipt(state,loginCategory)});
   }catch(e){return errorResponse(e);}
 }

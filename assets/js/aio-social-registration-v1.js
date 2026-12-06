@@ -74,7 +74,7 @@
     const form=dialog?.querySelector('[data-aio-auth-form]');
     if(!form||form.dataset.aioSocialMounted)return;
     const d=await loadConfig();
-    if(!form.isConnected||!d.enabled)return;
+    if(!form.isConnected||!d.enabled||form.dataset.aioSocialMounted)return;
     const providers=Object.keys(d.providers||{}).filter(p=>allowed.has(p)&&d.providers[p]);
     if(!providers.length)return;
     form.dataset.aioSocialMounted='true';
@@ -90,15 +90,17 @@
       const btn=event.target.closest('button[data-aio-social-provider]');if(!btn)return;
       event.preventDefault();
       const registering=!form.querySelector('[data-register-name]')?.hidden;
+      if(registering&&!d.registration)return;
       state.hidden=true;state.textContent='';btn.disabled=true;
       try{await begin(btn.dataset.aioSocialProvider,registering?'register':'login',form);}
       catch(e){state.textContent=e.message||'Operacja nie powiodła się.';state.hidden=false;btn.disabled=false;}
     });
     const change=()=>{const registering=!form.querySelector('[data-register-name]')?.hidden;
-      h.textContent=registering?'Utwórz konto z Google lub Facebookiem':'Zaloguj się z Google lub Facebookiem';
+      wrap.hidden=registering&&!d.registration;
+      h.textContent=registering?'Utwórz konto zewnętrzne':'Zaloguj się przez '+providers.map(p=>p==='google'?'Google':'Facebook').join(' lub ');
       tip.textContent=registering
         ?'Wpisz nazwę użytkownika i przejdź ewentualną weryfikację Turnstile. Dopiero potem wybierz dostawcę.'
-        :'Dostawca musi być już połączony z kontem AIO. Nowe konto założysz w zakładce „Utwórz konto”.';
+        :'Masz już konto AIO? Zaloguj się hasłem i połącz dostawcę w zakładce „Moje konto”.';
     };
     change();form.querySelector('[data-register-toggle]')?.addEventListener('click',()=>setTimeout(change,0));
   }
@@ -124,11 +126,20 @@
   }
   async function mountAccount(){
     if(!/^\/(?:konto(?:\.html)?|account(?:\.html)?)\/?$/i.test(location.pathname))return;
-    const host=document.querySelector('.aio-account-panels,.aio-account-main');
+    const host=document.querySelector('#aio-account-settings')||document.querySelector('.aio-account-panels,.aio-account-main');
     if(!host||document.querySelector('#aio-social-account-v1'))return;
     const d=await api('GET',null,'status').catch(()=>null);
-    if(!d?.enabled||!d.authenticated)return;
+    if(!d?.authenticated||(!d.enabled&&!d.owner_setup))return;
+    if(document.querySelector('#aio-social-account-v1'))return;
     const box=el('section','aio-social-account');box.id='aio-social-account-v1';
+    if(d.owner_setup){
+      const o=d.owner_setup;
+      box.append(el('h3','','Logowanie zewnętrzne: konfiguracja'));
+      box.append(el('p','','Włącznik produkcji: '+(o.switch_on?'włączony':'wyłączony')+' · Google: '+(o.google_configured?'dane dodane':'brak pełnych danych')+' · Facebook: '+(o.facebook_configured?'dane dodane':'brak pełnych danych')));
+      if(o.callback)box.append(el('p','','Adres powrotu: '+o.callback+(o.matching_origin?'':' (inna domena niż bieżąca)')));
+      box.append(el('p','','Konto właściciela nadal loguje się hasłem AIO. Nie wyświetlamy kluczy ani sekretów.'));
+      host.append(box);return;
+    }
     box.append(el('h3','','Połącz zewnętrzne konto'));
     box.append(el('p','','Dodatkowe logowanie nie tworzy nowego profilu AIO i nie odnawia limitów pobierania.'));
     const message=el('p','aio-social-account-message');message.hidden=true;message.setAttribute('role','status');
@@ -146,7 +157,7 @@
       });
       box.append(b);
     }
-    box.append(message);host.prepend(box);
+    box.append(message);host.append(box);
   }
   function showResult(){
     if(!pending||!Object.hasOwn(messages,pending))return;

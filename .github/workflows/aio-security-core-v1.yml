@@ -12,6 +12,9 @@ on:
       - 'functions/api/aio-account-owner-audit.js'
       - 'functions/_aio_account_audit_owner.js'
       - 'tests/aio-appeal-dialog-v1.mjs'
+      - 'functions/_aio_social_v1.js'
+      - 'functions/api/aio-social.js'
+      - 'tests/aio-social-launch.mjs'
       - 'tests/aio-account-owner-audit.mjs'
       - 'functions/_aio_duplicate_exemptions.js'
       - 'functions/_aio_strict_ip_v4.js'
@@ -68,6 +71,8 @@ jobs:
         run: node --test tests/aio-anti-abuse-v1.mjs tests/aio-anti-abuse-v2.mjs tests/aio-owner-ban-signup.mjs tests/aio-duplicate-exemptions.mjs tests/aio-account-owner-audit.mjs
       - name: Private appeal workflow
         run: node tests/aio-appeal-dialog-v1.mjs
+      - name: Social login launch guards
+        run: node --test tests/aio-social-launch.mjs
       - name: Static coverage audit
         run: python3 scripts/aio_security_core_audit_v1.py
       - name: Owner exemption regression and panel wiring
