@@ -4,6 +4,7 @@
  * Nie umieszczaj adresów e-mail ani jawnych IP w repozytorium.
  * Wykonuje seed TYLKO RAZ. Ręczne zdjęcie blokady NIE jest nadpisywane przy kolejnych żądaniach.
  */
+import {duplicatePolicyOwner,DUPLICATE_PROTECTED_SQL} from './_aio_duplicate_exemptions.js';
 const ITEMS = [
   ['5a62b21e-4cd7-44ec-8f2e-9831d1107874','msumik'],
   ['2311c8f1-ed15-4b4d-9bfb-93a1bba2733a','msumik'],
@@ -44,12 +45,14 @@ export async function ensureRelatedReviewV1(env){
       FOREIGN KEY(user_id) REFERENCES community_profiles(id) ON DELETE CASCADE
     )`).run();
     const now=new Date().toISOString();
+    const owner=await duplicatePolicyOwner(env);
     // Nigdy nie blokuj właściciela ani innych ról. Każde ID jest jawnie wskazane w audycie.
     await db.batch(ITEMS.map(([id,group])=>db.prepare(`INSERT OR IGNORE INTO aio_related_account_review_v1
       (user_id,group_code,seeded_at,decision)
       SELECT ?,?,?, 'pending' WHERE EXISTS (
         SELECT 1 FROM community_profiles p WHERE p.id=? AND p.role='user'
       )`).bind(id,group,now,id)));
+    if(!owner)return false; // no bootstrap enforcement without a verified owner configuration
     // Atomowo: nadaj blokadę jednorazowo i oznacz seed jako wykonany.
     // Nie nadpisujemy aktywnych wcześniejszych blokad; żadnych zmian w hasłach, sesjach właściciela itd.
     await db.batch([
@@ -60,11 +63,13 @@ export async function ensureRelatedReviewV1(env){
         WHERE id IN (
           SELECT user_id FROM aio_related_account_review_v1
           WHERE applied_at IS NULL AND decision='pending'
-        ) AND role='user'`).bind(now,now,REASON,now),
+        ) AND EXISTS (SELECT 1 FROM community_profiles p WHERE p.id=community_profiles.id AND NOT ${DUPLICATE_PROTECTED_SQL})`)
+        .bind(now,now,REASON,now,owner,owner),
       db.prepare(`DELETE FROM community_sessions WHERE user_id IN (
         SELECT user_id FROM aio_related_account_review_v1
         WHERE applied_at IS NULL AND decision='pending'
-      )`),
+      ) AND EXISTS (SELECT 1 FROM community_profiles p WHERE p.id=community_sessions.user_id AND NOT ${DUPLICATE_PROTECTED_SQL})`)
+        .bind(owner,owner),
       db.prepare(`UPDATE aio_related_account_review_v1 SET applied_at=?
         WHERE applied_at IS NULL AND decision='pending'`).bind(now)
     ]);
