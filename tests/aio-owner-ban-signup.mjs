@@ -77,13 +77,15 @@ test('both account creation paths call the same gate before profile insertion',(
   assert.match(gate,/await activeOwnerBanSignupConflict[\s\S]*?if\(ownerBan\)[\s\S]*?throw invalid\(409,REGISTRATION_RESTRICTED\)/);
 });
 
-test('O2 domain change with identical local part, verified original and active owner ban is refused even on another IP',async t=>{
-  const {seed,check}=fixture(t);
-  seed({email:'sygnal-85@o2.pl'});seed({id:'released',email:'released@o2.pl',by:null,until:null});
+test('exact verified O2 alias blocks additional registration even on another IP and without owner ban',async t=>{
+  const {seed,db}=fixture(t);
+  seed({email:'sygnal-85@o2.pl',by:null,until:null});
+  seed({id:'reverse',email:'odbiorca99@go2.pl',by:null,until:null});
   seed({id:'unverified',email:'unverified@o2.pl',verified:false});
-  assert.deepEqual(await check({ip:'192.0.2.19',email:'Sygnal-85@go2.pl'}),{peer_user_id:'old',event:'o2_review_needed'});
-  for(const email of ['sygnal85@go2.pl','sygnal-85@wp.pl','sygnal-86@go2.pl','released@go2.pl','unverified@go2.pl']){
-    assert.equal(await check({ip:'192.0.2.19',email}),null);
+  assert.deepEqual(await verifiedSignupMailboxConflict(db,'Sygnal-85@go2.pl'),{peer_user_id:'old',event:'o2_alias_registration'});
+  assert.equal((await verifiedSignupMailboxConflict(db,'odbiorca99@o2.pl')).peer_user_id,'reverse');
+  for(const email of ['sygnal85@go2.pl','sygnal-85@wp.pl','sygnal-86@go2.pl','unverified@go2.pl']){
+    assert.equal(await verifiedSignupMailboxConflict(db,email),null);
   }
   assert.equal(o2SignupAlias('abc@go2.pl.example.net'),null);
 });

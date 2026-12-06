@@ -28,23 +28,36 @@
     else if(row.already_blocked)a.append(make('p','Konto jest już zablokowane.','muted'));
     else if(!row.can_block)a.append(make('p','Do ręcznej weryfikacji. Wynik nie przesądza o tożsamości.','muted'));
     if(row.can_block){
-      const b=make('button','Zablokuj wyłącznie '+(row.name||'to konto')+' na 30 dni','reject');
+      const b=make('button','Przygotuj blokadę konta '+(row.name||row.id),'reject');
       b.type='button';
-      const msg=make('small','');
-      msg.setAttribute('role','status');
-      b.addEventListener('click',async()=>{
-        const reason=window.prompt('Dlaczego blokujesz wyłącznie konto '+(row.name||row.id)+'? Podaj uzasadnienie (12–300 znaków).','');
-        if(reason===null)return;
-        if(reason.trim().length<12||reason.trim().length>300){msg.textContent='Wpisz uzasadnienie (12–300 znaków).';return;}
-        if(!window.confirm('To wyloguje i zablokuje wyłącznie konto '+(row.name||row.id)+' na 30 dni. Czy potwierdzasz?'))return;
-        b.disabled=true;msg.textContent='Ponowna weryfikacja uprawnień i przesłanek…';
-        try{
-          const answer=await load(api,{method:'POST',headers:{'content-type':'application/json'},
-            body:JSON.stringify({id:row.id,peer_id:row.peer_id,reason:reason.trim(),confirm:'ZABLOKUJ'})});
-          msg.textContent=answer.message;b.remove();
-        }catch(e){msg.textContent=e.message;b.disabled=false;}
-      });
+      const msg=make('small','');msg.setAttribute('role','status');
       const action=make('div','','row');action.append(b,msg);a.append(action);
+      b.addEventListener('click',()=>{
+        b.hidden=true;
+        const form=make('form','','row');
+        const label=make('label','Uzasadnienie blokady konta '+(row.name||row.id)+' ');
+        const reason=document.createElement('textarea');
+        reason.name='reason';reason.required=true;reason.minLength=12;reason.maxLength=300;
+        label.append(reason);
+        const confirm=make('button','Potwierdź blokadę na 30 dni','reject');
+        confirm.type='submit';
+        const cancel=make('button','Anuluj');cancel.type='button';
+        cancel.addEventListener('click',()=>{form.remove();b.hidden=false;b.focus();});
+        form.append(label,confirm,cancel);
+        action.insertBefore(form,msg);reason.focus();
+        form.addEventListener('submit',async event=>{
+          event.preventDefault();
+          const explanation=reason.value.trim();
+          if(explanation.length<12||explanation.length>300){msg.textContent='Wpisz uzasadnienie (12–300 znaków).';return;}
+          confirm.disabled=true;cancel.disabled=true;
+          msg.textContent='Ponowna weryfikacja uprawnień i przesłanek…';
+          try{
+            const answer=await load(api,{method:'POST',headers:{'content-type':'application/json'},
+              body:JSON.stringify({id:row.id,peer_id:row.peer_id,reason:explanation,confirm:'ZABLOKUJ'})});
+            msg.textContent=answer.message;form.remove();b.remove();
+          }catch(e){msg.textContent=e.message;confirm.disabled=false;cancel.disabled=false;}
+        });
+      });
     }
     return a;
   }

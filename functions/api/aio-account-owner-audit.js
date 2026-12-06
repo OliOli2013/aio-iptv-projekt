@@ -72,7 +72,7 @@ export async function onRequestPost({env,request}){
         db.prepare(`INSERT INTO community_moderation_log
           (id,actor_id,target_user_id,target_type,target_id,action,reason,ip_address,metadata,created_at)
           VALUES(?,?,?,'user',?,'owner_account_audit_block_v1',?,NULL,?,?)`)
-          .bind(auditId,owner,id,id,reason,JSON.stringify({peer_user_id:peer,signals:['verified_mailbox','recent_exact_ip']}),at)
+          .bind(auditId,owner,id,id,reason,JSON.stringify({peer_user_id:peer,rule:'corroborated_gmail_or_owner_confirmed_o2_pair'}),at)
       ]);
     }catch(e){
       if(/malformed JSON/i.test(String(e?.message||'')))throw fail(409,'Sprawa nie spełnia już warunków bezpiecznej blokady. Nic nie zmieniono.');

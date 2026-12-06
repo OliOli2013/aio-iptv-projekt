@@ -1,6 +1,7 @@
 /* Owner audit: review bounded pages of real account records, not guesses about identity.
  * Strong candidates need independent recent exact-network evidence AND a verified Gmail
- * mailbox match; o2/go2 (provider allows configurable aliases) is a review signal only. */
+ * mailbox match, or explicit owner action on an exact o2/go2 pair linked to an active owner ban.
+ * Neither audit reads nor the presence of the owner action apply a sanction. */
 const RELEASE_ACTIONS=[
   'unban','owner_unblock_account','owner_unblock_email','owner_unified_release_all_v1',
   'owner_multikonta_v2_release','ip_policy_exception_approved','aio_strict_v4_release',
@@ -97,7 +98,7 @@ function ctes(tables,targeted){
   ),
   ranked AS (
     SELECT *,ROW_NUMBER() OVER(PARTITION BY id ORDER BY
-      (verified_gmail AND recent_ip AND peer_owner_blocked) DESC,
+      (peer_owner_blocked AND ((verified_gmail AND recent_ip) OR matching_o2)) DESC,
       (verified_gmail+matching_o2+exact_ip) DESC, peer_owner_blocked DESC,peer_id ASC) AS rank
     FROM relevant
   )`;
@@ -109,7 +110,8 @@ export function auditPageSql(tables){
 }
 export function auditGuardSql(tables){
   return ctes(tables,true)+` SELECT CASE WHEN EXISTS(
-    SELECT 1 FROM ranked WHERE verified_gmail=1 AND recent_ip=1 AND peer_owner_blocked=1 AND protected=0 AND already_blocked=0
+    SELECT 1 FROM ranked WHERE ((verified_gmail=1 AND recent_ip=1) OR matching_o2=1)
+      AND peer_owner_blocked=1 AND protected=0 AND already_blocked=0
   ) THEN 1 ELSE json_extract('AIO_ACCOUNT_AUDIT_GUARD_DENIED','$') END AS safe`;
 }
 export function auditCandidate(row){
@@ -120,5 +122,5 @@ export function auditCandidate(row){
   if(row.exact_ip)evidence.push(row.recent_ip?'Wspólny pełny adres IP w niedawnej historii.':'Wspólny pełny adres IP w starszej historii.');
   return {id:row.id,name:row.account_name,peer_id:row.peer_id,peer_name:row.peer_name,evidence,
     protected:Boolean(row.protected),already_blocked:Boolean(row.already_blocked),peer_owner_blocked:Boolean(row.peer_owner_blocked),
-    can_block:Boolean(row.verified_gmail&&row.recent_ip&&row.peer_owner_blocked&&!row.protected&&!row.already_blocked)};
+    can_block:Boolean(((row.verified_gmail&&row.recent_ip)||row.matching_o2)&&row.peer_owner_blocked&&!row.protected&&!row.already_blocked)};
 }

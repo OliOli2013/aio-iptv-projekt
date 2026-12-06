@@ -8,9 +8,9 @@ function handle(value){
   return /^[a-z0-9]{6,55}$/.test(key)&&/[a-z]/.test(key)&&safeEmailLocal(key+'@example.invalid')?key:null;
 }
 
-// The O2 provider offers extra addresses, but equal local parts are not
-// guaranteed to be the same mailbox. This pair is only a signup refusal
-// against an active owner ban; never use it to ban an existing profile.
+// For signup, AIO treats o2.pl and go2.pl with an identical local part as
+// one mailbox slot. That policy is not proof of personal identity and never
+// revokes an existing account automatically.
 export function o2SignupAlias(email){
   const match=/^([a-z0-9._-]{3,55})@(o2\.pl|go2\.pl)$/i.exec(String(email||'').trim());
   if(!match)return null;
@@ -21,27 +21,19 @@ const GMAIL_MATCH_SQL=`lower(substr(a.email,instr(a.email,'@')+1)) IN ('gmail.co
  AND replace(lower(substr(substr(a.email,1,instr(a.email,'@')-1)||'+',
   1,instr(substr(a.email,1,instr(a.email,'@')-1)||'+','+')-1)),'.','')=?`;
 export async function verifiedSignupMailboxConflict(db,email){
-  const gmail=gmailMailbox(email);
-  if(!gmail)return null;
+  const gmail=gmailMailbox(email),o2=o2SignupAlias(email);
+  if(!gmail&&!o2)return null;
+  const condition=gmail?GMAIL_MATCH_SQL:'lower(a.email)=?';
+  const match=gmail||(o2.local+'@'+(o2.domain==='o2.pl'?'go2.pl':'o2.pl'));
   const peer=await db.prepare(`SELECT p.id AS peer_user_id FROM community_auth a
     JOIN community_profiles p ON p.id=a.user_id
     JOIN aio_email_verifications v ON v.user_id=a.user_id AND v.verified_at IS NOT NULL
-    WHERE ${GMAIL_MATCH_SQL} ORDER BY p.id LIMIT 1`).bind(gmail).first();
-  return peer?{...peer,event:'verified_mailbox'}:null;
+    WHERE ${condition} ORDER BY p.id LIMIT 1`).bind(match).first();
+  return peer?{...peer,event:gmail?'verified_mailbox':'o2_alias_registration'}:null;
 }
 export async function activeOwnerBanSignupConflict(db,{ownerId,ip,email,displayName,now=Date.now()}){
   if(!ownerId)return null;
   const end=new Date(now).toISOString();
-  const o2=o2SignupAlias(email);
-  if(o2){
-    const peer=await db.prepare(`SELECT p.id AS peer_user_id
-      FROM community_auth a JOIN community_profiles p ON p.id=a.user_id
-      JOIN aio_email_verifications v ON v.user_id=p.id AND v.verified_at IS NOT NULL
-      WHERE lower(a.email)=? AND p.role='user' AND p.id<>? AND p.banned_by=?
-        AND datetime(p.banned_until)>datetime(?)
-      ORDER BY p.id LIMIT 1`).bind(o2.local+'@'+(o2.domain==='o2.pl'?'go2.pl':'o2.pl'),ownerId,ownerId,end).first();
-    if(peer)return {...peer,event:'o2_review_needed'};
-  }
   const local=safeEmailLocal(email);
   const localHandle=local&&handle(local);
   const nameHandle=handle(displayName);

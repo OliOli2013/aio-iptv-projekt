@@ -126,7 +126,7 @@ export async function registrationPreflight(env,request,{email,displayName,turns
   const mailbox=await verifiedSignupMailboxConflict(env.COMMUNITY_DB,email);
   if(mailbox){
     await logSecurity(env,request,'anti_abuse_signup_denied_v2',null,
-      'peer:'+mailbox.peer_user_id+';event:verified_mailbox');
+      'peer:'+mailbox.peer_user_id+';event:'+mailbox.event);
     throw invalid(409,REGISTRATION_RESTRICTED);
   }
   const ownerBan=await activeOwnerBanSignupConflict(env.COMMUNITY_DB,{ownerId,ip,email,displayName});

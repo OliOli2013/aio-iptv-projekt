@@ -42,15 +42,24 @@ test('keyset pages cover every ordinary profile, including rows without auth; ow
   assert.deepEqual([...first,...next].map(x=>x.id),['a','b','c','d']);
   assert.ok([...first,...next].every(x=>!auditCandidate(x)));
 });
-test('o2/go2 matches are review only, including with a historical exact IP',async t=>{
+test('o2/go2 matches without an older owner ban are review only, even with exact IP',async t=>{
   const {seed,page,guard}=fixture(t);
-  seed('a','odbiorca-85@o2.pl',{date:oldDate,banned:true,network:ip});
+  seed('a','odbiorca-85@o2.pl',{date:oldDate,network:ip});
   seed('b','odbiorca-85@go2.pl',{network:ip});
   seed('c','odbiorca-85@another.example');
   const rows=(await page()).map(auditCandidate).filter(Boolean);
   assert.equal(rows.length,1);assert.equal(rows[0].id,'b');
   assert.equal(rows[0].evidence.length,2);assert.equal(rows[0].can_block,false);
   assert.doesNotMatch(JSON.stringify(rows),/198\.51\.100\.22|@go2\.pl|@o2\.pl/);
+  await assert.rejects(guard(),/malformed JSON/);
+});
+test('exact O2 pair can be acted on only when the older account is manually banned and the target has no protected access',async t=>{
+  const {seed,d,guard,page}=fixture(t);
+  seed('a','odbiorca-85@o2.pl',{date:oldDate,banned:true});
+  seed('b','odbiorca-85@go2.pl');
+  assert.equal((await page()).map(auditCandidate).filter(Boolean)[0].can_block,true);
+  assert.equal((await guard()).safe,1);
+  d.exec("INSERT INTO aio_access_account_grants VALUES('b','2099-01-01')");
   await assert.rejects(guard(),/malformed JSON/);
 });
 test('verified Gmail and recent shared full IP can qualify; action excludes the older account',async t=>{
