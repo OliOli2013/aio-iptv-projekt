@@ -199,9 +199,11 @@ async function checkAuthNetwork(env,request,phase){
     const lookup=await lookupVpnIps(env,[ip],{maxRemote:1,purpose:phase});
     kind=lookup.values.get(ip)?.kind||'unknown';reason=lookup.reason;
   }catch{reason='internal_error';}}
-  const deny=verdictForSignup({kind},mode)==='deny';
+  // A positive explicit provider flag is always refused for authentication.
+  // Enforce mode is still stricter on provider failures / unknown addresses.
+  const deny=highRisk(kind);
   const retry=mode==='enforce'&&kind==='unknown';
-  const warning=!deny&&highRisk(kind)?'Twoje połączenie rozpoznano jako VPN, proxy lub Tor. W trybie obserwacji nie zmienia to dostępu do konta.':null;
+  const warning=null;
   if(phase==='register'&&highRisk(kind))await logSignupFlag(env,kind,deny?'deny':'monitor');
   await countResult(env,phase,deny?'vpn_denied':retry?'unverified_retry':warning?'vpn_observed':kind==='unknown'?'unverified_allowed':'allowed',reason);
   return {kind,reason,deny,retry,warning};

@@ -21,7 +21,7 @@
     const box=$('config');box.replaceChildren();
     const p=document.createElement('p');p.className=c.ready?'notice':'warning';
     p.textContent=c.ready
-      ?'Dostawca gotowy · Nowe rejestracje: '+(c.mode==='enforce'?'blokowanie potwierdzonego VPN/proxy/Tor':'tylko obserwacja, bez blokad')
+      ?'Dostawca gotowy · Potwierdzone wykrycia VPN, proxy i Tor blokują pełny dostęp. '+(c.mode==='enforce'?'Nowe rejestracje bez oceny wymagają ponowienia.':'Brak oceny nie jest blokadą konta.')
       :'Skanowanie nieaktywne. Uzupełnij w Cloudflare sekret AIO_VPN_GUARD_API_KEY oraz AIO_VPN_GUARD_HMAC_SECRET (lub istniejący AIO_MULTIKONTA_HMAC_SECRET).';
     box.append(p);
     const budgetRatio=Number(data.budget_used)/Number(c.daily_budget);

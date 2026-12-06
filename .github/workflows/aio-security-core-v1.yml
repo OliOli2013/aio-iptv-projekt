@@ -12,9 +12,14 @@ on:
       - 'functions/api/aio-account-owner-audit.js'
       - 'functions/_aio_account_audit_owner.js'
       - 'tests/aio-appeal-dialog-v1.mjs'
+      - 'tests/aio-limited-portal-v1.mjs'
       - 'functions/_aio_social_v1.js'
       - 'functions/api/aio-social.js'
       - 'tests/aio-social-launch.mjs'
+      - 'tests/aio-signup-browser.mjs'
+      - 'functions/_aio_signup_browser_v1.js'
+      - 'functions/_aio_vpn_guard_v1.js'
+      - 'functions/_aio_session_network_v1.js'
       - 'tests/aio-account-owner-audit.mjs'
       - 'functions/_aio_duplicate_exemptions.js'
       - 'functions/_aio_strict_ip_v4.js'
@@ -68,9 +73,13 @@ jobs:
       - name: External download security tests
         run: node --test tests/aio-external-post-speed-v1.mjs
       - name: Duplicate registration and owner ban regression
-        run: node --test tests/aio-anti-abuse-v1.mjs tests/aio-anti-abuse-v2.mjs tests/aio-owner-ban-signup.mjs tests/aio-duplicate-exemptions.mjs tests/aio-account-owner-audit.mjs
+        run: node --test tests/aio-anti-abuse-v1.mjs tests/aio-anti-abuse-v2.mjs tests/aio-owner-ban-signup.mjs tests/aio-duplicate-exemptions.mjs tests/aio-account-owner-audit.mjs tests/aio-signup-browser.mjs
+      - name: Confirmed network policy
+        run: node tests/aio-vpn-guard-v1.mjs .
       - name: Private appeal workflow
-        run: node tests/aio-appeal-dialog-v1.mjs
+        run: |
+          node tests/aio-appeal-dialog-v1.mjs
+          node tests/aio-limited-portal-v1.mjs
       - name: Social login launch guards
         run: node --test tests/aio-social-launch.mjs
       - name: Static coverage audit

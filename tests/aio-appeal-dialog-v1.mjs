@@ -178,5 +178,5 @@ assert.equal(SQL.prepare("SELECT banned_until FROM community_profiles WHERE id='
 const frontend=readFileSync(new URL('../assets/js/aio-review-appeal-v1.js',import.meta.url),'utf8');
 assert.doesNotMatch(frontend,/innerHTML|insertAdjacentHTML/);
 for(const name of ['appeal.html','contact.html'])
-  assert.match(readFileSync(new URL('../'+name,import.meta.url),'utf8'),/20261206-appeal-dialog/);
+  assert.match(readFileSync(new URL('../'+name,import.meta.url),'utf8'),/20261206-limited-portal/);
 console.log('OK: authenticated appeal receipt, scoped fact classes and history, owner-only manual replies, one rate-limited supplement, no effect on access/VIP and no new outbound e-mail');

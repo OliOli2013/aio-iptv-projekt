@@ -46,7 +46,7 @@ test('o2/go2 matches without an older owner ban are review only, even with exact
   const {seed,page,guard}=fixture(t);
   seed('a','odbiorca-85@o2.pl',{date:oldDate,network:ip});
   seed('b','odbiorca-85@go2.pl',{network:ip});
-  seed('c','odbiorca-85@another.example');
+  seed('c','inny-odbiorca@another.example');
   const rows=(await page()).map(auditCandidate).filter(Boolean);
   assert.equal(rows.length,1);assert.equal(rows[0].id,'b');
   assert.equal(rows[0].evidence.length,2);assert.equal(rows[0].can_block,false);
@@ -61,6 +61,31 @@ test('exact O2 pair can be acted on only when the older account is manually bann
   assert.equal((await guard()).safe,1);
   d.exec("INSERT INTO aio_access_account_grants VALUES('b','2099-01-01')");
   await assert.rejects(guard(),/malformed JSON/);
+});
+test('full distinctive local under unrelated domains is an owner-only clue, never a sanction',async t=>{
+  const {seed,page,guard}=fixture(t);
+  seed('a','stary-sygnal381@o2.pl',{date:oldDate,banned:true,network:ip});
+  seed('b','STARY-SYGNAL381@another.example',{network:ip});
+  seed('c','stary-sygnal381+inna@other.example');
+  seed('d','stary-sygnal382@other.example');
+  seed('e','serwis@another.example',{date:oldDate,banned:true});
+  seed('f','serwis@other.example');
+  const results=(await page()).map(auditCandidate).filter(Boolean);
+  assert.deepEqual(results.map(r=>r.id),['b']);
+  assert.equal(results[0].peer_id,'a');
+  assert.match(results[0].evidence[0],/różnych domenach/);
+  assert.equal(results[0].can_block,false);
+  assert.doesNotMatch(JSON.stringify(results),/stary-sygnal381|@another\.example|198\.51\.100\.22/i);
+  await assert.rejects(guard(),/malformed JSON/);
+});
+test('a weak matching handle cannot obscure the stronger same verified mailbox and exact IP',async t=>{
+  const {seed,page,guard}=fixture(t);
+  seed('a','s.y.g.n.a.l+old@googlemail.com',{date:oldDate,banned:true,network:ip});
+  seed('b','sygnal@gmail.com',{network:ip});
+  seed('0','sygnal@unrelated.example',{date:oldDate,banned:true,network:ip});
+  const result=(await page()).map(auditCandidate).filter(Boolean).find(x=>x.id==='b');
+  assert.equal(result.peer_id,'a');assert.equal(result.can_block,true);
+  await assert.rejects(guard('b','0'),/malformed JSON/);
 });
 test('verified Gmail and recent shared full IP can qualify; action excludes the older account',async t=>{
   const {seed,page,guard}=fixture(t);pair(seed);

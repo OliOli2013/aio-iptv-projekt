@@ -49,9 +49,11 @@ test('Google authoritativeness: Gmail and matching Workspace can verify; externa
   assert.equal((await claims('external@example.org')).verifiedEmail,false);
 });
 
-test('a restricted linked login redirects to appeals with only a short-lived appeal cookie',()=>{
+test('a restricted linked login redirects to appeals with a short-lived appeal cookie and expiration of any member cookie',()=>{
   const result=redirectSocial('appeal','unneeded','aio_appeal_session=value; Secure; HttpOnly');
   assert.equal(result.headers.get('Location'),'/appeal.html');
   assert.ok(result.headers.getSetCookie().some(c=>c.startsWith('aio_appeal_session=')));
-  assert.ok(result.headers.getSetCookie().every(c=>!c.startsWith('aio_community_session=')));
+  const memberCookies=result.headers.getSetCookie().filter(c=>c.startsWith('aio_community_session='));
+  assert.equal(memberCookies.length,1);
+  assert.match(memberCookies[0],/^aio_community_session=;.*Max-Age=0/);
 });

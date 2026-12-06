@@ -1,7 +1,8 @@
 /* Owner audit: review bounded pages of real account records, not guesses about identity.
  * Strong candidates need independent recent exact-network evidence AND a verified Gmail
  * mailbox match, or explicit owner action on an exact o2/go2 pair linked to an active owner ban.
- * Neither audit reads nor the presence of the owner action apply a sanction. */
+ * The same full local part on unrelated domains is an audit clue only. Neither
+ * audit reads nor the presence of the owner action apply a sanction. */
 const RELEASE_ACTIONS=[
   'unban','owner_unblock_account','owner_unblock_email','owner_unified_release_all_v1',
   'owner_multikonta_v2_release','ip_policy_exception_approved','aio_strict_v4_release',
@@ -14,8 +15,15 @@ const extraTables=[...releaseTables,'aio_multikonta_reviews_v2','aio_security_sh
 const mandatory=['community_profiles','community_auth','community_moderation_log',
   'community_user_ips','aio_email_verifications','aio_vip_grants','aio_access_account_grants'];
 const q=s=>"'"+s+"'";
+const GENERIC_LOCALS=['administrator','autorzy','biuro','billing','contact','default','developer',
+  'dokumenty','example','faktury','feedback','hello','infolinia','kontakt','newsletter','noreply',
+  'notification','obsluga','official','office','pomoc','postmaster','privacy','recepcja','serwis',
+  'service','sklep','support','techniczny','webmaster','zespol'];
 const local=e=>`substr(${e},1,instr(${e},'@')-1)`;
 const domain=e=>`substr(${e},instr(${e},'@')+1)`;
+const meaningfulLocal=e=>`length(${local(e)}) BETWEEN 6 AND 55 AND ${local(e)} GLOB '*[a-z]*'
+  AND ${local(e)} NOT GLOB '*[^a-z0-9._-]*'
+  AND replace(replace(replace(${local(e)},'.',''),'-',''),'_','') NOT IN (${GENERIC_LOCALS.map(q).join(',')})`;
 const gmail=e=>`CASE WHEN ${domain(e)} IN ('gmail.com','googlemail.com')
   THEN replace(substr(${local(e)}||'+',1,instr(${local(e)}||'+','+')-1),'.','') END`;
 const dated=(t,x)=>`datetime(${t})>datetime(${x})`;
@@ -62,7 +70,13 @@ function ctes(tables,targeted){
         AND ${gmail('a.email')}=${gmail('i.email')} THEN 1 ELSE 0 END verified_gmail,
       CASE WHEN ${domain('a.email')} IN ('o2.pl','go2.pl') AND ${domain('i.email')} IN ('o2.pl','go2.pl')
         AND ${domain('a.email')}<>${domain('i.email')} AND ${local('a.email')}=${local('i.email')}
-        AND length(${local('a.email')})>=3 THEN 1 ELSE 0 END matching_o2
+        AND length(${local('a.email')})>=3 THEN 1 ELSE 0 END matching_o2,
+      CASE WHEN ${meaningfulLocal('a.email')} AND ${local('a.email')}=${local('i.email')}
+        AND ${domain('a.email')} GLOB '*.*' AND ${domain('i.email')} GLOB '*.*'
+        AND ${domain('a.email')}<>${domain('i.email')}
+        AND NOT (${domain('a.email')} IN ('gmail.com','googlemail.com') AND ${domain('i.email')} IN ('gmail.com','googlemail.com'))
+        AND NOT (${domain('a.email')} IN ('o2.pl','go2.pl') AND ${domain('i.email')} IN ('o2.pl','go2.pl'))
+        THEN 1 ELSE 0 END unrelated_local
     FROM pages a JOIN roster i ON
       (datetime(i.created_at)<datetime(a.created_at) OR (datetime(i.created_at)=datetime(a.created_at) AND i.id<a.id))
     CROSS JOIN settings s WHERE s.peer_id='' OR i.id=s.peer_id
@@ -82,15 +96,15 @@ function ctes(tables,targeted){
   ),
   signals AS (
     SELECT id,peer_id,MAX(verified_gmail) verified_gmail,MAX(matching_o2) matching_o2,
-      MAX(exact_ip) exact_ip,MAX(recent_ip) recent_ip FROM (
-      SELECT id,peer_id,verified_gmail,matching_o2,0 exact_ip,0 recent_ip
-      FROM emails WHERE verified_gmail=1 OR matching_o2=1
-      UNION ALL SELECT id,peer_id,0,0,1,recent_ip FROM networks
+      MAX(unrelated_local) unrelated_local,MAX(exact_ip) exact_ip,MAX(recent_ip) recent_ip FROM (
+      SELECT id,peer_id,verified_gmail,matching_o2,unrelated_local,0 exact_ip,0 recent_ip
+      FROM emails WHERE verified_gmail=1 OR matching_o2=1 OR unrelated_local=1
+      UNION ALL SELECT id,peer_id,0,0,0,1,recent_ip FROM networks
     ) GROUP BY id,peer_id
   ),
   relevant AS (
     SELECT a.id,a.display_name AS account_name,i.id AS peer_id,i.display_name AS peer_name,
-      x.verified_gmail,x.matching_o2,x.exact_ip,x.recent_ip,
+      x.verified_gmail,x.matching_o2,x.unrelated_local,x.exact_ip,x.recent_ip,
       CASE WHEN ${activeProtected(tables,'a','s')} THEN 1 ELSE 0 END protected,
       CASE WHEN ${dated('a.banned_until','s.at')} THEN 1 ELSE 0 END already_blocked,
       CASE WHEN i.banned_by=s.owner AND ${dated('i.banned_until','s.at')} THEN 1 ELSE 0 END peer_owner_blocked
@@ -99,12 +113,16 @@ function ctes(tables,targeted){
   ranked AS (
     SELECT *,ROW_NUMBER() OVER(PARTITION BY id ORDER BY
       (peer_owner_blocked AND ((verified_gmail AND recent_ip) OR matching_o2)) DESC,
-      (verified_gmail+matching_o2+exact_ip) DESC, peer_owner_blocked DESC,peer_id ASC) AS rank
+      (CASE WHEN verified_gmail AND recent_ip THEN 40
+        WHEN matching_o2 AND exact_ip THEN 35 WHEN verified_gmail THEN 30
+        WHEN unrelated_local AND exact_ip THEN 25 WHEN matching_o2 THEN 22
+        WHEN exact_ip THEN 12 WHEN unrelated_local THEN 6 ELSE 0 END) DESC,
+      peer_owner_blocked DESC,peer_id ASC) AS rank
     FROM relevant
   )`;
 }
 export function auditPageSql(tables){
-  return ctes(tables,false)+` SELECT p.id,r.account_name,r.peer_id,r.peer_name,r.verified_gmail,r.matching_o2,r.exact_ip,r.recent_ip,
+  return ctes(tables,false)+` SELECT p.id,r.account_name,r.peer_id,r.peer_name,r.verified_gmail,r.matching_o2,r.unrelated_local,r.exact_ip,r.recent_ip,
     r.protected,r.already_blocked,r.peer_owner_blocked
     FROM pages p LEFT JOIN ranked r ON r.id=p.id AND r.rank=1 ORDER BY p.id ASC`;
 }
@@ -119,6 +137,7 @@ export function auditCandidate(row){
   const evidence=[];
   if(row.verified_gmail)evidence.push('Ta sama skrzynka Gmail; oba adresy potwierdzone.');
   if(row.matching_o2)evidence.push('Ten sam login w o2.pl i go2.pl; możliwy alias, nie dowód.');
+  if(row.unrelated_local)evidence.push('Identyczny pełny login e-mail w różnych domenach; tylko wskazówka do sprawdzenia.');
   if(row.exact_ip)evidence.push(row.recent_ip?'Wspólny pełny adres IP w niedawnej historii.':'Wspólny pełny adres IP w starszej historii.');
   return {id:row.id,name:row.account_name,peer_id:row.peer_id,peer_name:row.peer_name,evidence,
     protected:Boolean(row.protected),already_blocked:Boolean(row.already_blocked),peer_owner_blocked:Boolean(row.peer_owner_blocked),

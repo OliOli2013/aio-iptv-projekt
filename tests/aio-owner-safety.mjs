@@ -90,6 +90,9 @@ registerHooks({resolve(spec,ctx,next){
   if(parent.endsWith('/_middleware.js')&&spec.endsWith('_community.js')){
     return {url:'data:text/javascript,export async function getSession(){return null}',shortCircuit:true};
   }
+  if(parent.endsWith('/_middleware.js')&&spec.endsWith('_aio_appeal_session_v2.js')){
+    return {url:'data:text/javascript,export async function readAppealSession(){return null}',shortCircuit:true};
+  }
   if(parent.endsWith('/_middleware.js')&&spec.endsWith('_aio_session_network_v1.js')){
     const network='export async function checkProtectedSessionNetwork(){return {allowed:true}}';
     return {url:'data:text/javascript,'+encodeURIComponent(network),shortCircuit:true};
@@ -123,7 +126,7 @@ test('publiczna rejestracja zawsze zwykła; obie ścieżki logowania sprawdzają
   const p=read('functions/api/community-auth.js'),s=read('functions/_aio_social_v1.js');
   assert.match(p,/\.bind\(id,email,displayName,"user",0,/);assert.ok(!p.includes(' : firstAccount'));
   assert.ok(p.indexOf('if (!safeEqual(calc.hash')<p.indexOf('await checkVpnAtLogin'));assert.ok(p.indexOf('await checkVpnAtLogin')<p.lastIndexOf('INSERT INTO community_sessions'));
-  assert.match(s,/const network=await checkVpnAtLogin/);assert.match(s,/const networkWarning=await blockLoginByPolicy[\s\S]*?INSERT INTO community_sessions/);
+  assert.match(s,/await checkVpnAtLogin/);assert.match(s,/async function loginExisting[\s\S]*?await blockLoginByPolicy[\s\S]*?INSERT INTO community_sessions/);
 });
 test('middleware chroni operacje zapisu i zachowuje politykę odpowiedzi trasy',async()=>{
   const endpoint='https://fixture.invalid/api/test';

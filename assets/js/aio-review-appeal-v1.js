@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const status=$('appeal-status'),form=$('appeal-form'),button=$('appeal-submit');
 const history=$('appeal-history'),items=$('appeal-items'),hint=$('appeal-login-hint');
 const registration=$('appeal-registration-help'),guidance=$('appeal-guidance');
+const accountActions=$('appeal-account-actions');
 if(!status||!form||!button||!history||!items||!hint)return;
 const link='/api/aio-review-appeal';
 const followupMessageId='appeal-followup-message';
@@ -62,12 +63,14 @@ async function refresh(){
     const data=await api('GET');
     form.hidden=!data.eligible;hint.hidden=!!data.authenticated;
     if(guidance)guidance.hidden=!data.authenticated;
+    if(accountActions)accountActions.hidden=!data.authenticated;
     if(registration && data.registration_help)registration.textContent=data.registration_help;
     showHistory(data.authenticated?(data.items||[]):[]);
     setStatus(data.eligible?'Konto: '+data.account_name+'. Możesz wysłać odwołanie.':data.message);
   }catch(_){
     form.hidden=true;history.hidden=true;items.replaceChildren();hint.hidden=false;
     if(guidance)guidance.hidden=true;
+    if(accountActions)accountActions.hidden=true;
     setStatus('Nie udało się sprawdzić sesji. Możesz skorzystać z kontaktu e-mail.',true);
   }
 }

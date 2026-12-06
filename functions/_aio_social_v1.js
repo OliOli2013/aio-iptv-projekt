@@ -1,10 +1,11 @@
+import {rememberSignupBrowser} from './_aio_signup_browser_v1.js';
 import {scanSimilarityForUser} from './_aio_account_similarity_v1.js'; // AIO_SIMILARITY_V1
 /* AIO Social Registration V1: OAuth/OIDC code flow; strictly optional and fail-closed.
  * NO social identity is trusted from browser data. D1 state is one-time and expires after 10 min.
  */
 import {
   ensureSchema, getSession, hashPassword, safeEqual, randomToken, sha256,
-  cleanEmail, clientIp, isoNow, addDays, sessionCookie, publicProfile,
+  cleanEmail, clientIp, isoNow, addDays, sessionCookie, clearSessionCookie, publicProfile,
   isOwnerId, recordIp
 } from './_community.js';
 import {ensureUsernamePolicy, checkUsername, claimUsernameStatement, usernameRenameReview, consumeLegacyLogin} from './_aio_username_policy_v1.js';
@@ -290,6 +291,9 @@ async function blockLoginByPolicy(env,req,account){
   if(await emailIsBlocked(env,account.email))throw msg(403,'Konto wymaga kontaktu z administracją.','AIO_APPEAL_ACCOUNT');
   if(account.banned_until&&Date.parse(account.banned_until)>Date.now())throw msg(403,'Dostęp do konta został wstrzymany.','AIO_APPEAL_ACCOUNT');
   if(!await isOwnerId(env,id,account.role)){
+    const network=await checkVpnAtLogin(env,req),response=vpnReply(network,'login');
+    if(response?.body?.code==='AIO_VPN_CONNECTION')throw msg(403,response.body.error,'AIO_APPEAL_CONNECTION');
+    if(response)throw msg(response.status,response.body.error,response.body.code);
     if(await strictSessionGate(env,id,ip))throw msg(403,'Dostęp do konta wymaga weryfikacji.','AIO_APPEAL_ACCOUNT');
     if(await checkAfterValidLogin(env,req,id,account.role))throw msg(403,'Dostęp do konta wymaga weryfikacji.','AIO_APPEAL_CONNECTION');
     if(ip){
@@ -299,8 +303,7 @@ async function blockLoginByPolicy(env,req,account){
     }
     // AIO_USERNAME_POLICY_V1_4_20261120 — social login uses the same chosen-user gate.
     // Normal features remain guarded by getSession until any required rename finishes.
-    const network=await checkVpnAtLogin(env,req),response=vpnReply(network,'login');
-    if(response)throw msg(response.status,response.body.error,response.body.code);
+
     const review=await usernameRenameReview(env,id,account.display_name,account.role,{fullScan:true,assignOnLogin:true});
     if(review)await consumeLegacyLogin(env,id); // audit first use; never lock a repeat sign-in
     return network.warning;
@@ -350,7 +353,7 @@ async function newSocialAccount(env,req,flow,person){
   if(!person.verifiedEmail){
     try{await sendVerificationEmail(env,id,email);}catch(e){console.error('AIO Social: email verification send failed',Number(e.status||500));}
   }
-  return {userId:id,code:(person.verifiedEmail?'registered':'verify_email')+(vpn.warning?'_vpn':'')};
+  return {userId:id,code:(person.verifiedEmail?'registered':'verify_email')+(vpn.warning?'_vpn':''),browserCookie:await rememberSignupBrowser(env,req,id)};
 }
 
 async function linkExisting(env,req,flow,person){
@@ -397,7 +400,7 @@ async function loginExisting(env,req,person){
   await recordIp(env,account.user_id,clientIp(req),'access').catch(()=>{});
   await logSecurity(env,req,'login_ok',account.user_id,'social:'+person.provider).catch(()=>{});
   const ev=await emailVerificationStatus(env,account.user_id);
-  return {code:(ev.required?'verify_email':'logged_in')+(networkWarning?'_vpn':''),sessionToken:token};
+  return {code:(ev.required?'verify_email':'logged_in')+(networkWarning?'_vpn':''),sessionToken:token,browserCookie:await rememberSignupBrowser(env,req,account.user_id,account.role)};
 }
 
 export async function finishSocial(req,env){
@@ -433,11 +436,15 @@ export async function finishSocial(req,env){
   throw msg(400,'Niedozwolona operacja.');
 }
 
-export function redirectSocial(code,sessionToken=null,appealCookie=null){
+export function redirectSocial(code,sessionToken=null,appealCookie=null,browserCookie=null){
   const headers=new Headers({'Location':code==='appeal'&&appealCookie?'/appeal.html':ret(code),'Cache-Control':'no-store, private','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'});
   headers.append('Set-Cookie',cookie('',0));
-  if(code==='appeal'&&appealCookie)headers.append('Set-Cookie',appealCookie);
+  if(code==='appeal'&&appealCookie){
+    headers.append('Set-Cookie',appealCookie);
+    headers.append('Set-Cookie',clearSessionCookie());
+  }
   else if(sessionToken)headers.append('Set-Cookie',sessionCookie(sessionToken));
+  if(code!=='appeal'&&browserCookie)headers.append('Set-Cookie',browserCookie);
   return new Response(null,{status:303,headers});
 }
 

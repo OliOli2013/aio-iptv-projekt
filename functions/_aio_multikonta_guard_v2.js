@@ -1,3 +1,4 @@
+import {signupBrowserConflict} from './_aio_signup_browser_v1.js';
 /* AIO Multikonta V2.  Register: correlation + scoped free-download review.
  * Never bans an account on common IPv6 prefixes. Owner releases/links manually.
  * MODE=monitor (default) or enforce (requires AIO_MULTIKONTA_HMAC_SECRET).
@@ -115,6 +116,11 @@ export async function registrationPreflight(env,request,{email,displayName,turns
   if(!publicNetworkIp(ip))throw invalid(503,'Nie można zweryfikować sieci.');
   await ensureSecurityJournal(env);
   const ownerId=await getOwnerId(env);
+  const browser=await signupBrowserConflict(env,request);
+  if(browser){
+    await logSecurity(env,request,'anti_abuse_signup_denied_v2',null,'peer:'+browser.user_id+';event:registered_browser');
+    throw invalid(409,REGISTRATION_RESTRICTED);
+  }
   const conflict=await exactSignupConflict(env.COMMUNITY_DB,
     await sha256('aio-security-ip-v1:'+ip),ownerId);
   if(conflict){

@@ -61,21 +61,23 @@ test('same-IP old sessions get checked; corrected historical VPN cache is denied
  assert.equal(result.status,403);assert.equal(result.allowed,false);
  assert.ok(calls.some(s=>s.includes('FROM aio_vpn_guard_cache_v1')));
 });
-test('ordinary unchanged-IP session is allowed; owner exempt; monitor remains monitor',async()=>{
+test('ordinary unchanged-IP session is allowed; owner exempt; non-strict mode checks confirmed detections',async()=>{
  const {env,req,calls}=fixture('clean');
  const session={tokenHash:'fixture',user:{id:'u',is_owner:false}};
  assert.equal((await checkProtectedSessionNetwork(env,req,session)).allowed,true);
  const count=calls.length;
  assert.equal((await checkProtectedSessionNetwork(env,req,{user:{is_owner:true}})).allowed,true);
- assert.equal((await checkProtectedSessionNetwork({...env,AIO_VPN_LOGIN_MODE:'monitor'},req,session)).allowed,true);
  assert.equal(calls.length,count);
+ assert.equal((await checkProtectedSessionNetwork({...env,AIO_VPN_LOGIN_MODE:'monitor'},req,session)).allowed,true);
+ const blocked=fixture('vpn',['vpn']);
+ assert.equal((await checkProtectedSessionNetwork({...blocked.env,AIO_VPN_LOGIN_MODE:'monitor'},blocked.req,session)).status,403);
 });
 test('both registration paths still use shared preflight; old guards remain wired',()=>{
  const src=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
  for(const p of ['functions/api/community-auth.js','functions/_aio_social_v1.js'])assert.match(src(p),/await registrationPreflight\(/);
  assert.match(src('functions/_aio_multikonta_guard_v2.js'),/await recentAccountSignal\(/);
  assert.match(src('functions/_aio_multikonta_guard_v2.js'),/hold:mode==='enforce'&&score>=5/);
- assert.match(src('functions/_aio_session_network_v1.js'),/aio-session-network-v2:/);
+ assert.match(src('functions/_aio_session_network_v1.js'),/aio-session-network-v3:/);
  assert.doesNotMatch(src('functions/_aio_session_network_v1.js'),/if\(publicNetworkIp\(original\.ip_address\)===ip\)/);
  assert.match(src('functions/_middleware.js'),/rename_required/);
  assert.match(src('functions/_aio_security_core_v1.js'),/checkProtectedSessionNetwork/);

@@ -132,9 +132,9 @@ try{
   };
   const mock=mockDb(),env={...envConfig,COMMUNITY_DB:mock.db};
   const request={headers:new Headers({'CF-Connecting-IP':'8.8.8.8'})};
-  await check('Monitoring does not block confirmed VPN signup',async()=>{
+  await check('Confirmed VPN signup is refused even when an unknown verdict would be allowed',async()=>{
     const r=await vpn.checkVpnAtRegistration(env,request);
-    assert.equal(r.deny,false);assert.equal(r.kind,'vpn');assert.equal(track.calls,1);
+    assert.equal(r.deny,true);assert.equal(r.kind,'vpn');assert.equal(track.calls,1);
   });
   await check('VPN IP cached under HMAC — no plaintext IP stored in D1 cache key',async()=>{
     const r=await vpn.checkVpnAtRegistration(env,request);

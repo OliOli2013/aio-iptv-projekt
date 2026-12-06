@@ -1,5 +1,6 @@
 /* V6: block a signed-in, suspended account before returning an HTML page or API response. */
 import {getSession} from './_community.js';
+import {readAppealSession} from './_aio_appeal_session_v2.js';
 import {checkProtectedSessionNetwork} from './_aio_session_network_v1.js';
 import {ACCOUNT_RESTRICTED} from './_aio_public_notices_v1.js';
 import {PUBLIC_IPK_PATH,isAioPanelIpkAlias} from './_aio_panel_public_v1.js'; // AIO_PUBLIC_PANEL_V1
@@ -13,6 +14,32 @@ const browserHeaders = {
 };
 const documentPolicy = "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'";
 const readMethods = new Set(['GET','HEAD','OPTIONS']);
+const publicPostPages = new Set(['/news','/news.html','/latest-posts','/latest-posts.html','/post','/post.html']);
+const publicPostActions = new Set(['feed','post','latest','topic_counts']);
+const accountPages = new Set(['/konto','/konto.html']);
+const safeRead = request => request.method==='GET'||request.method==='HEAD';
+const hasCookie = (request,name) => (request.headers.get('Cookie')||'').split(';').some(part=>part.trim().startsWith(name+'='));
+function guestPostRequest(request,url){
+  if(!safeRead(request))return false;
+  const path=url.pathname;
+  if(publicPostPages.has(path) || path==='/api/community-media')return true;
+  if((path==='/community'||path==='/community.html')&&url.searchParams.get('appeal')==='1')return true;
+  return path==='/api/community' && url.searchParams.getAll('action').length===1
+    && publicPostActions.has(url.searchParams.get('action'));
+}
+async function asGuest(context,request){
+  const headers=new Headers(request.headers);
+  headers.delete('Cookie');
+  headers.delete('Authorization');
+  const response=await context.next(new Request(request,{headers}));
+  const safeResponse=new Response(response.body,response);
+  safeResponse.headers.set('Cache-Control','private, no-store');
+  safeResponse.headers.delete('Set-Cookie');
+  return safeResponse;
+}
+function restrictedAccountRedirect(){
+  return new Response(null,{status:303,headers:{'Location':'/appeal.html','Cache-Control':'private, no-store'}});
+}
 
 function protectResponse(response, url) {
   if (response.status < 200) return response;
@@ -35,7 +62,7 @@ function protectResponse(response, url) {
   return next;
 }
 const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const html=()=>`<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>AIO — dostęp wstrzymany</title><style>body{box-sizing:border-box;min-height:100vh;margin:0;padding:24px;display:grid;place-items:center;background:#13111e;color:#f6f1e9;font:16px/1.6 system-ui}main{width:min(600px,100%);border:1px solid #795b54;border-radius:18px;padding:clamp(20px,5vw,38px);background:#242031;box-shadow:0 20px 70px #0007}h1{font-size:1.6rem}a{color:#ffc091}p{overflow-wrap:anywhere}.note{background:#342a39;padding:12px;border-radius:8px}</style></head><body><main><h1>⛔ Dostęp do konta AIO został zablokowany</h1><p>${notice}</p><p><a href="/appeal.html">Formularz odwołania</a> · <a href="mailto:aio-iptv@wp.pl?subject=AIO%20%E2%80%94%20odwo%C5%82anie%20od%20blokady">Napisz e-mail</a></p><p>Podaj nazwę konta i przybliżoną godzinę zdarzenia. Nie wysyłaj haseł ani tokenów.</p></main></body></html>`;
+const html=()=>`<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>AIO — dostęp wstrzymany</title><style>body{box-sizing:border-box;min-height:100vh;margin:0;padding:24px;display:grid;place-items:center;background:#13111e;color:#f6f1e9;font:16px/1.6 system-ui}main{width:min(600px,100%);border:1px solid #795b54;border-radius:18px;padding:clamp(20px,5vw,38px);background:#242031;box-shadow:0 20px 70px #0007}h1{font-size:1.6rem}a{color:#ffc091}p{overflow-wrap:anywhere}.note{background:#342a39;padding:12px;border-radius:8px}</style></head><body><main><h1>⛔ Dostęp do konta AIO został zablokowany</h1><p>${notice}</p><p><a href="/appeal.html">Moje konto · ograniczony dostęp</a> · <a href="mailto:aio-iptv@wp.pl?subject=AIO%20%E2%80%94%20odwo%C5%82anie%20od%20blokady">Napisz e-mail</a></p><p>Podaj nazwę konta i przybliżoną godzinę zdarzenia. Nie wysyłaj haseł ani tokenów.</p></main></body></html>`;
 /* AIO Pages Public Isolation V1: extra fail-closed gate for legacy root deployments.
  * Full asset isolation requires Cloudflare Pages output directory = dist.
  * No cookies, D1, R2, authorization logic or public website routing are changed.
@@ -68,10 +95,24 @@ async function authorizeRequest(context,url){
   // AIO_PUBLIC_PANEL_V1: a public author package stays available even to accounts with holds.
   // This does NOT exempt any other /api/, /pliki/, login, or admin route.
   if(path===PUBLIC_IPK_PATH||isAioPanelIpkAlias(path)||path==='/plugin-aio-panel.html'||path==='/plugin-aio-panel')return context.next();
-  if(!request.headers.get('cookie')?.includes('aio_community_session='))return context.next();
+  const normalCookie=hasCookie(request,'aio_community_session');
+  if(!normalCookie){
+    if(hasCookie(request,'aio_appeal_session')){
+      if(guestPostRequest(request,url))return asGuest(context,request);
+      if(safeRead(request)&&accountPages.has(path)){
+        const limited=await readAppealSession(request,env).catch(()=>null);
+        if(limited)return restrictedAccountRedirect();
+      }
+    }
+    return context.next();
+  }
+  // Existing deletion handler independently checks the exact authenticated
+  // account, explicit confirmation, owner/paid safeguards and mailbox proof.
+  if((path==='/rodo-rights.html'||path==='/rodo-rights')&&safeRead(request))return context.next();
+  if(path==='/api/aio-account-rights-v1'&&(safeRead(request)||request.method==='POST'))return context.next();
   // This private endpoint independently authenticates the verified owner without invoking account-state writers.
   if(path==='/api/aio-account-owner-audit')return context.next();
-  if(path==='/contact'||path==='/contact.html'||path==='/api/community-auth'||path==='/appeal.html'||path==='/api/aio-review-appeal'||path==='/api/aio-self-resolve')return context.next();
+  if(path==='/contact'||path==='/contact.html'||path==='/api/community-auth'||path==='/appeal'||path==='/appeal.html'||path==='/api/aio-review-appeal'||path==='/api/aio-self-resolve')return context.next();
   const api=path.startsWith('/api/')||path.startsWith('/pliki/');
   const documentRequest=!api && (request.method==='GET'||request.method==='HEAD') && !/\.[a-z0-9]{2,8}$/i.test(path.replace(/\.html$/,''));
   if(!api&&!documentRequest)return context.next();
@@ -90,6 +131,8 @@ async function authorizeRequest(context,url){
       }
     }
     if(s&&!s.user?.is_owner&&(s.banned||s.blocked)){
+      if(safeRead(request)&&accountPages.has(path))return restrictedAccountRedirect();
+      if(guestPostRequest(request,url))return asGuest(context,request);
       // Internal reason is intentionally never rendered in the public response.
       const headers={'cache-control':'private, no-store','x-content-type-options':'nosniff'};
       if(api)return new Response(JSON.stringify({ok:false,restricted:true,error:notice,contact:'/contact.html?topic=account-security'}),{status:403,headers:{...headers,'content-type':'application/json; charset=utf-8'}});
@@ -98,6 +141,10 @@ async function authorizeRequest(context,url){
     if(s?.user && !s.user.is_owner && !s.banned && !s.blocked){
       const network=await checkProtectedSessionNetwork(env,request,s);
       if(!network.allowed){
+        // A confirmed VPN denial can fall back to the same public guest
+        // feed. Other verdicts/errors and private APIs stay fail-closed.
+        if(network.status===403&&network.code==='AIO_VPN_CONNECTION'&&guestPostRequest(request,url))
+          return asGuest(context,request);
         const headers={'cache-control':'private, no-store','x-content-type-options':'nosniff'};
         const code=network.status||503;
         if(api)return new Response(JSON.stringify({ok:false,code:network.code||'AIO_NETWORK_RETRY',

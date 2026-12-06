@@ -28,10 +28,14 @@ async function schema(env){const db=env.COMMUNITY_DB;await db.batch([
   user_id TEXT PRIMARY KEY, deleted_ms INTEGER NOT NULL, checked_ms INTEGER NOT NULL DEFAULT 0)`)
  ]);}
 async function principal(req,env){
- // A normal session has priority over an old restricted cookie from another account.
- const s=await getSession(req,env,{touch:false,allowUnverified:true,allowRename:true});
- const limited=s?.user?null:await readAppealSession(req,env);
- const id=s?.user?.id||limited?.id;
+ // Never let one account's restricted portal act on a different signed-in
+ // account. A fresh restricted login clears an older member cookie.
+ const hasNormal=(req.headers.get('Cookie')||'').split(';').some(part=>part.trim().startsWith('aio_community_session='));
+ const s=hasNormal?await getSession(req,env,{touch:false,allowUnverified:true,allowRename:true}):null;
+ const limited=await readAppealSession(req,env);
+ if(limited?.id&&s?.user?.id&&limited.id!==s.user.id)
+   throw fail(409,'W tej przeglądarce są dwie różne sesje. Zaloguj się ponownie na właściwe konto przed złożeniem wniosku.');
+ const id=limited?.id||s?.user?.id;
  if(!id||!UUID.test(id))throw fail(401,'Zaloguj się na konto AIO (także zablokowane) lub skorzystaj z kontaktu RODO.');
  const p=await env.COMMUNITY_DB.prepare(`SELECT p.id,p.role,p.display_name,p.banned_until,a.email FROM community_profiles p JOIN community_auth a ON a.user_id=p.id WHERE p.id=?`).bind(id).first();
  if(!p)throw fail(401,'Konto nie istnieje.');

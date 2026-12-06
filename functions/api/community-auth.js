@@ -1,3 +1,4 @@
+import {rememberSignupBrowser} from '../_aio_signup_browser_v1.js';
 import {registrationPreflight,registrationReviewStatement} from '../_aio_multikonta_guard_v2.js';
 import {requireRules,registrationPolicyStatements} from '../_aio_registration_policy_v1.js';
 import {ensureUsernamePolicy,checkUsername,claimUsernameStatement,usernameRenameReview,consumeLegacyLogin} from '../_aio_username_policy_v1.js'; // AIO_USERNAME_PROTECTION_V1_20261118
@@ -6,6 +7,7 @@ import {consumeWindowLimit} from '../_aio_auth_window.js';
 import {strictSessionGate,strictGlobalHold} from '../_aio_strict_ip_v4.js'; // V4.2 GLOBAL
 import {ACCOUNT_RESTRICTED,REGISTRATION_RESTRICTED} from '../_aio_public_notices_v1.js';
 import {issueAppealSession} from '../_aio_appeal_session_v2.js'; // AIO_BLOCKED_APPEAL_V2
+import {checkProtectedSessionNetwork} from '../_aio_session_network_v1.js';
 import {ensureRelatedReviewV1,isRelatedReviewTarget} from '../_aio_related_review_v1.js';
 /* aioSameOriginWrite: reject cross-site browser mutation requests. */
 function aioSameOriginWrite(request) {
@@ -71,12 +73,15 @@ async function clearAttempt(env, key) {
 
 
 // AIO_BLOCKED_APPEAL_V2: a separate cookie; no community session or ordinary permissions.
-async function blockedAppealResponse(env,request,db,userId,throttleKey,loginCategory){
+async function blockedAppealResponse(env,request,db,userId,throttleKey,loginCategory,notice=ACCOUNT_RESTRICTED){
   await clearAttempt(env,throttleKey);
   const cookie=await issueAppealSession(env,userId,loginCategory);
-  await logSecurity(env,request,'login_review_blocked',userId,'Dostep wylacznie do formularza odwolania').catch(()=>{});
-  return json({ok:false,code:'AIO_REVIEW_BLOCK',error:ACCOUNT_RESTRICTED,
+  await logSecurity(env,request,notice===ACCOUNT_RESTRICTED?'login_review_blocked':'login_vpn_restricted',
+    userId,'Dostep wylacznie do formularza odwolania').catch(()=>{});
+  const response=json({ok:false,code:'AIO_REVIEW_BLOCK',error:notice,
     contact:'/appeal.html'},403,{'Set-Cookie':cookie});
+  response.headers.append('Set-Cookie',clearSessionCookie());
+  return response;
 }
 export async function onRequestGet({request, env}) {
   try {
@@ -85,6 +90,10 @@ export async function onRequestGet({request, env}) {
     if (!session || session.blocked || session.banned) {
       return json({ok:true, authenticated:false});
     }
+    // Public feed guest fallback must not be re-personalized by a separate
+    // session-status fetch from the same browser on a confirmed blocked VPN.
+    const network=await checkProtectedSessionNetwork(env,request,session);
+    if(!network.allowed)return json({ok:true,authenticated:false});
     const ev=await emailVerificationStatus(env,session.user.id);
     const hold=session.user.is_owner?null:await activeSharedHold(env,request,session.user.id).catch(()=>null);
     return json({ok:true, authenticated:true, user:session.user, profile:session.user, email_verified:ev.verified, email_verification_required:ev.required, security_warning:hold?'Dostęp do części funkcji jest obecnie ograniczony. Skontaktuj się z nami.':null});
@@ -279,12 +288,15 @@ export async function onRequestPost({request, env}) {
       let emailSent=false;
       try{ await sendVerificationEmail(env,id,email); emailSent=true; }
       catch(error){ console.error('AIO registration: verification mail unavailable',Number(error?.status)||500); }
-      return json(
+      const success=json(
         {ok:true,authenticated:true,user:publicUser,firstAccount:false,ownerAccount:false,
           email_verified:false,email_verification_required:true,verification_mail_sent:emailSent,security_warning:[securityHold?.message,vpnRisk.warning].filter(Boolean).join(' ')||null},
         201,
         {"Set-Cookie":sessionCookie(token)}
       );
+      const browserCookie=await rememberSignupBrowser(env,request,id,'user');
+      if(browserCookie)success.headers.append('Set-Cookie',browserCookie);
+      return success;
     }
 
     const auth = await db.prepare(`
@@ -308,6 +320,12 @@ export async function onRequestPost({request, env}) {
     if(emailBlocked || (auth.banned_until && Date.parse(auth.banned_until)>Date.now())){
       return blockedAppealResponse(env,request,db,auth.user_id,throttleKey,'account');
     }
+    // A verified suspicious connection must not activate stateful account-collision checks.
+    const vpnLogin=await isOwnerId(env,auth.user_id,auth.role)?null:await checkVpnAtLogin(env,request);
+    const networkMessage=vpnReply(vpnLogin,'login');
+    if(networkMessage?.body?.code==='AIO_VPN_CONNECTION')
+      return blockedAppealResponse(env,request,db,auth.user_id,throttleKey,'connection',networkMessage.body.error);
+    if(networkMessage)return json(networkMessage.body,networkMessage.status);
     // V4.2: correct password allows ONLY an appeal session for an IP collision.
     // Rejected signups do not suspend existing accounts; only persisted collisions do.
     const multiIpHold=await strictSessionGate(env,auth.user_id,ip);
@@ -330,9 +348,7 @@ export async function onRequestPost({request, env}) {
     // Do NOT use grace_used_at as a login block: the ordinary session gate in
     // _community.js still denies all normal AIO features until the name is changed.
     // All profile / IP / VPN / ban checks above remain effective.
-    const vpnLogin=await isOwnerId(env,auth.user_id,auth.role)?null:await checkVpnAtLogin(env,request);
-    const networkMessage=vpnReply(vpnLogin,'login');
-    if(networkMessage)return json(networkMessage.body,networkMessage.status);
+
     const renameReview=await usernameRenameReview(env,auth.user_id,auth.display_name,auth.role,{fullScan:true,assignOnLogin:true}); // AIO_USERNAME_POLICY_V1_4_20261120
     if(renameReview) await consumeLegacyLogin(env,auth.user_id); // first-use audit only; never a refusal
     await clearAttempt(env, throttleKey);
@@ -358,12 +374,15 @@ export async function onRequestPost({request, env}) {
     const loginUser = publicProfile(auth);
     loginUser.is_owner = await isOwnerId(env, loginUser.id, loginUser.role);
     const verification=await emailVerificationStatus(env,loginUser.id);
-    return json(
+    const success=json(
       {ok:true,authenticated:true,user:loginUser,email_verified:verification.verified,
         email_verification_required:verification.required,username_rename_required:!!renameReview,security_warning:[(paidHold||securityHold)?'Dostęp do części funkcji jest obecnie ograniczony. Skontaktuj się z nami.':null,vpnLogin?.warning].filter(Boolean).join(' ')||null},
       200,
       {"Set-Cookie":sessionCookie(token)}
     );
+    const browserCookie=await rememberSignupBrowser(env,request,auth.user_id,auth.role);
+    if(browserCookie)success.headers.append('Set-Cookie',browserCookie);
+    return success;
   } catch (e) {
     if(/aio_username_claims_v1|UNIQUE constraint failed: aio_username_claims_v1/i.test(String(e?.message||'')))
       return json({ok:false,code:'AIO_USERNAME_UNAVAILABLE',error:'Ten login jest już zajęty. Wybierz inny.'},409);
