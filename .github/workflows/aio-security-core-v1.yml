@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'functions/_aio_security_core_v1.js'
+      - 'functions/_aio_multikonta_guard_v2.js'
+      - 'functions/_aio_owner_ban_signup.js'
+      - 'tests/aio-owner-ban-signup.mjs'
       - 'functions/_aio_account_access.js'
       - 'functions/_aio_monthly_access.js'
       - 'functions/pliki/**'
@@ -52,6 +55,8 @@ jobs:
         run: node tests/aio-security-core-v1-regression.mjs .
       - name: External download security tests
         run: node --test tests/aio-external-post-speed-v1.mjs
+      - name: Duplicate registration and owner ban regression
+        run: node --test tests/aio-anti-abuse-v1.mjs tests/aio-anti-abuse-v2.mjs tests/aio-owner-ban-signup.mjs
       - name: Static coverage audit
         run: python3 scripts/aio_security_core_audit_v1.py
       - name: Owner exemption regression and panel wiring

@@ -10,6 +10,8 @@ import {publicNetworkIp} from './_aio_vpn_guard_v1.js';
 import {REGISTRATION_RESTRICTED} from './_aio_public_notices_v1.js';
 import {exactSignupConflict} from './_aio_anti_abuse_v2.js';
 import {recentAccountSignal} from './_aio_anti_abuse_v1.js';
+import {activeOwnerBanSignupConflict} from './_aio_owner_ban_signup.js';
+import {ensureEmailVerificationSchema} from './_aio_email_verification.js';
 let __aioCFReady_ready = false;
 const stamp=()=>new Date().toISOString();
 const MODE=env=>String(env?.AIO_MULTIKONTA_MODE||'monitor').toLowerCase()==='enforce'?'enforce':'monitor';
@@ -112,11 +114,19 @@ export async function registrationPreflight(env,request,{email,displayName,turns
   // Use only the trusted Cloudflare header, hashed exactly like journal V1.
   if(!publicNetworkIp(ip))throw invalid(503,'Nie można zweryfikować sieci.');
   await ensureSecurityJournal(env);
+  const ownerId=await getOwnerId(env);
   const conflict=await exactSignupConflict(env.COMMUNITY_DB,
-    await sha256('aio-security-ip-v1:'+ip),await getOwnerId(env));
+    await sha256('aio-security-ip-v1:'+ip),ownerId);
   if(conflict){
     await logSecurity(env,request,'anti_abuse_signup_denied_v2',null,
       'peer:'+conflict.peer_user_id+';event:'+conflict.event+';evidence:'+conflict.evidence_id);
+    throw invalid(409,REGISTRATION_RESTRICTED);
+  }
+  if(gmailMailbox(email))await ensureEmailVerificationSchema(env);
+  const ownerBan=await activeOwnerBanSignupConflict(env.COMMUNITY_DB,{ownerId,ip,email,displayName});
+  if(ownerBan){
+    await logSecurity(env,request,'anti_abuse_signup_denied_v2',null,
+      'peer:'+ownerBan.peer_user_id+';event:owner_ban_'+ownerBan.event);
     throw invalid(409,REGISTRATION_RESTRICTED);
   }
   if(mode==='enforce')await networkHourlyLimit(env,ip);
