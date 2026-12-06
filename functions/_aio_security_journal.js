@@ -1,3 +1,4 @@
+import {duplicateProtected,duplicatePolicyOwner,DUPLICATE_PROTECTED_SQL} from './_aio_duplicate_exemptions.js';
 /* AIO Security Journal V1: server-created immutable activity rows & temporary shared-IP review holds.
  * No passwords, cookies, raw e-mails, user agents or raw IPs in this journal.
  * Shared household IP is NOT sufficient to ban an account or an IP globally.
@@ -90,7 +91,7 @@ export async function activeSharedHold(env,request,userId){
   const row=await env.COMMUNITY_DB.prepare(`SELECT id,created_at,expires_at FROM aio_security_shared_holds
     WHERE user_id=? AND ip_fingerprint=? AND status='active' AND expires_at>? ORDER BY expires_at DESC LIMIT 1`)
     .bind(userId,fingerprint,iso()).first();
-  if(row && await isApprovedOnCurrentIp(env,request,userId))return null;
+  if(row && (await isApprovedOnCurrentIp(env,request,userId) || await duplicateProtected(env,userId)))return null;
   return row?{id:row.id,expires_at:row.expires_at,message:FEATURE_RESTRICTED}:null;
 }
 export async function reviewSharedIpAtLogin(env,request,userId,role='user'){
@@ -133,13 +134,14 @@ export async function reviewSharedIpAtLogin(env,request,userId,role='user'){
   const a=Date.parse(self.first_seen_at),b=Date.parse(peer.first_seen_at);
   if(Number.isFinite(a)&&Number.isFinite(b)&&(a<b || (a===b&&userId<peer.user_id)))return activeSharedHold(env,request,userId);
   const finger=await ipFingerprint(request),now=iso(),until=new Date(Date.now()+HOLD_MS).toISOString();
+  const owner=await duplicatePolicyOwner(env);if(!owner)return null;
   const insert=await db.prepare(`INSERT INTO aio_security_shared_holds
     (id,user_id,peer_user_id,ip_fingerprint,created_at,expires_at,status)
-    VALUES(?,?,?,?,?,?,'active')
+    SELECT ?,?,?,?,?,?,'active' FROM community_profiles p WHERE p.id=? AND NOT ${DUPLICATE_PROTECTED_SQL}
     ON CONFLICT(user_id,ip_fingerprint) DO UPDATE SET
       id=excluded.id,peer_user_id=excluded.peer_user_id,created_at=excluded.created_at,
       expires_at=excluded.expires_at,status='active',released_at=NULL,released_by=NULL
-    WHERE aio_security_shared_holds.status='released' OR aio_security_shared_holds.expires_at<=excluded.created_at`).bind(crypto.randomUUID(),userId,peer.user_id,finger,now,until).run();
+    WHERE aio_security_shared_holds.status='released' OR aio_security_shared_holds.expires_at<=excluded.created_at`).bind(crypto.randomUUID(),userId,peer.user_id,finger,now,until,userId,owner,owner).run();
   if(Number(insert.meta?.changes||0)>0){
     await logSecurity(env,request,'shared_ip_hold_created',userId,'Pobieranie wstrzymane na 24 h, do przeglądu przez właściciela');
   }

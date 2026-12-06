@@ -10,7 +10,7 @@ import {publicNetworkIp} from './_aio_vpn_guard_v1.js';
 import {REGISTRATION_RESTRICTED} from './_aio_public_notices_v1.js';
 import {exactSignupConflict} from './_aio_anti_abuse_v2.js';
 import {recentAccountSignal} from './_aio_anti_abuse_v1.js';
-import {activeOwnerBanSignupConflict} from './_aio_owner_ban_signup.js';
+import {activeOwnerBanSignupConflict,o2SignupAlias,verifiedSignupMailboxConflict} from './_aio_owner_ban_signup.js';
 import {ensureEmailVerificationSchema} from './_aio_email_verification.js';
 let __aioCFReady_ready = false;
 const stamp=()=>new Date().toISOString();
@@ -122,7 +122,13 @@ export async function registrationPreflight(env,request,{email,displayName,turns
       'peer:'+conflict.peer_user_id+';event:'+conflict.event+';evidence:'+conflict.evidence_id);
     throw invalid(409,REGISTRATION_RESTRICTED);
   }
-  if(gmailMailbox(email))await ensureEmailVerificationSchema(env);
+  if(gmailMailbox(email)||o2SignupAlias(email))await ensureEmailVerificationSchema(env);
+  const mailbox=await verifiedSignupMailboxConflict(env.COMMUNITY_DB,email);
+  if(mailbox){
+    await logSecurity(env,request,'anti_abuse_signup_denied_v2',null,
+      'peer:'+mailbox.peer_user_id+';event:verified_mailbox');
+    throw invalid(409,REGISTRATION_RESTRICTED);
+  }
   const ownerBan=await activeOwnerBanSignupConflict(env.COMMUNITY_DB,{ownerId,ip,email,displayName});
   if(ownerBan){
     await logSecurity(env,request,'anti_abuse_signup_denied_v2',null,

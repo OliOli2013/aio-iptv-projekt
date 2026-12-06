@@ -81,6 +81,7 @@
     <div class="aio-contact-v2-actions">
       <a class="aio-contact-v2-btn primary" href="#kontakt-bezposredni">Kontakt bezpośredni</a>
       <a class="aio-contact-v2-btn" href="#pomoc-techniczna">Pomoc techniczna</a>
+      <a class="aio-contact-v2-btn" href="#pomoc-rejestracja">Problem z rejestracją</a>
       <a class="aio-contact-v2-btn" href="mailto:aio-iptv@wp.pl">Napisz email</a>
     </div>
   </div>
@@ -101,13 +102,23 @@
     <p>W przypadku aktywnej blokady zaloguj się na to samo konto. Po poprawnym haśle system umożliwi wyłącznie wysłanie odwołania.</p>
     <a class="appeal-button" href="community.html?appeal=1">Zaloguj się na zablokowane konto</a>
   </div>
-  <form id="appeal-form" hidden>
+  <div id="appeal-guidance" hidden aria-label="Pomoc z odwołaniem">
+<details><summary>Co się stanie po wysłaniu?</summary><p>Otrzymasz automatyczne potwierdzenie. Nie jest ono decyzją i nie zmienia blokady. Odpowiedź właściciela pojawi się w historii odwołań.</p></details>
+<details><summary>Jak wyjaśnić sytuację?</summary><p>Napisz, co się stało i kiedy, oraz co chcesz wyjaśnić. Do nowego odwołania możesz dodać jedno uzupełnienie. Nie podawaj hasła, kodów ani danych płatniczych.</p></details>
+<details><summary>Nie mogę się zarejestrować</summary><p>Jeśli konto nie zostało utworzone, skorzystaj z <a href="/contact.html?topic=account-security#pomoc-rejestracja">kontaktu w sprawie rejestracji</a>.</p></details>
+</div>
+<form id="appeal-form" hidden>
     <label for="appeal-message">Opis problemu lub odwołanie</label>
     <textarea id="appeal-message" name="message" minlength="20" maxlength="2000" rows="7" required placeholder="Opisz sytuację i poproś o sprawdzenie blokady. Nie podawaj hasła, danych płatniczych ani kodów."></textarea>
     <button class="appeal-button" type="submit" id="appeal-submit">Wyślij do właściciela AIO</button>
     <p>Limit: 3 wiadomości na dobę, co najmniej 5 minut odstępu. Wysłanie odwołania nie zdejmuje blokady.</p>
   </form>
   <section id="appeal-history" hidden aria-label="Historia odwołań"><h3>Twoje odwołania</h3><div id="appeal-items"></div></section>
+  <div class="appeal-alt" id="pomoc-rejestracja">
+    <strong>Pomoc z rejestracją</strong>
+    <p id="appeal-registration-help">Jeśli rejestracja nie zakończyła się utworzeniem konta, nie można wysłać odwołania z konta. Skorzystaj z kontaktu dla problemów z rejestracją.</p>
+    <p>Napisz samodzielnie na <a href="mailto:aio-iptv@wp.pl?subject=Problem%20z%20rejestracj%C4%85%20AIO">aio-iptv@wp.pl</a>. Podaj przybliżony czas i komunikat widoczny na stronie. Nie podawaj hasła, kodów ani danych płatniczych.</p>
+  </div>
   <div class="appeal-alt"><strong>Alternatywny kontakt</strong><p>Jeśli nie pamiętasz hasła lub dostęp do strony jest zablokowany na poziomie sieci, napisz na <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a>.</p></div>
 </section>
 
@@ -189,7 +200,7 @@
 <script defer src="assets/js/aio-header-v2.js?v=20261204-orbit-complete-v3"></script>
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>
 <script defer src="assets/js/aio-mascot-widget.js?v=20261014-mascot-v21-fix1"></script>
-<script defer src="assets/js/aio-review-appeal-v1.js?v=20261114-blocked-appeal-v2"></script>
+<script defer src="assets/js/aio-review-appeal-v1.js?v=20261206-appeal-dialog"></script>
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 </body>

@@ -29,15 +29,21 @@
 <p>Najpierw zaloguj się na zablokowane konto. Po wpisaniu poprawnego hasła otrzymasz osobną, 30-minutową sesję służącą wyłącznie do odwołania. Nie uzyskasz dostępu do pozostałych funkcji konta.</p>
 <a class="appeal-button" href="/community.html?appeal=1">Przejdź do logowania AIO</a>
 </div>
+<div id="appeal-guidance" hidden aria-label="Pomoc z odwołaniem">
+<details><summary>Co się stanie po wysłaniu?</summary><p>Otrzymasz automatyczne potwierdzenie. Nie jest ono decyzją i nie zmienia blokady. Odpowiedź właściciela pojawi się w historii odwołań.</p></details>
+<details><summary>Jak wyjaśnić sytuację?</summary><p>Napisz, co się stało i kiedy, oraz co chcesz wyjaśnić. Do nowego odwołania możesz dodać jedno uzupełnienie. Nie podawaj hasła, kodów ani danych płatniczych.</p></details>
+<details><summary>Nie mogę się zarejestrować</summary><p>Jeśli konto nie zostało utworzone, skorzystaj z <a href="/contact.html?topic=account-security#pomoc-rejestracja">kontaktu w sprawie rejestracji</a>.</p></details>
+</div>
 <form id="appeal-form" hidden>
 <label for="appeal-message">Wyjaśnienie sytuacji</label>
 <textarea id="appeal-message" name="message" minlength="20" maxlength="2000" rows="7" required placeholder="Opisz sytuację, powód odwołania lub problem z dostępem. Nie przesyłaj haseł ani kodów."></textarea>
 <button class="appeal-button" type="submit" id="appeal-submit">Wyślij do administratora</button>
 </form>
 <section id="appeal-history" hidden aria-label="Historia odwołań"><h2>Twoje odwołania</h2><div id="appeal-items"></div></section>
+<p><a href="/contact.html?topic=account-security#pomoc-rejestracja">Nie udało Ci się utworzyć konta? Pomoc z rejestracją</a></p>
 <div class="appeal-alt"><strong>Kontakt e-mail</strong><p>Możesz też napisać bezpośrednio na adres <a href="mailto:aio-iptv@wp.pl?subject=Odwo%C5%82anie%20od%20blokady%20konta%20AIO">aio-iptv@wp.pl</a>. Podaj nazwę konta i opis sytuacji. Nie wysyłaj hasła.</p></div>
 </section>
-</main><script defer src="assets/js/aio-review-appeal-v1.js?v=20261114-blocked-appeal-v2"></script>
+</main><script defer src="assets/js/aio-review-appeal-v1.js?v=20261206-appeal-dialog"></script>
 <script defer src="assets/js/aio-self-resolve-v1.js?v=20261114"></script>
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>

@@ -7,6 +7,15 @@ on:
       - 'functions/_aio_multikonta_guard_v2.js'
       - 'functions/_aio_owner_ban_signup.js'
       - 'tests/aio-owner-ban-signup.mjs'
+      - 'tests/aio-duplicate-exemptions.mjs'
+      - 'functions/api/aio-review-appeal.js'
+      - 'functions/api/aio-account-owner-audit.js'
+      - 'functions/_aio_account_audit_owner.js'
+      - 'tests/aio-appeal-dialog-v1.mjs'
+      - 'tests/aio-account-owner-audit.mjs'
+      - 'functions/_aio_duplicate_exemptions.js'
+      - 'functions/_aio_strict_ip_v4.js'
+      - 'functions/_aio_ip_one_account_v7.js'
       - 'functions/_aio_account_access.js'
       - 'functions/_aio_monthly_access.js'
       - 'functions/pliki/**'
@@ -38,7 +47,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -56,7 +65,9 @@ jobs:
       - name: External download security tests
         run: node --test tests/aio-external-post-speed-v1.mjs
       - name: Duplicate registration and owner ban regression
-        run: node --test tests/aio-anti-abuse-v1.mjs tests/aio-anti-abuse-v2.mjs tests/aio-owner-ban-signup.mjs
+        run: node --test tests/aio-anti-abuse-v1.mjs tests/aio-anti-abuse-v2.mjs tests/aio-owner-ban-signup.mjs tests/aio-duplicate-exemptions.mjs tests/aio-account-owner-audit.mjs
+      - name: Private appeal workflow
+        run: node tests/aio-appeal-dialog-v1.mjs
       - name: Static coverage audit
         run: python3 scripts/aio_security_core_audit_v1.py
       - name: Owner exemption regression and panel wiring

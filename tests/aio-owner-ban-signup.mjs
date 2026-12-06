@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {activeOwnerBanSignupConflict} from '../functions/_aio_owner_ban_signup.js';
+import {activeOwnerBanSignupConflict,verifiedSignupMailboxConflict,o2SignupAlias} from '../functions/_aio_owner_ban_signup.js';
 
 const now=Date.parse('2026-12-06T14:00:00Z');
 const day=delta=>new Date(now+delta*86400000).toISOString();
@@ -28,7 +28,7 @@ function fixture(t){
     all:async()=>({results:raw.prepare(sql).all(...args)})
   })})};
   const check=(fields={})=>activeOwnerBanSignupConflict(db,{now,ownerId,ip,email:'sygnal85@example.org',displayName:'Odbiorca',...fields});
-  return {raw,seed,check};
+  return {raw,seed,check,db};
 }
 test('active owner ban: authenticated account history and matching handle are sufficient',async t=>{
   const {seed,check}=fixture(t);seed();
@@ -48,12 +48,12 @@ test('only active owner bans count; stale account network and administrator excl
   assert.equal(await check(),null);
 });
 test('verified Gmail and Googlemail aliases work from another network, not unverified mailbox',async t=>{
-  const {seed,check}=fixture(t);
-  seed({email:'Q.W.e.r.t.y+archive@googlemail.com',seen:null});
+  const {seed,db}=fixture(t);
+  seed({email:'Q.W.e.r.t.y+archive@googlemail.com',seen:null,by:null,until:null});
   seed({id:'unverified',email:'zielony+old@gmail.com',verified:false,seen:null});
-  assert.deepEqual(await check({ip:'192.0.2.18',email:'qw.erty+new@gmail.com'}),{peer_user_id:'old',event:'verified_mailbox'});
-  assert.equal(await check({ip:'192.0.2.18',email:'zielony+new@gmail.com'}),null);
-  assert.equal(await check({ip:'192.0.2.18',email:'qwerty@example.net'}),null);
+  assert.deepEqual(await verifiedSignupMailboxConflict(db,'qw.erty+new@gmail.com'),{peer_user_id:'old',event:'verified_mailbox'});
+  assert.equal(await verifiedSignupMailboxConflict(db,'zielony+new@gmail.com'),null);
+  assert.equal(await verifiedSignupMailboxConflict(db,'qwerty@example.net'),null);
 });
 test('owner-released VIP and 7-day profiles, access, and sessions never change',async t=>{
   const {raw,seed,check}=fixture(t);
@@ -75,4 +75,15 @@ test('both account creation paths call the same gate before profile insertion',(
   }
   const gate=read('_aio_multikonta_guard_v2.js');
   assert.match(gate,/await activeOwnerBanSignupConflict[\s\S]*?if\(ownerBan\)[\s\S]*?throw invalid\(409,REGISTRATION_RESTRICTED\)/);
+});
+
+test('O2 domain change with identical local part, verified original and active owner ban is refused even on another IP',async t=>{
+  const {seed,check}=fixture(t);
+  seed({email:'sygnal-85@o2.pl'});seed({id:'released',email:'released@o2.pl',by:null,until:null});
+  seed({id:'unverified',email:'unverified@o2.pl',verified:false});
+  assert.deepEqual(await check({ip:'192.0.2.19',email:'Sygnal-85@go2.pl'}),{peer_user_id:'old',event:'o2_review_needed'});
+  for(const email of ['sygnal85@go2.pl','sygnal-85@wp.pl','sygnal-86@go2.pl','released@go2.pl','unverified@go2.pl']){
+    assert.equal(await check({ip:'192.0.2.19',email}),null);
+  }
+  assert.equal(o2SignupAlias('abc@go2.pl.example.net'),null);
 });

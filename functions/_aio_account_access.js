@@ -128,7 +128,7 @@ export async function getStatus(env,userId){
   const trusted=['verified_receipt','owner_verified_support','owner_manual_grant'].includes(String(grant?.source||''));
   const active=!!grant&&trusted&&Date.parse(grant.expires_at)>Date.now();
   return {authenticated:true,email_verified:true,active,vip:false,expires_at:active?grant.expires_at:null,
-    source:active?grant.source:null,...free,free_remaining:active?FREE_MONTHLY_LIMIT:(netReview?0:free.free_remaining),review_pending:!!netReview,
+    source:active?grant.source:null,...free,free_remaining:active?FREE_MONTHLY_LIMIT:(netReview?0:free.free_remaining),review_pending:!active&&!!netReview,
     free_period_hours:null};
 }
 export async function consumeFree(env,userId,fileKey=null,request=null){

@@ -7,6 +7,7 @@
  */
 import {ipv6Prefix} from './_aio_network_prefix_v1.js';
 import {sha256,getOwnerId} from './_community.js';
+import {duplicatePolicyOwner,DUPLICATE_PROTECTED_SQL} from './_aio_duplicate_exemptions.js';
 import {REGISTRATION_RESTRICTED} from './_aio_public_notices_v1.js';
 
 let __aioCFReady_ready = false;
@@ -91,23 +92,29 @@ async function markHold(env,userId,primaryId,key){
   // A confirmed collision holds BOTH (and all additional) existing accounts.
   // No automatic hold on a mere rejected signup: prevents registration-based DoS.
   if(!userId)return false;
+  const owner=await duplicatePolicyOwner(env);
+  if(!owner)return false;
   const db=env.COMMUNITY_DB;
   const stamp=now();
   // AIO_SECURITY_AUDIT_20261202: persist the hold, mirror the ban and revoke
   // ordinary sessions atomically; preserve unrelated bans and appeal sessions.
   const [r]=await db.batch([
     db.prepare(`INSERT INTO aio_strict_ip_holds_v4
-      (user_id,primary_user_id,network_key,reason,created_at,status) VALUES(?,?,?,?,?,'active')
+      (user_id,primary_user_id,network_key,reason,created_at,status)
+      SELECT ?,?,?,?,?,'active' FROM community_profiles p WHERE p.id=? AND NOT ${DUPLICATE_PROTECTED_SQL}
       ON CONFLICT(user_id) DO UPDATE SET reason=excluded.reason,
       status='active',created_at=excluded.created_at,primary_user_id=excluded.primary_user_id,network_key=excluded.network_key,
       released_at=NULL,released_by=NULL WHERE status<>'active'`)
-      .bind(userId,primaryId,key,STRICT_NOTICE,stamp),
+      .bind(userId,primaryId,key,STRICT_NOTICE,stamp,userId,owner,owner),
     db.prepare(`UPDATE community_profiles
       SET banned_until='9999-12-31T23:59:59.000Z',ban_reason=?,banned_at=?,updated_at=?
-      WHERE id=? AND role='user' AND (banned_until IS NULL OR banned_until<=?)`)
-      .bind('AIO_IP_V42: '+STRICT_NOTICE,stamp,stamp,userId,stamp),
+      WHERE id=? AND role='user' AND (banned_until IS NULL OR banned_until<=?)
+        AND EXISTS(SELECT 1 FROM aio_strict_ip_holds_v4 WHERE user_id=? AND status='active' AND created_at=?)
+        AND EXISTS(SELECT 1 FROM community_profiles p WHERE p.id=? AND NOT ${DUPLICATE_PROTECTED_SQL})`)
+      .bind('AIO_IP_V42: '+STRICT_NOTICE,stamp,stamp,userId,stamp,userId,stamp,userId,owner,owner),
     db.prepare(`DELETE FROM community_sessions WHERE user_id=? AND EXISTS(
-      SELECT 1 FROM aio_strict_ip_holds_v4 WHERE user_id=? AND status='active')`).bind(userId,userId)
+      SELECT 1 FROM aio_strict_ip_holds_v4 WHERE user_id=? AND status='active' AND created_at=?)
+      AND EXISTS(SELECT 1 FROM community_profiles p WHERE p.id=? AND NOT ${DUPLICATE_PROTECTED_SQL})`).bind(userId,userId,stamp,userId,owner,owner)
   ]);
   return Number(r.meta?.changes||0)>0;
 }

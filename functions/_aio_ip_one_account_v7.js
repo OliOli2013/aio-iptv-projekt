@@ -2,6 +2,7 @@
  * IP represents a network, NOT a person's identity. Never accuse or disclose peers.
  */
 import {sha256,getOwnerId} from './_community.js';
+import {duplicateProtected,duplicatePolicyOwner,DUPLICATE_PROTECTED_SQL} from './_aio_duplicate_exemptions.js';
 import {isIpPolicyExemptV8} from './_aio_ip_policy_exempt_v8.js';
 import {REGISTRATION_RESTRICTED,TEMPORARY_RESTRICTION} from './_aio_public_notices_v1.js';
 /* AIO_STRICT_1IP_V4_INTEGRATION */
@@ -86,7 +87,7 @@ export async function activeIpHold(env,userId,requestOrIp){
   const key=await keyFor(ip);
   const db=env.COMMUNITY_DB;
   const currentHold=await db.prepare("SELECT ip_key,reason,created_at FROM aio_ip_policy_holds_v8 WHERE user_id=? AND ip_key=? AND status='active' LIMIT 1").bind(userId,key).first();
-  if(currentHold)return currentHold;
+  if(currentHold)return await duplicateProtected(env,userId)?null:currentHold;
   // Enforce the same 1-IP/1-account rule on EXISTING sessions and new devices.
   // A known network cannot be silently reused by another account, even after
   // an admin has acknowledged/released an incident or granted an old exception.
@@ -105,7 +106,7 @@ export async function activeIpHold(env,userId,requestOrIp){
     const after=await db.prepare('SELECT user_id FROM aio_ip_policy_claims WHERE ip_key=?').bind(key).first();
     if(after?.user_id===userId)return null;
   }
-  return {ip_key:key,reason:NOTICE,created_at:now()};
+  return await duplicateProtected(env,userId)?null:{ip_key:key,reason:NOTICE,created_at:now()};
 }
 
 async function peers(db,ip){
@@ -287,6 +288,7 @@ export async function checkAfterValidLogin(env,request,userId,role){
   }else if(claim.user_id===userId)return null;
   const reread=await db.prepare('SELECT user_id FROM aio_ip_policy_claims WHERE ip_key=?').bind(key).first();
   if(reread?.user_id===userId)return null;
+  if(await duplicateProtected(env,userId))return null;
   await imposeIpHold(env,userId,key,'Kilka kont korzysta z jednego adresu IP. Wyjaśnij sytuację z administracją AIO.');
   await noteIpDenial(env,request,'login',userId).catch(e=>console.error('[AIO IP denial login]',String(e?.message||e).slice(0,100)));
   return activeIpHold(env,userId,request);
@@ -296,11 +298,12 @@ export async function imposeIpHold(env,userId,key,reason){
   if(userId===await getOwnerId(env) || isIpPolicyExemptV8(userId,env))return false;
   const db=env.COMMUNITY_DB;
   if(await permitted(db,key,userId))return false;
+  const owner=await duplicatePolicyOwner(env);if(!owner)return false;
   const result=await db.prepare(`INSERT INTO aio_ip_policy_holds_v8(user_id,ip_key,status,reason,created_at)
-    VALUES(?,?,'active',?,?)
+    SELECT ?,?,'active',?,? FROM community_profiles p WHERE p.id=? AND NOT ${DUPLICATE_PROTECTED_SQL}
     ON CONFLICT(user_id,ip_key) DO UPDATE SET status='active',reason=excluded.reason,
       created_at=excluded.created_at,released_at=NULL,released_by=NULL
-      WHERE aio_ip_policy_holds_v8.status<>'active'`).bind(userId,key,reason,now()).run();
+      WHERE aio_ip_policy_holds_v8.status<>'active'`).bind(userId,key,reason,now(),userId,owner,owner).run();
   return !!result.meta?.changes;
 }
 const masked=ip=>{if(ip.includes(':'))return ip.slice(0,10)+'…';const parts=ip.split('.');return parts.length===4?parts.slice(0,2).join('.')+'.xxx.xxx':'ukryty';};
@@ -321,7 +324,8 @@ export async function listCollisionGroups(env,{offset=0,limit=30}={}){
     const first=await primary(env,ordinary),ids=[];
     for(const u of ordinary){
       const protectedAccount=u.user_id===owner||isIpPolicyExemptV8(u.user_id,env);
-      const hold=protectedAccount?null:await activeIpHold(env,u.user_id,item.ip);
+      const hold=protectedAccount?null:await db.prepare(`SELECT created_at,reason FROM aio_ip_policy_holds_v8
+        WHERE user_id=? AND ip_key=? AND status='active' LIMIT 1`).bind(u.user_id,key).first();
       const allow=protectedAccount?false:await permitted(db,key,u.user_id);
       ids.push({id:u.user_id,name:u.display_name,owner:u.user_id===owner,
         protected:protectedAccount,first_seen:u.first_seen_at,last_seen:u.last_seen_at,
