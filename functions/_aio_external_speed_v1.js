@@ -14,9 +14,9 @@ function multiClickAttachmentId(u){
  const q=u.searchParams,id=q.get('id_attachment');
  if(q.getAll('controller').length!==1||q.get('controller')!=='attachment'||q.getAll('id_attachment').length!==1||!id||!/^[1-9][0-9]{0,8}$/.test(id))return null;
  const count=[...q].length;
- // Exact direct-download alternatives for the catalogued H9s SE and H11s images.
+ // Exact direct-download alternatives for explicitly verified catalog attachments.
  // Never follow the offer page or allow this query flag for arbitrary attachment IDs.
- if(count!==2&&!(count===3&&['145','152'].includes(id)&&q.get('bcf_download')==='1'))return null;
+ if(count!==2&&!(count===3&&['145','152','155','157','158','159'].includes(id)&&q.get('bcf_download')==='1'))return null;
  return id;
 }
 export function directSource(raw){

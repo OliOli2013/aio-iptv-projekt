@@ -541,7 +541,7 @@
   },
   {
     "title": "Zgemma H7s — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=155",
+    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=155&bcf_download=1",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -556,7 +556,7 @@
   },
   {
     "title": "Zgemma H17 Combo — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=157",
+    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=157&bcf_download=1",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -616,7 +616,7 @@
   },
   {
     "title": "Octagon SF8008 4K Combo / Twin / Supreme — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=158",
+    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=158&bcf_download=1",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -646,7 +646,7 @@
   },
   {
     "title": "Ustym 4K Pro / Combo — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=159",
+    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=159&bcf_download=1",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",

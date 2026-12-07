@@ -1009,7 +1009,7 @@
     },
     {
       "title": "Zgemma H7s — OpenATV 8.0.1",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=155",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=155&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
       "version": "8.0.1",
@@ -1022,7 +1022,7 @@
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-894df74ed6255b01",
+      "release_id": "legacy-d518359640023640",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -1030,7 +1030,7 @@
     },
     {
       "title": "Zgemma H17 Combo — OpenATV 8.0.1",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=157",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=157&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
       "version": "8.0.1",
@@ -1043,7 +1043,7 @@
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-462b0b4b4887ffcd",
+      "release_id": "legacy-69b5f5e02ef2aa2b",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -1114,7 +1114,7 @@
     },
     {
       "title": "Octagon SF8008 4K Combo / Twin / Supreme — OpenATV 8.0.1",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=158",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=158&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
       "version": "8.0.1",
@@ -1127,7 +1127,7 @@
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-fe37434578833ac1",
+      "release_id": "legacy-d17240760e1a3097",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -1156,7 +1156,7 @@
     },
     {
       "title": "Ustym 4K Pro / Combo — OpenATV 8.0.1",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=159",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=159&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
       "version": "8.0.1",
@@ -1169,7 +1169,7 @@
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-5c7de130e03ff72b",
+      "release_id": "legacy-f1cbe79c87dd5e7c",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -1937,7 +1937,7 @@
       ]
     },
     {
-      "id": "legacy-894df74ed6255b01",
+      "id": "legacy-d518359640023640",
       "project_id": "systems",
       "project_name": "Zgemma H7s — OpenATV 8.0.1",
       "version": "8.0.1",
@@ -1950,11 +1950,11 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=155"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=155&bcf_download=1"
       ]
     },
     {
-      "id": "legacy-462b0b4b4887ffcd",
+      "id": "legacy-69b5f5e02ef2aa2b",
       "project_id": "systems",
       "project_name": "Zgemma H17 Combo — OpenATV 8.0.1",
       "version": "8.0.1",
@@ -1967,7 +1967,7 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=157"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=157&bcf_download=1"
       ]
     },
     {
@@ -2022,7 +2022,7 @@
       ]
     },
     {
-      "id": "legacy-fe37434578833ac1",
+      "id": "legacy-d17240760e1a3097",
       "project_id": "systems",
       "project_name": "Octagon SF8008 4K Combo / Twin / Supreme — OpenATV 8.0.1",
       "version": "8.0.1",
@@ -2035,7 +2035,7 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=158"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=158&bcf_download=1"
       ]
     },
     {
@@ -2056,7 +2056,7 @@
       ]
     },
     {
-      "id": "legacy-5c7de130e03ff72b",
+      "id": "legacy-f1cbe79c87dd5e7c",
       "project_id": "systems",
       "project_name": "Ustym 4K Pro / Combo — OpenATV 8.0.1",
       "version": "8.0.1",
@@ -2069,7 +2069,7 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=159"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=159&bcf_download=1"
       ]
     },
     {
