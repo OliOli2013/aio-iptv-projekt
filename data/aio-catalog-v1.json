@@ -988,7 +988,7 @@
     },
     {
       "title": "Zgemma H9 Twin SE — OpenATV 8.0.1",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=156",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=156&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
       "version": "8.0.1",
@@ -1001,7 +1001,7 @@
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-b06b5a134a815a03",
+      "release_id": "legacy-dcb4e8998697f706",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -1093,7 +1093,7 @@
     },
     {
       "title": "Zgemma H9 Twin — OpenATV 7.6",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=123",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=123&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
       "version": "7.6",
@@ -1106,7 +1106,7 @@
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-be07d74de3999872",
+      "release_id": "legacy-f6d73ab9c23be12b",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -1135,7 +1135,7 @@
     },
     {
       "title": "Octagon SX V2 WL 4K — OpenATV 7.6",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=132",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=132&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
       "version": "7.6",
@@ -1148,7 +1148,7 @@
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-0987222fdeb37cfb",
+      "release_id": "legacy-f179cf6060815232",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -1920,7 +1920,7 @@
       ]
     },
     {
-      "id": "legacy-b06b5a134a815a03",
+      "id": "legacy-dcb4e8998697f706",
       "project_id": "systems",
       "project_name": "Zgemma H9 Twin SE — OpenATV 8.0.1",
       "version": "8.0.1",
@@ -1933,7 +1933,7 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=156"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=156&bcf_download=1"
       ]
     },
     {
@@ -2005,7 +2005,7 @@
       ]
     },
     {
-      "id": "legacy-be07d74de3999872",
+      "id": "legacy-f6d73ab9c23be12b",
       "project_id": "systems",
       "project_name": "Zgemma H9 Twin — OpenATV 7.6",
       "version": "7.6",
@@ -2018,7 +2018,7 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=123"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=123&bcf_download=1"
       ]
     },
     {
@@ -2039,7 +2039,7 @@
       ]
     },
     {
-      "id": "legacy-0987222fdeb37cfb",
+      "id": "legacy-f179cf6060815232",
       "project_id": "systems",
       "project_name": "Octagon SX V2 WL 4K — OpenATV 7.6",
       "version": "7.6",
@@ -2052,7 +2052,7 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=132"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=132&bcf_download=1"
       ]
     },
     {

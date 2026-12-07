@@ -526,7 +526,7 @@
   },
   {
     "title": "Zgemma H9 Twin SE — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=156",
+    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=156&bcf_download=1",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -601,7 +601,7 @@
   },
   {
     "title": "Zgemma H9 Twin — OpenATV 7.6",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=123",
+    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=123&bcf_download=1",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "7.6",
@@ -631,7 +631,7 @@
   },
   {
     "title": "Octagon SX V2 WL 4K — OpenATV 7.6",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=132",
+    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=132&bcf_download=1",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "7.6",
