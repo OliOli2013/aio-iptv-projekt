@@ -925,7 +925,7 @@
     },
     {
       "title": "Zgemma H11s — OpenATV 8.0.1",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=152",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=152&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
       "version": "8.0.1",
@@ -938,7 +938,7 @@
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-79b32c75bfe27c15",
+      "release_id": "legacy-d31298c33f0f6155",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -1869,7 +1869,7 @@
       ]
     },
     {
-      "id": "legacy-79b32c75bfe27c15",
+      "id": "legacy-d31298c33f0f6155",
       "project_id": "systems",
       "project_name": "Zgemma H11s — OpenATV 8.0.1",
       "version": "8.0.1",
@@ -1882,7 +1882,7 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=152"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=152&bcf_download=1"
       ]
     },
     {
