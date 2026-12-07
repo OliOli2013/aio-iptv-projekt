@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
+import {registerHooks} from 'node:module';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -9,6 +10,10 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const quota=await import(pathToFileURL(path.join(ROOT,'functions/_aio_quota_recovery_v1.js')));
 const policy=await import(pathToFileURL(path.join(ROOT,'functions/_aio_registration_policy_v1.js')));
 const DAY=86400000,NOW=Date.UTC(2026,11,3,1),owner='00000000-0000-4000-8000-000000000001',id='00000000-0000-4000-8000-000000000002',fresh='00000000-0000-4000-8000-000000000003',other='00000000-0000-4000-8000-000000000004';
+const RESET=Date.parse('2026-12-31T23:00:00Z');
+const {quotaMonth}=await import('../functions/_aio_month_boundary_v1.js');
+registerHooks({resolve(spec,ctx,next){if(spec==='cloudflare:sockets')return {url:'data:text/javascript,export function connect(){throw Error("Network not allowed in quota fixture");}',shortCircuit:true};return next(spec,ctx);}});
+const {monthlyStatus,consumeMonthly}=await import('../functions/_aio_monthly_access.js');
 const email='test@example.invalid';
 function fixture(){const sqlite=new DatabaseSync(':memory:');sqlite.exec(`PRAGMA foreign_keys=ON;
  CREATE TABLE community_profiles(id TEXT PRIMARY KEY,role TEXT,display_name TEXT,banned_until TEXT,avatar_key TEXT);
@@ -33,10 +38,10 @@ const retained=sqlite=>sqlite.prepare('SELECT * FROM aio_quota_recovery_v1').all
 const erase=async(f,uid,now=NOW)=>{const a=await quota.quotaDeletionStatements(f.env,uid,f.catalog(),now);await f.db.batch([...a,f.db.prepare('DELETE FROM community_profiles WHERE id=?').bind(uid)]);};
 const restore=async(f,uid,mail,now=NOW)=>f.db.batch(await quota.restoreQuotaStatements(f.env,uid,mail,now));
 
-test('same verified mailbox, 1/2/3 used, expiry preserved, no raw email or IP',async()=>{
+test('same verified mailbox, 1/2/3 used, same-month expiry, no raw email or IP',async()=>{
  for(const used of [1,2,3]){const f=fixture();f.add(id,email);await quota.ensureRecoverySchema(f.env);cycle(f.sqlite,id,used,used===3?NOW-DAY:0,used===3?NOW+29*DAY:0);await erase(f,id);
-  assert.equal(state(f.sqlite,id),undefined);assert.equal(retained(f.sqlite).length,1);const r=retained(f.sqlite)[0];assert.equal(r.used,used);assert.equal(r.email_key.length,64);assert.ok(!JSON.stringify(r).includes(email));assert.equal(r.expires_ms,NOW+(used===3?29:30)*DAY);
-  f.add(fresh,email,false);await restore(f,fresh,email.toUpperCase());assert.equal(state(f.sqlite,fresh).used,used);assert.equal(state(f.sqlite,fresh).resets_ms,used===3?NOW+29*DAY:0);
+  assert.equal(state(f.sqlite,id),undefined);assert.equal(retained(f.sqlite).length,1);const r=retained(f.sqlite)[0];assert.equal(r.used,used);assert.equal(r.email_key.length,64);assert.ok(!JSON.stringify(r).includes(email));assert.equal(r.expires_ms,RESET);
+  f.add(fresh,email,false);await restore(f,fresh,email.toUpperCase());assert.equal(state(f.sqlite,fresh).used,used);assert.equal(state(f.sqlite,fresh).resets_ms,used===3?RESET:0);
   f.add(other,'different@example.invalid');await restore(f,other,'different@example.invalid');assert.equal(state(f.sqlite,other),undefined);f.sqlite.close();}
 });
 test('exhausted expired / no downloads / unverified / disabled / mismatched key do not restore',async()=>{
@@ -51,11 +56,37 @@ test('group quota is captured inside delete batch; rollback cannot leave retaine
  const f=fixture();f.add(id,email);await quota.ensureRecoverySchema(f.env);cycle(f.sqlite,id,1);f.sqlite.prepare('INSERT INTO aio_multikonta_quota_groups_v2 VALUES(?,?,?,?,?)').run('group',NOW-DAY,2,0,0);f.sqlite.prepare('INSERT INTO aio_multikonta_quota_members_v2 VALUES(?,?)').run(id,'group');
  const statements=await quota.quotaDeletionStatements(f.env,id,f.catalog(),NOW);f.sqlite.prepare('UPDATE aio_multikonta_quota_groups_v2 SET used=3,third_ms=?,resets_ms=? WHERE group_id=?').run(NOW,NOW+31*DAY,'group');
  await assert.rejects(f.db.batch([...statements,f.db.prepare("SELECT json_extract('guard denied','$')")]));assert.equal(retained(f.sqlite).length,0);assert.equal(state(f.sqlite,id).used,1);
- await erase(f,id);assert.equal(retained(f.sqlite)[0].used,3);assert.equal(retained(f.sqlite)[0].resets_ms,NOW+31*DAY);
- f.add(fresh,email);await restore(f,fresh,email,NOW+31*DAY);assert.equal(state(f.sqlite,fresh),undefined);assert.equal(retained(f.sqlite).length,0);f.sqlite.close();
+ await erase(f,id);assert.equal(retained(f.sqlite)[0].used,3);assert.equal(retained(f.sqlite)[0].resets_ms,RESET);
+ f.add(fresh,email);await restore(f,fresh,email,RESET);assert.equal(state(f.sqlite,fresh),undefined);assert.equal(retained(f.sqlite).length,0);f.sqlite.close();
 });
 test('unverified deletion cannot erase earlier retained quota; owner erasure explicit',async()=>{
- const f=fixture();f.add(id,email);await quota.ensureRecoverySchema(f.env);cycle(f.sqlite,id,2);await erase(f,id);f.add(fresh,email,false);await restore(f,fresh,email);await erase(f,fresh,NOW+DAY);assert.equal(retained(f.sqlite)[0].used,2);assert.equal(retained(f.sqlite)[0].expires_ms,NOW+30*DAY);assert.equal(await quota.forgetRecovery(f.env,email),1);assert.equal(retained(f.sqlite).length,0);f.sqlite.close();
+ const f=fixture();f.add(id,email);await quota.ensureRecoverySchema(f.env);cycle(f.sqlite,id,2);await erase(f,id);f.add(fresh,email,false);await restore(f,fresh,email);await erase(f,fresh,NOW+DAY);assert.equal(retained(f.sqlite)[0].used,2);assert.equal(retained(f.sqlite)[0].expires_ms,RESET);assert.equal(await quota.forgetRecovery(f.env,email),1);assert.equal(retained(f.sqlite).length,0);f.sqlite.close();
+});
+test('calendar boundary is the first day in Warsaw, including summer and year rollover',()=>{
+ assert.equal(quotaMonth(Date.parse('2026-06-30T21:59:59.999Z')).end,Date.parse('2026-06-30T22:00:00Z'));
+ assert.equal(quotaMonth(Date.parse('2026-06-30T22:00:00Z')).end,Date.parse('2026-07-31T22:00:00Z'));
+ assert.equal(quotaMonth(RESET-1).end,RESET);
+ assert.equal(quotaMonth(RESET).start,RESET);
+});
+test('own and shared quotas reset after a partial or full month; at most three admitted',async()=>{
+ for(const shared of [false,true]){
+  const f=fixture();f.add(id,email);f.add(fresh,'other@example.invalid');await quota.ensureRecoverySchema(f.env);
+  if(shared){
+   f.sqlite.prepare('INSERT INTO aio_multikonta_quota_groups_v2 VALUES(?,?,?,?,?)').run('group',NOW-DAY,2,0,0);
+   f.sqlite.prepare('INSERT INTO aio_multikonta_quota_members_v2 VALUES(?,?)').run(id,'group');
+   f.sqlite.prepare('INSERT INTO aio_multikonta_quota_members_v2 VALUES(?,?)').run(fresh,'group');
+  }else cycle(f.sqlite,id,2);
+  assert.equal((await monthlyStatus(f.env,id,RESET-1)).free_remaining,1);
+  assert.equal((await monthlyStatus(f.env,id,RESET)).free_remaining,3);
+  assert.equal((await consumeMonthly(f.env,id,'one',RESET)).allowed,true);
+  assert.equal((await consumeMonthly(f.env,shared?fresh:id,'two',RESET+1)).allowed,true);
+  assert.equal((await consumeMonthly(f.env,id,'three',RESET+2)).allowed,true);
+  assert.equal((await consumeMonthly(f.env,id,'four',RESET+3)).allowed,false);
+  const feb=quotaMonth(RESET).end;
+  assert.equal((await monthlyStatus(f.env,id,feb-1)).free_remaining,0);
+  assert.equal((await monthlyStatus(f.env,id,feb)).free_remaining,3);
+  f.sqlite.close();
+ }
 });
 test('versioned acceptance required for password and OAuth, one-use state, atomic receipt',async()=>{
  const f=fixture();for(const invalid of [{},{acceptedRules:true},{acceptedRules:'true',rulesVersion:policy.RULES_VERSION},{acceptedRules:true,rulesVersion:'old'}])assert.throws(()=>policy.requireRules(invalid));

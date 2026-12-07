@@ -1,5 +1,5 @@
 /* AIO Access V4 — lokalne pobieranie wyłącznie po zalogowaniu.
- * Uprawnienia 7D i miesięczny limit od trzeciego pobrania pochodzą z D1, nie z IP ani cookies klienta.
+ * Uprawnienia 7D i limit odnawiany pierwszego dnia miesiąca pochodzą z D1, nie z IP ani cookies klienta.
  */
 import {initAccess,sessionUser,getStatus,consumeFree} from '../_aio_account_access.js';
 import {queueIssuedFileAudit} from '../_aio_owner_downloads.js';
@@ -103,7 +103,7 @@ async function handle(context){
         const burst=await monitorDownload(env,request,user.id,{denied:true});
         if(burst.blocked)return accessDenied('Dostęp do pobierania jest obecnie ograniczony. Skontaktuj się z nami.',403);
       }
-      if(request.method==='HEAD')return accessDenied('Limit 3 darmowych pobrań wykorzystany. Odnowienie miesiąc po trzecim pobraniu.',429);
+      if(request.method==='HEAD')return accessDenied('Limit 3 darmowych pobrań wykorzystany. Odnowienie pierwszego dnia miesiąca.',429);
       await logSecurity(env,request,"download_denied",user.id,"Limit pobierania");
       return redirectToInformation(request,'aio_limit');
     }

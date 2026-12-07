@@ -1,22 +1,9 @@
 import {linkedMonthlyStatus,consumeLinkedMonthly} from './_aio_multikonta_guard_v2.js';
-/* AIO Free Monthly V1 — 3 counted handoffs per account. Every subsequent GET/handoff
- * (including the same file) consumes a ticket. Third ticket starts ONE calendar month
- * of cooldown. Old D1 free events are migrated lazily, once per account.
- * This file alone never grants paid access or changes guest/owner policies.
- */
-export const FREE_MONTHLY_LIMIT=3;
-export const FREE_MONTHLY_POLICY='calendar_month_from_third';
-const DAY=86400000;
-const LOOKBACK_MS=75*DAY;
+import {quotaMonth,nextCalendarMonth,FREE_MONTH_POLICY,FREE_MONTHLY_LIMIT} from './_aio_month_boundary_v1.js';
+export {nextCalendarMonth,FREE_MONTHLY_LIMIT};
+export const FREE_MONTHLY_POLICY=FREE_MONTH_POLICY;
 let __aioCFReady_schemaPromise = false;
 
-export function nextCalendarMonth(ms){
-  const date=new Date(ms);
-  if(!Number.isFinite(ms)||Number.isNaN(date.getTime()))throw new Error('Nieprawidłowa data pobrania.');
-  const year=date.getUTCFullYear(),month=date.getUTCMonth(),day=date.getUTCDate();
-  const last=new Date(Date.UTC(year,month+2,0)).getUTCDate();
-  return Date.UTC(year,month+1,Math.min(day,last),date.getUTCHours(),date.getUTCMinutes(),date.getUTCSeconds(),date.getUTCMilliseconds());
-}
 function asNum(x){const v=Number(x);return Number.isFinite(v)&&v>0?v:0;}
 function utcMs(raw){const t=Date.parse(String(raw||''));return Number.isFinite(t)?t:0;}
 async function ensureSchema(env){
@@ -41,13 +28,13 @@ async function safeAll(db,sql,values){
 // Historical local tickets and legacy daily counters do not always contain an exact
 // third-event timestamp. Use available SERVER-SIDE audit records; never browser events.
 async function historicalEvents(db,userId,now){
-  const since=now-LOOKBACK_MS;
+  const since=quotaMonth(now).start;
   const ticketRows=await safeAll(db,`SELECT issued_ms,window_started_ms FROM aio_access_free_events
     WHERE user_id=? AND issued_ms>=? ORDER BY issued_ms ASC LIMIT 1500`,[userId,since]);
   const groups=new Map();
   for(const row of ticketRows){
     const t=asNum(row.issued_ms),w=asNum(row.window_started_ms);
-    if(!t||t>now||!w)continue;
+    if(!t||t<since||t>now||!w)continue;
     if(!groups.has(w))groups.set(w,[]);
     groups.get(w).push(t);
   }
@@ -56,7 +43,7 @@ async function historicalEvents(db,userId,now){
   // Existing rolling-window row may include counted pre-ticket history.
   const legacy=await db.prepare(`SELECT started_ms,expires_ms,historical_used,updated_at
     FROM aio_access_free_windows WHERE user_id=? LIMIT 1`).bind(userId).first().catch(e=>{if(/no such (?:table|column)/i.test(String(e?.message||'')))return null;throw e;});
-  if(legacy&&asNum(legacy.started_ms)>0 && Number(legacy.historical_used||0)>0){
+  if(legacy&&asNum(legacy.started_ms)>=since && Number(legacy.historical_used||0)>0){
     const start=asNum(legacy.started_ms);
     let w=windows.find(x=>x.started===start);
     if(!w){w={started:start,ts:[]};windows.push(w);windows.sort((a,b)=>a.started-b.started);}
@@ -92,7 +79,7 @@ async function historicalEvents(db,userId,now){
       safeAll(db,`SELECT day,used FROM aio_access_account_daily WHERE user_id=?
         AND day>=? ORDER BY day ASC LIMIT 80`,[userId,new Date(since).toISOString().slice(0,10)])
     ]);
-    const t=raw.map(x=>asNum(x.opened_ms)).filter(x=>x>0&&x<=now);
+    const t=raw.map(x=>asNum(x.opened_ms)).filter(x=>x>=since&&x<=now);
     for(const row of daily){
       if(!/^\d{4}-\d{2}-\d{2}$/.test(String(row.day||'')))continue;
       // Historic daily totals lack their third-event time. End of the day UTC
@@ -141,13 +128,21 @@ async function initAccount(env,userId,now){
   return await db.prepare('SELECT * FROM aio_access_monthly_cycles WHERE user_id=?').bind(userId).first();
 }
 async function refreshCycle(env,userId,now){
-  await initAccount(env,userId,now);
-  // Atomic reset only for a completed monthly cycle. 1 or 2 used files do NOT
-  // start a countdown: their next reset is determined by the eventual third file.
-  await env.COMMUNITY_DB.prepare(`UPDATE aio_access_monthly_cycles SET
-    started_ms=0,used=0,third_ms=0,resets_ms=0,source='new',updated_at=?
-    WHERE user_id=? AND used>=3 AND resets_ms>0 AND resets_ms<=?`)
-    .bind(new Date(now).toISOString(),userId,now).run();
+  const row=await initAccount(env,userId,now);
+  const {start}=quotaMonth(now);
+  if(!row?.used||Math.max(row.started_ms,row.third_ms)>=start)return row;
+  // Legacy partial cycles may have a confirmed charge this month even if
+  // their first debit was earlier. Anchor them before resetting stale rows.
+  const isoStart=new Date(start).toISOString(),stamp=new Date(now).toISOString();
+  await env.COMMUNITY_DB.batch([
+    env.COMMUNITY_DB.prepare(`UPDATE aio_access_monthly_cycles SET started_ms=?
+      WHERE user_id=? AND used BETWEEN 1 AND 2 AND resets_ms=0 AND started_ms<?
+      AND source NOT IN ('quota_recovery_v1','migration') AND updated_at>=? AND updated_at<=?`)
+      .bind(start,userId,start,isoStart,stamp),
+    env.COMMUNITY_DB.prepare(`UPDATE aio_access_monthly_cycles SET
+      started_ms=0,used=0,third_ms=0,resets_ms=0,source='new',updated_at=?
+      WHERE user_id=? AND used>0 AND MAX(started_ms,third_ms)<?`).bind(stamp,userId,start)
+  ]);
   return await env.COMMUNITY_DB.prepare('SELECT * FROM aio_access_monthly_cycles WHERE user_id=?').bind(userId).first();
 }
 export async function monthlyStatus(env,userId,now=Date.now()){
@@ -155,9 +150,9 @@ export async function monthlyStatus(env,userId,now=Date.now()){
   if(linked)return linked;
   const row=await refreshCycle(env,userId,now);
   const used=Math.max(0,Math.min(3,Number(row?.used||0)));
-  const reset=used===3?asNum(row.resets_ms):0;
+  const reset=nextCalendarMonth(now);
   return {free_limit:FREE_MONTHLY_LIMIT,free_remaining:FREE_MONTHLY_LIMIT-used,
-    free_used:used,free_period:'calendar_month_after_third',free_period_hours:null,
+    free_used:used,free_period:FREE_MONTH_POLICY,free_period_hours:null,
     free_window_started_at:asNum(row.started_ms)?new Date(Number(row.started_ms)).toISOString():null,
     free_resets_at:reset?new Date(reset).toISOString():null,
     retry_files:[]};
@@ -174,9 +169,9 @@ export async function consumeMonthly(env,userId,fileKey=null,now=Date.now()){
   const updated=await env.COMMUNITY_DB.prepare(`UPDATE aio_access_monthly_cycles SET
     started_ms=CASE WHEN used=0 THEN ? ELSE started_ms END,
     third_ms=CASE WHEN used=2 THEN ? ELSE third_ms END,
-    resets_ms=CASE WHEN used=2 THEN ? ELSE resets_ms END,
-    used=used+1,updated_at=? WHERE user_id=? AND used>=0 AND used<3`)
-    .bind(now,now,next,new Date(now).toISOString(),userId).run();
+    resets_ms=?,
+    used=used+1,updated_at=? WHERE user_id=? AND used>=0 AND used<3 AND MAX(started_ms,third_ms)<?`)
+    .bind(now,now,next,new Date(now).toISOString(),userId,next).run();
   if(Number(updated.meta?.changes||0)!==1)return {allowed:false,reason:'limit',...(await monthlyStatus(env,userId,now))};
   return {allowed:true,reason:'free',...(await monthlyStatus(env,userId,now))};
 }

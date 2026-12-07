@@ -81,7 +81,7 @@ export async function onRequestPost({request,env}){
     if(kind==='local'){
       if(!status.active && Number(status.free_remaining)<=0)
         return reply({ok:false,limit_reached:true,free_resets_at:status.free_resets_at||null,
-          error:'Wykorzystano 3 darmowe pobrania. Limit odnawia się miesiąc po trzecim.'},429);
+          error:'Wykorzystano 3 darmowe pobrania. Limit odnawia się pierwszego dnia miesiąca.'},429);
       const local=new URL(classified.url);
       return reply({ok:true,kind:'local',href:local.href,counted:false,accounted_by:'file_server'});
     }
@@ -97,7 +97,7 @@ export async function onRequestPost({request,env}){
       if(permit.reason!=='limit')return reply({ok:false,restricted:true,error:'Dostęp do pobierania jest ograniczony.'},403);
       await logSecurity(env,request,'download_denied',user.id,'Limit: zewnętrzny link '+source);
       return reply({ok:false,limit_reached:true,free_resets_at:permit.free_resets_at||null,
-        error:'Wykorzystano 3 darmowe pobrania. Limit odnawia się miesiąc po trzecim.'},429);
+        error:'Wykorzystano 3 darmowe pobrania. Limit odnawia się pierwszego dnia miesiąca.'},429);
     }
     await event(env,source,messageId,user.id,'external_handoff',clicked,permit.reason);
     await logSecurity(env,request,'external_link_handoff',user.id,source);

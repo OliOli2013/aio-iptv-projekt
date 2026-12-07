@@ -41,6 +41,6 @@ test('warunkowy zapis rzeczywistego licznika: tylko trzy wydania, czwarte nie pr
   const q=src.match(/const updated=await env\.COMMUNITY_DB\.prepare\(\x60(UPDATE aio_access_monthly_cycles SET[\s\S]*?)\x60\)/);
   assert.ok(q);const db=new DatabaseSync(':memory:');
   db.exec("CREATE TABLE aio_access_monthly_cycles(user_id TEXT PRIMARY KEY,started_ms INTEGER DEFAULT 0,third_ms INTEGER DEFAULT 0,resets_ms INTEGER DEFAULT 0,used INTEGER DEFAULT 0,updated_at TEXT);INSERT INTO aio_access_monthly_cycles(user_id) VALUES('fixture')");
-  const st=db.prepare(q[1]),changes=[1,2,3,4].map(i=>st.run(i,i,i+100,'synthetic','fixture').changes);
-  assert.deepEqual(changes,[1,1,1,0]);assert.equal(db.prepare('SELECT resets_ms FROM aio_access_monthly_cycles').get().resets_ms,103);db.close();
+  const st=db.prepare(q[1]),changes=[1,2,3,4].map(i=>st.run(i,i,100,'synthetic','fixture',100).changes);
+  assert.deepEqual(changes,[1,1,1,0]);assert.equal(db.prepare('SELECT resets_ms FROM aio_access_monthly_cycles').get().resets_ms,100);db.close();
 });

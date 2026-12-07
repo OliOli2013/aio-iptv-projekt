@@ -1,9 +1,9 @@
+import {quotaMonth} from './_aio_month_boundary_v1.js';
 /* AIO Quota Recovery V1: pseudonymous, expiring email-keyed quota, never an IP ban.
  * Opt-in only after the owner confirms the legal basis and retention notice.
  * All snapshot and restore statements are executed in the caller's D1 batch.
  */
 export const QUOTA_TABLE='aio_quota_recovery_v1';
-const DAY=86400000;
 export const recoveryEnabled=env=>String(env?.AIO_QUOTA_RECOVERY_ENABLED||'')==='1';
 const problem=(status,message)=>Object.assign(new Error(message),{status});
 export async function emailRecoveryKey(env,email){
@@ -37,11 +37,12 @@ export async function restoreQuotaStatements(env,userId,email,now=Date.now()){
   const key=await emailRecoveryKey(env,email);if(!key)throw problem(400,'Nieprawidłowy e-mail konta.');
   await ensureRecoverySchema(env);
   const db=env.COMMUNITY_DB;
+  const {start,end}=quotaMonth(now);
   return [db.prepare('DELETE FROM aio_quota_recovery_v1 WHERE expires_ms<=?').bind(now),
     db.prepare(`INSERT INTO aio_access_monthly_cycles(user_id,started_ms,used,third_ms,resets_ms,source,updated_at)
-      SELECT ?,started_ms,used,third_ms,resets_ms,'quota_recovery_v1',? FROM aio_quota_recovery_v1
-      WHERE email_key=? AND expires_ms>? AND (used<3 OR resets_ms>?)
-      ON CONFLICT(user_id) DO NOTHING`).bind(userId,new Date(now).toISOString(),key,now,now)];
+      SELECT ?,MAX(started_ms,?),used,third_ms,CASE WHEN used=3 THEN ? ELSE 0 END,'quota_recovery_v1',? FROM aio_quota_recovery_v1
+      WHERE email_key=? AND expires_ms>? AND (CASE WHEN used=3 THEN third_ms ELSE started_ms END)>=? AND (CASE WHEN used=3 THEN third_ms ELSE started_ms END)<?
+      ON CONFLICT(user_id) DO NOTHING`).bind(userId,start,end,new Date(now).toISOString(),key,now,start,end)];
 }
 // Returns SQL rather than a pre-read quota count. A simultaneous debit preceding
 // the atomic delete batch is captured. Group quota is preferred to an individual cycle.
@@ -64,6 +65,7 @@ export async function quotaDeletionStatements(env,userId,tables,now=Date.now()){
     UNION ALL SELECT c.started_ms,c.used,c.third_ms,c.resets_ms FROM aio_access_monthly_cycles c WHERE c.user_id=?
     AND NOT EXISTS(SELECT 1 FROM aio_multikonta_quota_members_v2 m WHERE m.user_id=c.user_id)`:
     `SELECT started_ms,used,third_ms,resets_ms FROM aio_access_monthly_cycles WHERE user_id=?`;
+  const {start,end}=quotaMonth(now);
   const identity=`EXISTS(SELECT 1 FROM community_auth a JOIN community_profiles p ON p.id=a.user_id
     JOIN aio_email_verifications e ON e.user_id=a.user_id WHERE a.user_id=? AND a.email=? AND p.role='user'
     AND e.verified_at IS NOT NULL AND e.verified_at<>'')`;
@@ -72,10 +74,11 @@ export async function quotaDeletionStatements(env,userId,tables,now=Date.now()){
     // If an administrator intentionally reset a cycle, do not resurrect an older retained copy.
     db.prepare(`DELETE FROM aio_quota_recovery_v1 WHERE email_key=? AND ${identity}`).bind(key,userId,account.email),
     db.prepare(`INSERT INTO aio_quota_recovery_v1(email_key,used,started_ms,third_ms,resets_ms,expires_ms)
-      SELECT ?,used,started_ms,third_ms,resets_ms,CASE WHEN used=3 THEN MIN(resets_ms,?) ELSE ? END
+      SELECT ?,used,MAX(started_ms,?),third_ms,CASE WHEN used=3 THEN ? ELSE 0 END,?
       FROM (${source}) q WHERE used BETWEEN 1 AND 3 AND started_ms>0
-      AND ((used<3 AND third_ms=0 AND resets_ms=0) OR (used=3 AND third_ms>0 AND resets_ms>third_ms AND resets_ms>?))
-      AND ${identity}`).bind(key,now+31*DAY,now+30*DAY,...(group?[userId,userId]:[userId]),now,userId,account.email),
+      AND (CASE WHEN used=3 THEN third_ms ELSE started_ms END)>=? AND (CASE WHEN used=3 THEN third_ms ELSE started_ms END)<?
+      AND ((used<3 AND third_ms=0) OR (used=3 AND third_ms>0 AND third_ms<?))
+      AND ${identity}`).bind(key,start,end,end,...(group?[userId,userId]:[userId]),start,end,end,userId,account.email),
     db.prepare(`DELETE FROM aio_access_monthly_cycles WHERE user_id=? AND ${identity}`).bind(userId,userId,account.email)
   ];
 }

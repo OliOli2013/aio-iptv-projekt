@@ -138,8 +138,7 @@ async function mergedQuotaStatements(env,keeperId,removedId){
   if(group?.other_gid&&group.other_gid!==group.gid)
     throw bad(409,'Rozliczenie pobrań wymaga indywidualnego rozpatrzenia. Wyślij odwołanie.');
   const used=Math.min(3,Math.max(0,Number(a.free_used)||0)+Math.max(0,Number(b.free_used)||0));
-  const cur=[a.free_resets_at,b.free_resets_at].map(v=>v?Date.parse(v):0).filter(v=>Number.isFinite(v));
-  const newReset=used===3?Math.max(nextCalendarMonth(now),...cur):0;
+  const newReset=used>0?nextCalendarMonth(now):0;
   const stamp=new Date(now).toISOString();
   const startMs=now;
   if(group?.gid){
@@ -147,8 +146,8 @@ async function mergedQuotaStatements(env,keeperId,removedId){
     return [db.prepare(`UPDATE aio_multikonta_quota_groups_v2 SET used=?,
       started_ms=CASE WHEN started_ms=0 THEN ? ELSE started_ms END,
       third_ms=CASE WHEN ?=3 AND third_ms=0 THEN ? ELSE third_ms END,
-      resets_ms=CASE WHEN ?=3 THEN MAX(resets_ms,?) ELSE resets_ms END
-      WHERE group_id=?`).bind(used,startMs,used,now,used,newReset,group.gid)];
+      resets_ms=?
+      WHERE group_id=?`).bind(used,startMs,used,now,newReset,group.gid)];
   }
   return [db.prepare(`INSERT INTO aio_access_monthly_cycles
     (user_id,started_ms,used,third_ms,resets_ms,source,updated_at)
@@ -157,7 +156,7 @@ async function mergedQuotaStatements(env,keeperId,removedId){
       used=MAX(aio_access_monthly_cycles.used,excluded.used),
       started_ms=CASE WHEN aio_access_monthly_cycles.started_ms=0 THEN excluded.started_ms ELSE aio_access_monthly_cycles.started_ms END,
       third_ms=CASE WHEN excluded.used=3 THEN MAX(aio_access_monthly_cycles.third_ms,excluded.third_ms) ELSE aio_access_monthly_cycles.third_ms END,
-      resets_ms=MAX(aio_access_monthly_cycles.resets_ms,excluded.resets_ms),
+      resets_ms=excluded.resets_ms,
       source='self_resolve',updated_at=excluded.updated_at`)
     .bind(keeperId,startMs,used,used===3?now:0,newReset,stamp)];
 }

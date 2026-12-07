@@ -760,14 +760,14 @@
     updateAccessIndicator();
   }
 
-  function freeResetLabel(info){const raw=info?.free_resets_at;const d=raw?new Date(raw):null;return d&&Number.isFinite(d.getTime())?new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d):'po upływie miesiąca od trzeciego pobrania';}
+  function freeResetLabel(info){const raw=info?.free_resets_at;const d=raw?new Date(raw):null;return d&&Number.isFinite(d.getTime())?new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d):'pierwszego dnia kolejnego miesiąca';}
   function updateAccessIndicator() {
     if(!accessIndicator)return;
     accountApi().then(info=>{
       if(!accessIndicator)return;
        if(!info.authenticated){
          accessIndicator.className='aio-access-indicator is-locked';
-         accessIndicator.innerHTML='<span class="aio-access-dot">!</span><div><strong>Pobieranie tylko dla zalogowanych</strong><small>Rejestracja jest bezpłatna. Po zalogowaniu: 3 darmowe pobrania na miesiąc od trzeciego pobrania, a po potwierdzonym wsparciu — 7 dni dodatkowego dostępu.</small></div><a href="community.html">Zaloguj się / Dołącz</a>';
+         accessIndicator.innerHTML='<span class="aio-access-dot">!</span><div><strong>Pobieranie tylko dla zalogowanych</strong><small>Rejestracja jest bezpłatna. Po zalogowaniu: 3 darmowe pobrania na miesiąc; limit odnawia się pierwszego dnia miesiąca, a po potwierdzonym wsparciu — 7 dni dodatkowego dostępu.</small></div><a href="community.html">Zaloguj się / Dołącz</a>';
       }else if(info.email_verified===false){
         accessIndicator.className='aio-access-indicator is-locked';
         accessIndicator.innerHTML='<span class="aio-access-dot">!</span><div><strong>Potwierdź e-mail</strong><small>Przed pobieraniem plików musisz potwierdzić adres e-mail konta AIO. Zaloguj się ponownie, aby wysłać link.</small></div><a href="community.html?email_verification=1">Potwierdź adres</a>';
@@ -807,7 +807,7 @@
         <div class="support-gate-icon" aria-hidden="true">♥</div>
         <p class="support-gate-eyebrow">WSPARCIE PROJEKTÓW AIO</p>
         <h2 id="support-gate-title">Pomóż rozwijać projekty dla Enigma2</h2>
-        <p id="support-gate-description">Trzy pobrania są bezpłatne, a kolejny limit odnawia się miesiąc po trzecim pobraniu. Po potwierdzonym wsparciu kawą otrzymasz 7 dni dostępu przypisane do konta. Wsparcie pomaga rozwijać stronę oraz projekty AIO.</p>
+        <p id="support-gate-description">Trzy pobrania są bezpłatne, a kolejny limit odnawia się pierwszego dnia miesiąca. Po potwierdzonym wsparciu kawą otrzymasz 7 dni dostępu przypisane do konta. Wsparcie pomaga rozwijać stronę oraz projekty AIO.</p>
         <div class="aio-access-v31-support-note" role="note" hidden>
           <strong>☕ DOWOLNA KWOTA WSPARCIA — TY DECYDUJESZ</strong>
           <span>Nie ma ustalonej kwoty. Wpłać tyle, ile chcesz i na ile Cię stać — tak, jak doceniasz moją pracę. Po zatwierdzeniu wpłaty otrzymasz 7 dni dodatkowych pobrań.</span>
@@ -885,7 +885,7 @@
     notice.append(strong,subtitle);
     const file=document.createElement('p');file.textContent=item?.label?'Wybrany plik: '+String(item.label).slice(0,110):'Wybrany materiał AIO';
     const rules=document.createElement('p');
-    rules.textContent='Po zalogowaniu masz 3 darmowe pobrania na miesiąc od trzeciego pobrania od pierwszego pobrania. Dalsze pobrania przez 7 dni są dostępne po zatwierdzeniu wpłaty przez administratora. Każde zgłoszenie trafia do kolejki; możesz też poprosić o szybszą weryfikację. Wsparcie pomaga utrzymywać stronę i bezpłatne projekty AIO. Dostęp przypisujemy do konta.';
+    rules.textContent='Po zalogowaniu masz 3 darmowe pobrania na miesiąc. Limit odnawia się pierwszego dnia każdego miesiąca. Dalsze pobrania przez 7 dni są dostępne po zatwierdzeniu wpłaty przez administratora. Każde zgłoszenie trafia do kolejki; możesz też poprosić o szybszą weryfikację. Wsparcie pomaga utrzymywać stronę i bezpłatne projekty AIO. Dostęp przypisujemy do konta.';
     rules.style.lineHeight='1.6';
     const buttons=document.createElement('div');buttons.className='aio-access-v31-buttons';
     const join=document.createElement('button');join.type='button';join.className='is-primary';join.textContent='Zaloguj się / Załóż konto';
@@ -901,7 +901,7 @@
     const panel=document.createElement('aside');panel.id='aio-member-welcome-v4';
     panel.setAttribute('role','status');panel.style.cssText='position:fixed;z-index:99999;bottom:20px;right:20px;width:min(92vw,410px);padding:18px;background:#103b48;color:#f1fcff;border:1px solid #56c9d2;border-radius:13px;box-shadow:0 15px 40px #0008;line-height:1.5';
     const title=document.createElement('strong');title.textContent=owner?'Witaj właścicielu AIO! Pobieranie bez limitu.':'Witaj w AIO! Twoje pobieranie jest aktywne.';title.style.display='block';
-    const copy=document.createElement('p');copy.textContent=owner?'Konto właściciela ma stały dostęp do wszystkich chronionych plików AIO. Pobrania nie zużywają limitu 168 godzin i nie wymagają aktywnego VIP-a.':'Masz 3 bezpłatne pobrania; kolejny limit za miesiąc od trzeciego pobrania liczonych od pierwszego pobrania. Po potwierdzonym wsparciu kawą otrzymasz 7 dni dostępu przypisane do konta. Dziękujemy za pomoc w rozwijaniu projektów AIO.';
+    const copy=document.createElement('p');copy.textContent=owner?'Konto właściciela ma stały dostęp do wszystkich chronionych plików AIO. Pobrania nie zużywają limitu FREE i nie wymagają aktywnego VIP-a.':'Masz 3 bezpłatne pobrania; limit odnawia się pierwszego dnia każdego miesiąca. Po potwierdzonym wsparciu kawą otrzymasz 7 dni dostępu przypisane do konta. Dziękujemy za pomoc w rozwijaniu projektów AIO.';
     const close=document.createElement('button');close.type='button';close.textContent='Rozumiem';close.style.cssText='padding:8px 14px;background:#077986;border:0;color:white;border-radius:7px;cursor:pointer';
     close.addEventListener('click',()=>panel.remove());panel.append(title,copy,close);document.body.append(panel);
   }
@@ -1190,7 +1190,7 @@ function showAioRestriction(message){
       continueButton.textContent = 'Wybierz metodę wsparcia'; continueButton.disabled = true;
     } else {
       title.textContent = 'Jak działa AIO Access 2.1?';
-      description.textContent = 'Trzy pobrania są bezpłatne; kolejne 3 zostaną udostępnione miesiąc po trzecim pobraniu. Wysokość wsparcia wybierasz sam. Po zatwierdzeniu wpłaty uzyskasz 7 dni dodatkowych pobrań.';
+      description.textContent = 'Trzy pobrania są bezpłatne; kolejne 3 zostaną udostępnione pierwszego dnia miesiąca. Wysokość wsparcia wybierasz sam. Po zatwierdzeniu wpłaty uzyskasz 7 dni dodatkowych pobrań.';
       note.textContent = 'Samo odwiedzenie strony płatności nie potwierdza wsparcia. Do czasu automatycznego połączenia z operatorem płatności wpłaty weryfikuje administrator.';
       fileBox.hidden = true; methods.hidden = true;
       fileNameElement.textContent = '';

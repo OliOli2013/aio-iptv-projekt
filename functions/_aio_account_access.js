@@ -5,7 +5,8 @@ import {getSession,ensureSchema,sha256,isOwnerId} from './_community.js';
 import {createListNotice} from './_aio_list_notice.js';
 import {getVipStatus} from './_aio_vip.js';
 import {emailVerificationStatus} from './_aio_email_verification.js';
-import {monthlyStatus,consumeMonthly,FREE_MONTHLY_LIMIT} from './_aio_monthly_access.js';
+import {monthlyStatus,consumeMonthly} from './_aio_monthly_access.js';
+import {FREE_MONTHLY_LIMIT} from './_aio_month_boundary_v1.js';
 export const SUPPORT_MS = 7 * 24 * 60 * 60 * 1000;
 export const ROLLOUT = '2026-10-14T21:42:50.000Z';
 /* Immutable upper boundary for historical browser-flow events. No future client-submitted event can manufacture a legacy grant. */
@@ -88,7 +89,7 @@ export async function recoverForUser(env,userId){
     if(receipt) await putGrant(env,userId,receipt.paid_at,'verified_receipt',receipt.reference);
   }
 }
-export const FREE_DAILY_LIMIT = FREE_MONTHLY_LIMIT; // legacy exported symbol; per-account reset is a calendar month after third download
+export const FREE_DAILY_LIMIT = FREE_MONTHLY_LIMIT; // legacy exported symbol; quota resets at the Warsaw month boundary
 
 /** Path keys are taken from URL.pathname, never from an unsigned browser token. */
 export function validLocalFileKey(value){
