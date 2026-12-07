@@ -496,7 +496,7 @@
   },
   {
     "title": "Zgemma H8.2H — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=160",
+    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=160&bcf_download=1",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -511,7 +511,7 @@
   },
   {
     "title": "Zgemma H8.2H SE — OpenATV 7.6",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=150",
+    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=150&bcf_download=1",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "7.6",

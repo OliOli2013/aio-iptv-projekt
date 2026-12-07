@@ -183,7 +183,7 @@ test('Multi-Click: Allowlisted images use the published direct ZIPs and keeps th
   direct+'&bcf_download=1',direct+'&redirect=https://example.com/',
   'https://multi-click.pl/module/buycofeefiles/offer?id_attachment=145',
  ])assert.equal(helper.directSource(url),null,url);
- for(const id of ['123','132','145','152','155','156','157','158','159']){
+ for(const id of ['123','132','145','150','152','155','156','157','158','159','160','161']){
   const url=MULTICLICK.replace('152',id)+'&bcf_download=1';
   const {env,db}=fixture(),old=globalThis.fetch;let calls=0;
   db.exec('UPDATE aio_download_speed_config_v1 SET kbps=20');

@@ -16,7 +16,7 @@ function multiClickAttachmentId(u){
  const count=[...q].length;
  // Exact direct-download alternatives for explicitly verified catalog attachments.
  // Never follow the offer page or allow this query flag for arbitrary attachment IDs.
- if(count!==2&&!(count===3&&['123','132','145','152','155','156','157','158','159'].includes(id)&&q.get('bcf_download')==='1'))return null;
+ if(count!==2&&!(count===3&&['123','132','145','150','152','155','156','157','158','159','160','161'].includes(id)&&q.get('bcf_download')==='1'))return null;
  return id;
 }
 export function directSource(raw){

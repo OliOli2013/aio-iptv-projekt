@@ -946,7 +946,7 @@
     },
     {
       "title": "Zgemma H8.2H — OpenATV 8.0.1",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=160",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=160&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
       "version": "8.0.1",
@@ -959,7 +959,7 @@
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-4261e2fe955c8292",
+      "release_id": "legacy-4619ef257b5905b9",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -967,7 +967,7 @@
     },
     {
       "title": "Zgemma H8.2H SE — OpenATV 7.6",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=150",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=150&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
       "version": "7.6",
@@ -980,7 +980,7 @@
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-9744cf9ad3f1e927",
+      "release_id": "legacy-90281c9b03b7bd7c",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -1886,7 +1886,7 @@
       ]
     },
     {
-      "id": "legacy-4261e2fe955c8292",
+      "id": "legacy-4619ef257b5905b9",
       "project_id": "systems",
       "project_name": "Zgemma H8.2H — OpenATV 8.0.1",
       "version": "8.0.1",
@@ -1899,11 +1899,11 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=160"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=160&bcf_download=1"
       ]
     },
     {
-      "id": "legacy-9744cf9ad3f1e927",
+      "id": "legacy-90281c9b03b7bd7c",
       "project_id": "systems",
       "project_name": "Zgemma H8.2H SE — OpenATV 7.6",
       "version": "7.6",
@@ -1916,7 +1916,7 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=150"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=150&bcf_download=1"
       ]
     },
     {
