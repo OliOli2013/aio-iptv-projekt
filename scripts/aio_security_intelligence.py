@@ -234,7 +234,9 @@ CHECKS={
  'vpn_review':("SELECT user_id,checked_at AS at,verdict AS source FROM aio_vpn_guard_reviews_v1 WHERE verdict IN ('vpn','proxy','tor','relay','datacenter') AND reviewed_at IS NULL",('aio_vpn_guard_reviews_v1',)),
  'mobile_collision':("SELECT h.user_id,h.primary_user_id AS peer_id,h.created_at AS at FROM aio_strict_ip_holds_v4 h JOIN aio_vpn_guard_reviews_v1 r ON r.user_id=h.user_id WHERE h.status='active' AND r.verdict='mobile'",('aio_strict_ip_holds_v4','aio_vpn_guard_reviews_v1')),
  'ip_activity_after_review':("SELECT last_user_id AS user_id,last_at AS at,kind AS source,attempts AS n FROM aio_ip_policy_denials_v10 WHERE reviewed_at IS NOT NULL AND last_at>reviewed_at AND last_user_id IS NOT NULL",('aio_ip_policy_denials_v10',)),
- 'quota_invalid':("SELECT user_id,updated_at AS at,used AS n FROM aio_access_monthly_cycles WHERE used<0 OR used>3 OR (used=3 AND (third_ms<=0 OR resets_ms<=third_ms)) OR (used<3 AND (third_ms<>0 OR resets_ms<>0))",('aio_access_monthly_cycles',)),
+ # Partial calendar cycles store the next rollover on the first debit.
+ # Legacy partial cycles may have no stored rollover (zero).
+ 'quota_invalid':("SELECT user_id,updated_at AS at,used AS n FROM aio_access_monthly_cycles WHERE used<0 OR used>3 OR (used=3 AND (third_ms<=0 OR resets_ms<=third_ms)) OR (used=0 AND (third_ms<>0 OR resets_ms<>0)) OR (used BETWEEN 1 AND 2 AND (third_ms<>0 OR (resets_ms<>0 AND (started_ms<=0 OR resets_ms<=started_ms))))",('aio_access_monthly_cycles',)),
  'orphan_claim':("SELECT DISTINCT c.user_id,'Strict V4' AS source FROM aio_strict_ip_claims_v4 c LEFT JOIN community_profiles p ON p.id=c.user_id WHERE p.id IS NULL UNION SELECT DISTINCT c.user_id,'IP Policy' AS source FROM aio_ip_policy_claims c LEFT JOIN community_profiles p ON p.id=c.user_id WHERE p.id IS NULL",('aio_strict_ip_claims_v4','aio_ip_policy_claims')),
 }
 

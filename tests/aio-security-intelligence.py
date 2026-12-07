@@ -11,6 +11,23 @@ def j(uid,ip,event='login_ok',at=RECENT):return dict(user_id=uid,event=event,ip_
 def archive(name,hashes=()):return dict(target_id='deleted',created_at=PAST,metadata=json.dumps(dict(display_name=name,email_sha256=list(hashes))))
 def audit(ps,ips=(),js=(),ars=(),hist=(),checks=None):return m.analyse(ps,ips,js,ars,hist,checks or {},NOW)
 class Test(unittest.TestCase):
+ def test_monthly_quota_accepts_partial_calendar_and_legacy_cycles(self):
+  db=sqlite3.connect(':memory:')
+  self.addCleanup(db.close)
+  db.execute('CREATE TABLE aio_access_monthly_cycles (user_id TEXT,updated_at TEXT,used INTEGER,started_ms INTEGER,third_ms INTEGER,resets_ms INTEGER)')
+  begin=int(dt.datetime(2026,12,7,12,tzinfo=dt.timezone.utc).timestamp()*1000)
+  next_month=int(dt.datetime(2026,12,31,23,tzinfo=dt.timezone.utc).timestamp()*1000)
+  valid=[('empty',0,0,0,0),('legacy_partial',1,begin,0,0),
+         ('first',1,begin,0,next_month),('second',2,begin,0,next_month),
+         ('exhausted',3,begin,begin+1,next_month)]
+  invalid=[('excess',4,begin,begin+1,next_month),('negative',-1,begin,0,0),
+           ('early_third',2,begin,begin+1,next_month),('past_reset',1,begin,0,begin-1),
+           ('missing_start',1,0,0,next_month),('empty_with_reset',0,0,0,next_month),
+           ('missing_third',3,begin,0,next_month),('past_exhausted',3,begin,begin+1,begin)]
+  db.executemany('INSERT INTO aio_access_monthly_cycles VALUES (?,?,?,?,?,?)',
+   [(uid,RECENT,used,start,third,reset) for uid,used,start,third,reset in valid+invalid])
+  flagged={row[0] for row in db.execute(m.CHECKS['quota_invalid'][0])}
+  self.assertEqual(flagged,{row[0] for row in invalid})
  def test_cross_source_full_hash(self):
   r=audit([p(A),p(B,ban=FUTURE),p(OWNER,role='admin')],[dict(user_id=A,ip_address='192.0.2.1')],[j(B,'192.0.2.1')]);self.assertEqual(len(r['cases']),1);self.assertEqual(r['cases'][0]['kind'],'network');self.assertNotIn('192.0.2.1',json.dumps(r));self.assertEqual(r['metrics']['without_authenticated_network'],0)
  def test_ipv6_and_dedup(self):
@@ -43,7 +60,7 @@ CREATE TABLE aio_security_paid_holds(user_id TEXT,status TEXT,created_at TEXT,ex
 CREATE TABLE aio_multikonta_reviews_v2(user_id TEXT,peer_user_id TEXT,status TEXT,created_at TEXT);
 CREATE TABLE aio_strict_ip_holds_v4(user_id TEXT,primary_user_id TEXT,status TEXT,created_at TEXT);
 CREATE TABLE aio_vpn_guard_reviews_v1(user_id TEXT,verdict TEXT,checked_at TEXT,reviewed_at TEXT);
-CREATE TABLE aio_access_monthly_cycles(user_id TEXT,updated_at TEXT,used INT,third_ms INT,resets_ms INT);
+CREATE TABLE aio_access_monthly_cycles(user_id TEXT,updated_at TEXT,used INT,started_ms INT,third_ms INT,resets_ms INT);
 CREATE TABLE aio_strict_ip_claims_v4(user_id TEXT); CREATE TABLE aio_ip_policy_claims(user_id TEXT);
 CREATE TABLE aio_vpn_guard_signups_v1(decision TEXT,created_at TEXT);
 CREATE TABLE aio_ip_policy_denials_v10(last_user_id TEXT,last_at TEXT,kind TEXT,attempts INT,reviewed_at TEXT);''')
