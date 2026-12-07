@@ -12,7 +12,11 @@ export async function sourceHash(href){const u=normalizePostLink(href);if(!u)thr
 function multiClickAttachmentId(u){
  if(!u||!['multi-click.pl','www.multi-click.pl'].includes(u.hostname)||u.pathname!=='/index.php')return null;
  const q=u.searchParams,id=q.get('id_attachment');
- if([...q].length!==2||q.get('controller')!=='attachment'||!id||!/^[1-9][0-9]{0,8}$/.test(id))return null;
+ if(q.getAll('controller').length!==1||q.get('controller')!=='attachment'||q.getAll('id_attachment').length!==1||!id||!/^[1-9][0-9]{0,8}$/.test(id))return null;
+ const count=[...q].length;
+ // Multi-Click publishes this exact free alternative on the H9s SE offer page.
+ // Keep the offer page itself, other IDs with extra parameters, and all other hops out of scope.
+ if(count!==2&&!(count===3&&id==='145'&&q.get('bcf_download')==='1'))return null;
  return id;
 }
 export function directSource(raw){

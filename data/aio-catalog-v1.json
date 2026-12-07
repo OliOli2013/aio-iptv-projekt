@@ -1051,7 +1051,7 @@
     },
     {
       "title": "Zgemma H9s SE — OpenATV 7.6",
-      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=145",
+      "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=145&bcf_download=1",
       "category": "Systemy",
       "platform": "Enigma2",
       "version": "7.6",
@@ -1064,7 +1064,7 @@
       "sha256": "",
       "official": "Link zewnętrzny",
       "project_id": "systems",
-      "release_id": "legacy-273b1f4012156f07",
+      "release_id": "legacy-2319d10469220117",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
@@ -1971,7 +1971,7 @@
       ]
     },
     {
-      "id": "legacy-273b1f4012156f07",
+      "id": "legacy-2319d10469220117",
       "project_id": "systems",
       "project_name": "Zgemma H9s SE — OpenATV 7.6",
       "version": "7.6",
@@ -1984,7 +1984,7 @@
       "published_at": null,
       "verified_at": null,
       "files": [
-        "https://multi-click.pl/index.php?controller=attachment&id_attachment=145"
+        "https://multi-click.pl/index.php?controller=attachment&id_attachment=145&bcf_download=1"
       ]
     },
     {

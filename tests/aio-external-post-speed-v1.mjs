@@ -175,6 +175,29 @@ test('Multi-Click: existing catalog IDs, exact HTTPS attachment route only',()=>
  }
  for(const u of [MULTICLICK.replace('https:','http:'),MULTICLICK.replace('multi-click.pl','multi-click.pl.evil.test'),MULTICLICK.replace('multi-click.pl','evil.multi-click.pl'),MULTICLICK.replace('multi-click.pl','multi-click.pl:444'),MULTICLICK.replace('attachment','product'),MULTICLICK+'&id_attachment=1',MULTICLICK+'&redirect=https://evil.test',MULTICLICK.replace('152','-1'),MULTICLICK.replace('152','abc'),MULTICLICK.replace('/index.php','/admin/index.php'),'https://multi-click.pl/'])assert.equal(helper.directSource(u),null,u);
 });
+test('Multi-Click: H9s SE uses the published direct ZIP and keeps the FREE limit',async()=>{
+ const direct=MULTICLICK.replace('152','145')+'&bcf_download=1';
+ assert.equal(helper.directSource(direct).attachmentId,'145');
+ for(const url of [
+  direct.replace('145','152'),direct.replace('bcf_download=1','bcf_download=0'),
+  direct+'&bcf_download=1',direct+'&redirect=https://example.com/',
+  'https://multi-click.pl/module/buycofeefiles/offer?id_attachment=145',
+ ])assert.equal(helper.directSource(url),null,url);
+ const {env,db}=fixture(),old=globalThis.fetch;let calls=0;
+ db.exec('UPDATE aio_download_speed_config_v1 SET kbps=20');
+ try{
+  globalThis.fetch=async (u,o)=>{calls++;assert.equal(u,direct);assert.equal(o.redirect,'manual');return bytes();};
+  const p=await prepare(env,direct,{source:'catalog'});
+  assert.equal(p.data.kind,'managed_external');
+  assert.equal(env.charged,0);
+  const r=await get(env,token(p));
+  assert.equal(r.status,200);
+  assert.equal(r.headers.get('X-AIO-Download-Limit-KBps'),'20');
+  assert.equal(await r.text(),'abcde');
+  assert.equal(calls,1);
+  assert.equal(env.charged,1);
+ }finally{globalThis.fetch=old;db.close();}
+});
 test('Multi-Click: safe canonical redirect, same attachment ID, HTML and upstream denial rejected',async()=>{
  const canonical=MULTICLICK.replace('://multi-click.pl','://www.multi-click.pl');let calls=[];
  const r=await helper.fetchExternalFile(MULTICLICK,async(u,o)=>{calls.push(u);assert.equal(o.redirect,'manual');assert.equal(o.headers.Cookie,undefined);return calls.length===1?new Response(null,{status:302,headers:{Location:canonical}}):bytes();});
