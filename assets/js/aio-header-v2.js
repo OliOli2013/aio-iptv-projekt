@@ -233,7 +233,7 @@
   if(window.__aioOwnerBellHeaderLoaderV1)return;
   window.__aioOwnerBellHeaderLoaderV1=true;
   const script=document.createElement('script');
-  script.src='/assets/js/aio-owner-bell-v1.js?v=20261204-orbit-complete-v3';
+  script.src='/assets/js/aio-owner-bell-v1.js?v=20261207-audit-split';
   script.async=false;
   document.head.append(script);
 })();

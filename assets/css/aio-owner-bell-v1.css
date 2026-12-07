@@ -42,3 +42,7 @@ body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-owner-bell.aio-bell
 .aio-owner-bell.aio-bell-inline .aob1-count{position:static!important;box-shadow:none;flex:none}
 .aio-owner-bell.aio-bell-inline .aob1-label{font-size:12px;font-weight:750;color:#ffe1a3}
 @media(max-width:760px){body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-owner-bell.aio-bell-inline{min-height:44px!important;padding:5px 8px!important}.aio-owner-bell.aio-bell-inline .aob1-label{display:none}}
+
+/* Audit quality is informational, separate from the red unread-work count. */
+.aio-owner-bell .aob1-audit{background:#ffdfa0;color:#3b321f;border-radius:999px;padding:3px 5px;font-size:10px;font-weight:750;line-height:1.1;white-space:nowrap;pointer-events:none}
+.aio-owner-bell .aob1-audit[hidden]{display:none!important}

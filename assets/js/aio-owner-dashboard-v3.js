@@ -12,7 +12,7 @@
   const INBOX='/api/list-inbox?scope=admin';
   const HEALTH='/api/aio-health';
   const FULL='/owner-hub';
-  const SECURITY=new Set(['security-holds','v6-blocks','ip-policy-blocks','ip-denials','ip-history-pending','anonymous-bursts','security-intelligence']);
+  const SECURITY=new Set(['security-holds','v6-blocks','ip-policy-blocks','ip-denials','ip-history-pending','anonymous-bursts','distributed-anonymous','security-intelligence']);
   const $=(selector,scope=document)=>scope.querySelector(selector);
   const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=String(txt);return x;};
   const fmt=iso=>{const n=Date.parse(iso||'');return Number.isFinite(n)?new Date(n).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'}):'';};
@@ -83,9 +83,11 @@
     reload.addEventListener('click',()=>void refresh(true));actions.append(reload,link('Moje konto','/konto.html','aod3-secondary'),link('Pełne Centrum →',FULL,'aod3-primary'));
     head.append(intro,actions);root.append(head);
     const counters=el('div','aod3-counters');
-    const metrics=[['all','Do obsłużenia'],['messages','Nowe wiadomości'],['security','Bezpieczeństwo'],['other','Inne decyzje']];
+    const metrics=[['all','Do obsłużenia'],['messages','Nowe wiadomości'],['security','Bezpieczeństwo: sprawy'],['other','Inne decyzje']];
     for(const [key,label] of metrics){const card=el('div','aod3-counter');card.append(el('span','aod3-counter-name',label));
-      const number=el('strong','aod3-counter-value','—');number.dataset.aodCount=key;card.append(number);counters.append(card);}
+      const number=el('strong','aod3-counter-value','—');number.dataset.aodCount=key;card.append(number);
+      if(key==='security'){const audit=el('small','aod3-warning');audit.dataset.aodAuditCount='';audit.hidden=true;card.append(audit);}
+      counters.append(card);}
     root.append(counters);
     const state=el('p','aod3-state','Sprawdzam aktualne zgłoszenia…');state.dataset.aodState='';state.setAttribute('role','status');state.setAttribute('aria-live','polite');root.append(state);
     const acknowledgeButton=el('button','aod3-button','✓ Zapoznano się — wycisz dzwonek');
@@ -93,7 +95,8 @@
     acknowledgeButton.addEventListener('click',acknowledge);root.append(acknowledgeButton);
     const msgs=section('✉ Nowe wiadomości od użytkowników','messages');
     msgs.append(el('div','aod3-entries'));msgs.append(link('Otwórz skrzynkę w Pełnym Centrum →','/owner-hub#panel=inbox','aod3-section-footer'));
-    const sec=section('⛨ Bezpieczeństwo — wymaga uwagi','security');sec.append(el('div','aod3-entries'));
+    const sec=section('⛨ Bezpieczeństwo','security');sec.append(el('div','aod3-entries'));
+    const audit=el('div','aod3-audit');audit.hidden=true;sec.append(audit);
     sec.append(link('Centrum Bezpieczeństwa →','/aio-security-center.html','aod3-section-footer'),link('Security Intelligence →','/aio-security-intelligence.html','aod3-section-footer'));
     const tasks=section('▤ Decyzje i moderacja','tasks');tasks.append(el('div','aod3-entries'));
     const grid=el('div','aod3-grid');grid.append(msgs,sec,tasks);root.append(grid);
@@ -101,7 +104,7 @@
     const health=el('p','aod3-health','Stan D1 i R2: sprawdzanie…');health.dataset.aodHealth='';
     footer.append(health,link('Przejdź do Pełnego Centrum →',FULL,'aod3-secondary'));root.append(footer);
     anchor.after(root);
-    fields={state,health,grid,msgs,sec,tasks,reload,acknowledgeButton};
+    fields={state,health,grid,msgs,sec,audit,tasks,reload,acknowledgeButton};
     if(location.hash==='#aio-owner-attention-panel')requestAnimationFrame(()=>root?.scrollIntoView({block:'start'}));
   }
   function reset(){root?.remove();root=null;fields={};currentAttentionItems=[];latestSnapshot=null;ownerId='';owner=false;working=false;pending=false;last=0;document.body.classList.remove('aio-owner-dashboard-v3-active');}
@@ -145,6 +148,18 @@
     counter('all',all===null?'—':(a.complete===false?'≥ ':'')+digits(all));
     counter('messages',a?digits(messageItem?.count||0):m?digits(m.unread):'—');
     counter('security',a?digits(sum(security)):'—');counter('other',a?digits(sum(other)):'—');
+    const warnings=Array.isArray(a?.audit_warnings)?a.audit_warnings:[];
+    const auditCount=$('[data-aod-audit-count]',root);
+    auditCount.hidden=!warnings.length;
+    auditCount.textContent='Ostrzeżenia audytu: '+digits(warnings.length);
+    fields.audit.hidden=!warnings.length;
+    fields.audit.replaceChildren();
+    if(warnings.length){
+      fields.audit.append(el('h4','aod3-warning','Ostrzeżenia audytu ('+digits(warnings.length)+')'));
+      const reasons=el('ul','');
+      warnings.forEach(reason=>reasons.append(el('li','',reason)));
+      fields.audit.append(reasons);
+    }
     const msgList=$('.aod3-entries',fields.msgs);msgList.replaceChildren();
     if(m){
       const unread=(m.items||[]).filter(x=>x.status==='new');

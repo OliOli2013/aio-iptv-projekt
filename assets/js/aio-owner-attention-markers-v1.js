@@ -16,7 +16,7 @@
     'multikonta-blokady':new Set(['ip-policy-blocks','ip-denials','ip-history-pending']),
     'security-journal':new Set(['v6-blocks','ip-policy-blocks','ip-denials','anonymous-bursts','distributed-anonymous','security-intelligence'])
   };
-  let working=false,frame=0,lastSecurityRead=0,securityEntries=null,securityUnknown=false;
+  let working=false,frame=0,lastSecurityRead=0,securityEntries=null,securityUnknown=false,auditWarnings=[];
   const amount=s=>{const t=String(s??'').trim();if(!/\d/.test(t))return null;
     const n=Number(t.replace(/[^0-9]/g,''));return Number.isSafeInteger(n)?n:null;};
   const countFor=key=>{
@@ -67,10 +67,24 @@
     }
     const status=$('#aop4-security')?.closest('.aop4-section')?.querySelector('.aop4-section-heading');
     if(status){
-      let note=status.querySelector('.aop5-read-warning');
+      let note=status.querySelector('.aop5-read-warning:not(.aop5-audit-warning)');
       if(securityUnknown){if(!note){note=document.createElement('small');note.className='aop5-read-warning';
         note.textContent='Niepełny odczyt alertów bezpieczeństwa';status.append(note);}}
       else if(note)note.remove();
+    }
+    if(status){
+      let audit=status.querySelector('.aop5-audit-warning');
+      if(!auditWarnings.length){if(audit)audit.remove();}
+      else{
+        const label='Ostrzeżenia audytu: '+auditWarnings.length;
+        const reasons=auditWarnings.join(' • ');
+        if(!audit){
+          audit=document.createElement('a');audit.className='aop5-audit-warning aop5-read-warning';
+          audit.href='/aio-security-intelligence.html';status.append(audit);
+        }
+        const text=label+' · '+reasons;
+        if(audit.textContent!==text)audit.textContent=text;
+      }
     }
     const hero=$('#aop4-dashboard .aop4-hero-actions');
     if(hero && !hero.querySelector('.aop5-account-link')){
@@ -91,7 +105,8 @@
       securityEntries=data.items.filter(item=>SECURITY_IDS.has(item.id))
         .map(item=>({id:item.id,count:Math.max(0,Number(item.count)||0)}));
       securityUnknown=data.complete===false;
-    }catch(_){securityEntries=null;securityUnknown=true;/* Do not turn failed reads into zero warnings. */}
+      auditWarnings=Array.isArray(data.audit_warnings)?data.audit_warnings:[];
+    }catch(_){securityEntries=null;securityUnknown=true;auditWarnings=[];/* Do not turn failed reads into zero warnings. */}
     finally{clearTimeout(timer);working=false;lastSecurityRead=Date.now();schedule();}
   }
   function begin(){

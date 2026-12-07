@@ -112,18 +112,37 @@ DEFINITIONS.push({id:'distributed-anonymous',title:'Rozproszone anonimowe żąda
   sql:`SELECT CASE WHEN EXISTS(SELECT 1 FROM aio_distributed_file_incidents_v1 WHERE reviewed_at IS NULL)
       THEN 1 ELSE 0 END n,
       (SELECT MAX(created_at) FROM aio_distributed_file_incidents_v1 WHERE reviewed_at IS NULL) latest`});
-// AIO Security Intelligence V1: one grouped attention item; acknowledging it does not change any account.
-DEFINITIONS.push({id:'security-intelligence',title:'AIO Security Intelligence — audyt do sprawdzenia',
-  detail:'Nowe sprawy, niepełny lub nieaktualny audyt. Otwórz raport; żadna blokada nie jest zmieniana.',
-  href:'/aio-security-intelligence.html',icon:'⛨',priority:'high',
-  sql:`SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM aio_security_intelligence_report_v1 WHERE id=1)
-    OR EXISTS(SELECT 1 FROM aio_security_intelligence_report_v1 r WHERE r.id=1 AND (
-      datetime(r.checked_at) IS NULL OR datetime(r.checked_at)<=datetime(?,'-30 hours')
-      OR COALESCE(json_array_length(r.payload,'$.warnings'),1)>0
-      OR EXISTS(SELECT 1 FROM json_each(r.payload,'$.cases') c WHERE NOT EXISTS (
-        SELECT 1 FROM aio_security_intelligence_seen_v1 s WHERE s.case_key=json_extract(c.value,'$.key')))))
-    THEN 1 ELSE 0 END n,
-    (SELECT checked_at FROM aio_security_intelligence_report_v1 WHERE id=1) latest`,params:now=>[now]});
+// Separate open cases from report-quality warnings; neither changes account status.
+const AUDIT_SQL=`WITH report AS (
+      SELECT checked_at, CASE WHEN json_valid(payload) THEN payload ELSE '{}' END payload
+        FROM aio_security_intelligence_report_v1 WHERE id=1
+    )
+    SELECT checked_at AS latest,
+      CASE WHEN datetime(checked_at) IS NULL OR datetime(checked_at)<=datetime(?,'-30 hours')
+        THEN 1 ELSE 0 END stale,
+      json_type(payload,'$.warnings') AS warning_type,
+      json_type(payload,'$.cases') AS case_type,
+      json_extract(payload,'$.warnings') AS warnings,
+      (SELECT COUNT(*) FROM json_each(
+          CASE WHEN json_type(payload,'$.cases')='array'
+          THEN json_extract(payload,'$.cases') ELSE '[]' END) c
+        WHERE c.type='object' AND json_type(c.value,'$.key')='text' AND NOT EXISTS (
+          SELECT 1 FROM aio_security_intelligence_seen_v1 s WHERE s.case_key=json_extract(c.value,'$.key'))) AS n
+    FROM report`;
+
+async function auditSummary(db,now){
+  const r=await db.prepare(AUDIT_SQL).bind(now).first();
+  if(!r)return {warnings:['Nie ma jeszcze raportu audytu.'],item:null};
+  const warnings=r.warning_type==='array' ? JSON.parse(r.warnings)
+    .filter(x=>typeof x==='string'&&x.trim()).map(x=>x.slice(0,500)) : [];
+  if(r.warning_type!=='array'||r.case_type!=='array')warnings.unshift('Raport audytu ma niepełne dane.');
+  if(r.stale)warnings.unshift('Raport audytu jest nieaktualny lub nie ma poprawnej daty.');
+  return {warnings,item:r.n>0?{
+    id:'security-intelligence',title:'AIO Security Intelligence: sprawy do decyzji',
+    detail:'Sprawy audytu, których nie oznaczono jeszcze jako przejrzane.',
+    href:'/aio-security-intelligence.html',icon:'⛨',priority:'high',count:Number(r.n),latest:r.latest
+  }:null};
+}
 
 export async function onRequestGet({request,env}){
   try{
@@ -136,6 +155,7 @@ export async function onRequestGet({request,env}){
     const db=env.COMMUNITY_DB;
     if(!db)return response({ok:false,error:'Baza danych niedostępna.'},503);
     const now=new Date().toISOString();
+    const auditRead=Promise.allSettled([auditSummary(db,now)]);
     const results=await Promise.allSettled(DEFINITIONS.map(async item=>{
       const stmt=db.prepare(item.sql);
       const r=await (item.params?stmt.bind(...item.params(now,auth.user.id)):stmt).first();
@@ -158,8 +178,15 @@ export async function onRequestGet({request,env}){
         href:'/owner-hub#panel=ip-policy-v7',icon:'⛨',priority:'high',count:pending.groups,latest:pending.latest});
     }catch(e){unavailable.push('Wspólne IP — konta oczekujące na decyzję');
       console.error('[AIO owner attention] pending IP history',String(e?.message||e).slice(0,150));}
+    const [audit]=await auditRead;
+    const audit_warnings=audit.status==='fulfilled'?audit.value.warnings:['Nie udało się odczytać raportu audytu.'];
+    if(audit.status==='fulfilled'&&audit.value.item)items.push(audit.value.item);
+    if(audit.status==='rejected'){
+      unavailable.push('AIO Security Intelligence');
+      console.error('[AIO owner attention] audit',String(audit.reason?.message||'error').slice(0,160));
+    }
     const total=items.reduce((n,item)=>n+item.count,0);
-    return response({ok:true,total,items:items.filter(x=>x.count>0),unavailable,
+    return response({ok:true,total,items:items.filter(x=>x.count>0),audit_warnings,unavailable,
       complete:unavailable.length===0,checked_at:now,
       note:'Zdarzenia wymagające decyzji, w tym nowe blokady V6 i IP V8.1. Nie obejmuje całych logów Cloudflare.'});
   }catch(error){

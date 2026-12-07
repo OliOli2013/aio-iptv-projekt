@@ -8,8 +8,8 @@
   const API='/api/aio-owner-attention';
   const HEALTH='/api/aio-health';
   const TARGET='/konto.html?widok=administracja#aio-owner-attention-panel';
-  let owner=false,busy=false,epoch=0,lastRefresh=0,link=null,pill=null,attempt=0,lastTotal=0,rerun=false,ownerId="";
-  const cssHref='/assets/css/aio-owner-bell-v1.css?v=20261203-account-nav-v1';
+  let owner=false,busy=false,epoch=0,lastRefresh=0,link=null,pill=null,auditPill=null,attempt=0,lastTotal=0,lastWarnings=0,rerun=false,ownerId="";
+  const cssHref='/assets/css/aio-owner-bell-v1.css?v=20261207-audit-split';
   const $=s=>document.querySelector(s);
   /* Read/acknowledged OWNER BELL items: presentation only, never a D1 decision. */
   const READ_PREFIX='aio_owner_attention_read_v1:';
@@ -38,7 +38,7 @@
     }finally{window.clearTimeout(timeout);}
   }
   function remove(){
-    link?.remove();link=null;pill=null;lastRefresh=0;lastTotal=0;
+    link?.remove();link=null;pill=null;auditPill=null;lastRefresh=0;lastTotal=0;lastWarnings=0;
   }
   function loadCss(){
     if(document.querySelector('link[data-aio-owner-bell-style]'))return;
@@ -49,7 +49,7 @@
     const bar=$('.portal-topbar .portal-topbar-links');
     if(!bar)return null;
     const existing=bar.querySelector('a.aio-owner-bell');
-    if(existing){link=existing;pill=link.querySelector('.aob1-count');return link;}
+    if(existing){link=existing;pill=link.querySelector('.aob1-count');auditPill=link.querySelector('.aob1-audit');return link;}
     loadCss();
     link=document.createElement('a');link.href=TARGET;
     link.className='aio-owner-bell aio-bell-inline';link.title='Sprawy wymagające uwagi właściciela';
@@ -57,7 +57,8 @@
     const bell=document.createElement('span');bell.className='aob1-icon';bell.setAttribute('aria-hidden','true');bell.textContent='🔔';
     pill=document.createElement('span');pill.className='aob1-count';pill.hidden=true;pill.setAttribute('aria-hidden','true');
     const label=document.createElement('span');label.className='aob1-label';label.textContent='Sprawy AIO';
-    link.append(bell,label,pill);
+    auditPill=document.createElement('span');auditPill.className='aob1-audit';auditPill.hidden=true;auditPill.setAttribute('aria-hidden','true');
+    link.append(bell,label,pill,auditPill);
     const account=bar.querySelector('a.aio-topbar-account, a[href="konto.html"]');
     if(account)bar.insertBefore(link,account);else bar.append(link);
     link.addEventListener('click',event=>{
@@ -72,16 +73,17 @@
     });
     return link;
   }
-  function paint(total,partial){
+  function paint(total,partial,warnings){
     if(!owner||!ensureUI())return;
     const count=Math.max(0,Math.floor(Number(total)||0));
     const label=count?`${count} spraw wymagających uwagi`:'Brak spraw wymagających uwagi';
-    const text=label+(partial?' — część źródeł chwilowo niedostępna':'');
+    const text=label+(warnings?' • Ostrzeżenia audytu: '+capped(warnings):'')+(partial?' — część źródeł chwilowo niedostępna':'');
     link.dataset.aobState=count?'pending':partial?'unknown':'clear';
     link.setAttribute('aria-label','Sprawy właściciela: '+text);
     link.title='Sprawy właściciela: '+text;
     pill.hidden=!count&&!partial;
     pill.textContent=count?capped(count):'!';
+    if(auditPill){auditPill.hidden=!warnings;auditPill.textContent='Audyt: '+capped(warnings);}
     // If some source failed, the count is a minimum, not a definitive total.
     link.dataset.aobPartial=partial?'1':'0';
   }
@@ -94,11 +96,11 @@
       const [a,h]=await Promise.allSettled([get(API),get(HEALTH)]);
       if(!owner||current!==epoch)return;
       if(a.status!=='fulfilled'){
-        paint(lastTotal,true);return;
+        paint(lastTotal,true,lastWarnings);return;
       }
       const result=a.value;
       if(result.status===401||result.status===403){owner=false;ownerId='';epoch++;remove();return;}
-      if(!result.ok||result.data?.ok!==true){paint(lastTotal,true);return;}
+      if(!result.ok||result.data?.ok!==true){paint(lastTotal,true,lastWarnings);return;}
       // The bell shows NEW, not ALL active cases; acknowledged cases stay in the owner dashboard.
     let total=unreadCount(result.data.items);
       let partial=result.data.complete===false||(Array.isArray(result.data.unavailable)&&result.data.unavailable.length>0);
@@ -106,9 +108,10 @@
         if(h.value.status>=500)partial=true; // Health failures are warnings, not fake unread messages.
         else if(!h.value.ok||h.value.data?.ok===false)partial=true;
       }else partial=true;
-      lastTotal=total;paint(total,partial);
+      lastWarnings=Array.isArray(result.data.audit_warnings)?result.data.audit_warnings.length:0;
+      lastTotal=total;paint(total,partial,lastWarnings);
       lastRefresh=Date.now();attempt=0;
-    }catch(_){if(owner&&current===epoch)paint(lastTotal,true);}
+    }catch(_){if(owner&&current===epoch)paint(lastTotal,true,lastWarnings);}
     finally{busy=false;if(rerun&&owner){rerun=false;void refresh(true);}}
   }
   async function sync(){
