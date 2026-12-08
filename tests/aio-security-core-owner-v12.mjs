@@ -49,10 +49,11 @@ console.log('OK 8: VIP security holds remain active');
 globalThis.__coreFixture.shared=null;
 await expect({...free,free_remaining:0},false,'Free quota must still be enforced');
 console.log('OK 9: free quota limit retained');
-for(const rel of ['functions/pliki/[[path]].js','functions/api/aio-post-link.js','functions/api/aio-account-access.js']){
+for(const rel of ['functions/pliki/[[path]].js','functions/api/aio-post-link.js']){
   const body=read(rel);
   assert.match(body,/user\.is_owner===true&&user\.role==='admin'/,rel+' owner bypass');
 }
+assert.match(read('functions/api/aio-account-access.js'),/if\(action==='consume'\)return response\(\{ok:false,paid_required:true/);
 assert.match(read('functions/_community.js'),/if \(ip && !profile\.is_owner\)/);
 assert.match(read('functions/_community.js'),/if \(!profile\.is_owner && row\.banned_until/);
 assert.match(read('assets/js/aio-owner-tools-catalog-v1.js'),/security-core-v1/);

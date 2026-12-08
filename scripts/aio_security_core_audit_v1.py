@@ -13,10 +13,13 @@ root=Path(__file__).resolve().parents[1]
 read=lambda p:(root/p).read_text('utf-8')
 required={
  'functions/_aio_account_access.js':'coreAdmitDownload(env,request,userId,status)',
- 'functions/pliki/[[path]].js':'consumeFree(env,user.id,fileKey,request)',
- 'functions/api/aio-post-link.js':'consumeFree(env,user.id,fileKey,request)',
- 'functions/api/aio-external-download.js':'consumeFree(env,user.id,fileKey,request)',
- 'functions/api/aio-account-access.js':'consumeFree(env,user.id,null,request)',
+ 'functions/pliki/[[path]].js':'coreAdmitDownload(env,request,user.id,current)',
+ 'functions/api/aio-post-link.js':'coreAdmitDownload(env,request,user.id,current)',
+ 'functions/api/aio-external-download.js':'coreAdmitDownload(env,request,user.id,fresh)',
+ 'functions/api/aio-link-handoff.js':'coreAdmitDownload(env,request,user.id,fresh)',
+ 'functions/api/aio-account-access.js':"if(action==='consume')return response({ok:false,paid_required:true",
+ 'functions/_aio_catalog_downloads_v2.js':'coreAdmitDownload(env,request,user.id,state)',
+ 'functions/api/aio-member-download.js':'protectedCatalogGate(context)',
  'functions/_aio_monthly_access.js':'used>=0 AND used<3',
  'functions/api/aio-panel-ipk.js':'PUBLIC',
  'functions/_aio_security_core_v1.js':'coreAdmitDownload',
@@ -28,57 +31,35 @@ for path,marker in required.items():
     try:
         if marker.lower() not in read(path).lower():failures.append('Brak integracji '+path+' ('+marker+')')
     except FileNotFoundError:failures.append('Brak pliku '+path)
-try:
-    gateway=read('functions/pliki/[[path]].js')
-    if re.search(r"if\(request\.method==='HEAD'\)return new Response\(null,\{status:302,headers:\{Location:mirror",gateway):
-        failures.append('KRYTYCZNE: HEAD zdradza chroniony mirror bez naliczenia')
-    if 'status:204' not in gateway:failures.append('Brak bezpiecznego HEAD dla legacy mirror')
-    if gateway.count('consumeFree(env,user.id,fileKey,request)') != 3:
-        failures.append('Mirror, pierwszy HTTP 206 i HTTP 200 nie przechodzą przez Core')
-    if gateway.count("if(!permit.allowed)return permit.reason==='limit'?redirectToInformation") != 1:
-        failures.append('Brak kontroli odmowy dla chronionego mirror')
-    if "if(!permit.allowed){" not in gateway or "if(permit.reason==='network')" not in gateway:
-        failures.append('Brak kontroli odmowy sieci dla R2')
-    if 'asset.status===206' not in gateway or 'authorizeRange(env,request,user.id,fileKey' not in gateway:
-        failures.append('Brak kontroli naliczania fragmentów HTTP 206')
-    if 'consumeFree(env,user.id,fileKey)' in gateway:
-        failures.append('Pozostało przestarzałe naliczenie bez Request w pliki/')
-except FileNotFoundError:pass
-# External proxy must retain authenticated admission on both paths and every debit.
-try:
-    external=read('functions/api/aio-external-download.js')
-    markers=('coreAdmitDownload(env,request,user.id,state)',
-             'coreAdmitDownload(env,request,user.id,fresh)',
-             'if(!admission.allowed)return denied(admission)',
-             'if(!freshAdmission.allowed)return denied(freshAdmission)',
-             'verifyTicketSource(env,t,url.origin)', 'takeTicket(env,token,user.id)',
-             'claimSpeedLease(env,user.id)', 'speedResponse(asset,config,lease,context,',
-             'premiumOnly=isPaidFileHost(t.href)', 'if(premiumOnly && state.active!==true)', 'if(premiumOnly && fresh.active!==true)')
-    if any(marker not in external for marker in markers):
-        failures.append('Brak wymaganych kontroli w zewnetrznej bramce transferu')
-    if external.count('consumeFree(env,user.id,fileKey,request)')!=2 or external.count('if(!permit.allowed)return denied(permit)')!=2:
-        failures.append('Niezweryfikowane naliczenie lub odmowa w zewnetrznej bramce')
-except FileNotFoundError:pass
-# MediaFire and Megawrzuta entitlement must be checked before either managed or legacy handoff.
-for path in ('functions/api/aio-post-link.js','functions/api/aio-link-handoff.js'):
-    source=read(path)
-    guard=source.find('paidFileDenied(clicked.href,status)')
-    prepare=source.find('const managed=await prepareExternal(')
-    debit=source.find('consumeFree(env,user.id,fileKey,request)')
-    if not (0 <= guard < prepare < debit):failures.append('Brak kontroli dostepu MediaFire/Megawrzuta: '+path)
-# Every call to consumeFree outside the shared implementation must include Request.
-allowed={'functions/pliki/[[path]].js','functions/api/aio-post-link.js','functions/api/aio-account-access.js','functions/api/aio-link-handoff.js','functions/api/aio-external-download.js'}
+def ordered(path,*markers):
+    src=read(path)
+    offsets=[src.find(m) for m in markers]
+    if min(offsets)<0 or offsets!=sorted(set(offsets)):
+        failures.append('Brak wymaganej kolejności kontroli: '+path)
+ordered('functions/pliki/[[path]].js',
+        'publicPluginKey(new URL(request.url).pathname)', 'await sessionUser(request,env)',
+        'const state=await getStatus(env,user.id)', '!canOpenPostLink(state)',
+        'const admitted=await coreAdmitDownload', 'const asset=await readPrivateFile',
+        'const current=await admitFile()', 'await authorizeRange', 'return issued;')
+ordered('functions/api/aio-post-link.js','if(!canOpenPostLink(status))','await prepareExternal(env,user,status',
+        'if(!canOpenPostLink(current))','await coreAdmitDownload(env,request,user.id,current)')
+ordered('functions/api/aio-link-handoff.js','if(!canOpenPostLink(status))','await coreAdmitDownload(env,request,user.id,status)',
+        'await prepareExternal(env,user,status','if(!canOpenPostLink(fresh))','await coreAdmitDownload(env,request,user.id,fresh)')
+ordered('functions/api/aio-external-download.js','verifyTicketSource(env,t,url.origin)',
+        'if(!canOpenPostLink(state))','coreAdmitDownload(env,request,user.id,state)',
+        'takeTicket(env,token,user.id)','if(!canOpenPostLink(fresh))',
+        'coreAdmitDownload(env,request,user.id,fresh)',"'Location':t.href")
+ordered('functions/api/aio-member-download.js','await protectedCatalogGate(context)','if(!gate.user)',
+        "request.method==='HEAD'","Location:fixed","Location:selected.item.href")
+# Historical quota tools remain in place, but no current delivery route may debit monthly FREE.
+allowed=set()
 found=[]
 for p in sorted((root/'functions').rglob('*.js')):
     path=p.relative_to(root).as_posix()
-    src=p.read_text('utf-8')
     if path=='functions/_aio_account_access.js':continue
-    if re.search(r'\bconsumeFree\s*\(',src):
+    if re.search(r'\bconsumeFree\s*\(',p.read_text('utf-8')):
         found.append(path)
-        if path not in allowed:failures.append('Niezweryfikowana nowa ścieżka naliczenia: '+path)
-        for row in src.splitlines():
-            if re.search(r'\bconsumeFree\s*\(',row) and 'request)' not in row:
-                failures.append('Naliczenie bez Request: '+path)
+        failures.append('Nieuprawniona nowa ścieżka naliczenia: '+path)
 # Scan for accidental access to the atomic quota primitive outside current trusted module.
 quota=[]
 for p in (root/'functions').rglob('*.js'):
