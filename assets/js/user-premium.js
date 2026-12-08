@@ -805,8 +805,8 @@
         <h2 id="support-gate-title">Pomóż rozwijać projekty dla Enigma2</h2>
         <p id="support-gate-description">Autorskie wtyczki pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają VIP lub dostępu 7 dni.</p>
         <div class="aio-access-v31-support-note" role="note" hidden>
-          <strong>☕ DOWOLNA KWOTA WSPARCIA — TY DECYDUJESZ</strong>
-          <span>Nie ma ustalonej kwoty. Wpłać tyle, ile chcesz i na ile Cię stać — tak, jak doceniasz moją pracę. Po zatwierdzeniu wpłaty otrzymasz 7 dni dodatkowych pobrań.</span>
+          <strong>DOSTĘP VIP LUB 7 DNI</strong>
+          <span>Wybierz 7 dni w tym oknie albo przejdź do opcji wsparcia, aby wybrać VIP. Uprawnienie włączamy po weryfikacji wpłaty.</span>
         </div>
         <section class="aio-access-terms-v43" role="note" aria-label="Warunki dostępu po wsparciu">
           <strong>Ważne — wpłata nie odblokowuje plików automatycznie</strong>
@@ -1222,7 +1222,7 @@ function showAioRestriction(message){
 
     if((modalMode==='limit'||modalMode==='community-link-limit')){
       let link=modal.querySelector('[data-monthly-support-link]');
-      if(!link){link=document.createElement('a');link.dataset.monthlySupportLink='';link.href='/support.html#wesprzyj-projekt';link.textContent='Zobacz 3 sposoby wsparcia: BuyCoffee, Ko-fi, Revolut';link.style.cssText='display:block;margin:12px 0;color:#9defff;font-weight:800;text-decoration:underline';description.insertAdjacentElement('afterend',link);}
+      if(!link){link=document.createElement('a');link.dataset.monthlySupportLink='';link.href='/support.html#wesprzyj-projekt';link.textContent='Zobacz opcje: VIP i dostęp 7 dni';link.style.cssText='display:block;margin:12px 0;color:#9defff;font-weight:800;text-decoration:underline';description.insertAdjacentElement('afterend',link);}
       link.hidden=false;
     }else{const link=modal.querySelector('[data-monthly-support-link]');if(link)link.hidden=true;}
     modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('support-gate-open');

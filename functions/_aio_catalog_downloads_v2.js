@@ -33,10 +33,27 @@ async function keyFor(href){
   const value=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(href));
   return 'list-'+[...new Uint8Array(value)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32);
 }
+export async function fetchWithDeadline(fetcher,url,init={},ms=7000){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),ms);
+  try{return await fetcher(url,{...init,signal:controller.signal});}
+  finally{clearTimeout(timer);}
+}
+async function liveManifest(fetcher){
+  const api='https://api.github.com/repos/OliOli2013/PanelAIO-Lists/contents/manifest.json?ref=main';
+  let last;
+  for(const [url,accept] of [[MANIFEST,'application/json'],[api,'application/vnd.github.raw+json']]){
+    try{
+      const res=await fetchWithDeadline(fetcher,url,{redirect:'manual',headers:{Accept:accept,'User-Agent':'AIO-TunerHub-List-Catalog'},cf:{cacheTtl:120,cacheEverything:true}});
+      if(res.ok)return await res.json();
+      await res.body?.cancel().catch(()=>{});
+      last=Error('GitHub manifest HTTP '+res.status);
+    }catch(error){last=error;}
+  }
+  throw last||Error('Manifest niedostępny');
+}
 export async function listRows(fetcher=fetch){
-  const res=await fetcher(MANIFEST,{redirect:'error',signal:AbortSignal.timeout(7000),cf:{cacheTtl:120,cacheEverything:true}});
-  if(!res.ok)throw Error('Manifest niedostępny');
-  const data=await res.json();
+  const data=await liveManifest(fetcher);
   if(!Array.isArray(data)||data.length>500)throw Error('Nieprawidłowy manifest');
   const seen=new Set(),rows=[];
   for(const entry of data){

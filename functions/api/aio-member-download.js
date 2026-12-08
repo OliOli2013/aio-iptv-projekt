@@ -1,4 +1,4 @@
-import {HEADERS,deny,fixedTarget,listRows,EDIT_IDS,protectedCatalogGate,catalogDeny,recordCatalogHandoff} from '../_aio_catalog_downloads_v2.js';
+import {HEADERS,deny,fixedTarget,listRows,EDIT_IDS,protectedCatalogGate,catalogDeny,recordCatalogHandoff,fetchWithDeadline} from '../_aio_catalog_downloads_v2.js';
 async function handle(context){
   const {request}=context;
   const url=new URL(request.url),id=url.searchParams.get('id')||'';
@@ -18,7 +18,7 @@ async function handle(context){
     if(!selected)return deny(404,'Lista nie jest już dostępna w katalogu.');
     if(editor){
       if(!EDIT_IDS.has(selected.row.id)||selected.row.author!=='AIO Team')return deny(404,'Ta lista nie jest dostępna do edycji.');
-      const upstream=await fetch(selected.item.href,{redirect:'error',signal:AbortSignal.timeout(12000)});
+      const upstream=await fetchWithDeadline(fetch,selected.item.href,{redirect:'manual',headers:{'User-Agent':'AIO-TunerHub-List-Editor'}},12000);
       const size=Number(upstream.headers.get('Content-Length'));
       if(!upstream.ok||!upstream.body||!Number.isSafeInteger(size)||size<=0||size>38*1024*1024){
         await upstream.body?.cancel().catch(()=>{});
