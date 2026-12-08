@@ -1,13 +1,14 @@
 /* AIO Support Purpose: explicit intent, provider handoff, reported payment. Never grants access. */
 (()=>{'use strict';
  if(window.__aioSupportPurposeV1)return;window.__aioSupportPurposeV1=true;
- const v2css='/assets/css/aio-support-purpose-v2.css?v=20261021-ui-v2';
+ const v2css='/assets/css/aio-support-purpose-v2.css?v=20261208-visible-minimum';
  if(!document.querySelector('link[href*="aio-support-purpose-v2.css"]')){
    const s=document.createElement('link');s.rel='stylesheet';s.href=v2css;document.head.append(s);
  }
  const API='/api/aio-support-intent';
  const PROVIDERS={buycoffee:'https://buycoffee.to/pawelpawelek/rozwoj-strony-aio-iptv-pl-i-darmowych-projektow-enigma2',revolut:'https://revolut.me/pawelz75',kofi:'https://ko-fi.com/pawelpawlek'};
- const NAMES={donation:'Dobrowolne wsparcie projektu',access7:'7 dni nielimitowanego pobierania',vip30:'VIP — 30 dni'};
+ const NAMES={donation:'Dobrowolne wsparcie projektu',access7:'Dostęp 7 dni',vip30:'VIP 30 dni'};
+ const MINIMUMS=Object.freeze({access7:15,vip30:30});
  const METHODS={buycoffee:'BuyCoffee',revolut:'Revolut',kofi:'Ko-fi'};
  const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
  const datetime=s=>s?new Date(s).toLocaleString('pl-PL'):'—';
@@ -28,7 +29,10 @@
   const l=el('label',undefined,'asp-choice');l.dataset.purpose=value;
   const i=el('input');i.type='radio';i.name=name;i.value=value;i.checked=group===value;
   const icon=el('span',({donation:'♥',access7:'⇩',vip30:'★'})[value]||'•','asp-choice-icon');icon.setAttribute('aria-hidden','true');
-  const copy=el('span',undefined,'asp-choice-copy');copy.append(el('strong',label));
+  const copy=el('span',undefined,'asp-choice-copy');
+  const top=el('span',undefined,'asp-choice-main');top.append(el('strong',label));
+  if(MINIMUMS[value])top.append(el('b','min. '+MINIMUMS[value]+' zł','asp-choice-price'));
+  copy.append(top);
   copy.append(el('small',({donation:'Bez dodatkowego dostępu • dowolna kwota',access7:'7 dni bez limitu',vip30:'30 dni bez limitu'})[value]||''));
   const check=el('span','✓','asp-choice-check');check.setAttribute('aria-hidden','true');
   l.append(i,icon,copy,check);return l;
@@ -61,7 +65,7 @@
   const title=el('div',undefined,'asp-title-stack');title.append(el('small','ZGŁOSZENIE GOTOWE'),el('strong','Teraz wykonaj wpłatę'));
   head.append(icon,title);const x=el('button','×','asp-close');x.type='button';x.setAttribute('aria-label','Zamknij');x.addEventListener('click',close);head.append(x);body.append(head);
   body.append(el('p',typeName+' · '+method,'asp-purpose-summary'));
-  const minimum=Number(item.minimumPln)||(item.purpose==='access7'?15:item.purpose==='vip30'?30:0);
+  const minimum=Number(item.minimumPln)||MINIMUMS[item.purpose]||0;
   if(minimum)body.append(el('p','Minimalna wpłata za wybrany dostęp: '+minimum+' zł.','asp-notice'));
 
   const ref=el('div',undefined,'asp-ref-card');
@@ -72,7 +76,7 @@
   const workflow=el('div',undefined,'asp-step-line');workflow.append(el('span','01','asp-step-number'),el('strong','Wykonaj wpłatę u operatora'));body.append(workflow);
   const provider=el('a',undefined,'asp-provider-cta asp-provider-'+item.method);
   provider.href=brand;provider.target='_blank';provider.rel='noopener noreferrer';provider.dataset.aioPurposeDirect='1';
-  provider.append(el('span',({buycoffee:'☕',kofi:'♥',revolut:'R'})[item.method]||'↗','asp-provider-symbol'),el('strong','Otwórz '+method),el('span','↗','asp-provider-arrow'));
+  provider.append(el('span',({buycoffee:'☕',kofi:'♥',revolut:'R'})[item.method]||'↗','asp-provider-symbol'),el('strong','Otwórz '+method+(minimum?' · min. '+minimum+' zł':'')),el('span','↗','asp-provider-arrow'));
   body.append(provider);
   body.append(el('p','Jeżeli operator umożliwia dodanie wiadomości, wpisz numer zgłoszenia z pola powyżej.','asp-short-hint'));
 
@@ -81,7 +85,7 @@
   const form=el('form');form.autocomplete='off';
   const fields=el('div',undefined,'asp-fields');
   const label=el('label','Nazwa lub e-mail z płatności');const who=el('input');who.required=true;who.minLength=3;who.maxLength=150;who.autocomplete='email';who.placeholder='np. e-mail z '+method;label.append(who);fields.append(label);
-  const amtLabel=el('label','Wpłacona kwota (PLN)');const amt=el('input');amt.type='number';amt.min='0.01';amt.max='100000';amt.step='0.01';amt.inputMode='decimal';amt.required=true;amt.placeholder=minimum?'np. '+minimum+'.00':'np. 10.00';amtLabel.append(amt);fields.append(amtLabel);
+  const amtLabel=el('label','Wpłacona kwota (PLN)');const amt=el('input');amt.type='number';amt.min=String(minimum||0.01);amt.max='100000';amt.step='0.01';amt.inputMode='decimal';amt.required=true;amt.placeholder=minimum?'np. '+minimum+'.00':'np. 10.00';amtLabel.append(amt);fields.append(amtLabel);
   form.append(fields);
   const msg=el('p','','asp-msg');msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');form.append(msg);
   const send=el('button','➤ Zgłoś wykonaną wpłatę','asp-submit');send.type='submit';form.append(send);
@@ -89,7 +93,7 @@
   body.append(el('p','Zgłoszenie nie odblokowuje plików automatycznie. Właściciel sprawdza wpłatę i dopiero wtedy przyznaje dostęp.','asp-verification-hint'));
   form.addEventListener('submit',async e=>{e.preventDefault();send.disabled=true;msg.textContent='Wysyłam zgłoszenie…';
     try{const d=await api({action:'report',id:item.id,payer_identifier:who.value,declared_pln:amt.value});msg.textContent='✓ '+d.message;msg.classList.add('asp-ok');send.hidden=true;}
-    catch(err){msg.textContent='Nie udało się zapisać zgłoszenia. Spróbuj ponownie później.';send.disabled=false;}
+    catch(err){msg.textContent=/^Dla tego dostępu wymagane jest minimum \d+ zł\.$/.test(err.message)?err.message:'Nie udało się zapisać zgłoszenia. Spróbuj ponownie później.';send.disabled=false;}
   });
  }
  function providerFromLink(a){if(!a||a.dataset.aioPurposeDirect)return null;let u;try{u=new URL(a.href,location.href);}catch(_){return null;}
@@ -146,7 +150,7 @@
    const initial=['access7','vip30'].includes(requested)?requested:'';
    const radios=el('div',undefined,'asp-inline-options');for(const [k,v] of Object.entries(NAMES))radios.append(radio('asp-support-page-purpose',k,v,initial));panel.append(radios);
    const choose=el('p','2 · Wybierz operatora płatności poniżej. Dla 7 dni lub VIP cel zapiszemy już bez ponownego wybierania.','asp-next-step');panel.append(choose);
-   methods.before(panel);const link=el('a','Zgłoszone wpłaty i ich edycja → Moje konto','asp-account-link');link.href='/konto.html#moje-wplaty';panel.append(link);
+   methods.before(panel);funding.querySelector('[data-aio-support-minimum-fallback]')?.remove();const link=el('a','Zgłoszone wpłaty i ich edycja → Moje konto','asp-account-link');link.href='/konto.html#moje-wplaty';panel.append(link);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

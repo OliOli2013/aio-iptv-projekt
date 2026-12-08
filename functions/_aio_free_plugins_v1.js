@@ -10,6 +10,7 @@ const PUBLIC=new Set([
   "pliki/enigma2-plugin-extensions-iptvdream_8.0.1_all.ipk",
   "pliki/enigma2-plugin-extensions-iptvdream_9.0.0_all.deb",
   "pliki/enigma2-plugin-extensions-iptvdream_9.0.0_all.ipk",
+  "pliki/enigma2-plugin-extensions-myupdater_5.1_all.ipk",
   "pliki/enigma2-plugin-extensions-nagraniaondemand_3.0.0_all.ipk",
   "pliki/enigma2-plugin-extensions-neoradio_3.0.0_all.ipk",
   "pliki/enigma2-plugin-extensions-opencamview_1.3_all.ipk",

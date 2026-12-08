@@ -123,3 +123,10 @@
  .aio-support-v2-paths{align-items:start}
  .aio-support-v2-paths>.aio-support-v2-panel{align-self:start}
 }
+
+/* Minimum is part of each tappable option, not fine print. Wrap on narrow phones. */
+.asp-choice-main{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.asp-choice .asp-choice-price{display:inline-flex;align-items:center;padding:3px 8px;white-space:nowrap;border:1px solid var(--purpose);border-radius:8px;font-size:1.04rem;line-height:1.15;font-weight:900;color:var(--purpose);letter-spacing:0}
+.asp-choice .asp-choice-main>strong{font-size:.96rem}
+.aio-support-minimum-fallback{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px 14px;line-height:1.45}
+.aio-support-minimum-fallback strong{font-size:1.04rem}

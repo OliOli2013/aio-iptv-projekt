@@ -140,8 +140,8 @@
     "kind": "IPK",
     "size": "24 KB",
     "sha256": "94ecde9f666453399eb0abcf627c66237671c228ce35f2350c4201431a0a19be",
-    "official": "Plik na AIO TunerHub",
-    "access": "vip_lub_7_dni"
+    "official": "Wydanie AIO · bez logowania i limitu",
+    "access": "publiczny"
   },
   {
     "title": "enigma2-plugin-extensions-nagraniaondemand_3.0.0_all.ipk",

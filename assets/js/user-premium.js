@@ -806,7 +806,7 @@
         <p id="support-gate-description">Autorskie wtyczki pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają VIP lub dostępu 7 dni.</p>
         <div class="aio-access-v31-support-note" role="note" hidden>
           <strong>DOSTĘP VIP LUB 7 DNI</strong>
-          <span>Wybierz 7 dni w tym oknie albo przejdź do opcji wsparcia, aby wybrać VIP. Uprawnienie włączamy po weryfikacji wpłaty.</span>
+          <span>Dostęp 7 dni: minimum 15 zł. VIP 30 dni: minimum 30 zł. Uprawnienie włączamy po weryfikacji wpłaty.</span>
         </div>
         <section class="aio-access-terms-v43" role="note" aria-label="Warunki dostępu po wsparciu">
           <strong>Ważne — wpłata nie odblokowuje plików automatycznie</strong>
@@ -1222,7 +1222,7 @@ function showAioRestriction(message){
 
     if((modalMode==='limit'||modalMode==='community-link-limit')){
       let link=modal.querySelector('[data-monthly-support-link]');
-      if(!link){link=document.createElement('a');link.dataset.monthlySupportLink='';link.href='/support.html#wesprzyj-projekt';link.textContent='Zobacz opcje: VIP i dostęp 7 dni';link.style.cssText='display:block;margin:12px 0;color:#9defff;font-weight:800;text-decoration:underline';description.insertAdjacentElement('afterend',link);}
+      if(!link){link=document.createElement('a');link.dataset.monthlySupportLink='';link.href='/support.html#wesprzyj-projekt';link.textContent='Wybierz dostęp: 7 dni · min. 15 zł / VIP · min. 30 zł';link.style.cssText='display:block;margin:12px 0;color:#9defff;font-weight:800;text-decoration:underline';description.insertAdjacentElement('afterend',link);}
       link.hidden=false;
     }else{const link=modal.querySelector('[data-monthly-support-link]');if(link)link.hidden=true;}
     modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('support-gate-open');
@@ -1396,4 +1396,4 @@ function showAioRestriction(message){
 })();
 
 /* AIO Support Purpose V1 — single shared intent step on support links and AIO Access modal. */
-(()=>{if(typeof document==='undefined')return;const s=document.createElement('script');s.src='/assets/js/aio-support-purpose-v1.js?v=20261208-support-thresholds';s.defer=true;s.dataset.aioSupportPurpose='v1';document.head.append(s);})();
+(()=>{if(typeof document==='undefined')return;const s=document.createElement('script');s.src='/assets/js/aio-support-purpose-v1.js?v=20261208-visible-minimum';s.defer=true;s.dataset.aioSupportPurpose='v1';document.head.append(s);})();

@@ -53,7 +53,7 @@ test('Only exact authored packages are public, including guests with a stale ses
  const p='/pliki/E2-Security_1.1.1_all.ipk';
  assert.equal(publicPluginKey(p),p.slice(1));assert.equal((await run(e,'HEAD',p)).status,200);
  assert.equal(await (await run(e,'GET',p)).text(),'fixture');assert.equal(e.auth,0);
- for(const name of ['/pliki/enigma2-plugin-extensions-dreamosatxsignal_2.0+pl2_all.ipk','/pliki/enigma2-plugin-extensions-myupdater_5.1_all.ipk','/pliki/enigma2-plugin-skins-aiohd-next_3.2.1-r3_all.ipk','/pliki/E2-Security_1.1.1_all.ipk.zip']){
+ for(const name of ['/pliki/enigma2-plugin-extensions-dreamosatxsignal_2.0+pl2_all.ipk','/pliki/enigma2-plugin-skins-aiohd-next_3.2.1-r3_all.ipk','/pliki/E2-Security_1.1.1_all.ipk.zip']){
    assert.equal(publicPluginKey(name),null);assert.match((await run(e,'GET',name)).headers.get('location'),/aio_login/);
  }
  assert.equal(publicPluginLink('https://github.com/OliOli2013/NeoRadio/releases/tag/v3.2.1',ORIGIN),'https://github.com/OliOli2013/NeoRadio/releases/tag/v3.2.1');

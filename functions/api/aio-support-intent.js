@@ -122,6 +122,8 @@ export async function onRequestPost({request,env}){
       const payer=sanitize(body.payer_identifier,150),declared=amount(body.declared_pln);
       if(payer.length<3)fail(400,'Podaj nazwę lub e-mail użyte u operatora wpłaty.');
       if(!Number.isFinite(declared)||declared<=0||declared>100000)fail(400,'Podaj kwotę faktycznie wpłaconą, w PLN lub równowartości PLN.');
+      const minimum=SUPPORT_MIN_PLN[row.purpose];
+      if(minimum&&declared<minimum)fail(400,'Dla tego dostępu wymagane jest minimum '+minimum+' zł.');
       if(/(?:\b\d[ -]?){13,19}\b/.test(payer))fail(400,'Nie wpisuj numerów kart płatniczych.');
       await db.prepare(`UPDATE aio_support_intents SET payer_identifier=?,declared_pln=?,status='reported',reported_at=?
         WHERE id=? AND user_id=? AND status='started'`).bind(payer,declared,iso,id,s.user.id).run();

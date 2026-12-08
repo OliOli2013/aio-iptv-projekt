@@ -2,7 +2,7 @@
 (()=>{'use strict';
  const root=document.getElementById('aio-my-support-history');if(!root)return;
  const API='/api/aio-support-intent';
- const PURPOSE={access7:'7 dni pobierania bez limitu',vip30:'VIP — 30 dni',donation:'Dobrowolne wsparcie'};
+ const PURPOSE={access7:'Dostęp 7 dni · min. 15 zł',vip30:'VIP 30 dni · min. 30 zł',donation:'Dobrowolne wsparcie'};
  const METHOD={buycoffee:'BuyCoffee',kofi:'Ko-fi',revolut:'Revolut'};
  const URL={buycoffee:'https://buycoffee.to/pawelpawelek/rozwoj-strony-aio-iptv-pl-i-darmowych-projektow-enigma2',kofi:'https://ko-fi.com/pawelpawlek',revolut:'https://revolut.me/pawelz75'};
  const STATES={started:'Wybrano cel — bez zgłoszenia wpłaty',reported:'Zgłoszono do weryfikacji',approved:'Wpłata potwierdzona',rejected:'Zgłoszenie odrzucone',cancelled:'Anulowano'};
@@ -32,7 +32,7 @@
      method=field(form,'Operator płatności','text',item.method,METHOD);
    }else{
      payer=field(form,'Nazwa lub e-mail użyte przy wpłacie','text',item.payer_identifier||'');payer.minLength=3;payer.maxLength=150;payer.placeholder='E-mail lub nazwa darczyńcy';
-     amount=field(form,'Wpłacona kwota (PLN)','number',item.declared_pln??'');amount.min='0.01';amount.max='100000';amount.step='0.01';amount.inputMode='decimal';
+     amount=field(form,'Wpłacona kwota (PLN)','number',item.declared_pln??'');amount.min=item.purpose==='vip30'?'30':item.purpose==='access7'?'15':'0.01';amount.max='100000';amount.step='0.01';amount.inputMode='decimal';
    }
    const msg=el('p','','asm-form-msg');msg.setAttribute('role','status');form.append(msg);
    const actions=el('div',undefined,'asm-form-actions');const send=el('button',type==='edit'?'Zapisz zmiany':'Wyślij do weryfikacji','asm-btn primary');send.type='submit';actions.append(send);addButton(actions,'Anuluj',close);form.append(actions);
