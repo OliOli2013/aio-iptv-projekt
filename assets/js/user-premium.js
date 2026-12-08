@@ -1007,6 +1007,49 @@ function showAioRestriction(message){
     }catch(e){console.error('AIO unified catalog link',e);alert('Nie udało się otworzyć pobierania. Spróbuj ponownie lub skontaktuj się z nami.');}
   }
 
+  // Do not synthesize a click after fetch(). On mobile/embedded browsers
+  // navigation at that point no longer has the visitor's gesture.
+  function showAuthorizedPostLink(href,trigger) {
+    const url=new URL(href,location.href);
+    if(!['https:','http:'].includes(url.protocol)||url.username||url.password)throw Error('Nieprawidłowy adres linku.');
+    document.getElementById('aio-post-link-ready')?.remove();
+    const dialog=document.createElement('dialog');
+    dialog.id='aio-post-link-ready';
+    dialog.className='aio-guest-access-v31';
+    dialog.setAttribute('aria-labelledby','aio-post-link-ready-title');
+    dialog.style.cssText='width:min(92vw,460px);max-width:92vw;box-sizing:border-box;background:#102e3b;color:#effaff;border:1px solid #5b9da7;border-radius:16px;padding:22px;box-shadow:0 20px 70px #0009';
+    const title=document.createElement('h2');
+    title.id='aio-post-link-ready-title';
+    title.textContent='Link gotowy do otwarcia';
+    const note=document.createElement('p');
+    note.textContent='Otwórz link w nowej karcie. Ten post pozostanie otwarty.';
+    const anchor=document.createElement('a');
+    anchor.className='button primary';
+    anchor.href=url.href;
+    anchor.target='_blank';
+    anchor.rel='noopener noreferrer';
+    anchor.dataset.supportBypass='true';
+    anchor.textContent='Otwórz w nowej karcie ↗';
+    const close=document.createElement('button');
+    close.type='button';
+    close.className='button';
+    close.textContent='Wróć do posta';
+    close.style.margin='0.5rem';
+    const dispose=()=>{dialog.remove();if(trigger?.isConnected)trigger.focus();};
+    close.addEventListener('click',()=>dialog.open&&typeof dialog.close==='function'?dialog.close():dispose());
+    dialog.addEventListener('close',dispose,{once:true});
+    dialog.append(title,note,anchor,close);
+    if(typeof dialog.showModal==='function'){
+      document.body.append(dialog);
+      try{dialog.showModal();anchor.focus();return;}catch(_){dialog.remove();}
+    }
+    // A native, user-clickable link still works in clients without dialog support.
+    dialog.setAttribute('open','');
+    if(trigger?.isConnected)trigger.insertAdjacentElement('afterend',dialog);
+    else document.body.append(dialog);
+    anchor.focus();
+  }
+
   // AIO Access V5: post links are checked against published D1 text on the server.
   // Editorial links do not use the download quota. Actual /pliki/ GET is metered
   // by Cloudflare; an external download-link handoff is metered by this API.
@@ -1038,6 +1081,7 @@ function showAioRestriction(message){
         if(info.limit_reached){openSupportModal(item,'community-link-limit');return;}
         throw new Error(info.error||'HTTP '+res.status);
       }
+      if(!fromChat){showAuthorizedPostLink(info.href,item.trigger);return;}
       if(info.kind==='external')trackAccessActivity('free_access',item,{kind:'community',source:'post'});
       if(!await confirmLocalFreeDownload(item,info))return;
       openDownloadTarget({...item,href:info.href});

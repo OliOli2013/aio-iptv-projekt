@@ -57,7 +57,7 @@
     const commentId=wrapper?.getAttribute('data-comment-id')||'';
     const chatId=anchor?.closest('[data-chat-message]')?.getAttribute('data-chat-message')||'';
     return access.openCommunityLink({
-      postId,commentId,chatId,
+      postId,commentId,chatId,trigger:anchor,
       href:url,linkIndex:slot?Number(slot[1]):undefined,
       target:(anchor && anchor.getAttribute('target')) || '_blank',
       download:'',
