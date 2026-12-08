@@ -13,3 +13,6 @@ body.aio-account-page .a2-main{width:min(1080px,calc(100% - 32px));display:flex;
 .a2-main .a2-actions .a2-owner-only:hover{background:#584424;color:#fff}
 
 body.aio-account-authenticated .a2-guest-only{display:none!important}.a2-main .aac1-root [hidden]{display:none!important}
+
+/* Restore each desktop/mobile layout when the visitor is signed in. */
+.aio-account-authenticated .a2-main .a2-metrics.a2-auth-only{display:grid}.aio-account-authenticated .a2-main .a2-posts.a2-auth-only{display:block}
