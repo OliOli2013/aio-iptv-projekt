@@ -182,7 +182,7 @@ scheduleRefresh();
   const text=(s)=>String(s||'').trim();
   const pagePath=(url)=>{try{const u=new URL(url,location.href);if(u.origin!==location.origin)return '';return u.pathname.replace(/^\//,'').split('/').pop().toLowerCase();}catch(_){return '';}};
   const isMultiClick=(card)=>qa('.download-actions a[href]',card).some(a=>{
-    try{return new URL(a.href,location.href).hostname.toLowerCase()==='multi-click.pl';}catch(_){return false;}
+    try{const url=new URL(a.href,location.href);return url.hostname==='multi-click.pl'||(url.origin===location.origin&&url.pathname==='/api/aio-member-download'&&/^multi-\d+$/.test(url.searchParams.get('id')||''));}catch(_){return false;}
   });
   let aioPages=new Set();
   function addBadge(card){

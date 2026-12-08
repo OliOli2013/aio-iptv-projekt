@@ -5,36 +5,89 @@ import {registerHooks} from 'node:module';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 const fake='data:text/javascript,'+encodeURIComponent([
-  'export const initAccess=async()=>{},sessionUser=async(r,e)=>e.user,getStatus=async e=>e.state;',
-  'export const consumeFree=async e=>{e.charged++;return {allowed:e.admit,reason:e.admit?"free":"limit"}};',
-  'export const activeSharedHold=async()=>null,logSecurity=async()=>{},reviewPaidSessionSharing=async()=>null;',
-  'export const monitorDownload=async()=>({blocked:false}),queueIssuedFileAudit=()=>{};',
+  'export const initAccess=async e=>{e.auth++;},sessionUser=async(r,e)=>e.user,getStatus=async e=>e.stateSequence?.length?e.stateSequence.shift():e.state;',
+  'export const coreAdmitDownload=async e=>({allowed:e.admit!==false});',
+  'export const activeSharedHold=async(e)=>e.hold||null,logSecurity=async()=>{},reviewPaidSessionSharing=async(e)=>e.sharing||null;',
+  'export const monitorDownload=async(e)=>({blocked:!!e.blocked}),queueIssuedFileAudit=()=>{};',
   'export const checkAnonymousFileBurst=async()=>({blocked:false}),anonymousDeniedResponse=()=>new Response(null,{status:429}),recordDistributedAnonymousDenied=async()=>{};',
-  'export const canResumeRange=async()=>false,authorizeRange=async(_e,_r,_u,_k,consume)=>consume();',
-  'export const speedConfig=async()=>({enabled:false,kbps:25}),shouldThrottle=()=>false,claimSpeedLease=async()=>null,speedBusy=()=>new Response(null,{status:429}),speedResponse=r=>r;'
+  'export const authorizeRange=async(_e,_r,_u,_k,consume)=>consume();'
 ].join('\n'));
-registerHooks({resolve(s,c,next){if(c.parentURL?.includes('/functions/pliki/')&&!s.includes('_aio_private_files')&&!s.includes('_aio_panel_public')&&s.startsWith('../_aio_'))return {url:fake,shortCircuit:true};return next(s,c);}});
+const fakes=/(?:_aio_account_access|_aio_security_core_v1|_aio_owner_downloads|_aio_security_journal|_aio_security_v6|_aio_anon_shield_v1|_aio_distributed_monitor_v1|_aio_range_issue_v1)\.js$/;
+registerHooks({resolve(s,c,next){if(c.parentURL?.includes('/functions/')&&fakes.test(s))return {url:fake,shortCircuit:true};return next(s,c);}});
 const {onRequest}=await import('../functions/pliki/[[path]].js');
+const {onRequest:member}=await import('../functions/api/aio-member-download.js');
+const {publicPluginKey,publicPluginLink}=await import('../functions/_aio_free_plugins_v1.js');
+const {listRows}=await import('../functions/_aio_catalog_downloads_v2.js');
+const ORIGIN='https://fixture.invalid';
 const path='/pliki/test-fixture.zip';
-const base=()=>({user:{id:'fixture',role:'user'},state:{free_remaining:2,active:false,email_verified:true},
-  AIO_DOWNLOAD_STORAGE_MODE:'r2',AIO_PRIVATE_FILES:{head:async()=>({size:7}),get:async()=>({body:'fixture'})},admit:true,charged:0});
-const run=(env,method='GET',p=path)=>onRequest({env,request:new Request('https://fixture.invalid'+p,{method}),next:()=>{throw Error('No static download');}});
-test('GET wydaje z prywatnego R2; HEAD, brak pliku, zły typ lub brak R2 bez obciążenia',async()=>{
-  const e=base(),h=await run(e,'HEAD');assert.equal(h.status,200);assert.equal(e.charged,0);
-  const ok=await run(e);assert.equal(await ok.text(),'fixture');assert.match(ok.headers.get('cache-control'),/no-store/);assert.equal(e.charged,1);
-  for(const [env,status] of [[{AIO_DOWNLOAD_STORAGE_MODE:'legacy'},503],[{AIO_PRIVATE_FILES:null},503],
-    [{AIO_PRIVATE_FILES:{head:async()=>null,get:async()=>null}},404],
-    [{AIO_PRIVATE_FILES:{head:async()=>({size:7,writeHttpMetadata:h=>h.set('Content-Type','text/html')}),get:async()=>({body:'fixture'})}},502]]){
-    const u={...base(),...env};assert.equal((await run(u)).status,status);assert.equal(u.charged,0);
-  }
+const access={active:true,email_verified:true};
+const base=()=>({user:{id:'fixture',role:'user'},state:{...access},auth:0,reads:0,
+  AIO_DOWNLOAD_STORAGE_MODE:'r2',AIO_PRIVATE_FILES:{head:async()=>({size:7}),get:async()=>({body:'fixture'})},admit:true});
+const run=(env,method='GET',p=path,headers={},handler=onRequest)=>handler({env,request:new Request(ORIGIN+p,{method,headers}),next:()=>{throw Error('No static download');}});
+test('7D, VIP and owner: protected R2 GET, HEAD and Range work, no FREE throttle',async()=>{
+ for(const mode of [{},{vip:true},{owner:true}]){
+  const e=base();Object.assign(e.state,mode);
+  const h=await run(e,'HEAD');assert.equal(h.status,200);assert.equal(await h.text(),'');
+  const ok=await run(e);assert.equal(await ok.text(),'fixture');assert.match(ok.headers.get('cache-control'),/no-store/);
+  const partial=await run(e,'GET',path,{Range:'bytes=0-6'});assert.equal(partial.status,206);
+  assert.equal(partial.headers.get('x-aio-download-limit-kbps'),null);
+ }
 });
-test('brak sesji i wyczerpany limit: nigdy nie wydano pliku; najnowszy IPK pozostaje wyjątkiem',async()=>{
-  for(const env of [{user:null},{state:{email_verified:true,active:false,free_remaining:0}}]){
-    const e={...base(),...env},r=await run(e);assert.equal(r.status,302);assert.match(r.headers.get('location'),/downloads/);assert.equal(e.charged,0);
-  }
-  const e=base();e.user=null;const p=await run(e,'GET','/pliki/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk');
-  assert.equal(p.headers.get('location'),'/api/aio-panel-ipk');assert.equal(e.charged,0);
-  const race={...base(),admit:false};const d=await run(race);assert.equal(d.status,302);assert.match(d.headers.get('location'),/aio_limit/);assert.notEqual(await d.text(),'fixture');
+test('Guest, FREE with remaining quota, expired, unverified and holds do not get protected bytes',async()=>{
+ for(const [over,q,head] of [
+   [{user:null},'aio_login',401],[{state:{active:false,email_verified:true,free_remaining:3}},'aio_paid',403],
+   [{state:{active:false,email_verified:false}},'aio_verify_email',403]
+ ]){
+  const e={...base(),...over};e.AIO_PRIVATE_FILES={head(){throw Error('No read before authorization');}};
+  const r=await run(e);assert.equal(r.status,302);assert.match(r.headers.get('location'),new RegExp(q));
+  assert.equal((await run(e,'HEAD')).status,head);
+ }
+ for(const over of [{hold:{}},{sharing:true},{blocked:true},{admit:false}]){
+  const e={...base(),...over};assert.equal((await run(e)).status,403);
+ }
+ const expired={...base(),stateSequence:[access,{active:false,email_verified:true}]};
+ assert.match((await run(expired)).headers.get('location'),/aio_paid/);
+});
+test('Only exact authored packages are public, including guests with a stale session',async()=>{
+ const e=base();e.user=null;
+ const p='/pliki/E2-Security_1.1.1_all.ipk';
+ assert.equal(publicPluginKey(p),p.slice(1));assert.equal((await run(e,'HEAD',p)).status,200);
+ assert.equal(await (await run(e,'GET',p)).text(),'fixture');assert.equal(e.auth,0);
+ for(const name of ['/pliki/enigma2-plugin-extensions-dreamosatxsignal_2.0+pl2_all.ipk','/pliki/enigma2-plugin-extensions-myupdater_5.1_all.ipk','/pliki/enigma2-plugin-skins-aiohd-next_3.2.1-r3_all.ipk','/pliki/E2-Security_1.1.1_all.ipk.zip']){
+   assert.equal(publicPluginKey(name),null);assert.match((await run(e,'GET',name)).headers.get('location'),/aio_login/);
+ }
+ assert.equal(publicPluginLink('https://github.com/OliOli2013/NeoRadio/releases/tag/v3.2.1',ORIGIN),'https://github.com/OliOli2013/NeoRadio/releases/tag/v3.2.1');
+ assert.equal(publicPluginLink('https://github.com/other/NeoRadio/releases/tag/v3.2.1',ORIGIN),null);
+ assert.equal((await run(e,'GET','/pliki/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk')).headers.get('location'),'/api/aio-panel-ipk');
+});
+test('Missing R2 and invalid content fail closed for premium; authored fallback is pinned',async()=>{
+ for(const [env,status] of [[{AIO_DOWNLOAD_STORAGE_MODE:'legacy'},503],[{AIO_PRIVATE_FILES:null},503],
+   [{AIO_PRIVATE_FILES:{head:async()=>null,get:async()=>null}},404],
+   [{AIO_PRIVATE_FILES:{head:async()=>({size:7,writeHttpMetadata:h=>h.set('Content-Type','text/html')}),get:async()=>({body:'fixture'})}},502]]){
+  assert.equal((await run({...base(),...env})).status,status);
+ }
+ const e={...base(),user:null,AIO_PRIVATE_FILES:{head:async()=>null,get:async()=>null}};
+ const fallback=await run(e,'HEAD','/pliki/E2-Security_1.1.1_all.ipk');
+ assert.equal(fallback.status,302);
+ assert.match(fallback.headers.get('location'),/^https:\/\/raw\.githubusercontent\.com\/OliOli2013\/aio-iptv-projekt\/[a-f0-9]{40}\/pliki\/E2-Security/);
+});
+test('Multi-Click link requires current verified VIP/7D and never reveals source to guest/FREE',async()=>{
+ const target='/api/aio-member-download?id=multi-145';
+ const invoke=(e,m='GET',p=target)=>run(e,m,p,{},member);
+ const guest=await invoke({...base(),user:null});assert.match(guest.headers.get('location'),/aio_login/);
+ const basic=await invoke({...base(),state:{active:false,email_verified:true,free_remaining:3}});assert.match(basic.headers.get('location'),/aio_paid/);
+ const paid=await invoke(base());assert.equal(paid.headers.get('location'),'https://multi-click.pl/index.php?controller=attachment&id_attachment=145&bcf_download=1');
+ const head=await invoke(base(),'HEAD');assert.equal(head.status,204);assert.equal(head.headers.get('location'),null);
+ assert.equal((await invoke(base(),'GET','/api/aio-member-download?id=multi-666')).status,404);
+});
+test('Public list projection can only issue opaque identifiers for manifest-controlled packages',async()=>{
+ const allowed='https://github.com/OliOli2013/PanelAIO-Lists/raw/main/archives/Polska_13E_AIO_Panel.zip';
+ const rows=await listRows(async()=>Response.json([
+   {id:'polska_13e_aio_panel',author:'AIO Team',url:allowed,description:'Opis '+allowed,extra:{url:allowed}},
+   {id:'copy',url:allowed},{id:'invalid',url:'https://example.invalid/list.zip'}
+ ]));
+ assert.equal(rows.length,1);assert.match(rows[0].key,/^list-[a-f0-9]{32}$/);
+ assert.equal(rows[0].row.description,'Opis ');assert.equal(rows[0].row.extra,undefined);assert.equal(rows[0].row.url,undefined);
 });
 test('warunkowy zapis rzeczywistego licznika: tylko trzy wydania, czwarte nie przesuwa daty odnowienia',()=>{
   const src=readFileSync(new URL('../functions/_aio_monthly_access.js',import.meta.url),'utf8');

@@ -49,7 +49,7 @@ if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
       // Source badge is derived from the actual external download target or the
       // canonical AIO projects mapping. No authorship is guessed from category.
       const external=group.items.some(item=>[...item.card.querySelectorAll('.download-actions a[href]')].some(a=>{
-        try{return new URL(a.href,location.href).hostname.toLowerCase()==='multi-click.pl';}catch(_){return false;}
+        try{const url=new URL(a.href,location.href);return url.hostname==='multi-click.pl'||(url.origin===location.origin&&url.pathname==='/api/aio-member-download'&&/^multi-\d+$/.test(url.searchParams.get('id')||''));}catch(_){return false;}
       }));
       const authored=Boolean(group.page && projectNames.has(group.page.split('#')[0]));
       if(external||authored){

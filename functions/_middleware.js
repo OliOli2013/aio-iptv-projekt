@@ -1,3 +1,4 @@
+import {publicPluginKey} from './_aio_free_plugins_v1.js';
 /* V6: block a signed-in, suspended account before returning an HTML page or API response. */
 import {getSession,requireAdmin} from './_community.js';
 import {OWNER_STATIC_PAGES,aioDocumentName,ownerDocumentHeaders,serveOwnerDocument} from './_aio_owner_pages.js';
@@ -111,6 +112,7 @@ async function authorizeRequest(context,url){
   if(isAioInternalRepoPath(path))return new Response(request.method==='HEAD'?null:'Not Found',{status:404,headers:{'Cache-Control':'private, no-store','Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'}});
   // AIO_PUBLIC_PANEL_V1: a public author package stays available even to accounts with holds.
   // This does NOT exempt any other /api/, /pliki/, login, or admin route.
+  if(safeRead(request)&&publicPluginKey(path))return context.next();
   if(path===PUBLIC_IPK_PATH||path===PUBLIC_DEB_PATH||isAioPanelIpkAlias(path)||path==='/plugin-aio-panel.html'||path==='/plugin-aio-panel')return context.next();
   const normalCookie=hasCookie(request,'aio_community_session');
   if(!normalCookie){

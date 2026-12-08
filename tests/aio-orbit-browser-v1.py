@@ -78,7 +78,7 @@ def verify_guided_start(page, width):
         {'id': 'polska_13e_19e_aio_panel', 'name': 'Polska 13E 19.2E AIO Panel', 'author': 'AIO Team',
          'version': '2026-12-04', 'url': 'https://example.test/dual.zip'},
     ]
-    page.route('https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/main/manifest.json',
+    page.route('**/api/aio-website-list-catalog',
                lambda request: request.fulfill(json=manifest, headers={'access-control-allow-origin': '*'}))
     solution = {'id': 'solved-epg', 'title': 'EPG udało się odzyskać', 'category': 'picony',
                 'solved': True, 'teaser': True}

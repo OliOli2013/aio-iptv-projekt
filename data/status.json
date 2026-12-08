@@ -113,23 +113,13 @@
     },
     {
       "id": "h9sse-system",
-      "name": "Zgemma H9s SE — Multi-Click",
-      "url": "https://multi-click.pl/index.php?controller=attachment&id_attachment=145&bcf_download=1",
+      "name": "Multi-Click — serwis źródłowy",
+      "url": "https://multi-click.pl/",
       "category": "Systemy Multi-Click",
       "status": "online",
       "httpStatus": 200,
       "checkedAt": "2026-12-08T16:48:11.352675+00:00",
-      "message": "Usługa odpowiada prawidłowo • application/zip • 214085499 B."
-    },
-    {
-      "id": "sf8008-system",
-      "name": "Octagon SF8008 OpenATV 8.0.1 — Multi-Click",
-      "url": "https://multi-click.pl/index.php?controller=attachment&id_attachment=158&bcf_download=1",
-      "category": "Systemy Multi-Click",
-      "status": "online",
-      "httpStatus": 200,
-      "checkedAt": "2026-12-08T16:48:16.522328+00:00",
-      "message": "Usługa odpowiada prawidłowo • application/zip • 306874699 B."
+      "message": "Serwis odpowiada; status nie ocenia pobrań wymagających dostępu."
     },
     {
       "id": "buycoffee",

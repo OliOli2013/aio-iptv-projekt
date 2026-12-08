@@ -1,4 +1,4 @@
-const manifestUrl = 'https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/main/manifest.json';
+const manifestUrl = '/api/aio-website-list-catalog';
 
 export async function fetchListManifest({signal} = {}) {
   const response = await fetch(manifestUrl, { cache: 'no-store', signal });

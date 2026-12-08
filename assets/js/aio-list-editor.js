@@ -2,8 +2,7 @@
 (function(){
 'use strict';
 const C=window.AIOListCore, Zip=window.JSZip;
-const MANIFEST='https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/main/manifest.json';
-const BASE='https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/main/archives/';
+const MANIFEST='/api/aio-website-list-catalog';
 const IDS=new Set(['polska_13e_aio_panel','polska_13e_19e_aio_panel','polska_13e_19e_16e_23e_aio_panel']);
 const $=id=>document.getElementById(id);
 const state={zip:null,originalFile:'',indexPath:'',indexText:'',prefix:'',bouquets:[],active:-1,activeChannel:-1,changes:0,page:0,filter:'',zipName:'',busy:false,managedFilenames:[]};
@@ -19,11 +18,12 @@ async function fetchManifestList(id){
  const manifest=await response.json();if(!Array.isArray(manifest))throw Error('Nieprawidłowy manifest list.');
  const rec=manifest.find(x=>x.id===id && x.author==='AIO Team');
  if(!rec||!IDS.has(id))throw Error('Wybrana lista nie należy do 3 list AIO Team.');
- const address=new URL(rec.url);
- if(!['raw.githubusercontent.com','github.com'].includes(address.hostname)|| !/\/OliOli2013\/PanelAIO-Lists\//.test(address.pathname))throw Error('Nieprawidłowe źródło ZIP w manifeście.');
- const filename=decodeURIComponent(address.pathname.split('/').pop()||'');
+ const address=new URL(rec.url,location.origin);
+ if(address.origin!==location.origin||address.pathname!=='/api/aio-member-download')throw Error('Nieprawidłowe źródło ZIP w katalogu.');
+ const filename=rec.filename||'';
  if(!/^[A-Za-z0-9_.-]+\.zip$/.test(filename))throw Error('Niedozwolona nazwa archiwum ZIP.');
- const url=BASE+encodeURIComponent(filename);
+ address.searchParams.set('editor','1');
+ const url=address.href;
  return {rec,url,filename};
 }
 async function loadList(){
@@ -31,6 +31,7 @@ async function loadList(){
  try{
   const {rec,url,filename}=await fetchManifestList(id);
   const response=await fetch(url,{cache:'no-store'});
+  if(response.status===401||response.status===403)throw Error(await response.text());
   if(!response.ok)throw Error('Nie udało się pobrać listy kanałów. Spróbuj ponownie później.');
   const data=await response.arrayBuffer();if(data.byteLength>38*1024*1024)throw Error('Archiwum przekracza bezpieczny limit 38 MB.');
   const z=await Zip.loadAsync(data,{checkCRC32:true});

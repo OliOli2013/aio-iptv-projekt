@@ -1,0 +1,36 @@
+import {HEADERS,deny,fixedTarget,listRows,EDIT_IDS,protectedCatalogGate,catalogDeny,recordCatalogHandoff} from '../_aio_catalog_downloads_v2.js';
+async function handle(context){
+  const {request}=context;
+  const url=new URL(request.url),id=url.searchParams.get('id')||'';
+  const editor=url.searchParams.get('editor')==='1';
+  if(url.searchParams.getAll('id').length!==1)return deny(404,'Nie ma takiego materiału.');
+  const fixed=fixedTarget(id), list=/^list-[a-f0-9]{32}$/.test(id);
+  if(!fixed&&!list || editor&&!list)return deny(404,'Nie ma takiego materiału.');
+  try{
+    const gate=await protectedCatalogGate(context);
+    if(!gate.user)return catalogDeny(request,gate,{inline:editor,label:list?'Lista kanałów':id.startsWith('multi-')?'System Multi-Click':'Skórka AIOHD NEXT'});
+    if(request.method==='HEAD')return new Response(null,{status:204,headers:HEADERS});
+    if(fixed){
+      await recordCatalogHandoff(context,gate,id.startsWith('multi-')?'System Multi-Click':'Skórka AIOHD NEXT');
+      return new Response(null,{status:302,headers:{...HEADERS,Location:fixed}});
+    }
+    const selected=(await listRows()).find(x=>x.key===id);
+    if(!selected)return deny(404,'Lista nie jest już dostępna w katalogu.');
+    if(editor){
+      if(!EDIT_IDS.has(selected.row.id)||selected.row.author!=='AIO Team')return deny(404,'Ta lista nie jest dostępna do edycji.');
+      const upstream=await fetch(selected.item.href,{redirect:'error',signal:AbortSignal.timeout(12000)});
+      const size=Number(upstream.headers.get('Content-Length'));
+      if(!upstream.ok||!upstream.body||!Number.isSafeInteger(size)||size<=0||size>38*1024*1024){
+        await upstream.body?.cancel().catch(()=>{});
+        return deny(502,'Nie można odczytać archiwum listy.');
+      }
+      await recordCatalogHandoff(context,gate,'Lista AIO Team — edytor');
+      return new Response(upstream.body,{headers:{...HEADERS,'Content-Type':'application/zip','Content-Length':String(size)}});
+    }
+    await recordCatalogHandoff(context,gate,'Lista kanałów');
+    return new Response(null,{status:302,headers:{...HEADERS,Location:selected.item.href}});
+  }catch(error){console.error('[AIO member downloads]',String(error?.message||error).slice(0,140));return deny(503,'Materiał lub weryfikacja dostępu chwilowo niedostępne.');}
+}
+export const onRequestGet=handle;
+export const onRequestHead=handle;
+export const onRequest=context=>['GET','HEAD'].includes(context.request.method)?handle(context):deny(405,'Wymagany GET lub HEAD.');

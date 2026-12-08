@@ -52,19 +52,19 @@
       downloads.hidden=false;
       let access;
       try{access=await json('/api/aio-account-access');}
-      catch(error){show({title:'Konto zweryfikowane',description:'Witaj, '+name+'. Twoja sesja działa i adres e-mail jest potwierdzony.',more:'Nie udało się odczytać limitu pobierania. Możesz go sprawdzić później.',icon:'✓',state:'verified'});return;}
+      catch(error){show({title:'Konto zweryfikowane',description:'Witaj, '+name+'. Twoja sesja działa i adres e-mail jest potwierdzony.',more:'Nie udało się odczytać uprawnień do pobierania. Możesz go sprawdzić później.',icon:'✓',state:'verified'});return;}
       const ends=access.expires_at?formatDate(access.expires_at):'';
       if(access.restricted===true||access.review_pending===true)metrics('Ograniczone','Wstrzymane','—');
       else if(access.owner===true&&access.active===true)metrics('Właściciel','Bez limitu','Bezterminowo','Ważność dostępu');
       else if(access.active===true)metrics(access.vip?'VIP':'7D','Bez limitu',ends||'—','Ważność dostępu');
-      else if(Number.isFinite(access.free_remaining))metrics('FREE',Math.max(0,access.free_remaining)+' / '+(Number.isFinite(access.free_limit)?access.free_limit:3),access.free_resets_at?formatDate(access.free_resets_at):'Po 3. pobraniu');
+      else metrics('Konto podstawowe','Wtyczki autorskie','VIP / 7 dni','Pozostałe pliki');
 
       let description='';let more='';
       if(access.restricted===true||access.review_pending===true){description='Pobieranie jest obecnie ograniczone.';more='Jeśli uważasz to za pomyłkę, skontaktuj się z nami w zakładce Kontakt.';}
       else if(access.owner===true&&access.unlimited===true&&access.active===true){description='Konto właściciela.';more='';}
       else if(access.vip&&access.active){description='Aktywny dostęp VIP.';more='';}
       else if(access.active){description='Aktywny dostęp 7D.';more='';}
-      else{description='Dostęp FREE — każde pobranie zużywa limit.';more='';}
+      else{description='Autorskie wtyczki Enigma2 pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają aktywnego VIP albo dostępu 7 dni.';more='';}
       show({title:'Witaj, '+name+' — e-mail potwierdzony',description,more,icon:'✓',state:'verified'});
     }catch(error){document.body.classList.remove('aio-owner-clean','aio-account-authenticated');document.body.classList.add('aio-account-auth-checked');show({title:'Nie udało się sprawdzić konta',description:'Sprawdź połączenie ze stroną i spróbuj ponownie.',more:'Spróbuj ponownie później.',icon:'!'});}
     finally{busy=false;document.dispatchEvent(new Event('aio-account-v2-state'));if(pending){pending=false;refresh();}}

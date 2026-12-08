@@ -22,14 +22,14 @@ def system_entries(source):
     entries = []
     for part in ARTICLE_SYSTEM.findall(source):
         title = re.search(r'<h3\b[^>]*>([^<]+)</h3>', part, re.I)
-        link = re.search(r'<a\b[^>]*href="(https?://multi-click\.pl/[^\"]+)"', part, re.I)
+        link = re.search(r'<a\b[^>]*href="(/api/aio-member-download\?id=multi-\d+)"', part, re.I)
         if not title or not link:
             raise ValueError('Karta systemu Multi-Click bez nazwy lub adresu pobierania')
         version = re.search(r'OpenATV\s+(\d+(?:\.\d+)+)', html.unescape(title.group(1)))
         if not version:
             raise ValueError('Brak wersji OpenATV w karcie systemu')
         url = html.unescape(link.group(1))
-        if not re.search(r'(?:\?|&)id_attachment=\d+(?:&|$)', url):
+        if not re.search(r'\?id=multi-\d+$', url):
             raise ValueError('Nieprawidłowy link Multi-Click: ' + url)
         entries.append({'title': html.unescape(title.group(1)), 'href': url, 'version': version.group(1)})
     return entries
@@ -37,7 +37,7 @@ def system_entries(source):
 
 def is_multiclick(url):
     parts = urlsplit(html.unescape(str(url or '')))
-    return parts.hostname in ('multi-click.pl','www.multi-click.pl') and 'id_attachment=' in parts.query
+    return parts.path == '/api/aio-member-download' and bool(re.fullmatch(r'id=multi-\d+', parts.query))
 
 
 def page_key(address):
@@ -70,10 +70,10 @@ def run(root):
         expected = {entry['href']: entry for entry in current}
         check(len(expected) == len(current), 'Powielone linki Multi-Click w systems.html')
         download_html = read(root, 'downloads.html')
-        cards = [card for card in ARTICLE_DOWNLOAD.findall(download_html) if 'multi-click.pl' in card]
+        cards = [card for card in ARTICLE_DOWNLOAD.findall(download_html) if '/api/aio-member-download?id=multi-' in card]
         found_cards = {}
         for card in cards:
-            links = re.findall(r'href="(https?://multi-click\.pl/[^\"]+)"', card, re.I)
+            links = re.findall(r'href="(/api/aio-member-download\?id=multi-\d+)"', card, re.I)
             title_match = re.search(r'<h3\b[^>]*>([^<]+)</h3>', card, re.I)
             if len(links) != 1 or not title_match:
                 errors.append('Karta pobierania Multi-Click nie ma dokładnie jednego linku i nazwy')

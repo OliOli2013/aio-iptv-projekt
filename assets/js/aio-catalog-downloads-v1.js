@@ -50,7 +50,7 @@
           const title=(version && !name.includes(version))?name+' '+version:name;
           const description=safe(f.sourcePage)||'downloads.html';
           const link=safe(f.href);
-          return '<article class="aio-catalog-v1-item" data-catalog-visual-file data-category="'+esc(f.category||'Inne')+'" data-status="'+esc(f.status||'')+'" data-edition-version="'+esc(f.version||'')+'" data-edition-channel="'+esc(channels.get(f.release_id)||'')+'" data-aio-title="'+esc(title)+'"><div class="aio-catalog-v1-item-main"><span>'+esc(f.kind||'PLIK')+' · '+esc(f.date)+'</span><strong>'+esc(title)+'</strong><small>'+esc(f.category||'AIO')+' · '+esc(f.platform||'')+'</small><small class="aio-edition-status" data-edition-slot></small></div><div class="aio-catalog-v1-actions"><a href="'+esc(description)+'">Opis</a><a class="aio-catalog-v1-download" href="'+esc(link)+'"'+(/^https?:\/\//i.test(link)?' target="_blank" rel="noopener noreferrer"':'')+' aria-label="Pobierz: '+esc(title)+'">Pobierz ↗</a></div></article>';
+          return '<article class="aio-catalog-v1-item" data-catalog-visual-file data-category="'+esc(f.category||'Inne')+'" data-status="'+esc(f.status||'')+'" data-edition-version="'+esc(f.version||'')+'" data-edition-channel="'+esc(channels.get(f.release_id)||'')+'" data-aio-title="'+esc(title)+'"><div class="aio-catalog-v1-item-main"><span>'+esc(f.kind||'PLIK')+' · '+esc(f.date)+'</span><strong>'+esc(title)+'</strong><small>'+esc(f.category||'AIO')+' · '+esc(f.platform||'')+'</small><small class="aio-edition-status" data-edition-slot></small></div><div class="aio-catalog-v1-actions"><a href="'+esc(description)+'">Opis</a><a class="aio-catalog-v1-download" href="'+esc(link)+'"'+(f.access==='publiczny'?' data-aio-public-plugin="1"':'')+(/^https?:\/\//i.test(link)?' target="_blank" rel="noopener noreferrer"':'')+' aria-label="Pobierz: '+esc(title)+'">Pobierz ↗</a></div></article>';
         }).join('')+'</div>';
       // New publications also appear among the EXISTING filterable download cards.
       // Legacy cards stay as they are; no duplicated Multi-Click entries.
@@ -75,15 +75,15 @@
         card.dataset.platform=String(file.platform||'Inne');
         card.dataset.status=String(file.status||'Aktualna');
         classifyData(card,file);
-        card.dataset.license='UNKNOWN'; // license must never be guessed from download access
+        card.dataset.license=file.access==='publiczny'?'FREE':'VIP';
         card.dataset.search=[file.title,file.sourceTitle,file.category,file.platform,file.version,file.kind].join(' ');
         const isExternal=/^https?:\/\//i.test(href);
-        card.innerHTML='<div class="download-card-top"><div class="download-badges"><span class="download-badge">'+esc(file.category||'Wydanie AIO')+'</span><span class="download-badge platform">'+esc(file.platform||'')+'</span><span class="download-badge status-aktualna">'+esc(file.status||'Aktualna')+'</span></div><span class="file-kind">'+esc(file.kind||'PLIK')+'</span></div>'+
+        card.innerHTML='<div class="download-card-top"><div class="download-badges"><span class="download-badge">'+esc(file.category||'Wydanie AIO')+'</span><span class="download-badge platform">'+esc(file.platform||'')+'</span><span class="download-badge status-aktualna">'+esc(file.status||'Aktualna')+'</span><span class="download-badge '+(file.access==='publiczny'?'license-free">Bez konta':'license-pro">VIP / 7 dni')+'</span></div><span class="file-kind">'+esc(file.kind||'PLIK')+'</span></div>'+
           '<h3>'+esc(title)+'</h3><p class="download-source">Wydanie z katalogu AIO</p>'+
           '<div class="download-meta"><span><b>Wersja</b>'+esc(file.version||'—')+'</span><span><b>Wydano</b>'+esc(file.date||'—')+'</span><span><b>Rozmiar</b>'+esc(file.size||'—')+'</span></div>'+
           '<div class="download-trust"><span>'+esc(file.official||'Źródło podane przez autora')+'</span>'+
           (file.sha256?'<button class="sha-copy" data-copy="'+esc(file.sha256)+'" type="button" title="Kopiuj sumę SHA-256">SHA-256</button>':'')+'</div>'+
-          '<div class="download-actions"><a class="button primary" href="'+esc(href)+'"'+(isExternal?' target="_blank" rel="noopener noreferrer"':'')+'>Pobierz</a><a class="button" href="'+esc(page)+'">Opis / instrukcja</a></div>';
+          '<div class="download-actions"><a class="button primary" href="'+esc(href)+'"'+(file.access==='publiczny'?' data-aio-public-plugin="1"':'')+(isExternal?' target="_blank" rel="noopener noreferrer"':'')+'>Pobierz</a><a class="button" href="'+esc(page)+'">Opis / instrukcja</a></div>';
         root.prepend(card);added++;
       }
       // Refresh existing filter/counter implementations after adding new cards.

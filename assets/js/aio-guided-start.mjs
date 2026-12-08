@@ -1,4 +1,4 @@
-import { fetchListManifest } from './aio-list-manifest.mjs';
+import { fetchListManifest } from './aio-list-manifest.mjs?v=20261208-download-access-v2';
 import { wireSolutions } from './aio-guide-solutions.mjs';
 
 const profileKey = 'aio_tuner_profile_v1';

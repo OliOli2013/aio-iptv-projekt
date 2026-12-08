@@ -12,7 +12,8 @@
     "kind": "IPK",
     "size": "50.1 KB",
     "sha256": "b415765fc715aa4bbea68a8f4e46e0a34c9f4c9f64236e334e76fb7a6fc07c42",
-    "official": "Plik na AIO TunerHub"
+    "official": "Autorska wtyczka · bez logowania i limitu",
+    "access": "publiczny"
   },
   {
     "title": "AIO Channel Editor 1.1.3 Free / Pro — APK",
@@ -27,7 +28,8 @@
     "kind": "APK",
     "size": "123 KB",
     "sha256": "d4cca9d72a0359311ee395e075188af50171da5c022d806a6366e09ad0e07a71",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "AIOHD NEXT 3.2.1-r3 — IPK",
@@ -42,7 +44,8 @@
     "kind": "IPK",
     "size": "7.38 MB",
     "sha256": "b2c4ed0d4e8d69e745e60019639a852e2175ce8a179239c3202609791f03ea15",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "AIO Channel Editor 1.1.3 — poradnik PDF",
@@ -57,7 +60,8 @@
     "kind": "PDF",
     "size": "1.0 MB",
     "sha256": "8cdc2007f1ea9f3799c1e291aeb1ba2f26f0e20b8ba4fc98f2d9e8119a1913c3",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Aktualne listy kanałów AIO Panel",
@@ -72,7 +76,8 @@
     "kind": "LIVE",
     "size": "paczki z manifestu",
     "sha256": "",
-    "official": "Oficjalny manifest list"
+    "official": "Oficjalny manifest list",
+    "access": "katalog"
   },
   {
     "title": "enigma2-plugin-extensions-dreamosatxsignal_2.0+pl2_all.ipk",
@@ -87,7 +92,8 @@
     "kind": "IPK",
     "size": "181 KB",
     "sha256": "cce467171bd87538029277034d06ba2d78e641df55db237dd8944ee61e0cc0eb",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "enigma2-plugin-extensions-e2doctor_2.3_all.ipk",
@@ -102,7 +108,8 @@
     "kind": "IPK",
     "size": "262 KB",
     "sha256": "519532845210805fd66e57f62de17d560b21186c0599a48478aa3ad186736360",
-    "official": "Plik na AIO TunerHub"
+    "official": "Autorska wtyczka · bez logowania i limitu",
+    "access": "publiczny"
   },
   {
     "title": "enigma2-plugin-extensions-iptvdream_8.0.1_all.ipk",
@@ -117,7 +124,8 @@
     "kind": "IPK",
     "size": "379 KB",
     "sha256": "ec064dd09254e3b4cd4fe371bd1462f0f55b40ee15f6f8afefa96d87e7ad0bd6",
-    "official": "Plik na AIO TunerHub"
+    "official": "Autorska wtyczka · bez logowania i limitu",
+    "access": "publiczny"
   },
   {
     "title": "enigma2-plugin-extensions-myupdater_5.1_all.ipk",
@@ -132,7 +140,8 @@
     "kind": "IPK",
     "size": "24 KB",
     "sha256": "94ecde9f666453399eb0abcf627c66237671c228ce35f2350c4201431a0a19be",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "enigma2-plugin-extensions-nagraniaondemand_3.0.0_all.ipk",
@@ -147,7 +156,8 @@
     "kind": "IPK",
     "size": "18.7 KB",
     "sha256": "cdabc43b81f59778643147d946593fa94679438ee091f4853f0cc59cc844991c",
-    "official": "Plik na AIO TunerHub"
+    "official": "Autorska wtyczka · bez logowania i limitu",
+    "access": "publiczny"
   },
   {
     "title": "enigma2-plugin-extensions-neoradio_3.0.0_all.ipk",
@@ -162,7 +172,8 @@
     "kind": "IPK",
     "size": "10.37 MB",
     "sha256": "d9e43b84d64c061fe106aa9d2f5d5c3371a7eb34a4b6d4dc76c99ed1991a11ef",
-    "official": "Plik na AIO TunerHub"
+    "official": "Autorska wtyczka · bez logowania i limitu",
+    "access": "publiczny"
   },
   {
     "title": "OpenCamView 2.0.2 — IPK",
@@ -177,7 +188,8 @@
     "kind": "IPK",
     "size": "24.8 KB",
     "sha256": "8d47f56e90bafaa7e54a72ed9b5d8df3c7d262a70fccdeacb8f69e7a4c1aa407",
-    "official": "Plik na AIO TunerHub"
+    "official": "Autorska wtyczka · bez logowania i limitu",
+    "access": "publiczny"
   },
   {
     "title": "OpenCamView 2.0.2 — DEB",
@@ -192,7 +204,8 @@
     "kind": "DEB",
     "size": "24.8 KB",
     "sha256": "d4cdcfeb34128d678924de7ffff8b80fde2f69fac4edd79c00cc03a704b07d01",
-    "official": "Plik na AIO TunerHub"
+    "official": "Autorska wtyczka · bez logowania i limitu",
+    "access": "publiczny"
   },
   {
     "title": "enigma2-plugin-extensions-piconupdater_1.2_all.ipk",
@@ -207,7 +220,8 @@
     "kind": "IPK",
     "size": "1.88 MB",
     "sha256": "f4842862148d9911d326b4350a2fb4ff71242b055f046f77cab329874ba17c18",
-    "official": "Plik na AIO TunerHub"
+    "official": "Autorska wtyczka · bez logowania i limitu",
+    "access": "publiczny"
   },
   {
     "title": "enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk",
@@ -222,7 +236,8 @@
     "kind": "IPK",
     "size": "98.2 KB",
     "sha256": "0d737ca979f94b54eb55388ee5b309f714dc721066c89e0a7f1bae9ad4110abe",
-    "official": "Plik na AIO TunerHub"
+    "official": "Autorska wtyczka · bez logowania i limitu",
+    "access": "publiczny"
   },
   {
     "title": "AIO Panel 18.2.3 — IPK",
@@ -269,7 +284,8 @@
     "kind": "IPK",
     "size": "27 KB",
     "sha256": "e38ab22f780cd0a9faaf71357ab6831e10f813be8086a3dfc85d0f61b9904388",
-    "official": "Plik na AIO TunerHub"
+    "official": "Autorska wtyczka · bez logowania i limitu",
+    "access": "publiczny"
   },
   {
     "title": "Jedno miejsce dla wtyczek, konfiguracji i pomocy do Enigma2 — pobierz",
@@ -284,7 +300,8 @@
     "kind": "APK",
     "size": "25 KB",
     "sha256": "f2fb91f8f149b0f07085bacd233813f789f2f54662bbed93af2a06b7ca3a6a35",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "PDF Poradnik Android 9 stron • 0,89 MB",
@@ -299,7 +316,8 @@
     "kind": "PDF",
     "size": "908 KB",
     "sha256": "88c17ec775c675e7a9f67afbb64a19964062fd14598715d98721c9c644cd32ba",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "📘 Poradnik instalacji i obsługi - PDF 15 stron: Free/Pro, EPG, picony, streaming, ZeroTier/VPN i aktywacja • 3.2 MB Pobierz PDF",
@@ -314,7 +332,8 @@
     "kind": "PDF",
     "size": "3.22 MB",
     "sha256": "c32098045e33ce2b3b2462b55fddeefeab398df74d098ea5937c6dd48701540f",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "📱 AIO Panel Remote 1.4.6 Free / Pro - APK Plik instalacyjny Android • 108.7 KB Pobierz APK",
@@ -329,7 +348,8 @@
     "kind": "APK",
     "size": "109 KB",
     "sha256": "72fa2de85a53140706a58088e1cb981d422d28bbc460460b5f5553393c1892a3",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "32 BIT Windows x86 starsze systemy • 1,90 MB",
@@ -344,7 +364,8 @@
     "kind": "EXE",
     "size": "1.90 MB",
     "sha256": "0677fb62d483f8e1381fe28976e4392ea1b8f2778886e9bfbb749abfc23dee03",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "64 BIT Windows x64 zalecana • 2,02 MB",
@@ -359,7 +380,8 @@
     "kind": "EXE",
     "size": "2.02 MB",
     "sha256": "6a03d67c787cd8129db33a2057d2e94f2d7428920b7c102652a1bd08fa49cd0c",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Dane IPTV do Xstremity bez wpisywania pilotem — pobierz",
@@ -374,7 +396,8 @@
     "kind": "PDF",
     "size": "372 KB",
     "sha256": "e5dfac1db5340930a1867b044cacafdc534b65418184a44ab29675effbb278bb",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Instalacja poleceniami przez Terminal — pobierz",
@@ -389,7 +412,8 @@
     "kind": "PDF",
     "size": "678 KB",
     "sha256": "722fd15aa3aaae815f3e2c062bc0c4c29af873de425d01ff3447dc52357dc322",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Jak dodać własne dane do OSCam — pobierz",
@@ -404,7 +428,8 @@
     "kind": "PDF",
     "size": "521 KB",
     "sha256": "dd17e7788ae639c60666894fcf249fe007a804ccf2b4abdbf3d3ac97fd932ffc",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Pobierz: Poradnik_OpenATV_7.6_konfiguracja.pdf",
@@ -419,7 +444,8 @@
     "kind": "PDF",
     "size": "1.38 MB",
     "sha256": "1a01bd86af6574ec0de64c209fd1b473db2e5a173273a877b488a499cb3448eb",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Pobierz: powiekszenie pamieci ZGEMMA H9.S H9.2S.zip",
@@ -434,7 +460,8 @@
     "kind": "ZIP",
     "size": "10 KB",
     "sha256": "a313ff344feae1f7667041c4571e179aa6936185afb4b691b82bd597135665b2",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "⚙️ OpenATV SoftCam Feed 8.0 Feed softcam dla OpenATV. pobierz",
@@ -449,7 +476,8 @@
     "kind": "IPK",
     "size": "2 KB",
     "sha256": "cc550e6b74a85f4746b51592472a88ae10e582936cdfa0af6091fd78185c1ad8",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "⚙️ ServiceApp 0.5 git106 Alternatywne odtwarzacze w Enigma2. pobierz",
@@ -464,7 +492,8 @@
     "kind": "IPK",
     "size": "81 KB",
     "sha256": "53bc3dbacd7b7cdc87921f18ded9b332ad234d55d0a2badc3d55318aa2c19a0d",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "⚙️ StreamlinkProxy 8.0.0 Dodatek do obsługi wybranych strumieni. pobierz",
@@ -479,11 +508,12 @@
     "kind": "IPK",
     "size": "742 KB",
     "sha256": "2be364e1499d77c4f26621351c715d04ce64b180ead2de25917cfff1ef2d2c4f",
-    "official": "Plik na AIO TunerHub"
+    "official": "Plik na AIO TunerHub",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Zgemma H11s — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=152&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-152",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -494,11 +524,12 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Zgemma H8.2H — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=160&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-160",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -509,11 +540,12 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Zgemma H8.2H SE — OpenATV 7.6",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=150&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-150",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "7.6",
@@ -524,11 +556,12 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Zgemma H9 Twin SE — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=156&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-156",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -539,11 +572,12 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Zgemma H7s — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=155&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-155",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -554,11 +588,12 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Zgemma H17 Combo — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=157&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-157",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -569,11 +604,12 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Zgemma H9s SE — OpenATV 7.6",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=145&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-145",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "7.6",
@@ -584,11 +620,12 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Zgemma H9s / Zgemma H9.2s — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=161&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-161",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -599,11 +636,12 @@
     "kind": "LINK",
     "size": "173,83 MB",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Zgemma H9 Twin — OpenATV 7.6",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=123&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-123",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "7.6",
@@ -614,11 +652,12 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Octagon SF8008 4K Combo / Twin / Supreme — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=158&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-158",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -629,11 +668,12 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Octagon SX V2 WL 4K — OpenATV 7.6",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=132&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-132",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "7.6",
@@ -644,11 +684,12 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "Ustym 4K Pro / Combo — OpenATV 8.0.1",
-    "href": "https://multi-click.pl/index.php?controller=attachment&id_attachment=159&bcf_download=1",
+    "href": "/api/aio-member-download?id=multi-159",
     "category": "Systemy",
     "platform": "Enigma2",
     "version": "8.0.1",
@@ -659,7 +700,8 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Link zewnętrzny"
+    "official": "Link zewnętrzny",
+    "access": "vip_lub_7_dni"
   },
   {
     "title": "E2 Doctor 2.4.1 — oficjalne wydanie",
@@ -674,7 +716,8 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Oficjalne repozytorium GitHub"
+    "official": "Oficjalne repozytorium GitHub",
+    "access": "publiczny"
   },
   {
     "title": "Picon Updater 2.0.1 — aktualna wersja w repozytorium",
@@ -689,7 +732,8 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Oficjalne repozytorium GitHub"
+    "official": "Oficjalne repozytorium GitHub",
+    "access": "publiczny"
   },
   {
     "title": "NeoRadio 3.2.1 — oficjalne wydanie",
@@ -704,7 +748,8 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Oficjalne repozytorium GitHub"
+    "official": "Oficjalne repozytorium GitHub",
+    "access": "publiczny"
   },
   {
     "title": "OpenCamView 2.0.3 — oficjalne wydanie",
@@ -719,6 +764,7 @@
     "kind": "LINK",
     "size": "zewnętrzny link",
     "sha256": "",
-    "official": "Oficjalne repozytorium GitHub"
+    "official": "Oficjalne repozytorium GitHub",
+    "access": "publiczny"
   }
 ]

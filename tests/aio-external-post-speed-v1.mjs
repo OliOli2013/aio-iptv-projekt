@@ -54,19 +54,24 @@ test('tickets bound to user, expiration, atomic single use and no debit when pre
  const {env,db}=fixture();const r=await prepare(env);assert.equal(r.data.kind,'managed_external');assert.equal(env.charged,0);const t=token(r);assert.equal(await helper.readTicket(env,t,'other'),null);assert.equal(await helper.readTicket(env,t,'free',Date.now()+700000),null);
  const res=await Promise.all([helper.takeTicket(env,t,'free'),helper.takeTicket(env,t,'free')]);assert.equal(res.filter(Boolean).length,1);assert.equal(env.charged,0);db.close();
 });
-test('real proxy route streams at FREE limit, one debit, no replay, lease released',async()=>{
- const {env,db}=fixture();const old=globalThis.fetch;globalThis.fetch=async()=>bytes();try{const t=token(await prepareCatalog(env));const r=await get(env,t);assert.equal(r.status,200);assert.equal(r.headers.get('X-AIO-Download-Limit-KBps'),'25');assert.equal(env.charged,1);assert.equal((await get(env,t)).status,410);assert.equal(await r.text(),'abcde');assert.equal(db.prepare('SELECT COUNT(*) n FROM aio_download_speed_leases_v1').get().n,0);assert.equal(db.prepare('SELECT COUNT(*) n FROM aio_link_events_v1').get().n,1);}finally{globalThis.fetch=old;db.close();}
+test('old FREE ticket provides no file and makes no upstream request',async()=>{
+ const {env,db}=fixture(),old=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;return bytes();};
+ try{const t=token(await prepareCatalog(env));const r=await get(env,t);assert.equal(r.status,403);assert.equal(r.headers.get('Location'),null);assert.equal(env.charged,0);assert.equal(calls,0);}
+ finally{globalThis.fetch=old;db.close();}
 });
-test('bad upstream, deleted post, wrong user, blocked state, HEAD or Range never debits',async()=>{
- const {env,db}=fixture();const old=globalThis.fetch;globalThis.fetch=async()=>new Response('missing',{status:404});try{let t=token(await prepareCatalog(env));assert.equal((await get(env,t)).status,502);assert.equal(env.charged,0);assert.equal(db.prepare('SELECT COUNT(*) n FROM aio_download_speed_leases_v1').get().n,0);
- t=token(await prepareCatalog(env));assert.equal(onRequestHead().status,405);assert.equal((await get(env,t,{Range:'bytes=0-4'})).status,416);env.user={id:'other'};assert.equal((await get(env,t)).status,410);env.user={id:'free'};env.allowed=false;assert.equal((await get(env,t)).status,403);env.allowed=true;t=token(await prepare(env));db.exec("UPDATE community_posts SET status='hidden'");assert.equal((await get(env,t)).status,403);assert.equal(env.charged,0);}finally{globalThis.fetch=old;db.close();}
+test('deleted post, wrong user, blocked state, HEAD or Range never issue a file',async()=>{
+ const {env,db}=fixture();env.state.active=true;
+ try{let t=token(await prepareCatalog(env));assert.equal(onRequestHead().status,405);assert.equal((await get(env,t,{Range:'bytes=0-4'})).status,416);
+ env.user={id:'other'};assert.equal((await get(env,t)).status,410);
+ env.user={id:'free'};env.allowed=false;assert.equal((await get(env,t)).status,403);
+ env.allowed=true;t=token(await prepare(env));db.exec("UPDATE community_posts SET status='hidden'");assert.equal((await get(env,t)).status,403);assert.equal(env.charged,0);}
+ finally{db.close();}
 });
-test('shared lease blocks second proxy before fetch/debit; individual speed and unlimited use existing limiter',async()=>{
- const {env,db}=fixture();const old=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;return bytes();};try{
- db.exec("INSERT INTO aio_multikonta_quota_members_v2 VALUES('free','g'),('other','g')");const lease=await claimSpeedLease(env,'other');const t=token(await prepareCatalog(env));assert.equal((await get(env,t)).status,429);assert.equal(calls,0);assert.equal(env.charged,0);await lease.release();db.exec('DELETE FROM aio_multikonta_quota_members_v2');
- // The schema includes reason and updated_at; use actual columns rather than positional inserts.
- db.prepare("INSERT INTO aio_download_speed_users_v1(user_id,mode,kbps,expires_ms,reason,updated_at) VALUES(?,?,?,?,?,?)").run('free','custom',250,null,'test','2026-11-27');let r=await get(env,token(await prepareCatalog(env)));assert.equal(r.headers.get('X-AIO-Download-Limit-KBps'),'250');await r.text();db.exec("UPDATE aio_download_speed_users_v1 SET mode='unlimited',kbps=NULL WHERE user_id='free'");r=await get(env,token(await prepareCatalog(env)));assert.equal(r.headers.get('X-AIO-Download-Speed'),'free-unlimited');await r.text();assert.equal(env.charged,2);
- }finally{globalThis.fetch=old;db.close();}
+test('legacy individual unlimited setting cannot grant entitlement',async()=>{
+ const {env,db}=fixture();try{
+ db.prepare("INSERT INTO aio_download_speed_users_v1(user_id,mode,kbps,expires_ms,reason,updated_at) VALUES(?,?,?,?,?,?)").run('free','unlimited',null,null,'test','2026-11-27');
+ const t=token(await prepareCatalog(env));const r=await get(env,t);assert.equal(r.status,403);assert.equal(r.headers.get('Location'),null);assert.equal(env.charged,0);
+ }finally{db.close();}
 });
 test('VIP redirect without debit; expired VIP unsupported link cannot fall back to external server',async()=>{
  const {env,db}=fixture();env.state.active=true;let t=token(await prepare(env,BAD));let r=await get(env,t);assert.equal(r.status,302);assert.equal(r.headers.get('Location'),BAD);assert.equal(env.charged,0);t=token(await prepare(env,BAD));env.state.active=false;r=await get(env,t);assert.equal(r.status,403);assert.equal(r.headers.get('Location'),null);assert.equal(env.charged,0);db.close();
@@ -124,20 +129,16 @@ test('Megawrzuta entitlement is checked again after ticket claim',async()=>{
 });
 
 
-test('External diagnostics expose fixed codes, no URLs or secrets, no debit',async()=>{
+test('External helper diagnostics retain safe fixed codes',async()=>{
  const cases=[
   ['HTTP_403',()=>new Response('secret',{status:403})],
   ['HTML_OR_SVG',()=>new Response('<html>',{headers:{'Content-Type':'text/html'}})],
   ['LENGTH_MISSING',()=>new Response('x',{headers:{'Content-Type':'application/zip'}})],
   ['SIZE_LIMIT',()=>new Response('x',{headers:{'Content-Type':'application/zip','Content-Length':'2147483649'}})],
-  ['REDIRECT_REJECTED',()=>new Response(null,{status:302,headers:{Location:'https://evil.test/secret?token=hidden'}})],
-  ['FETCH_ERROR',()=>{throw Error('secret URL with token=hidden');}]
+  ['REDIRECT_REJECTED',()=>new Response(null,{status:302,headers:{Location:'https://example.invalid/?secret'}})],
+  ['FETCH_ERROR',()=>{throw Error('secret URL');}]
  ];
- for(const [code,make] of cases){
-  const {env,db}=fixture(),old=globalThis.fetch;globalThis.fetch=async()=>make();
-  try{const r=await get(env,token(await prepareCatalog(env)));assert.equal(r.status,502);const message=await r.text();assert.ok(message.endsWith(code),message);assert.doesNotMatch(message,/secret|hidden|evil\.test/);assert.equal(env.charged,0);assert.equal(db.prepare('SELECT COUNT(*) n FROM aio_download_speed_leases_v1').get().n,0);}
-  finally{globalThis.fetch=old;db.close();}
- }
+ for(const [code,make] of cases)await assert.rejects(helper.fetchExternalFile(GOOD,async()=>make()),{aioExternalCode:code});
 });
 
 
@@ -176,30 +177,17 @@ test('Multi-Click: existing catalog IDs, exact HTTPS attachment route only',()=>
  }
  for(const u of [MULTICLICK.replace('https:','http:'),MULTICLICK.replace('multi-click.pl','multi-click.pl.evil.test'),MULTICLICK.replace('multi-click.pl','evil.multi-click.pl'),MULTICLICK.replace('multi-click.pl','multi-click.pl:444'),MULTICLICK.replace('attachment','product'),MULTICLICK+'&id_attachment=1',MULTICLICK+'&redirect=https://evil.test',MULTICLICK.replace('152','-1'),MULTICLICK.replace('152','abc'),MULTICLICK.replace('/index.php','/admin/index.php'),'https://multi-click.pl/'])assert.equal(helper.directSource(u),null,u);
 });
-test('Multi-Click: Allowlisted images use the published direct ZIPs and keeps the FREE limit',async()=>{
- const direct=MULTICLICK.replace('152','145')+'&bcf_download=1';
- assert.equal(helper.directSource(direct).attachmentId,'145');
- for(const url of [
-  direct.replace('145','153'),direct.replace('bcf_download=1','bcf_download=0'),
-  direct+'&bcf_download=1',direct+'&redirect=https://example.com/',
-  'https://multi-click.pl/module/buycofeefiles/offer?id_attachment=145',
- ])assert.equal(helper.directSource(url),null,url);
+test('Multi-Click: canonical ZIP routes; existing tickets require paid access',async()=>{
  for(const id of ['123','132','145','150','152','155','156','157','158','159','160','161']){
   const url=MULTICLICK.replace('152',id)+'&bcf_download=1';
-  const {env,db}=fixture(),old=globalThis.fetch;let calls=0;
-  db.exec('UPDATE aio_download_speed_config_v1 SET kbps=20');
+  assert.equal(helper.directSource(url).attachmentId,id);
+  const {env,db}=fixture();
   try{
-   globalThis.fetch=async (u,o)=>{calls++;assert.equal(u,url);assert.equal(o.redirect,'manual');return bytes();};
-   const p=await prepare(env,url,{source:'catalog'});
-   assert.equal(p.data.kind,'managed_external');
-   assert.equal(env.charged,0);
-   const r=await get(env,token(p));
-   assert.equal(r.status,200);
-   assert.equal(r.headers.get('X-AIO-Download-Limit-KBps'),'20');
-   assert.equal(await r.text(),'abcde');
-   assert.equal(calls,1);
-   assert.equal(env.charged,1);
-  }finally{globalThis.fetch=old;db.close();}
+   assert.equal((await get(env,token(await prepareCatalog(env,url)))).status,403);
+   env.state.active=true;
+   const r=await get(env,token(await prepareCatalog(env,url)));
+   assert.equal(r.status,302);assert.equal(r.headers.get('Location'),url);assert.equal(env.charged,0);
+  }finally{db.close();}
  }
 });
 test('Multi-Click: safe canonical redirect, same attachment ID, HTML and upstream denial rejected',async()=>{
@@ -213,25 +201,20 @@ test('Multi-Click: safe canonical redirect, same attachment ID, HTML and upstrea
  await assert.rejects(helper.fetchExternalFile(MULTICLICK,async()=>new Response('<html>',{headers:{'Content-Type':'text/html','Content-Length':'6'}})),e=>e.aioExternalCode==='HTML_OR_SVG');
  const fallback=await helper.fetchExternalFile(MULTICLICK,async()=>new Response('abc',{headers:{'Content-Type':'application/zip','Content-Length':'3'}}));assert.match(fallback.headers.get('Content-Disposition'),/multi-click-152\.zip/);assert.equal(await fallback.text(),'abc');
 });
-test('Multi-Click: FREE catalog shares existing quota and 20 KB/s; failure no debit; paid redirect',async()=>{
- const {env,db}=fixture(),old=globalThis.fetch;let calls=0;
- db.exec('UPDATE aio_download_speed_config_v1 SET kbps=20');
- try{
-  globalThis.fetch=async()=>{calls++;return new Response('no',{status:403});};
-  let p=await prepare(env,MULTICLICK,{source:'catalog'});assert.equal(p.data.kind,'managed_external');assert.equal(env.charged,0);let r=await get(env,token(p));assert.equal(r.status,502);assert.equal(env.charged,0);
-  globalThis.fetch=async()=>{calls++;return bytes();};
-  for(const id of [152,160,150]){
-   p=await prepare(env,MULTICLICK.replace('152',String(id)),{source:'catalog'});assert.equal(p.data.kind,'managed_external');r=await get(env,token(p));assert.equal(r.status,200);assert.equal(r.headers.get('X-AIO-Download-Limit-KBps'),'20');assert.equal(await r.text(),'abcde');
-  }
-  assert.equal(env.charged,3);assert.equal(env.state.free_remaining,0);assert.equal((await prepare(env,MULTICLICK,{source:'catalog'})).status,429);assert.equal(calls,4);
-  env.state.active=true;p=await prepare(env,MULTICLICK,{source:'catalog'});r=await get(env,token(p));assert.equal(r.status,302);assert.equal(r.headers.get('Location'),MULTICLICK);assert.equal(env.charged,3);assert.equal(calls,4);
- }finally{globalThis.fetch=old;db.close();}
+test('Multi-Click: an expired entitlement is denied with no destination or charge',async()=>{
+ const {env,db}=fixture();try{
+  env.state.active=true;const t=token(await prepareCatalog(env,MULTICLICK));
+  env.state.active=false;const r=await get(env,t);assert.equal(r.status,403);assert.equal(r.headers.get('Location'),null);assert.equal(env.charged,0);
+ }finally{db.close();}
 });
 
 // AIO_LOYALTY_SPEED_V1_20261203: real controlled external delivery, mocked upstream.
-test('loyalty: external 15/50 KB/s with same quota and paid handoff',async()=>{
- const {env,db}=fixture();const {LOYALTY_SCHEMA}=await import('../functions/_aio_loyalty_speed_v1.js');db.exec(LOYALTY_SCHEMA);db.exec('ALTER TABLE community_profiles ADD COLUMN created_at TEXT');db.prepare('INSERT INTO aio_download_loyalty_config_v1 VALUES(1,1,15,50,30,?)').run(new Date().toISOString());
- const old=globalThis.fetch;globalThis.fetch=async()=>bytes();try{for(const [age,speed] of [[5,'15'],[31,'50']]){db.prepare('UPDATE community_profiles SET created_at=? WHERE id=?').run(new Date(Date.now()-age*86400000).toISOString(),'free');const r=await get(env,token(await prepareCatalog(env)));assert.equal(r.status,200);assert.equal(r.headers.get('x-aio-download-limit-kbps'),speed);assert.equal(await r.text(),'abcde');}assert.equal(env.charged,2);env.state.active=true;const r=await get(env,token(await prepare(env,BAD)));assert.equal(r.status,302);assert.equal(env.charged,2);}finally{globalThis.fetch=old;db.close();}
+test('monthly allowance and loyalty configuration do not authorize a protected external transfer',async()=>{
+ const {env,db}=fixture();try{
+  const {LOYALTY_SCHEMA}=await import('../functions/_aio_loyalty_speed_v1.js');
+  db.exec(LOYALTY_SCHEMA);db.prepare('INSERT INTO aio_download_loyalty_config_v1 VALUES(1,1,15,50,30,?)').run(new Date().toISOString());
+  const r=await get(env,token(await prepareCatalog(env)));assert.equal(r.status,403);assert.equal(env.charged,0);
+ }finally{db.close();}
 });
 
 test('Explicit mobile navigation uses the authenticated post ticket; preview cannot consume it',async()=>{

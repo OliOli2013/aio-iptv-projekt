@@ -1,16 +1,14 @@
-/* AIO Unified Link Handoff V1 — catalog and verified chat messages.
- * Existing post links stay on /api/aio-post-link, with the SAME consumeFree
- * admission gate. Local /pliki/ delivery is always charged by the file server,
- * never by this endpoint. External handoffs are not proof of file delivery.
- */
-import {json,sha256} from '../_community.js';
-import {initAccess,sessionUser,getStatus,consumeFree} from '../_aio_account_access.js';
+import {publicPluginLink} from '../_aio_free_plugins_v1.js';
+import {canOpenPostLink} from '../_aio_post_link_projection.js';
+import {coreAdmitDownload} from '../_aio_security_core_v1.js';
+import {json} from '../_community.js';
+import {initAccess,sessionUser,getStatus} from '../_aio_account_access.js';
 import {activeSharedHold,logSecurity,reviewPaidSessionSharing} from '../_aio_security_journal.js';
 import {monitorDownload} from '../_aio_security_v6.js';
 import {checkAnonymousFileBurst} from '../_aio_anon_shield_v1.js';
-import {linksInPost,normalizePostLink,classifyPostLink,externalFileKey,safePostFileName} from '../_aio_post_links_v5.js';
+import {linksInPost,normalizePostLink,classifyPostLink,safePostFileName} from '../_aio_post_links_v5.js';
 import {prepareExternal} from '../_aio_external_speed_v1.js';
-import {paidFileDenied} from '../_aio_post_links_v5.js';
+import {paidFileMessage} from '../_aio_post_links_v5.js';
 import {isOfficialAioPanelIpkUrl,PUBLIC_IPK_PATH} from '../_aio_panel_public_v1.js';
 
 const EXTRA={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
@@ -39,6 +37,11 @@ export async function onRequestPost({request,env}){
     const messageId=String(body.message_id||'');
     const clicked=normalizePostLink(body.href);
     if(!clicked)return reply({ok:false,error:'Nieprawidłowy adres URL.'},400);
+    const site=new URL(request.url).origin;
+    if(source==='catalog'){
+      const publicLink=publicPluginLink(clicked.href,site);
+      if(publicLink)return reply({ok:true,kind:'public',href:publicLink,counted:false});
+    }
     await initAccess(env);
     const user=await sessionUser(request,env);
     if(source==='chat'){
@@ -49,7 +52,6 @@ export async function onRequestPost({request,env}){
       if(!msg || !linksInPost(msg.content).includes(clicked.href))
         return reply({ok:false,error:'Link nie występuje w aktualnej wiadomości.'},403);
     }
-    const site=new URL(request.url).origin;
     if(isOfficialAioPanelIpkUrl(clicked.href,site)){
       await event(env,source,messageId,null,'click',clicked,'public_panel');
       return reply({ok:true,kind:'public',href:PUBLIC_IPK_PATH,counted:false});
@@ -74,35 +76,29 @@ export async function onRequestPost({request,env}){
     }
     const status=await getStatus(env,user.id);
     if(status.email_verified===false)return reply({ok:false,email_verification_required:true,error:'Najpierw potwierdź e-mail.'},403);
+    if(!canOpenPostLink(status))return reply({ok:false,paid_required:true,external_unavailable:true,error:paidFileMessage(),support_url:'/support.html#wesprzyj-projekt'},403);
+    const admitted=await coreAdmitDownload(env,request,user.id,status);
+    if(!admitted.allowed)return reply({ok:false,restricted:true,error:'Dostęp do pobierania jest ograniczony.'},403);
     if(status.review_pending && !status.active)return reply({ok:false,restricted:true,error:'Dostęp do pobierania został wstrzymany.'},403);
     if(await activeSharedHold(env,request,user.id))return reply({ok:false,restricted:true,error:'Dostęp do pobierania jest ograniczony.'},403);
     const paid=await reviewPaidSessionSharing(env,request,user.id,status.active===true && status.owner!==true);
     if(paid)return reply({ok:false,restricted:true,error:'Dostęp do pobierania jest ograniczony.'},403);
     if(kind==='local'){
-      if(!status.active && Number(status.free_remaining)<=0)
-        return reply({ok:false,limit_reached:true,free_resets_at:status.free_resets_at||null,
-          error:'Wykorzystano 3 darmowe pobrania. Limit odnawia się pierwszego dnia miesiąca.'},429);
       const local=new URL(classified.url);
       return reply({ok:true,kind:'local',href:local.href,counted:false,accounted_by:'file_server'});
     }
     const burst=await monitorDownload(env,request,user.id);
     if(burst.blocked)return reply({ok:false,restricted:true,error:'Dostęp do pobierania jest ograniczony.'},403);
-    const paidOnly=paidFileDenied(clicked.href,status);
-    if(paidOnly)return reply(paidOnly,403);
     const managed=await prepareExternal(env,user,status,{source,sourceId:messageId,href:clicked.href});
     if(managed)return reply(managed.data,managed.status);
-    const fileKey=await externalFileKey(clicked.href,sha256);
-    const permit=await consumeFree(env,user.id,fileKey,request);
-    if(!permit.allowed){
-      if(permit.reason!=='limit')return reply({ok:false,restricted:true,error:'Dostęp do pobierania jest ograniczony.'},403);
-      await logSecurity(env,request,'download_denied',user.id,'Limit: zewnętrzny link '+source);
-      return reply({ok:false,limit_reached:true,free_resets_at:permit.free_resets_at||null,
-        error:'Wykorzystano 3 darmowe pobrania. Limit odnawia się pierwszego dnia miesiąca.'},429);
-    }
-    await event(env,source,messageId,user.id,'external_handoff',clicked,permit.reason);
+    const fresh=await getStatus(env,user.id);
+    if(!canOpenPostLink(fresh))return reply({ok:false,paid_required:true,external_unavailable:true,error:paidFileMessage(),support_url:'/support.html#wesprzyj-projekt'},403);
+    const permit=await coreAdmitDownload(env,request,user.id,fresh);
+    if(!permit.allowed)return reply({ok:false,restricted:true,error:'Dostęp do pobierania jest ograniczony.'},403);
+    const reason=fresh.owner?'owner':fresh.vip?'vip':'grant';
+    await event(env,source,messageId,user.id,'external_handoff',clicked,reason);
     await logSecurity(env,request,'external_link_handoff',user.id,source);
-    return reply({ok:true,kind:'external',href:clicked.href,counted:permit.reason==='free',reason:permit.reason,
-      note:'Rozliczono przekazanie linku; pobrania na obcym serwerze nie można potwierdzić.'});
+    return reply({ok:true,kind:'external',href:clicked.href,counted:false,reason});
   }catch(e){
     console.error('[AIO Unified Link Handoff]',String(e?.message||e).slice(0,200));
     return reply({ok:false,error:'Nie udało się zweryfikować linku.'},503);

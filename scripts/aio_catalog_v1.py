@@ -93,9 +93,7 @@ def create_catalog():
         item['published_at']=None
         item['verified_at']=None
         href=str(item.get('href',''))
-        public_panel=(pid=='aio-panel' and item.get('access')=='publiczny' and
-                      re.fullmatch(r'/api/aio-panel-(?:ipk|deb)\?version=\d+\.\d+\.\d+',href))
-        item['access']='publiczny' if public_panel else ('konto_AIO' if href.startswith('pliki/') else 'zgodnie_ze_zrodlem')
+        item['access']=item.get('access') if item.get('access') in ('publiczny','katalog','vip_lub_7_dni') else 'vip_lub_7_dni'
         release={
             'id':file_id,'project_id':pid,'project_name':project_lookup.get(pid,{}).get('name') or name,
             'version':version,'date':iso_date(item.get('date')),
@@ -171,7 +169,7 @@ def create_catalog():
                 'size':str(asset.get('size') or ''),'sha256':sha,
                 'official':str(asset.get('source') or 'Wydanie AIO — sprawdź źródło'),
                 'project_id':project_id,'release_id':release_id,'origin':'aio_v1',
-                'access':'konto_AIO' if href.startswith('pliki/') else 'zgodnie_ze_zrodlem',
+                'access':'publiczny' if href in ('pliki/enigma2-plugin-extensions-iptvdream_9.0.0_all.ipk','pliki/enigma2-plugin-extensions-iptvdream_9.0.0_all.deb') else 'vip_lub_7_dni',
                 'published_at':str(row.get('published_at') or date),
                 'verified_at':str(row.get('verified_at') or '') or None
             }

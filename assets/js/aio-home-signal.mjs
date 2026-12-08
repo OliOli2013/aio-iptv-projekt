@@ -1,4 +1,4 @@
-import { fetchListManifest } from './aio-list-manifest.mjs';
+import { fetchListManifest } from './aio-list-manifest.mjs?v=20261208-download-access-v2';
 
 const listNames = new Map([
   ['polska_13e_aio_panel','Hot Bird 13°E'],
