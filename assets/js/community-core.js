@@ -206,12 +206,15 @@
               <button class="community-auth-forgot" type="button" data-resend-verification hidden>Wyślij ponownie link potwierdzający e-mail</button>
             </div>
             <div class="community-field" data-register-name hidden><label>Nazwa wyświetlana</label><input type="text" name="displayName" minlength="2" maxlength="60"></div>
-            <fieldset data-aio-registration-rules hidden class="community-side-note"><legend><strong>Warunki utworzenia konta</strong></legend>
-              <p>Jedna osoba — jedno konto. Nie obchodź limitów ani blokad, nie udostępniaj konta i nie korzystaj z VPN, proxy lub Tor w celu uzyskania dostępu wbrew zasadom. Limit FREE: 3 pobrania; limit odnawia się pierwszego dnia każdego miesiąca.</p>
-              <p>Naruszenia zasad, potwierdzone multikonta, współdzielenie, obchodzenie limitów, spam, nadużycia techniczne lub publikowanie zabronionych treści mogą skutkować ograniczeniem lub blokadą. Wykrycie VPN może skutkować odmową połączenia, a wspólna sieć może wymagać weryfikacji. Możesz otrzymać uzasadnienie i wnieść odwołanie.</p>
-              <p>Masz prawo do dostępu do danych, sprostowania, usunięcia i sprzeciwu na zasadach RODO. Usunięcie konta nie musi resetować limitu; jeżeli aktywna jest ochrona Quota Recovery, minimalny zapis limitu związany ze zweryfikowanym e-mailem może być czasowo zachowany. Szczegóły: <a href="/community-rules.html" target="_blank" rel="noopener noreferrer">regulamin</a>, <a href="/privacy-community.html" target="_blank" rel="noopener noreferrer">prywatność</a>, <a href="/rodo-rights.html" target="_blank" rel="noopener noreferrer">Twoje prawa</a>.</p>
+            <div data-aio-registration-rules hidden class="community-side-note">
+              <details data-aio-registration-details>
+                <summary style="cursor:pointer;padding:12px 0"><strong>Warunki utworzenia konta</strong></summary>
+                <p>Jedna osoba — jedno konto. Nie obchodź limitów ani blokad, nie udostępniaj konta i nie korzystaj z VPN, proxy lub Tor w celu uzyskania dostępu wbrew zasadom. Limit FREE: 3 pobrania; limit odnawia się pierwszego dnia każdego miesiąca.</p>
+                <p>Naruszenia zasad, potwierdzone multikonta, współdzielenie, obchodzenie limitów, spam, nadużycia techniczne lub publikowanie zabronionych treści mogą skutkować ograniczeniem lub blokadą. Wykrycie VPN może skutkować odmową połączenia, a wspólna sieć może wymagać weryfikacji. Możesz otrzymać uzasadnienie i wnieść odwołanie.</p>
+                <p>Masz prawo do dostępu do danych, sprostowania, usunięcia i sprzeciwu na zasadach RODO. Usunięcie konta nie musi resetować limitu; jeżeli aktywna jest ochrona Quota Recovery, minimalny zapis limitu związany ze zweryfikowanym e-mailem może być czasowo zachowany. Szczegóły: <a href="/community-rules.html" target="_blank" rel="noopener noreferrer">regulamin</a>, <a href="/privacy-community.html" target="_blank" rel="noopener noreferrer">prywatność</a>, <a href="/rodo-rights.html" target="_blank" rel="noopener noreferrer">Twoje prawa</a>.</p>
+              </details>
               <label><input type="checkbox" name="acceptedRules" data-aio-accept-rules data-rules-version="2026-12-03-v1"> Akceptuję regulamin i potwierdzam zapoznanie się z informacją o przetwarzaniu danych (nie jest to zgoda na statystyki ani zrzeczenie się praw RODO).</label>
-            </fieldset>
+            </div>
             <div data-aio-turnstile-wrap hidden><div data-aio-turnstile-widget></div><small>Ochrona rejestracji przed automatyzacją.</small></div>
             <div class="community-form-actions">
               <button class="button primary" type="submit" data-login-submit>Zaloguj</button>
@@ -280,6 +283,7 @@
         });
         toggle.addEventListener('click',()=>{
           register=!register;regWrap.hidden=!register;rulesWrap.hidden=!register;rulesCheck.required=register;if(!register)rulesCheck.checked=false;
+          if(!register)rulesWrap.querySelector('details').open=false;
           submit.textContent=register?'Utwórz konto':'Zaloguj';
           toggle.textContent=register?'Mam już konto':'Utwórz konto';
           passwordRules.hidden=!register;

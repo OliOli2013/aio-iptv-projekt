@@ -47,3 +47,15 @@ test('both review routes enforce verified minimums before an entitlement is writ
     assert.ok(src.indexOf(check)<src.lastIndexOf('INSERT INTO aio_access_account_grants'));
   }
 });
+
+test('signup starts with rules folded but keeps the original required checkbox visible',()=>{
+  const front=source('assets/js/community-core.js');
+  const block=front.match(/<div data-aio-registration-rules hidden[^>]*>\s*<details([^>]*)>([\s\S]*?)<\/details>\s*<label>([^\n]*?)<\/label>/);
+  assert.ok(block);
+  assert.doesNotMatch(block[1],/\bopen\b/);
+  assert.match(block[2],/<summary[^>]*><strong>Warunki utworzenia konta<\/strong><\/summary>/);
+  assert.match(block[2],/Jedna osoba/);
+  assert.match(block[3],/type="checkbox" name="acceptedRules".*data-rules-version="2026-12-03-v1"/);
+  assert.match(front,/rulesCheck.required=register/);
+  assert.match(front,/acceptedRules:register&&rulesCheck.checked/);
+});
