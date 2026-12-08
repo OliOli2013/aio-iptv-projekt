@@ -1009,36 +1009,50 @@ function showAioRestriction(message){
 
   // Do not synthesize a click after fetch(). On mobile/embedded browsers
   // navigation at that point no longer has the visitor's gesture.
-  function showAuthorizedPostLink(href,trigger) {
+  function showPostLinkDialog({id,heading,description,href,label,trigger,guest=false}) {
     const url=new URL(href,location.href);
     if(!['https:','http:'].includes(url.protocol)||url.username||url.password)throw Error('Nieprawidłowy adres linku.');
-    document.getElementById('aio-post-link-ready')?.remove();
+    for(const existing of ['aio-post-link-ready','aio-post-link-support'])document.getElementById(existing)?.remove();
     const dialog=document.createElement('dialog');
-    dialog.id='aio-post-link-ready';
+    dialog.id=id;
     dialog.className='aio-guest-access-v31';
-    dialog.setAttribute('aria-labelledby','aio-post-link-ready-title');
+    dialog.setAttribute('aria-labelledby',id+'-title');
     dialog.style.cssText='width:min(92vw,460px);max-width:92vw;box-sizing:border-box;background:#102e3b;color:#effaff;border:1px solid #5b9da7;border-radius:16px;padding:22px;box-shadow:0 20px 70px #0009';
     const title=document.createElement('h2');
-    title.id='aio-post-link-ready-title';
-    title.textContent='Link gotowy do otwarcia';
+    title.id=id+'-title';
+    title.textContent=heading;
     const note=document.createElement('p');
-    note.textContent='Otwórz link w nowej karcie. Ten post pozostanie otwarty.';
+    note.textContent=description;
     const anchor=document.createElement('a');
     anchor.className='button primary';
     anchor.href=url.href;
     anchor.target='_blank';
     anchor.rel=url.origin===location.origin?'noopener':'noopener noreferrer';
     anchor.dataset.supportBypass='true';
-    anchor.textContent='Otwórz w nowej karcie ↗';
+    anchor.textContent=label;
     const close=document.createElement('button');
     close.type='button';
     close.className='button';
     close.textContent='Wróć do posta';
     close.style.margin='0.5rem';
     const dispose=()=>{dialog.remove();if(trigger?.isConnected)trigger.focus();};
-    close.addEventListener('click',()=>dialog.open&&typeof dialog.close==='function'?dialog.close():dispose());
+    const dismiss=()=>dialog.open&&typeof dialog.close==='function'?dialog.close():dispose();
+    close.addEventListener('click',dismiss);
     dialog.addEventListener('close',dispose,{once:true});
-    dialog.append(title,note,anchor,close);
+    dialog.append(title,note,anchor);
+    if(guest){
+      const login=document.createElement('button');
+      login.type='button';
+      login.className='button';
+      login.textContent='Mam dostęp, zaloguj mnie';
+      login.addEventListener('click',()=>{
+        dialog.remove();
+        if(window.AIOCommunity?.openAuth)window.AIOCommunity.openAuth('Zaloguj się do konta z aktywnym VIP lub dostępem 7 dni.');
+        else location.assign('/community');
+      });
+      dialog.append(login);
+    }
+    dialog.append(close);
     if(typeof dialog.showModal==='function'){
       document.body.append(dialog);
       try{dialog.showModal();anchor.focus();return;}catch(_){dialog.remove();}
@@ -1048,6 +1062,18 @@ function showAioRestriction(message){
     if(trigger?.isConnected)trigger.insertAdjacentElement('afterend',dialog);
     else document.body.append(dialog);
     anchor.focus();
+  }
+
+  function showAuthorizedPostLink(href,trigger) {
+    showPostLinkDialog({id:'aio-post-link-ready',heading:'Link gotowy do otwarcia',
+      description:'Otwórz link w nowej karcie. Ten post pozostanie otwarty.',
+      href,label:'Otwórz w nowej karcie ↗',trigger});
+  }
+
+  function showPostSupportOptions(trigger,guest=false) {
+    showPostLinkDialog({id:'aio-post-link-support',heading:'Wymagany VIP lub dostęp 7 dni',
+      description:'Aby otworzyć link z posta, wybierz na stronie wsparcia dostęp na 7 dni lub VIP. Dostęp włączymy po potwierdzeniu wpłaty. Sama darowizna nie odblokowuje linków.',
+      href:'/support#wesprzyj-projekt',label:'Zobacz opcje wsparcia ↗',trigger,guest});
   }
 
   // AIO Access V5: post links are checked against published D1 text on the server.
@@ -1065,11 +1091,8 @@ function showAioRestriction(message){
       });
       const info=await res.json().catch(()=>({ok:false,error:'Nieprawidłowa odpowiedź serwera.'}));
       if(!res.ok||!info.ok){
-        if(info.post_paid_only){
-          alert(info.error||'Linki w postach wymagają aktywnego VIP lub dostępu 7 dni.');return;
-        }
-        if(info.login_required&&Number.isInteger(item.linkIndex)){
-          window.AIOCommunity?.openAuth?.('Zaloguj się, aby otworzyć link. Wymagany aktywny VIP lub dostęp 7 dni.');return;
+        if(!fromChat&&(info.post_paid_only||info.login_required)){
+          showPostSupportOptions(item.trigger,Boolean(info.login_required));return;
         }
         if(info.login_required){guestDownloadDialog(item);return;}
         if(info.email_verification_required){

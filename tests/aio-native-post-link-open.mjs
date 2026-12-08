@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const js=readFileSync(new URL('../assets/js/user-premium.js',import.meta.url),'utf8');
-const validate=js.slice(js.indexOf('  function showAuthorizedPostLink'),js.indexOf('  function handleCommunityLinkAccess'));
+const validate=js.slice(js.indexOf('  function showPostLinkDialog'),js.indexOf('  function handleCommunityLinkAccess'));
 function fixture(info,{modal=true,ok=true}={}){
   const events={requests:[],children:[],programmaticClicks:0};
   const mk=(tag)=>({tag,style:{},dataset:{},children:[],on:{},setAttribute(n,v){this[n]=v;},addEventListener(n,v){this.on[n]=v;},append(...nodes){this.children.push(...nodes)},remove(){events.children=events.children.filter(e=>e!==this)},focus(){events.focus=this},click(){events.programmaticClicks++;},...(tag==='dialog'&&modal?{showModal(){this.open=true},close(){this.open=false;this.on.close?.()}}:{})});
@@ -27,8 +27,18 @@ test('first post click authorizes but does not open or close any tab; real link 
     assert.equal(f.events.children.length,0);assert.equal(f.events.focus,f.owner);
   }
 });
-test('FREE denial creates no outgoing link',async()=>{
+test('FREE sees the existing support choices; the response never supplies a post destination',async()=>{
   const f=fixture({ok:false,post_paid_only:true,error:'Wymagany VIP / 7 dni'},{ok:false});await f.open();
-  assert.equal(f.events.children.length,0);assert.equal(f.events.programmaticClicks,0);
-  assert.match(f.events.alert,/VIP/);
+  const dialog=f.events.children[0];assert.equal(dialog.id,'aio-post-link-support');
+  assert.match(dialog.children[0].textContent,/VIP lub dostęp 7 dni/);
+  const links=dialog.children.filter(x=>x.tag==='a');
+  assert.equal(links.length,1);assert.equal(links[0].href,'https://fixture.invalid/support#wesprzyj-projekt');
+  assert.match(links[0].textContent,/opcje wsparcia/);
+  assert.equal(f.events.programmaticClicks,0);assert.equal(f.events.alert,undefined);
+});
+test('Guest sees support and an explicit sign-in option, with no automatic navigation',async()=>{
+  const f=fixture({ok:false,login_required:true},{ok:false});await f.open();
+  const dlg=f.events.children[0];
+  assert.ok(dlg.children.some(x=>x.tag==='button'&&x.textContent.includes('zaloguj')));
+  assert.equal(f.events.programmaticClicks,0);
 });
