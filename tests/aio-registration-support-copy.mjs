@@ -9,7 +9,7 @@ test('signup explains exactly what the existing server accepts',()=>{
   const front=source('assets/js/community-core.js');
   const server=source('functions/api/community-auth.js');
   const valid=vm.runInNewContext('('+server.match(/function validPassword\(p\) \{[^}]+\}/)[0]+')');
-  assert.match(front,/aio-auth-password-rules[^\n]+10 do 200 znaków\. Cyfry, wielkie litery i znaki specjalne nie są wymagane/);
+  assert.match(front,/aio-auth-password-rules[^\n]+Minimum 10 znaków\.<\/small>/);
   assert.match(front,/passwordRules.hidden=!register/);
   assert.match(front,/passwordInput.maxLength=200/);
   for(const [password,okay] of [['a'.repeat(9),false],['a'.repeat(10),true],['a'.repeat(200),true],['a'.repeat(201),false]]) assert.equal(valid(password),okay);

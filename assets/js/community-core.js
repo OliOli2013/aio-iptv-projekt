@@ -199,7 +199,7 @@
             <div data-aio-auth-error role="alert" aria-live="assertive" hidden style="background:#53272d;color:#fff0f0;border:2px solid #ff9191;border-radius:10px;padding:15px;margin:14px 0;font-size:15px;line-height:1.5;white-space:pre-wrap;font-weight:600;"></div>
             <p data-aio-auth-message class="community-side-note">Zaloguj się lub utwórz bezpłatne konto.</p>
             <div class="community-field"><label>E-mail</label><input type="email" name="email" required autocomplete="email"></div>
-            <div class="community-field"><label for="aio-auth-password">Hasło</label><input id="aio-auth-password" type="password" name="password" required minlength="10" autocomplete="current-password"><small id="aio-auth-password-rules" class="community-muted" hidden>Hasło musi mieć od 10 do 200 znaków. Cyfry, wielkie litery i znaki specjalne nie są wymagane.</small></div>
+            <div class="community-field"><label for="aio-auth-password">Hasło</label><input id="aio-auth-password" type="password" name="password" required minlength="10" autocomplete="current-password"><small id="aio-auth-password-rules" class="community-muted" hidden>Minimum 10 znaków.</small></div>
             <div class="community-auth-recovery-actions">
               <button class="community-auth-forgot" type="button" data-forgot-password>Nie pamiętam hasła</button>
               <button class="community-auth-forgot" type="button" data-have-reset-code>Mam kod resetu</button>
@@ -309,7 +309,7 @@
           try{
             const email=form.email.value.trim(), password=form.password.value;
             if(register && (password.length<10 || password.length>200)){
-              passwordInput.setCustomValidity('Hasło musi mieć od 10 do 200 znaków.');
+              passwordInput.setCustomValidity(password.length<10?'Hasło musi mieć co najmniej 10 znaków.':'Hasło jest za długie. Wybierz krótsze.');
               passwordInput.reportValidity();
               return;
             }
