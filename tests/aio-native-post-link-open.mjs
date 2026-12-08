@@ -9,7 +9,7 @@ function fixture(info,{modal=true,ok=true}={}){
   const mk=(tag)=>({tag,style:{},dataset:{},children:[],on:{},setAttribute(n,v){this[n]=v;},addEventListener(n,v){this.on[n]=v;},append(...nodes){this.children.push(...nodes)},remove(){events.children=events.children.filter(e=>e!==this)},focus(){events.focus=this},click(){events.programmaticClicks++;},...(tag==='dialog'&&modal?{showModal(){this.open=true},close(){this.open=false;this.on.close?.()}}:{})});
   const owner={isConnected:true,focus(){events.focus=this},insertAdjacentElement(_,element){events.children.push(element)}};
   const doc={getElementById(id){return events.children.find(e=>e.id===id)},createElement:mk,body:{append(...nodes){events.children.push(...nodes)}}};
-  const context={document:doc,location:{href:'https://fixture.invalid/post?id=public-post'},URL,fetch:async(url,params)=>{events.requests.push({url,params});return {ok,json:async()=>info}},window:{},alert:message=>events.alert=message,console:{error(){}},openDownloadTarget(){events.programmaticClicks++}};
+  const context={document:doc,location:{href:'https://fixture.invalid/post?id=public-post',origin:'https://fixture.invalid'},URL,fetch:async(url,params)=>{events.requests.push({url,params});return {ok,json:async()=>info}},window:{},alert:message=>events.alert=message,console:{error(){}},openDownloadTarget(){events.programmaticClicks++}};
   runInNewContext(validate+'\nthis.open=accountPostLink;',context);
   return {events,owner,open:()=>context.open({postId:'public-post',linkIndex:0,trigger:owner})};
 }
@@ -21,7 +21,7 @@ test('first post click authorizes but does not open or close any tab; real link 
     assert.equal(f.events.programmaticClicks,0);
     const dlg=f.events.children[0],link=dlg.children.find(x=>x.tag==='a');
     assert.equal(link.href,'https://fixture.invalid/guides');
-    assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer');
+    assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener');
     assert.equal(link.dataset.supportBypass,'true');assert.equal(f.events.focus,link);
     dlg.children.find(x=>x.tag==='button').on.click();
     assert.equal(f.events.children.length,0);assert.equal(f.events.focus,f.owner);

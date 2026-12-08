@@ -24,12 +24,24 @@ async function record(env,uid,t,reason){
 export async function onRequestGet(context){
  const {request,env}=context;let lease=null,asset=null,handedOff=false;
  try{
-  if(request.headers.get('Sec-Fetch-Site')==='cross-site'||/prefetch|prerender/i.test((request.headers.get('Sec-Purpose')||'')+' '+(request.headers.get('Purpose')||'')))return fail('Niedozwolone żądanie.');
+  const h=request.headers,site=h.get('Sec-Fetch-Site');
+  const notice='Otwórz ponownie link w poście i wybierz „Otwórz w nowej karcie”.';
+  if(/prefetch|prerender/i.test((h.get('Sec-Purpose')||'')+' '+(h.get('Purpose')||'')))return fail(notice);
+  const externalContext=site==='cross-site';
+  // Android may hand an explicit new-tab navigation to another browser context.
+  // Limit this to a user-activated top-level document, never a fetch/iframe, and
+  // require a normal, session-bound, current post ticket before permitting it.
+  const ref=h.get('Referer');
+  let ownRef=!ref;
+  if(ref){try{ownRef=new URL(ref).origin===new URL(request.url).origin;}catch(_){ownRef=false;}}
+  if(externalContext&&(!ownRef||h.get('Sec-Fetch-Mode')!=='navigate'||
+      h.get('Sec-Fetch-Dest')!=='document'||h.get('Sec-Fetch-User')!=='?1'))return fail(notice);
   if(request.headers.has('Range'))return fail('Ten transfer nie obsługuje wznawiania. Otwórz ponownie link w poście.',416);
   const url=new URL(request.url),token=url.searchParams.get('t')||'';
   if(!/^[a-f0-9-]{36}$/i.test(token))return fail('Nieprawidłowy bilet pobrania.',400);
   await initAccess(env);const user=await sessionUser(request,env);if(!user)return fail('Zaloguj się do AIO.',401);
   const t=await readTicket(env,token,user.id);if(!t)return fail('Bilet wygasł lub został użyty. Otwórz ponownie link w poście.',410);
+  if(externalContext&&t.source!=='post')return fail(notice);
   if(!await verifyTicketSource(env,t,url.origin))return fail('Link nie jest już dostępny w opublikowanej treści.');
   const state=await getStatus(env,user.id),premiumOnly=isPaidFileHost(t.href);
   if(t.source==='post'&&state.active!==true)return fail('Linki w postach wymagają aktywnego VIP lub dostępu 7 dni.',403);

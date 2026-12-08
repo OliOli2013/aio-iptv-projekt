@@ -1027,7 +1027,7 @@ function showAioRestriction(message){
     anchor.className='button primary';
     anchor.href=url.href;
     anchor.target='_blank';
-    anchor.rel='noopener noreferrer';
+    anchor.rel=url.origin===location.origin?'noopener':'noopener noreferrer';
     anchor.dataset.supportBypass='true';
     anchor.textContent='Otwórz w nowej karcie ↗';
     const close=document.createElement('button');

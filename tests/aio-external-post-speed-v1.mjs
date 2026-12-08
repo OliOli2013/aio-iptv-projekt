@@ -233,3 +233,18 @@ test('loyalty: external 15/50 KB/s with same quota and paid handoff',async()=>{
  const {env,db}=fixture();const {LOYALTY_SCHEMA}=await import('../functions/_aio_loyalty_speed_v1.js');db.exec(LOYALTY_SCHEMA);db.exec('ALTER TABLE community_profiles ADD COLUMN created_at TEXT');db.prepare('INSERT INTO aio_download_loyalty_config_v1 VALUES(1,1,15,50,30,?)').run(new Date().toISOString());
  const old=globalThis.fetch;globalThis.fetch=async()=>bytes();try{for(const [age,speed] of [[5,'15'],[31,'50']]){db.prepare('UPDATE community_profiles SET created_at=? WHERE id=?').run(new Date(Date.now()-age*86400000).toISOString(),'free');const r=await get(env,token(await prepareCatalog(env)));assert.equal(r.status,200);assert.equal(r.headers.get('x-aio-download-limit-kbps'),speed);assert.equal(await r.text(),'abcde');}assert.equal(env.charged,2);env.state.active=true;const r=await get(env,token(await prepare(env,BAD)));assert.equal(r.status,302);assert.equal(env.charged,2);}finally{globalThis.fetch=old;db.close();}
 });
+
+test('Explicit mobile navigation uses the authenticated post ticket; preview cannot consume it',async()=>{
+ const {env,db}=fixture();env.state.active=true;
+ const native={'Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document','Sec-Fetch-User':'?1'};
+ try{
+   const t=token(await prepare(env));
+   const preview=await get(env,t,{...native,'Sec-Purpose':'prefetch'});assert.equal(preview.status,403);
+   const otherUser=env.user;env.user=null;
+   assert.equal((await get(env,t,native)).status,401);env.user=otherUser;
+   const r=await get(env,t,native);assert.equal(r.status,302);assert.equal(r.headers.get('Location'),GOOD);
+   assert.equal(env.charged,0);
+   const another=token(await prepare(env));env.state.active=false;
+   const denied=await get(env,another,native);assert.equal(denied.status,403);assert.equal(denied.headers.get('Location'),null);
+ }finally{db.close();}
+});
