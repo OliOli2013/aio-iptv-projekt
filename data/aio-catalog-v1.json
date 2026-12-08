@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Katalog scalony: dawne dane zachowane; nowe wydania publikuj tylko przez data/aio-publications-v1.json. Nie edytuj tego pliku wynikowego.",
+  "note": "Katalog projektów, plików i wydań AIO TunerHub.",
   "projects": [
     {
       "id": "e2-security",

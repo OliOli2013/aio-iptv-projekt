@@ -183,7 +183,7 @@ def create_catalog():
         })
     return {
         'schema_version':1,
-        'note':'Katalog scalony: dawne dane zachowane; nowe wydania publikuj tylko przez data/aio-publications-v1.json. Nie edytuj tego pliku wynikowego.',
+        'note':'Katalog projektów, plików i wydań AIO TunerHub.',
         'projects':projects,'files':files,'releases':releases,
         'counts':{'projects':len(projects),'files':len(files),'releases':len(releases),'new_publications':len(publication_rows)}
     }

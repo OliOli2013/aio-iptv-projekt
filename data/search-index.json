@@ -1325,7 +1325,7 @@
   },
   {
     "title": "Studio AIO TunerHub — inteligentne narzędzia Enigma2",
-    "desc": "Lokalny publikator aktualizacji, interaktywny pilot, baza błędów, status projektów, analizator logów i pozostałe narzędzia AIO TunerHub.",
+    "desc": "Interaktywny pilot, baza błędów, status projektów, analizator logów i pozostałe narzędzia AIO TunerHub.",
     "url": "studio.html",
     "tags": [
       "studio",
