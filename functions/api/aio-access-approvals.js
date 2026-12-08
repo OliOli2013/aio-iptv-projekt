@@ -1,4 +1,5 @@
 /* AIO Access V4.1 — requests, expedited messages, owner approval. */
+import {SUPPORT_MIN_PLN} from '../_aio_support_minimum.js';
 import {requireAdmin} from '../_community.js';
 import {initAccess,sessionUser,response,fail,SUPPORT_MS} from '../_aio_account_access.js';
 import {createListNotice} from '../_aio_list_notice.js';
@@ -95,12 +96,15 @@ export async function onRequestPost({request,env}){
     }
     if(action==='approve'){
       if(body.verified!==true)throw fail(400,'Musisz potwierdzić sprawdzenie wpłaty w systemie dostawcy.');
+      const verified=Number(body.verified_pln);
+      if(!Number.isFinite(verified)||verified<SUPPORT_MIN_PLN.access7||verified>100000)
+        throw fail(400,'Dostęp na 7 dni wymaga zweryfikowanej wpłaty minimum '+SUPPORT_MIN_PLN.access7+' zł.');
       const expiry=new Date(Date.now()+SUPPORT_MS).toISOString();
       // Atomic D1 batch: never mark a request approved without persisting the entitlement.
       const results=await db.batch([
         db.prepare(`UPDATE aio_access_approval_requests
           SET status='approved',reviewed_at=?,reviewed_by=?,review_reason=?
-          WHERE id=? AND status='pending'`).bind(now,user.id,'Potwierdzona wpłata',id),
+          WHERE id=? AND status='pending'`).bind(now,user.id,'Potwierdzona wpłata: '+verified.toFixed(2)+' PLN',id),
         db.prepare(`INSERT INTO aio_access_account_grants(user_id,issued_at,expires_at,source,reference,updated_at)
           SELECT user_id,?,?, 'owner_verified_support',?,? FROM aio_access_approval_requests
           WHERE id=? AND status='approved' AND reviewed_at=?

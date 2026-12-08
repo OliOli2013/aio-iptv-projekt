@@ -14,10 +14,14 @@
        if(m.review_reason)card.append(el('p','Decyzja: '+m.review_reason));
        if(m.status==='pending'){
          const controls=el('div');controls.className='aio-approval-actions';
+         const label=el('label','Kwota sprawdzona u operatora (PLN, min. 15 zł) ');
+         const amount=el('input');amount.type='number';amount.min='15';amount.max='100000';amount.step='0.01';amount.required=true;
+         label.append(amount);controls.append(label);
          const yes=el('button','Potwierdź wpłatę i przyznaj 7 dni');yes.className='aio-approval-primary';yes.type='button';
          yes.addEventListener('click',async()=>{
+           if(!amount.reportValidity())return;
            if(!confirm('Czy sprawdzono w BuyCoffee / Ko-fi / Revolut faktyczną wpłatę dla tego konta?\n\nKliknij OK tylko po weryfikacji.'))return;
-           yes.disabled=true;try{const d=await api({action:'approve',id:m.id,verified:true});info.textContent=d.message;await refresh();}catch(e){info.textContent=e.message;}finally{yes.disabled=false;}
+           yes.disabled=true;try{const d=await api({action:'approve',id:m.id,verified:true,verified_pln:amount.value});info.textContent=d.message;await refresh();}catch(e){info.textContent=e.message;}finally{yes.disabled=false;}
          });
          const no=el('button','Odrzuć');no.type='button';no.addEventListener('click',async()=>{
            const reason=prompt('Uzasadnienie odrzucenia:', 'Nie potwierdzono wpłaty. Skontaktuj się z administratorem.');if(reason===null)return;

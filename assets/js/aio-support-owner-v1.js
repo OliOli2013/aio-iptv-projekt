@@ -2,7 +2,8 @@
 (()=>{'use strict';
  const $=id=>document.getElementById(id),apiUrl='/api/aio-support-intent';
  const status={started:'Cel wybrany — brak zgłoszenia wpłaty',reported:'ZGŁOSZONA WPŁATA',approved:'Potwierdzona',rejected:'Odrzucona',cancelled:'Anulowano przez użytkownika'};
- const purpose={donation:'Dobrowolne wsparcie bez dostępu',access7:'7 dni nielimitowanych pobrań',vip30:'VIP 30 dni (minimum 30 zł)'};
+ const purpose={donation:'Dobrowolne wsparcie bez dostępu',access7:'7 dni nielimitowanych pobrań (minimum 15 zł)',vip30:'VIP 30 dni (minimum 30 zł)'};
+ const minimum={access7:15,vip30:30};
  const method={buycoffee:'BuyCoffee',kofi:'Ko-fi',revolut:'Revolut'};
  const el=(t,s,cls)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=s;if(cls)e.className=cls;return e;};
  const date=x=>x?new Date(x).toLocaleString('pl-PL'):'—';
@@ -19,11 +20,11 @@
      if(item.review_note)c.append(el('p','Decyzja: '+item.review_note));
      if(item.entitlement_expires_at)c.append(el('p','Ważność dostępu: '+date(item.entitlement_expires_at)));
      if(item.status==='reported'){
-       const f=el('form',undefined,'amount-form');const al=el('label','Kwota sprawdzona u operatora (PLN)');const amount=el('input');amount.type='number';amount.step='0.01';amount.min=item.purpose==='vip30'?'30':'0.01';amount.required=true;amount.placeholder=item.purpose==='vip30'?'minimum 30 zł':'rzeczywista kwota';al.append(amount);f.append(al);
+       const f=el('form',undefined,'amount-form');const al=el('label','Kwota sprawdzona u operatora (PLN)');const amount=el('input');amount.type='number';amount.step='0.01';amount.min=String(minimum[item.purpose]||0.01);amount.required=true;amount.placeholder=minimum[item.purpose]?'minimum '+minimum[item.purpose]+' zł':'rzeczywista kwota';al.append(amount);f.append(al);
        const nl=el('label','Notatka właściciela (opcjonalna)');const note=el('input');note.maxLength=300;note.placeholder='np. identyfikator transakcji';nl.append(note);f.append(nl);
        const yes=el('button',item.purpose==='donation'?'Potwierdź darowiznę':item.purpose==='access7'?'Potwierdź + przyznaj 7 dni':'Potwierdź + aktywuj VIP','btn success');yes.type='submit';f.append(yes);
        const no=el('button','Odrzuć','btn danger');no.type='button';no.addEventListener('click',()=>{const why=prompt('Powód odrzucenia zgłoszenia:', 'Nie potwierdzono wpłaty u operatora.');if(why===null)return;void mutate({action:'reject',id:item.id,note:why});});f.append(no);
-       f.addEventListener('submit',e=>{e.preventDefault();if(!f.reportValidity())return;const v=Number(amount.value);if(item.purpose==='vip30'&&v<30){alert('VIP wymaga co najmniej 30 zł rzeczywiście potwierdzonej wpłaty.');return;}
+       f.addEventListener('submit',e=>{e.preventDefault();if(!f.reportValidity())return;const v=Number(amount.value);if(minimum[item.purpose]&&v<minimum[item.purpose]){alert('Wymagana rzeczywiście potwierdzona wpłata: minimum '+minimum[item.purpose]+' zł.');return;}
          if(!confirm('Czy samodzielnie sprawdzono u operatora przelew '+v+' PLN dla zgłoszenia '+item.reference+'?\n\n'+(item.purpose==='donation'?'Bez przyznania dostępu.':item.purpose==='access7'?'Przyznasz 7 dni bez limitu.':'Przyznasz 30 dni VIP.')+'\n\nTej czynności nie uruchamia sama deklaracja użytkownika.'))return;
          void mutate({action:'confirm',id:item.id,verified_pln:v,note:note.value,confirm:true});});c.append(f);
      }else if(item.status==='started'){

@@ -173,7 +173,7 @@ export async function onRequestPost({request, env}) {
       const code=String(body.code||'').trim();
       const password=String(body.password||'');
       if(code.length<8||code.length>80)return json({ok:false,error:'Kod resetu jest nieprawidłowy.'},400);
-      if(!validPassword(password))return json({ok:false,error:'Nowe hasło musi mieć co najmniej 10 znaków.'},400);
+      if(!validPassword(password))return json({ok:false,error:'Nowe hasło musi mieć od 10 do 200 znaków.'},400);
       // Limits guessing even for manually approved reset codes. No account lookup is exposed.
       await consumeWindowLimit(env,`reset-code-ip:${ip || 'noip'}`,5,15*60*1000);
       const pw=await hashPassword(password);
@@ -208,7 +208,7 @@ export async function onRequestPost({request, env}) {
       return json({ok:false,error:"Podaj poprawny adres e-mail."}, 400);
     }
     if (!validPassword(password)) {
-      return json({ok:false,error:"Hasło musi mieć co najmniej 10 znaków."}, 400);
+      return json({ok:false,error:"Hasło musi mieć od 10 do 200 znaków."}, 400);
     }
 
     const throttleKey = `${ip || "noip"}:${email}`;

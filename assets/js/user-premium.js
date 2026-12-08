@@ -958,18 +958,18 @@ function showAioRestriction(message){
       const file=make('p','Plik: '+String(item.label||fileNameFromUrl(item.href)).slice(0,160));file.style.overflowWrap='anywhere';
       const detail=make('p',(unlimited?'Pełna dostępna prędkość. ':config.individual?'Indywidualne warunki pobierania. ':'Pobieranie z ograniczoną prędkością. ')+'Pozostałe darmowe pobrania: '+Number(access.free_remaining)+' z 3.');
       const offer=make('p',unlimited?'Opcjonalnie: dostęp bez limitu liczby pobrań.':'Opcjonalnie: szybsze pobieranie bez limitu liczby plików.');offer.style.cssText='margin:8px 0 0;font-size:.9rem;color:#c4dbe3';
-      const terms=make('p','Dostęp po potwierdzeniu wpłaty. VIP: minimum 30 zł.');terms.style.cssText='margin:0;font-size:.82rem;color:#b1c9d2';
+      const terms=make('p','Dostęp po potwierdzeniu wpłaty.');terms.style.cssText='margin:0;font-size:.82rem;color:#b1c9d2';
       const buttons=document.createElement('div');buttons.style.cssText='display:flex;flex-direction:column;gap:10px;margin-top:18px';
       const style='padding:12px 14px;border:1px solid #5b9da7;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;';
-      const coffee='https://buycoffee.to/pawelpawelek/rozwoj-strony-aio-iptv-pl-i-darmowych-projektow-enigma2';
-      const upgrade=make('a','7 dni – nielimitowane pobieranie');upgrade.href=coffee;upgrade.setAttribute('data-aio-purpose-direct','1');upgrade.style.cssText=style+'background:#143c4a;color:#effaff';
-      const vip=make('a','VIP 30 dni – nielimitowane pobieranie');vip.href=coffee;vip.setAttribute('data-aio-purpose-direct','1');vip.style.cssText=style+'background:#143c4a;color:#effaff';
+      const purposeUrl=purpose=>'/support?cel='+purpose+'#wesprzyj-projekt';
+      const upgrade=make('a','7 dni – nielimitowane pobieranie');upgrade.href=purposeUrl('access7');upgrade.setAttribute('data-aio-purpose-direct','1');upgrade.style.cssText=style+'background:#143c4a;color:#effaff';
+      const vip=make('a','VIP 30 dni – nielimitowane pobieranie');vip.href=purposeUrl('vip30');vip.setAttribute('data-aio-purpose-direct','1');vip.style.cssText=style+'background:#143c4a;color:#effaff';
       const go=make('button',unlimited?'POBIERZ':'WOLNE POBIERANIE – POBIERZ');go.type='button';go.style.cssText=style+'background:#6547a4;color:#fff;border-color:#9679d7;padding:18px 14px;font-size:1.04rem';
       const cancel=make('button','Anuluj');cancel.type='button';cancel.style.cssText=style+'background:transparent;color:#effaff';
       let settled=false;
       const finish=value=>{if(settled)return;settled=true;dlg.close();dlg.remove();resolve(value);};
       go.addEventListener('click',()=>finish(true));cancel.addEventListener('click',()=>finish(false));
-      const choosePaid=(e,purpose)=>{e.preventDefault();finish(false);if(typeof globalThis.AIOSupportStartPaid==='function'){globalThis.AIOSupportStartPaid('buycoffee',purpose);}else{location.assign('/support.html#wesprzyj-projekt');}};
+      const choosePaid=(e,purpose)=>{e.preventDefault();finish(false);if(typeof globalThis.AIOSupportStartPaid==='function'){globalThis.AIOSupportStartPaid('buycoffee',purpose);}else{location.assign(purposeUrl(purpose));}};
       upgrade.addEventListener('click',e=>choosePaid(e,'access7'));
       vip.addEventListener('click',e=>choosePaid(e,'vip30'));
       dlg.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
@@ -1245,7 +1245,7 @@ function showAioRestriction(message){
 
     if (modalMode === 'community-link-limit' && download) {
       title.textContent = 'Wykorzystano 3 darmowe pobrania';
-      description.textContent = 'Kolejne darmowe pobrania: '+freeResetLabel(quotaInfo)+'. Aby pobierać wcześniej, wybierz wsparcie na 7 dni lub VIP 30 dni (minimum 30 zł), a następnie zgłoś wpłatę do zatwierdzenia.';
+      description.textContent = 'Kolejne darmowe pobrania: '+freeResetLabel(quotaInfo)+'. Aby pobierać wcześniej, wybierz wsparcie na 7 dni lub VIP 30 dni, a następnie zgłoś wpłatę do zatwierdzenia.';
       note.textContent = 'Wybierz metodę wsparcia dla tego linku.';
       fileBox.hidden = false; methods.hidden = false;
       fileBox.querySelector('span').textContent = 'Wybrany link:';
@@ -1254,7 +1254,7 @@ function showAioRestriction(message){
       continueButton.textContent = 'Wybierz metodę wsparcia'; continueButton.disabled = true;
     } else if (modalMode === 'limit' && download) {
       title.textContent = 'Wykorzystano 3 darmowe pobrania';
-      description.textContent = 'Kolejne darmowe pobrania: '+freeResetLabel(quotaInfo)+'. Dodatkowy dostęp na 7 dni lub VIP 30 dni (minimum 30 zł) wymaga potwierdzenia wsparcia przez właściciela.';
+      description.textContent = 'Kolejne darmowe pobrania: '+freeResetLabel(quotaInfo)+'. Dodatkowy dostęp na 7 dni lub VIP 30 dni wymaga potwierdzenia wsparcia przez właściciela.';
       note.textContent = 'Wybierz metodę wsparcia dla tego pliku.';
       fileBox.hidden = false; methods.hidden = false;
       fileBox.querySelector('span').textContent = 'Wybrany plik:';
@@ -1275,7 +1275,7 @@ function showAioRestriction(message){
       let link=modal.querySelector('[data-monthly-support-link]');
       if(!link){link=document.createElement('a');link.dataset.monthlySupportLink='';link.href='/support.html#wesprzyj-projekt';link.textContent='Zobacz 3 sposoby wsparcia: BuyCoffee, Ko-fi, Revolut';link.style.cssText='display:block;margin:12px 0;color:#9defff;font-weight:800;text-decoration:underline';description.insertAdjacentElement('afterend',link);}
       link.hidden=false;
-      if(!quotaInfo?.free_resets_at)void accountApi().then(state=>{if(modal?.classList.contains('is-open')&&description)description.textContent='Kolejne darmowe pobrania: '+freeResetLabel(state)+'. Wcześniejszy dostęp: wsparcie na 7 dni albo VIP 30 dni (minimum 30 zł), po zatwierdzeniu wpłaty.';}).catch(()=>{});
+      if(!quotaInfo?.free_resets_at)void accountApi().then(state=>{if(modal?.classList.contains('is-open')&&description)description.textContent='Kolejne darmowe pobrania: '+freeResetLabel(state)+'. Wcześniejszy dostęp: wsparcie na 7 dni albo VIP 30 dni, po zatwierdzeniu wpłaty.';}).catch(()=>{});
     }else{const link=modal.querySelector('[data-monthly-support-link]');if(link)link.hidden=true;}
     modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('support-gate-open');
     window.setTimeout(() => (methods.hidden ? continueButton : modal.querySelector('[data-access-method]'))?.focus(), 30);
@@ -1448,4 +1448,4 @@ function showAioRestriction(message){
 })();
 
 /* AIO Support Purpose V1 — single shared intent step on support links and AIO Access modal. */
-(()=>{if(typeof document==='undefined')return;const s=document.createElement('script');s.src='/assets/js/aio-support-purpose-v1.js?v=20261127-slow-dialog-v1';s.defer=true;s.dataset.aioSupportPurpose='v1';document.head.append(s);})();
+(()=>{if(typeof document==='undefined')return;const s=document.createElement('script');s.src='/assets/js/aio-support-purpose-v1.js?v=20261208-support-thresholds';s.defer=true;s.dataset.aioSupportPurpose='v1';document.head.append(s);})();

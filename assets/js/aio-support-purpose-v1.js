@@ -7,7 +7,7 @@
  }
  const API='/api/aio-support-intent';
  const PROVIDERS={buycoffee:'https://buycoffee.to/pawelpawelek/rozwoj-strony-aio-iptv-pl-i-darmowych-projektow-enigma2',revolut:'https://revolut.me/pawelz75',kofi:'https://ko-fi.com/pawelpawlek'};
- const NAMES={donation:'Dobrowolne wsparcie projektu',access7:'7 dni nielimitowanego pobierania',vip30:'VIP — 30 dni (minimum 30 zł)'};
+ const NAMES={donation:'Dobrowolne wsparcie projektu',access7:'7 dni nielimitowanego pobierania',vip30:'VIP — 30 dni'};
  const METHODS={buycoffee:'BuyCoffee',revolut:'Revolut',kofi:'Ko-fi'};
  const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
  const datetime=s=>s?new Date(s).toLocaleString('pl-PL'):'—';
@@ -29,7 +29,7 @@
   const i=el('input');i.type='radio';i.name=name;i.value=value;i.checked=group===value;
   const icon=el('span',({donation:'♥',access7:'⇩',vip30:'★'})[value]||'•','asp-choice-icon');icon.setAttribute('aria-hidden','true');
   const copy=el('span',undefined,'asp-choice-copy');copy.append(el('strong',label));
-  copy.append(el('small',({donation:'Bez dodatkowego dostępu • dowolna kwota',access7:'7 dni bez limitu • dowolna potwierdzona kwota',vip30:'30 dni bez limitu • minimum 30 zł'})[value]||''));
+  copy.append(el('small',({donation:'Bez dodatkowego dostępu • dowolna kwota',access7:'7 dni bez limitu',vip30:'30 dni bez limitu'})[value]||''));
   const check=el('span','✓','asp-choice-check');check.setAttribute('aria-hidden','true');
   l.append(i,icon,copy,check);return l;
  }
@@ -43,12 +43,12 @@
   for(const [k,v] of Object.entries(NAMES))fs.append(radio('asp-purpose',k,v,initialPurpose));f.append(fs);
   // The payment method is already known; choosing a pure donation immediately opens it.
   fs.addEventListener('change',e=>{if(e.target?.name==='asp-purpose'&&e.target.value==='donation')openDonation(method);});
-  const notice=el('p','Dobrowolna darowizna nie daje dodatkowego pobierania. Dostęp 7-dniowy wymaga zweryfikowanej wpłaty. VIP na 30 dni wymaga minimum 30 zł, sprawdzonych przez właściciela.','asp-notice');f.append(notice);
+  const notice=el('p','Dobrowolna darowizna nie daje dodatkowego pobierania. Dostęp na 7 dni i VIP wymagają potwierdzenia wpłaty przez właściciela.','asp-notice');f.append(notice);
   const msg=el('p','','asp-msg');msg.setAttribute('role','status');f.append(msg);
   const actions=el('div',undefined,'asp-actions'),go=el('button','Zapisz wybór','asp-primary');go.type='submit';const cancel=el('button','Nie teraz');cancel.type='button';cancel.addEventListener('click',close);actions.append(go,cancel);f.append(actions);body.append(f);dialog.append(body);document.body.append(dialog);dialog.showModal();
   f.addEventListener('submit',async e=>{e.preventDefault();const chosen=f.querySelector('input[name=asp-purpose]:checked')?.value;if(!chosen){msg.textContent='Najpierw wybierz cel wpłaty.';return;}
     if(chosen==='donation'){openDonation(method);return;}
-    go.disabled=true;msg.textContent='Zapisuję Twój wybór…';try{const d=await api({action:'create',purpose:chosen,method});pending={id:d.id,reference:d.reference,purpose:chosen,method};showCreated(body,pending);}catch(err){msg.textContent='Nie udało się zapisać zgłoszenia. Spróbuj ponownie później.';if(/Zaloguj|Brak dostępu|401|nie zalogowano/i.test(String(err.message||err))){const link=el('a','Zaloguj się do AIO →');link.href='/community.html';msg.append(' ',link);}}finally{go.disabled=false;}
+    go.disabled=true;msg.textContent='Zapisuję Twój wybór…';try{const d=await api({action:'create',purpose:chosen,method});pending={id:d.id,reference:d.reference,purpose:chosen,method,minimumPln:d.minimum_pln};showCreated(body,pending);}catch(err){msg.textContent='Nie udało się zapisać zgłoszenia. Spróbuj ponownie później.';if(/Zaloguj|Brak dostępu|401|nie zalogowano/i.test(String(err.message||err))){const link=el('a','Zaloguj się do AIO →');link.href='/community.html';msg.append(' ',link);}}finally{go.disabled=false;}
   });
  }
  function showCreated(body,item){
@@ -61,6 +61,8 @@
   const title=el('div',undefined,'asp-title-stack');title.append(el('small','ZGŁOSZENIE GOTOWE'),el('strong','Teraz wykonaj wpłatę'));
   head.append(icon,title);const x=el('button','×','asp-close');x.type='button';x.setAttribute('aria-label','Zamknij');x.addEventListener('click',close);head.append(x);body.append(head);
   body.append(el('p',typeName+' · '+method,'asp-purpose-summary'));
+  const minimum=Number(item.minimumPln)||(item.purpose==='access7'?15:item.purpose==='vip30'?30:0);
+  if(minimum)body.append(el('p','Minimalna wpłata za wybrany dostęp: '+minimum+' zł.','asp-notice'));
 
   const ref=el('div',undefined,'asp-ref-card');
   const refText=el('div',undefined,'asp-ref-content');refText.append(el('span','NUMER ZGŁOSZENIA DO WPŁATY','asp-ref-label'),el('strong',item.reference,'asp-ref-number'));
@@ -79,7 +81,7 @@
   const form=el('form');form.autocomplete='off';
   const fields=el('div',undefined,'asp-fields');
   const label=el('label','Nazwa lub e-mail z płatności');const who=el('input');who.required=true;who.minLength=3;who.maxLength=150;who.autocomplete='email';who.placeholder='np. e-mail z '+method;label.append(who);fields.append(label);
-  const amtLabel=el('label','Wpłacona kwota (PLN)');const amt=el('input');amt.type='number';amt.min='0.01';amt.max='100000';amt.step='0.01';amt.inputMode='decimal';amt.required=true;amt.placeholder='np. 30.00';amtLabel.append(amt);fields.append(amtLabel);
+  const amtLabel=el('label','Wpłacona kwota (PLN)');const amt=el('input');amt.type='number';amt.min='0.01';amt.max='100000';amt.step='0.01';amt.inputMode='decimal';amt.required=true;amt.placeholder=minimum?'np. '+minimum+'.00':'np. 10.00';amtLabel.append(amt);fields.append(amtLabel);
   form.append(fields);
   const msg=el('p','','asp-msg');msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');form.append(msg);
   const send=el('button','➤ Zgłoś wykonaną wpłatę','asp-submit');send.type='submit';form.append(send);
@@ -104,7 +106,7 @@
   void api({action:'create',purpose,method}).then(d=>{
     // If dialog closed during request, do not resurrect it.
     if(dialog!==loadingDialog)return;
-    pending={id:d.id,reference:d.reference,purpose,method};showCreated(body,pending);
+    pending={id:d.id,reference:d.reference,purpose,method,minimumPln:d.minimum_pln};showCreated(body,pending);
   }).catch(err=>{
     if(dialog!==loadingDialog)return;
     message.textContent='Nie udało się rozpocząć zgłoszenia. Spróbuj ponownie później.';
@@ -140,7 +142,9 @@
    const methods=funding.querySelector('.aio-support-v2-methods');if(!methods)return;
    const panel=el('section',undefined,'asp-inline');panel.append(el('h3','1 · Wybierz, na co przeznaczasz wpłatę'));
    const intro=el('p','Dobrowolne wsparcie prowadzi bezpośrednio do wybranego operatora bez zapisu zgłoszenia. Przy wyborze pobierania 7 dni lub VIP zgłoszenie trafi do właściciela i będzie wymagało potwierdzenia wpłaty.');panel.append(intro);
-   const radios=el('div',undefined,'asp-inline-options');for(const [k,v] of Object.entries(NAMES))radios.append(radio('asp-support-page-purpose',k,v,''));panel.append(radios);
+   const requested=new URLSearchParams(location.search).get('cel');
+   const initial=['access7','vip30'].includes(requested)?requested:'';
+   const radios=el('div',undefined,'asp-inline-options');for(const [k,v] of Object.entries(NAMES))radios.append(radio('asp-support-page-purpose',k,v,initial));panel.append(radios);
    const choose=el('p','2 · Wybierz operatora płatności poniżej. Dla 7 dni lub VIP cel zapiszemy już bez ponownego wybierania.','asp-next-step');panel.append(choose);
    methods.before(panel);const link=el('a','Zgłoszone wpłaty i ich edycja → Moje konto','asp-account-link');link.href='/konto.html#moje-wplaty';panel.append(link);
  }

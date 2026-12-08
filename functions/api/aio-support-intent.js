@@ -1,11 +1,12 @@
 /* AIO Support Purpose V1 — declaration != payment; only owner verifies transactions. */
+import {SUPPORT_MIN_PLN} from '../_aio_support_minimum.js';
 import {ensureSchema,requireUser,requireAdmin,moderationLog} from '../_community.js';
 import {initAccess,SUPPORT_MS} from '../_aio_account_access.js';
 import {ensureVipSchema,oneCalendarMonth} from '../_aio_vip.js';
 const HEADERS={'content-type':'application/json; charset=utf-8','cache-control':'private, no-store','x-content-type-options':'nosniff'};
 const ALLOWED=new Set(['donation','access7','vip30']);
 const METHODS=new Set(['buycoffee','revolut','kofi']);
-const labels={donation:'Dobrowolne wsparcie — bez dostępu',access7:'7 dni nielimitowanego pobierania',vip30:'VIP — 30 dni, minimum 30 zł'};
+const labels={donation:'Dobrowolne wsparcie — bez dostępu',access7:'7 dni nielimitowanego pobierania',vip30:'VIP — 30 dni'};
 let schemaPromise;
 function answer(obj,status=200){return new Response(JSON.stringify(obj),{status,headers:HEADERS});}
 function fail(status,message){throw Object.assign(new Error(message),{status});}
@@ -74,7 +75,7 @@ export async function onRequestPost({request,env}){
       const id=crypto.randomUUID(),ref=code();
       await db.prepare(`INSERT INTO aio_support_intents(id,user_id,purpose,method,reference,status,created_at)
         VALUES(?,?,?,?,?,'started',?)`).bind(id,s.user.id,purpose,method,ref,iso).run();
-      return answer({ok:true,id,reference:ref,purpose,method,message:'Zapisano wybrany cel. Nie jest to potwierdzenie wpłaty.'});
+      return answer({ok:true,id,reference:ref,purpose,method,minimum_pln:SUPPORT_MIN_PLN[purpose]||null,message:'Zapisano wybrany cel. Nie jest to potwierdzenie wpłaty.'});
     }
     const id=sanitize(body.id,100);
     if(!/^[a-f0-9-]{36}$/i.test(id))fail(400,'Nieprawidłowy identyfikator zgłoszenia.');
@@ -140,7 +141,8 @@ export async function onRequestPost({request,env}){
       if(body.confirm!==true)fail(400,'Wymagane świadome potwierdzenie weryfikacji wpłaty u operatora.');
       const verified=amount(body.verified_pln),note=sanitize(body.note,300);
       if(!Number.isFinite(verified)||verified<=0||verified>100000)fail(400,'Podaj kwotę faktycznie sprawdzoną u operatora (PLN lub równowartość PLN).');
-      if(row.purpose==='vip30'&&verified<30)fail(400,'VIP wymaga minimum 30 zł zweryfikowanej wpłaty.');
+      const minimum=SUPPORT_MIN_PLN[row.purpose];
+      if(minimum&&verified<minimum)fail(400,labels[row.purpose]+': wymagana zweryfikowana wpłata minimum '+minimum+' zł.');
       let expiry=null;
       const statements=[db.prepare(`UPDATE aio_support_intents SET status='approved',verified_pln=?,reviewed_at=?,reviewed_by=?,review_note=?,entitlement_expires_at=?
         WHERE id=? AND status='reported'`)];
