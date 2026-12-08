@@ -40,8 +40,9 @@
   }
 
   function openProtectedCommunityLink(token,anchor){
+    const slot=/^post-slot-(\d{1,5})$/.exec(String(token||''));
     const url = protectedCommunityLinks.get(String(token||''));
-    if(!url) return false;
+    if(!url&&!slot) return false;
 
     const access = window.AIO_ACCESS_V21;
     if(!access || typeof access.openCommunityLink !== 'function') return false;
@@ -57,7 +58,7 @@
     const chatId=anchor?.closest('[data-chat-message]')?.getAttribute('data-chat-message')||'';
     return access.openCommunityLink({
       postId,commentId,chatId,
-      href:url,
+      href:url,linkIndex:slot?Number(slot[1]):undefined,
       target:(anchor && anchor.getAttribute('target')) || '_blank',
       download:'',
       label:label || 'Link ze Społeczności AIO'
@@ -601,7 +602,7 @@
          return line;
        }).join('\n');
 
-      const pattern=/(?:https?:\/\/|www\.)[^\s<>"']+|\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:pl|com|net|org|eu|io|tv|dev|app|info|me)(?:\/[^\s<>"']*)?/gi;
+      const pattern=/⟦AIO-LINK:(\d{1,5})⟧|(?:https?:\/\/|www\.)[^\s<>"']+|\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:pl|com|net|org|eu|io|tv|dev|app|info|me)(?:\/[^\s<>"']*)?/gi;
       let html='';
       let last=0;
       let match;
@@ -609,6 +610,13 @@
       while((match=pattern.exec(value))!==null){
         html+=formatSafeText(value.slice(last,match.index));
 
+        if(match[1]){
+          const token='post-slot-'+match[1];
+          html+='<a class="community-link community-link-protected" href="#aio-community-link" '+
+            'data-community-link-token="'+token+'" rel="nofollow ugc">🔒 Otwórz link (VIP / 7 dni)</a>';
+          last=match.index+match[0].length;
+          continue;
+        }
         let shown=match[0];
         let trailing='';
         while(/[.,;:!?\)\]\}]+$/.test(shown)){

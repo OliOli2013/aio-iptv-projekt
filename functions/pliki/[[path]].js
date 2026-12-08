@@ -1,3 +1,5 @@
+import {canOpenPostLink} from '../_aio_post_link_projection.js';
+import {coreAdmitDownload} from '../_aio_security_core_v1.js';
 /* AIO Access V4 — lokalne pobieranie wyłącznie po zalogowaniu.
  * Uprawnienia 7D i limit odnawiany pierwszego dnia miesiąca pochodzą z D1, nie z IP ani cookies klienta.
  */
@@ -80,6 +82,16 @@ async function handle(context){
       return accessDenied('Dostęp do pobierania jest obecnie ograniczony. Skontaktuj się z nami.',403);
     }
     const state=await getStatus(env,user.id);
+    const fromPost=new URL(request.url).searchParams.has('aio_post');
+    const denyPost='Linki w postach wymagają aktywnego VIP lub dostępu 7 dni.';
+    if(fromPost&&!canOpenPostLink(state))return accessDenied(denyPost,403);
+    const admitFile=async(fileKey)=>{
+      if(!fromPost)return consumeFree(env,user.id,fileKey,request);
+      const current=await getStatus(env,user.id);
+      if(!canOpenPostLink(current))return {allowed:false,reason:'restricted'};
+      const admission=await coreAdmitDownload(env,request,user.id,current);
+      return admission.allowed?{allowed:true,reason:current.owner===true?'owner':current.vip===true?'vip':'grant'}:admission;
+    };
     if(request.method==='GET' && state.active===true && state.owner!==true){
       const sharing=await reviewPaidSessionSharing(env,request,user.id,true);
       if(sharing){await logSecurity(env,request,'download_hold',user.id,'Płatne konto — współdzielenie');return accessDenied('Dostęp do pobierania jest obecnie ograniczony. Skontaktuj się z nami.',403);}
@@ -114,7 +126,7 @@ async function handle(context){
     if(mirror && !(speed && shouldThrottle(state,speed))){
       // AIO_SECURITY_CORE_V1: HEAD must never disclose the protected external mirror.
       if(request.method==='HEAD')return new Response(null,{status:204,headers:{'Cache-Control':'private, no-store'}});
-      const permit=await consumeFree(env,user.id,fileKey,request);
+      const permit=await admitFile(fileKey);
       if(!permit.allowed)return permit.reason==='limit'?redirectToInformation(request,'aio_limit'):accessDenied('Dostęp do pobierania jest obecnie ograniczony.',403);
       await logSecurity(env,request,'download_issued',user.id,permit.reason);
       // If paid access expired during admission, do not hand out an unpaced mirror.
@@ -136,8 +148,8 @@ async function handle(context){
       if(!speedLease)return speedBusy(); // before debit; no second ticket on busy
     }
     const permit=asset.status===206
-      ?await authorizeRange(env,request,user.id,fileKey,()=>consumeFree(env,user.id,fileKey,request))
-      :await consumeFree(env,user.id,fileKey,request);
+      ?await authorizeRange(env,request,user.id,fileKey,()=>admitFile(fileKey))
+      :await admitFile(fileKey);
     // The first HTTP 206 response is one issuance. Further fragments on the
     // same session/file lease do not consume another quota or inflate statistics.
     if(!permit.allowed){

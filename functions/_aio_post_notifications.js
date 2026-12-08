@@ -1,3 +1,4 @@
+import {projectLinkText} from "./_aio_post_link_projection.js";
 /* AIO Post Notifications V1
  * Inbox: virtual rows from published posts, no fan-out writes at publish time.
  * Email: explicit opt-in, verified account only, at most one digest per 24 h.
@@ -106,8 +107,8 @@ export async function openPostNotice(db,userId,userCreated,noticeId){
   if(!row)throw fail(404,'Powiadomienie jest niedostępne.');
   await db.prepare('INSERT OR IGNORE INTO aio_post_notify_reads(user_id,post_id,read_at) VALUES(?,?,?)')
     .bind(userId,postId,stamp()).run();
-  const excerpt=String(row.content||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,280);
-  return {id:noticeId,kind:'post',subject:goodTitle(row.title),created_at:row.created_at,
+  const excerpt=projectLinkText(row.content).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,280);
+  return {id:noticeId,kind:'post',subject:goodTitle(projectLinkText(row.title)),created_at:row.created_at,
     sender_name:row.sender_name,body:(excerpt?excerpt+'…':'Nowy post w Społeczności AIO.'),
     post_url:'post.html?id='+encodeURIComponent(row.id)};
 }
@@ -193,7 +194,7 @@ export async function dispatchPostEmailDigests(env){
       if(!newPosts.length)continue;
       const display=newPosts.slice(0,10);
       const parts=['Nowe posty w AIO TunerHub','','Na stronie pojawiły się nowe posty:',''];
-      display.forEach((p,i)=>{parts.push((i+1)+'. '+goodTitle(p.title));parts.push(BASE+'/post.html?id='+encodeURIComponent(p.id));parts.push('');});
+      display.forEach((p,i)=>{parts.push((i+1)+'. '+goodTitle(projectLinkText(p.title)));parts.push(BASE+'/post.html?id='+encodeURIComponent(p.id));parts.push('');});
       if(newPosts.length>10)parts.push('Więcej nowych postów znajdziesz w Społeczności AIO.','');
       parts.push('Społeczność AIO: '+BASE+'/community.html');
       parts.push('Możesz wyłączyć powiadomienia e-mail w dowolnym momencie w Moim koncie: '+BASE+'/konto.html#aio-post-notify-settings');

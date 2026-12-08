@@ -1,16 +1,16 @@
+import {coreAdmitDownload} from '../_aio_security_core_v1.js';
 /* AIO Access V5: verified post links, same rolling quota for local and external files.
  * Locally served files are debited by /pliki/ only on a successful 200/206 GET.
  * For external files, a debit means URL handoff, not third-party delivery.
  */
-import {json,ensureSchema,sha256} from '../_community.js';
-import {initAccess,sessionUser,getStatus,consumeFree} from '../_aio_account_access.js';
+import {json,ensureSchema} from '../_community.js';
+import {sessionUser,getStatus} from '../_aio_account_access.js';
 import {activeSharedHold,logSecurity,reviewPaidSessionSharing} from '../_aio_security_journal.js';
 import {monitorDownload} from '../_aio_security_v6.js';
-import {checkAnonymousFileBurst} from '../_aio_anon_shield_v1.js';
 import {recordPostFileClickV1} from '../_aio_post_file_stats_v1.js';
-import {linksInPost,normalizePostLink,classifyPostLink,ensurePostLinkSchema,safePostFileName,externalFileKey} from '../_aio_post_links_v5.js';
+import {linksInPost,normalizePostLink,classifyPostLink,ensurePostLinkSchema,safePostFileName} from '../_aio_post_links_v5.js';
 import {prepareExternal} from '../_aio_external_speed_v1.js';
-import {paidFileDenied} from '../_aio_post_links_v5.js';
+import {projectLinkText,projectPostText,canOpenPostLink} from '../_aio_post_link_projection.js';
 import {isOfficialAioPanelIpkUrl,PUBLIC_IPK_PATH} from '../_aio_panel_public_v1.js'; // AIO_PUBLIC_PANEL_V1
 const HEADERS={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 function result(obj,code=200){return json(obj,code,HEADERS)}
@@ -38,9 +38,13 @@ export async function onRequestPost({request,env}){
     const commentId=String(body.comment_id||'');
     const input=String(body.href||'');
     if(postId.length<8||postId.length>100||commentId.length>100||input.length>2000)return result({ok:false,error:'Nieprawidłowy link posta.'},400);
-    const clicked=normalizePostLink(input);
-    if(!clicked)return result({ok:false,error:'Nieprawidłowy adres URL.'},400);
-    const post=await env.COMMUNITY_DB.prepare(`SELECT id,content,status,kind FROM community_posts WHERE id=? AND status='published' LIMIT 1`).bind(postId).first();
+    const user=await sessionUser(request,env);
+    if(!user)return result({ok:false,login_required:true,error:'Zaloguj się, aby otworzyć link. Wymagany aktywny VIP lub dostęp 7 dni.'},401);
+    const status=await getStatus(env,user.id);
+    if(status.email_verified!==true)return result({ok:false,email_verification_required:true,error:'Najpierw potwierdź e-mail.'},403);
+    if(!canOpenPostLink(status))return result({ok:false,post_paid_only:true,
+      error:'Linki w postach są dostępne tylko z aktywnym VIP lub dostępem 7 dni.'},403);
+    const post=await env.COMMUNITY_DB.prepare(`SELECT id,title,content,status,kind FROM community_posts WHERE id=? AND status='published' LIMIT 1`).bind(postId).first();
     if(!post)return result({ok:false,error:'Nie znaleziono opublikowanego posta.'},404);
     // Fail closed: verify the current published post OR an approved comment under it.
     let sourceContent=post.content;
@@ -49,36 +53,35 @@ export async function onRequestPost({request,env}){
       if(!comment)return result({ok:false,error:'Nie znaleziono opublikowanego komentarza.'},404);
       sourceContent=comment.content;
     }
-    if(!linksInPost(sourceContent).includes(clicked.href))return result({ok:false,error:'Link nie występuje w aktualnej treści posta.'},403);
+    let targets=[];
+    if(commentId)projectLinkText(sourceContent,{targets});
+    else targets=projectPostText(sourceContent,post.title).targets;
+    const index=body.link_index;
+    const hasIndex=Number.isInteger(index)&&index>=0&&index<10000;
+    const target=hasIndex?targets[index]:input;
+    const clicked=normalizePostLink(target);
+    if(!clicked || /^ftp:/i.test(target||'') || (!hasIndex&&!linksInPost(sourceContent).includes(clicked.href)))
+      return result({ok:false,error:'Link nie występuje już w aktualnej treści posta.'},404);
     const classified=classifyPostLink(clicked.href,new URL(request.url).origin);
     if(classified.kind==='invalid')return result({ok:false,error:'Nieprawidłowy link.'},400);
     // AIO_PUBLIC_PANEL_V1: only a verified link in a published post/comment to
     // the official standard AIO Panel IPK is exempt; count at destination GET.
     if(isOfficialAioPanelIpkUrl(clicked.href,new URL(request.url).origin)){
-      const recorded=await recordClickSafely(env,{postId,userId:null,kind:classified.kind,url:clicked.href});
+      const recorded=await recordClickSafely(env,{postId,userId:user.id,kind:classified.kind,url:clicked.href});
       return result({ok:true,kind:'public',href:PUBLIC_IPK_PATH,counted:false,stats_recorded:recorded,
-        note:'Najnowszy AIO Panel IPK — bez logowania, bez limitu. Przekazanie zostanie policzone na serwerze.'});
+        note:'Przekazanie do oficjalnego instalatora.'});
     }
-    // Editorial links are navigation, never a download. No quota, login or audit.
+    // Editorial links are gated above; opening them never spends download quota.
     if(classified.kind==='info'){
-      const statsRecorded=await recordClickSafely(env,{postId,userId:null,kind:'info',url:clicked.href});
+      const statsRecorded=await recordClickSafely(env,{postId,userId:user.id,kind:'info',url:clicked.href});
       return result({ok:true,kind:'info',href:clicked.href,counted:false,stats_recorded:statsRecorded});
     }
-    await initAccess(env);
-    const user=await sessionUser(request,env);
-    const statsRecorded=await recordClickSafely(env,{postId,userId:user?.id||null,kind:classified.kind,url:clicked.href});
-    if(!user){
-      const anon=await checkAnonymousFileBurst(env,request);
-      if(anon.blocked)return result({ok:false,restricted:true,error:'Zbyt wiele prób. Spróbuj ponownie później.'},anon.status||429);
-      return result({ok:false,login_required:true,error:'Pobieranie wymaga zalogowania do AIO.'},401);
-    }
+    const statsRecorded=await recordClickSafely(env,{postId,userId:user.id,kind:classified.kind,url:clicked.href});
     // External-file handoffs also count toward the V6 authenticated burst threshold.
     const burst=await monitorDownload(env,request,user.id);
     if(burst.blocked)return result({ok:false,restricted:true,error:'Dostęp do pobierania jest obecnie ograniczony. Skontaktuj się z nami.'},403);
     const hold=(user.is_owner===true&&user.role==='admin')?null:await activeSharedHold(env,request,user.id);
     if(hold)return result({ok:false,restricted:true,error:'Dostęp do pobierania jest obecnie ograniczony. Skontaktuj się z nami.'},403);
-    const status=await getStatus(env,user.id);
-    if(status.email_verified===false)return result({ok:false,email_verification_required:true,error:'Najpierw potwierdź e-mail.'},403);
     const paidHold=await reviewPaidSessionSharing(env,request,user.id,status.active===true && status.owner!==true);
     if(paidHold)return result({ok:false,restricted:true,error:'Dostęp do pobierania jest obecnie ograniczony. Skontaktuj się z nami.'},403);
     // AIO_MULTIKONTA_V2 — zablokowany jest również zewnętrzny darmowy link.
@@ -89,17 +92,13 @@ export async function onRequestPost({request,env}){
       if(commentId)local.searchParams.set('aio_comment',commentId); // already verified above
       return result({ok:true,kind:'local',href:local.href,counted:false,accounted_by:'file_server',stats_recorded:statsRecorded});
     }
-    const paidOnly=paidFileDenied(clicked.href,status);
-    if(paidOnly)return result(paidOnly,403);
     const managed=await prepareExternal(env,user,status,{source:'post',sourceId:postId,commentId,href:clicked.href});
     if(managed)return result(managed.data,managed.status);
-    const fileKey=await externalFileKey(clicked.href,sha256);
-    const permit=await consumeFree(env,user.id,fileKey,request);
-    if(!permit.allowed){
-      if(permit.reason!=='limit')return result({ok:false,restricted:true,error:'Dostęp do pobierania jest obecnie ograniczony.'},403);
-      await logSecurity(env,request,'download_denied',user.id,'Limit: link do pliku w poście');
-      return result({ok:false,limit_reached:true,free_resets_at:permit.free_resets_at||null,support_url:'/support.html#wesprzyj-projekt',error:'Wykorzystano 3 darmowe pobrania. Kolejny limit odnawia się pierwszego dnia miesiąca.'},429);
-    }
+    const current=await getStatus(env,user.id);
+    if(!canOpenPostLink(current))return result({ok:false,post_paid_only:true,error:'Wymagany aktywny VIP lub dostęp 7 dni.'},403);
+    const admission=await coreAdmitDownload(env,request,user.id,current);
+    if(!admission.allowed)return result({ok:false,restricted:true,error:'Dostęp do pobierania jest obecnie ograniczony.'},403);
+    const permit={reason:current.owner===true?'owner':current.vip===true?'vip':'grant'};
     try {await ensurePostLinkSchema(env);
     await env.COMMUNITY_DB.prepare(`INSERT INTO aio_post_link_handoffs
       (id,user_id,post_id,host,file_name,reason,created_at,kind)

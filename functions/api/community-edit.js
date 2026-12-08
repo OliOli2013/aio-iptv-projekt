@@ -32,6 +32,20 @@ function keySet(list){
   return new Set((list||[]).map(x=>String(x?.key||x?.path||"")).filter(Boolean));
 }
 
+// Editing is a separate private operation; public post/feed responses never
+// contain original link targets, even when requested by the author.
+export async function onRequestGet({request,env}){
+  if(!aioSameOriginWrite(request))return json({ok:false,error:'Niedozwolone źródło żądania.'},403);
+  try{
+    await ensureSchema(env);
+    const s=await requireUser(request,env);
+    const id=cleanText(new URL(request.url).searchParams.get('id')||'',120);
+    const row=await env.COMMUNITY_DB.prepare('SELECT title,content,author_id FROM community_posts WHERE id=? LIMIT 1').bind(id).first();
+    if(!row||row.author_id!==s.user.id&&!isAdmin(s))return json({ok:false,error:'Nie znaleziono wpisu do edycji.'},404);
+    return json({ok:true,title:row.title,content:row.content},200,{'Cache-Control':'private, no-store','Vary':'Cookie'});
+  }catch(e){return errorResponse(e);}
+}
+
 export async function onRequestPost({request,env}){
   if (!aioSameOriginWrite(request)) return new Response(JSON.stringify({ok:false,error:"Niedozwolone źródło żądania."}),
     {status:403,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});

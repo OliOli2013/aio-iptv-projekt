@@ -32,6 +32,7 @@ export async function onRequestGet(context){
   const t=await readTicket(env,token,user.id);if(!t)return fail('Bilet wygasł lub został użyty. Otwórz ponownie link w poście.',410);
   if(!await verifyTicketSource(env,t,url.origin))return fail('Link nie jest już dostępny w opublikowanej treści.');
   const state=await getStatus(env,user.id),premiumOnly=isPaidFileHost(t.href);
+  if(t.source==='post'&&state.active!==true)return fail('Linki w postach wymagają aktywnego VIP lub dostępu 7 dni.',403);
   if(premiumOnly && state.active!==true)return fail(paidFileMessage(t.href),403);
   const admission=await coreAdmitDownload(env,request,user.id,state);if(!admission.allowed)return denied(admission);
   if(await reviewPaidSessionSharing(env,request,user.id,state.active===true&&state.owner!==true))return fail('Dostęp do pobierania jest ograniczony.');
@@ -46,6 +47,7 @@ export async function onRequestGet(context){
   if(state.active||!enforce){
     // Fresh decision before redirect. Paid authorization does not debit a FREE counter.
     const fresh=await getStatus(env,user.id);
+    if(t.source==='post'&&fresh.active!==true)return fail('Linki w postach wymagają aktywnego VIP lub dostępu 7 dni.',403);
     if(premiumOnly && fresh.active!==true)return fail(paidFileMessage(t.href),403);
     const freshAdmission=await coreAdmitDownload(env,request,user.id,fresh);
     if(!freshAdmission.allowed)return denied(freshAdmission);

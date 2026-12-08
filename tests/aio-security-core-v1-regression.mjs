@@ -55,11 +55,12 @@ await asyncCheck('Request is mandatory',async()=>assert.equal((await core.coreAd
 // Installation checks: all three existing debit entry points pass request to shared core.
 const access=read('functions/_aio_account_access.js');
 assert.match(access,/coreAdmitDownload\(env,request,userId,status\)/);
-for(const p of ['functions/pliki/[[path]].js','functions/api/aio-post-link.js'])assert.match(read(p),/consumeFree\(env,user\.id,fileKey,request\)/,p);
+assert.match(read('functions/pliki/[[path]].js'),/consumeFree\(env,user\.id,fileKey,request\)/);
+assert.match(read('functions/api/aio-post-link.js'),/coreAdmitDownload\(env,request,user\.id,current\)/);
 assert.match(read('functions/api/aio-account-access.js'),/consumeFree\(env,user\.id,null,request\)/);
 const files=read('functions/pliki/[[path]].js');
 assert.match(files,/if\(request\.method==='HEAD'\)return new Response\(null,\{status:204/);
-assert.equal((files.match(/consumeFree\(env,user\.id,fileKey,request\)/g)||[]).length,3,'mirror, first HTTP 206 fragment and HTTP 200 must be protected');
+assert.equal((files.match(/admitFile\(fileKey\)/g)||[]).length,3,'mirror, first HTTP 206 fragment and HTTP 200 must be protected');
 assert.equal((files.match(/if\(!permit\.allowed\)return permit\.reason==='limit'/g)||[]).length,1,'mirror denial must still be checked');
 assert.match(files,/if\(!permit\.allowed\)\s*\{[\s\S]*?if\(permit\.reason==='network'\)/,'R2 must handle network denial');
 assert.match(files,/asset\.status===206\s*\?await authorizeRange/,'R2 must authorize HTTP 206 fragments');

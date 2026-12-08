@@ -184,8 +184,14 @@
     return dialog;
   }
 
-  function openEditDialog(){
+  async function openEditDialog(){
     if(!post||!(AIOCommunity.isOwner(post.author_id)||AIOCommunity.isAdmin()))return;
+    let original;
+    try{
+      const response=await fetch('/api/community-edit?id='+encodeURIComponent(post.id),{credentials:'same-origin',cache:'no-store'});
+      original=await response.json();
+      if(!response.ok||!original.ok)throw Error('Nie udało się otworzyć treści do edycji.');
+    }catch(error){AIOCommunity.showToast(AIOCommunity.friendlyError(error),'error');return;}
     const dialog=buildEditDialog();
 
     const typeSelect=dialog.querySelector('[data-edit-post-type]');
@@ -195,8 +201,8 @@
 
     typeSelect.value=post.post_type||'problem';
     categorySelect.value=post.category||'inne';
-    dialog.querySelector('[data-edit-title]').value=post.title||'';
-    dialog.querySelector('[data-edit-content]').value=post.content||'';
+    dialog.querySelector('[data-edit-title]').value=original.title||'';
+    dialog.querySelector('[data-edit-content]').value=original.content||'';
     dialog.querySelector('[data-edit-content]').dispatchEvent(new Event('input'));
 
     const officialWrap=dialog.querySelector('[data-edit-official-wrap]');
@@ -339,7 +345,7 @@
     const ownerAction=e.target.closest('[data-pin-current-post],[data-feature-current-post]');
      if(ownerAction){if(!AIOCommunity.isAdmin())return;try{await AIOCommunity.api('admin_action',{target:'post',id:post.id,op:ownerAction.hasAttribute('data-pin-current-post')?'pin':'feature'});await load();}catch(err){AIOCommunity.showToast(AIOCommunity.friendlyError(err),'error');}return;}
      const edit=e.target.closest('[data-edit-current-post]');
-    if(edit){e.preventDefault();openEditDialog();return;}
+    if(edit){e.preventDefault();void openEditDialog();return;}
 
     const report=e.target.closest('[data-report-current-post]');
     if(report){await reportTarget('post',post.id);return;}

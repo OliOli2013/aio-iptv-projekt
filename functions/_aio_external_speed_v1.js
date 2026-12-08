@@ -1,3 +1,4 @@
+import { projectPostText, projectLinkText } from './_aio_post_link_projection.js';
 /* External files: no open proxy. Only vetted provider paths or owner-mapped R2 objects. */
 import {speedConfig} from './_aio_download_speed_v1.js';
 import {r2KeyFromPath,privateStorageEnabled} from './_aio_private_files.js';
@@ -95,10 +96,12 @@ export async function verifyTicketSource(env,ticket,origin){
   const row=await db.prepare("SELECT content FROM community_chat_messages WHERE id=? AND status='published'").bind(ticket.source_id).first();return !!row&&linksInPost(row.content).includes(href.href);
  }
  if(ticket.source!=='post')return false;
- const post=await db.prepare("SELECT content FROM community_posts WHERE id=? AND status='published'").bind(ticket.source_id).first();if(!post)return false;
- if(!ticket.comment_id)return linksInPost(post.content).includes(href.href);
+ const post=await db.prepare("SELECT content,title FROM community_posts WHERE id=? AND status='published'").bind(ticket.source_id).first();if(!post)return false;
+ if(!ticket.comment_id)return projectPostText(post.content,post.title).targets.some(x=>normalizePostLink(x)?.href===href.href);
  const comment=await db.prepare("SELECT content FROM community_comments WHERE id=? AND post_id=? AND status='published'").bind(ticket.comment_id,ticket.source_id).first();
- return !!comment&&linksInPost(comment.content).includes(href.href);
+ const targets=[];
+ if(comment)projectLinkText(comment.content,{targets});
+ return targets.some(x=>normalizePostLink(x)?.href===href.href);
 }
 const cancel=async r=>{try{await r?.body?.cancel();}catch{}};
 function filename(raw,disposition){let n='plik.bin';const star=/filename\*=UTF-8''([^;]+)/i.exec(disposition),regular=/filename\s*=\s*(?:"([^"]+)"|([^;]+))/i.exec(disposition);

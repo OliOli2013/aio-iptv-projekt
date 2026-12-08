@@ -1018,10 +1018,16 @@ function showAioRestriction(message){
         headers:{'content-type':'application/json'},
         body:JSON.stringify(fromChat
           ?{source:'chat',message_id:item.chatId,href:item.href}
-          :{post_id:item.postId,comment_id:item.commentId||'',href:item.href})
+          :{post_id:item.postId,comment_id:item.commentId||'',href:item.href,link_index:item.linkIndex})
       });
       const info=await res.json().catch(()=>({ok:false,error:'Nieprawidłowa odpowiedź serwera.'}));
       if(!res.ok||!info.ok){
+        if(info.post_paid_only){
+          alert(info.error||'Linki w postach wymagają aktywnego VIP lub dostępu 7 dni.');return;
+        }
+        if(info.login_required&&Number.isInteger(item.linkIndex)){
+          window.AIOCommunity?.openAuth?.('Zaloguj się, aby otworzyć link. Wymagany aktywny VIP lub dostęp 7 dni.');return;
+        }
         if(info.login_required){guestDownloadDialog(item);return;}
         if(info.email_verification_required){
           alert('Potwierdź adres e-mail konta AIO przed pobraniem pliku.');
@@ -1039,7 +1045,7 @@ function showAioRestriction(message){
     }catch(err){console.error('AIO V5 post link',err);alert('Nie udało się otworzyć wybranego pliku. Spróbuj ponownie lub skontaktuj się z nami.');}
   }
   function handleCommunityLinkAccess(item) {
-    if(!item||!item.href)return false;
+    if(!item||(!item.href&&!Number.isInteger(item.linkIndex)))return false;
     if(item.postId||item.chatId){void accountPostLink(item);return true;}
     // Community comments and other links: only explicit files are metered.
     // A generic website, article or project landing page must remain free.

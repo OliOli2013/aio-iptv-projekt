@@ -1,3 +1,4 @@
+import {projectLinkText} from "./_aio_post_link_projection.js";
 /* AIO SEO V1: public metadata ONLY for published official posts.
  * Ordinary community posts remain private to guests and noindex.
  * Standalone Pages Functions /post and /post.html call this shared handler.
@@ -24,8 +25,8 @@ function imageFor(row) {
   }catch (_) { return FALLBACK_IMAGE; }
 }
 function substitute(html,row,id) {
-  const title = plain(row.title, 140) || 'Wpis AIO';
-  const content = plain(row.content, 15000);
+  const title = plain(projectLinkText(row.title), 140) || 'Wpis AIO';
+  const content = plain(projectLinkText(row.content), 15000);
   const excerpt = content.slice(0,190) || 'Oficjalna publikacja AIO TunerHub — Enigma2, oprogramowanie i poradniki.';
   const canonical = SITE+'/post?id='+encodeURIComponent(id);
   const photo = imageFor(row);
@@ -66,7 +67,7 @@ function substitute(html,row,id) {
  * They remain NOINDEX and their body/attachments never appear in HTML or SEO data.
  */
 function substituteTeaser(html,row,id){
-  const title=plain(row.title,140)||'Wpis Społeczności AIO';
+  const title=plain(projectLinkText(row.title),140)||'Wpis Społeczności AIO';
   const pageTitle=title+' — Społeczność AIO TunerHub';
   const description='Zarejestruj się lub zaloguj do Społeczności AIO, aby przeczytać pełną treść i komentarze.';
   const canonical=SITE+'/post?id='+encodeURIComponent(id);
@@ -126,7 +127,7 @@ export async function handleOfficialPost(context) {
   const headers = new Headers(base.headers);
   headers.delete('Content-Length');headers.delete('ETag');headers.delete('Content-Encoding');
   headers.set('Content-Type','text/html; charset=utf-8');
-  headers.set('Cache-Control',row.kind==='official'?'public, max-age=0, must-revalidate':'private, no-store, max-age=0');
+  headers.set('Cache-Control','private, no-store, max-age=0');
   headers.set('X-Robots-Tag',row.kind==='official'?'index, follow':'noindex, follow');
   headers.set('Vary','Accept-Encoding');
   return new Response(updated,{status:200,headers});

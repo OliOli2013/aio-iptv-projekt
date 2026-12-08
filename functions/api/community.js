@@ -1,3 +1,4 @@
+import {projectLinkText,projectPostRow} from "../_aio_post_link_projection.js";
 /* aioSameOriginWrite: reject cross-site browser mutation requests. */
 function aioSameOriginWrite(request) {
   const origin=request.headers.get('Origin');
@@ -205,7 +206,7 @@ export async function onRequestGet({request, env}) {
       `).bind(user?1:0).first();
       if (!row) return json({ok:true,post:null});
       // Guests only see published official posts; ordinary community content is private.
-      return json({ok:true,post:decoratePost(row)});
+      return json({ok:true,post:projectPostRow(decoratePost(row))});
     }
 
     if (action === "feed") {
@@ -277,22 +278,43 @@ export async function onRequestGet({request, env}) {
         ORDER BY ${order}
         LIMIT ? OFFSET ?
       `;
-      params.push(pageSize,page*pageSize);
-      const res=await db.prepare(sql).bind(...params).all();
-      const rawRows=res.results||[];
+      let rawRows=[];
+      if(!search){
+        const res=await db.prepare(sql).bind(...params,pageSize,page*pageSize).all();
+        rawRows=res.results||[];
+      }else{
+        // DB text is only a prefilter. Do not expose hidden link substrings through
+        // search results, counts or pagination: match against the public projection.
+        const needle=search.toLowerCase(),batchSize=100,skip=page*pageSize;
+        let matched=0;
+        for(let offset=0;offset<10000 && rawRows.length<=pageSize;offset+=batchSize){
+          const res=await db.prepare(sql).bind(...params,batchSize,offset).all();
+          const candidates=res.results||[];
+          for(const row of candidates){
+            const r=projectPostRow(row);
+            if(!r.title.toLowerCase().includes(needle)&&
+                !((user||row.kind==='official')&&String(r.content||'').toLowerCase().includes(needle)))continue;
+            if(matched++>=skip)rawRows.push(row);
+            if(rawRows.length>pageSize)break;
+          }
+          if(candidates.length<batchSize)break;
+        }
+      }
+      const hasMore=search?rawRows.length>pageSize:rawRows.length===pageSize;
+      rawRows=rawRows.slice(0,pageSize);
       const decorated=await addReactions(env,rawRows,user?.id);
-      const rows=user?decorated:decorated.map((post,i)=>post.kind==='official'?post:guestPostTeaser(rawRows[i]));
-      return json({ok:true,rows,hasMore:rows.length===pageSize,page,pageSize});
+      const rows=(user?decorated:decorated.map((post,i)=>post.kind==='official'?post:guestPostTeaser(rawRows[i]))).map(projectPostRow);
+      return json({ok:true,rows,hasMore,page,pageSize});
     }
 
     if (action === "post") {
       const id = cleanText(url.searchParams.get("id")||"",100);
       const row = await fetchPost(env,id);
       if (!user && row?.status==='published' && row.kind==='community')
-        return json({ok:true,post:guestPostTeaser(row),comments:[]});
+        return json({ok:true,post:projectPostRow(guestPostTeaser(row)),comments:[]});
       if (!canSeePost(row,session)) return json({ok:false,error:user?"Nie znaleziono wpisu.":"Zaloguj się, aby przeczytać ten wpis."},user?404:401);
       const posts=await addReactions(env,[row],user?.id);
-      const post=posts[0];
+      const post=projectPostRow(posts[0]);
       let comments=[];
       let following=false;
       if (user) {
@@ -305,6 +327,7 @@ export async function onRequestGet({request, env}) {
         `).bind(id,user.id).all();
         comments=(cr.results||[]).map(c=>({
           ...c,
+          content:projectLinkText(c.content,{slots:true}),
           author:{
             id:c.author_id,
             display_name:c.author_display_name||"Użytkownik",
@@ -368,7 +391,7 @@ export async function onRequestGet({request, env}) {
         WHERE author_id=? AND (status='published' OR ?=1)
         ORDER BY created_at DESC LIMIT 40
       `).bind(id,(s.user.id===id||isAdmin(s))?1:0).all();
-      return json({ok:true,profile:pr,posts:rr.results||[],own:s.user.id===id});
+      return json({ok:true,profile:pr,posts:(rr.results||[]).map(projectPostRow),own:s.user.id===id});
     }
 
     if (action === "notifications") {

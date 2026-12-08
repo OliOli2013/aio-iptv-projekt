@@ -9,6 +9,8 @@ const src=(path)=>readFileSync(resolve(root,path),'utf8');
 const moduleUrl=(js)=>'data:text/javascript;base64,'+Buffer.from(js).toString('base64');
 const linksUrl=moduleUrl(src('functions/_aio_post_links_v5.js'));
 // The public AIO Panel module is an additional dependency of aio-post-link.
+const projectionUrl=moduleUrl(src('functions/_aio_post_link_projection.js'));
+const {projectPostText,projectLinkText}=await import(projectionUrl);
 const panelUrl=moduleUrl(src('functions/_aio_panel_public_v1.js'));
 const links=await import(linksUrl);
 const ORIGIN='https://aio-iptv-projekt.pages.dev';
@@ -77,8 +79,8 @@ export async function ensureSchema(){}
 export async function sha256(s){return String(s).slice(0,30)}
 export async function initAccess(){}
 export async function sessionUser(request){return request.headers.get('x-test-user')==='member'?{id:'user-123'}:null}
-export async function getStatus(){return {email_verified:true,active:false,owner:false}}
-export async function consumeFree(){globalThis.__aio_tests.debits++;return {allowed:true,reason:'free'}}
+export async function getStatus(){return globalThis.__aio_tests.status}
+export async function coreAdmitDownload(){return {allowed:true,reason:'access'}}
 export async function activeSharedHold(){return null}
 export async function logSecurity(){}
 export async function reviewPaidSessionSharing(){return null}
@@ -89,7 +91,7 @@ export async function recordPostFileClickV1(env,params){globalThis.__aio_tests.c
 // Tests only: use a shared in-memory fixture for synthetic quota and audit events.
 globalThis.__aio_tests=events;
 let apiText=src('functions/api/aio-post-link.js');
-for(const path of ['../_community.js','../_aio_account_access.js','../_aio_security_journal.js','../_aio_security_v6.js','../_aio_anon_shield_v1.js','../_aio_post_file_stats_v1.js']){
+for(const path of ['../_community.js','../_aio_account_access.js','../_aio_security_journal.js','../_aio_security_v6.js','../_aio_security_core_v1.js','../_aio_post_file_stats_v1.js']){
  const quoted="from '"+path+"'";
  assert.ok(apiText.includes(quoted),path);
  apiText=apiText.replaceAll(quoted,'from '+JSON.stringify(stub));
@@ -100,57 +102,46 @@ assert.ok(apiText.includes("from '../_aio_panel_public_v1.js'"));
 apiText=apiText.replaceAll("from '../_aio_panel_public_v1.js'",'from '+JSON.stringify(panelUrl));
 const externalDisabled=moduleUrl('export async function prepareExternal(){return null}');
 apiText=apiText.replaceAll("from '../_aio_external_speed_v1.js'",'from '+JSON.stringify(externalDisabled));
+apiText=apiText.replaceAll("from '../_aio_post_link_projection.js'",'from '+JSON.stringify(projectionUrl));
 const api=await import(moduleUrl(apiText));
-async function openPostLink(href,{member=true,commentRef=''}={}){
+async function openPostLink(input,{member=true,commentRef='',active=false,vip=false,verified=true,owner=false}={}){
+ events.status={email_verified:verified,active,vip,owner};
+ const selection=typeof input==='number'?{link_index:input}:{href:input};
  const request=new Request(ORIGIN+'/api/aio-post-link',{
   method:'POST',headers:{'Content-Type':'application/json','x-test-user':member?'member':'guest',Origin:ORIGIN},
-  body:JSON.stringify({post_id:postId,comment_id:commentRef,href})});
+  body:JSON.stringify({post_id:postId,comment_id:commentRef,...selection})});
  const response=await api.onRequestPost({request,env});
  return {status:response.status,json:await response.json()};
 }
-await check('Megawrzuta FREE member: paid-only regardless of proxy policy, no debit or URL',async()=>{
- const r=await openPostLink('https://megawrzuta.pl/pi4s7axl');
- assert.equal(r.status,403);assert.equal(r.json.megawrzuta_paid_only,true);assert.equal(r.json.href,undefined);assert.equal(events.debits,0);assert.equal(events.handoffs.length,0);
+await check('Read projection only includes slots and masks titles, not destinations',()=>{
+ const p=projectPostText('Porada: https://example.test/guide?q=private, bare example.pl/abc i ⟦AIO-LINK:999⟧.','Tytuł https://example.org/ref');
+ assert.equal(p.targets.length,3);assert.match(p.content,/⟦AIO-LINK:0⟧,/);
+ assert.match(p.content,/⟦AIO-LINK:2⟧/);assert.doesNotMatch(p.content+p.title,/private|example|999/);
+ assert.equal(projectLinkText('https://example.test/guide'),'[link dla VIP / 7 dni]');
 });
-await check('MediaFire FREE: post and comment denied, no debit or URL; informational links unchanged',async()=>{
- const media='https://www.mediafire.com/file_premium/abcdefghijklm/backup.zip/file';
- post.content+='\n'+media;comment.content+='\n'+media;
- for(const commentRef of ['',commentId]){
-  const r=await openPostLink(media,{commentRef});assert.equal(r.status,403);assert.equal(r.json.mediafire_paid_only,true);assert.equal(r.json.href,undefined);assert.equal(events.debits,0);
+post.content+='\nhttps://example.org/guide\n'+ORIGIN+'/api/aio-panel-ipk';
+await check('Guest and FREE get no destination for any published link class',async()=>{
+ for(const idx of [0,1,2,3,4]){
+   const guest=await openPostLink(idx,{member:false});assert.equal(guest.status,401);assert.equal(guest.json.href,undefined);
+   const free=await openPostLink(idx);assert.equal(free.status,403);assert.equal(free.json.post_paid_only,true);assert.equal(free.json.href,undefined);
  }
- const guest=await openPostLink(media,{member:false});assert.equal(guest.status,401);assert.equal(events.debits,0);
- post.content+='\nhttps://www.mediafire.com/about';const info=await openPostLink('https://www.mediafire.com/about');assert.equal(info.json.kind,'info');
- assert.equal(links.classifyPostLink('https://www.mediafire.com/folder/abcdefghijklm/Backup',ORIGIN).kind,'external');
- assert.equal(links.paidFileDenied('https://mediafire.com.evil.example/a.zip',{active:false}),null);
- assert.equal(links.paidFileDenied('https://evil-mediafire.com/a.zip',{active:false}),null);
+ const unverified=await openPostLink(3,{active:true,verified:false});assert.equal(unverified.status,403);assert.equal(unverified.json.href,undefined);
+ assert.equal(events.handoffs.length,0);
 });
-await check('Other external file: exactly one debit, handoff audit and external click',async()=>{
- const r=await openPostLink('https://example.org/downloads/example.zip');
- assert.equal(r.status,200);assert.equal(r.json.kind,'external');
- assert.equal(events.debits,1);assert.equal(events.handoffs.length,1);
- assert.equal(events.clicks.at(-1).kind,'external');
+await check('7D and VIP: external and editorial URLs are issued without FREE debits',async()=>{
+ for(const vip of [false,true]){
+   const a=await openPostLink(2,{active:true,vip});assert.equal(a.status,200);assert.equal(a.json.kind,'external');assert.equal(a.json.counted,false);
+   const b=await openPostLink(3,{active:true,vip});assert.equal(b.json.kind,'info');assert.equal(b.json.counted,false);
+ }
+ assert.equal(events.handoffs.length,2);
 });
-await check('Megawrzuta guest: login required; no quota debit or handoff',async()=>{
- const r=await openPostLink('https://megawrzuta.pl/pi4s7axl',{member:false});
- assert.equal(r.status,401);assert.equal(r.json.login_required,true);
- assert.equal(events.debits,1);assert.equal(events.handoffs.length,1);
+await check('Owner may review link; public installer outside posts is not changed',async()=>{
+ const target=await openPostLink(4,{active:true,owner:true});assert.equal(target.json.kind,'public');
 });
-await check('Forged link not present in published post: rejected',async()=>{
- const r=await openPostLink('https://megawrzuta.pl/someother');
- assert.equal(r.status,403);assert.equal(events.debits,1);
-});
-await check('Local comment link: no debit here, includes audit-safe post/comment IDs',async()=>{
- const r=await openPostLink(file,{commentRef:commentId});
- assert.equal(r.status,200);assert.equal(r.json.kind,'local');
- const url=new URL(r.json.href);
- assert.equal(url.searchParams.get('aio_post'),postId);
- assert.equal(url.searchParams.get('aio_comment'),commentId);
- assert.equal(events.debits,1);
-});
-await check('Editorial links: do not debit quota',async()=>{
- post.content+='\nhttps://megawrzuta.pl/info';
- const r=await openPostLink('https://megawrzuta.pl/info');
- assert.equal(r.json.kind,'info');assert.equal(events.debits,1);
+await check('Local comment link requires paid access and attributes the approved post/comment',async()=>{
+ const blocked=await openPostLink(0,{commentRef:commentId});assert.equal(blocked.status,403);
+ const r=await openPostLink(0,{active:true,commentRef:commentId});assert.equal(r.status,200);assert.equal(r.json.kind,'local');
+ const url=new URL(r.json.href);assert.equal(url.searchParams.get('aio_post'),postId);assert.equal(url.searchParams.get('aio_comment'),commentId);
 });
 
 // The real issued-file journal must attribute a local GET from a verified comment.
