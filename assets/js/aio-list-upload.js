@@ -224,8 +224,15 @@
       if(!current.length)box(target,'Nie masz jeszcze aktywnych list ani zgłoszeń.');
       for(const row of current)appendRow(target,row);
       const ownerHint=$('aluOwnerUnlimited');if(ownerHint)ownerHint.hidden=!data.is_owner;
-      $('aluAdmin').hidden=!data.is_owner;
-      if(data.is_owner) await refreshAdmin();
+      const admin=$('aluAdmin');
+      if(admin)admin.hidden=!data.is_owner;
+      if(data.is_owner&&admin)await refreshAdmin();
+      if(data.is_owner&&!admin){
+        const access=document.createElement('a');
+        access.href=location.pathname+location.search;
+        access.textContent='Odśwież, aby otworzyć moderację list';
+        $('aluAccountStatus').append(' · ',access);
+      }
     }catch(e){$('aluAccountStatus').textContent=e.message;$('aluUploadCard').hidden=true;}
   }
   async function refreshAdmin(){
@@ -291,7 +298,7 @@
   document.addEventListener('DOMContentLoaded',()=>{
     $('aluForm').addEventListener('submit',submit);
     $('aluNewMode').addEventListener('click',newMode);
-    $('aluRefresh').addEventListener('click',refresh);
+    $('aluRefresh')?.addEventListener('click',refresh);
     $('aluLogin').addEventListener('click',event=>{event.stopPropagation();if(window.AIOCommunity?.openAuth)window.AIOCommunity.openAuth();else location.href='community.html';});
     document.addEventListener('aio-community-auth',refresh);
     document.addEventListener('aio-community-ready',refresh);

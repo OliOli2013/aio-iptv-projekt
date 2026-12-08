@@ -13,7 +13,7 @@ export const OWNER_HTML = String.raw`<!doctype html>
 <link rel="stylesheet" href="/assets/css/aio-owner-overview-v2.css?v=20261019-owner-overview-v2">
 <link rel="stylesheet" href="/assets/css/aio-security-journal-v1.css?v=20261020-asj2">
 <link rel="stylesheet" href="/assets/css/aio-owner-security-v5.css?v=20261021-mobilefix-1">
-<script defer src="/assets/js/aio-owner-tools-catalog-v1.js?v=20261127-intelligence-ui2"></script>
+<script defer src="/assets/js/aio-owner-tools-catalog-v1.js?v=20261208-owner-publisher"></script>
 <script defer src="/assets/js/owner-hub.js?v=20261122-ops1"></script>
 <script defer src="/assets/js/aio-owner-overview-v2.js?v=20261119-support-queue-fix-v1"></script>
 <script defer src="/assets/js/aio-security-journal-v1.js?v=20261021-mobilefix-1"></script>

@@ -1,5 +1,7 @@
 /* V6: block a signed-in, suspended account before returning an HTML page or API response. */
-import {getSession} from './_community.js';
+import {getSession,requireAdmin} from './_community.js';
+import {OWNER_STATIC_PAGES,aioDocumentName,ownerDocumentHeaders,serveOwnerDocument} from './_aio_owner_pages.js';
+import {OWNER_LIST_HINT,OWNER_LIST_PANEL} from './_aio_list_owner_markup.js';
 import {readAppealSession} from './_aio_appeal_session_v2.js';
 import {checkProtectedSessionNetwork} from './_aio_session_network_v1.js';
 import {ACCOUNT_RESTRICTED} from './_aio_public_notices_v1.js';
@@ -74,7 +76,7 @@ function isAioInternalRepoPath(path) {
   if(segments.some(s=>s==='.'||s==='..'||/[\x00-\x1f\x7f]/.test(s)))return true;
   const first=segments[0]||'';
   if(/^(?:scripts|tests|docs|integrity|supabase|worker|functions|archiwum|\.wrangler|\.github|\.git|node_modules|\.cache)$/.test(first))return true;
-  if(segments.length===1 && /^(?:audyt_[^/]*\.md|apply_[^/]*\.sh|readme\.md|security\.md|license|\.gitignore|_headers|_redirects|_routes\.json|\.env(?:\..*)?|\.dev\.vars(?:\..*)?)$/.test(first))return true;
+  if(segments.length===1 && /^(?:audyt_[^/]*\.md|apply_[^/]*\.sh|readme\.md|security\.md|instrukcja\.txt|tatus --short|license|\.gitignore|_headers|_redirects|_routes\.json|\.env(?:\..*)?|\.dev\.vars(?:\..*)?)$/.test(first))return true;
   return false;
 }
 export async function onRequest(context){
@@ -87,7 +89,22 @@ export async function onRequest(context){
       status:403,headers:{'content-type':'application/json; charset=utf-8','cache-control':'private, no-store'},
     }),url);
   }
-  return protectResponse(await authorizeRequest(context,url),url);
+  const documentName=aioDocumentName(url.pathname);
+  if(OWNER_STATIC_PAGES.has(documentName))return protectResponse(await serveOwnerDocument(context,requireAdmin),url);
+  const response=await authorizeRequest(context,url);
+  if(safeRead(request)&&documentName==='aio-list-upload'&&response.ok&&response.headers.get('content-type')?.includes('text/html')){
+    const headers=ownerDocumentHeaders(response.headers);
+    if(request.method==='HEAD'||!hasCookie(request,'aio_community_session')){
+      return protectResponse(new Response(response.body,{status:response.status,headers}),url);
+    }
+    const owner=await requireAdmin(request,context.env,true).then(()=>true,()=>false);
+    if(!owner)return protectResponse(new Response(response.body,{status:response.status,headers}),url);
+    const markup=(await response.text()).replace('<!-- AIO_OWNER_LIST_HINT -->',()=>OWNER_LIST_HINT)
+      .replace('<!-- AIO_OWNER_LIST_PANEL -->',()=>OWNER_LIST_PANEL);
+    headers.delete('Content-Length');headers.delete('Content-Encoding');
+    return protectResponse(new Response(markup,{status:response.status,headers}),url);
+  }
+  return protectResponse(response,url);
 }
 async function authorizeRequest(context,url){
   const {request,env}=context;const path=url.pathname;

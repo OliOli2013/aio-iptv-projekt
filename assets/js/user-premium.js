@@ -191,7 +191,6 @@
       { title: 'Studio AIO TunerHub', desc: 'Publikator, symulator pilota, baza błędów i status projektów.', url: 'studio.html', tags: ['studio', 'narzędzia', 'publikator', 'pilot', 'błędy', 'status'] },
       { title: 'Aktualności AIO TunerHub', desc: 'Oficjalne komunikaty, wydania wtyczek, aplikacji i list kanałów.', url: 'news.html', tags: ['aktualności', 'komunikaty', 'wersje', 'wydania'] },
       { title: 'Społeczność AIO', desc: 'Pytania, odpowiedzi, zdjęcia, komentarze i pomoc użytkowników Enigma2.', url: 'community.html', tags: ['społeczność', 'forum', 'pytania', 'pomoc', 'komentarze'] },
-      { title: 'Panel publikowania aktualizacji', desc: 'Lokalne tworzenie stron projektu i paczek ZIP do GitHuba.', url: 'publisher.html', tags: ['publikator', 'github', 'zip', 'aktualizacja'] },
       { title: 'Interaktywny symulator pilota', desc: 'Klikalny pilot Enigma2 z opisem funkcji przycisków.', url: 'remote-simulator.html', tags: ['pilot', 'przyciski', 'openatv', 'openpli'] },
       { title: 'Baza błędów Enigma2', desc: 'Komunikaty, przyczyny, komendy i bezpieczne rozwiązania.', url: 'errors.html', tags: ['błąd', 'crashlog', 'python', 'opkg', 'lamedb'] },
       { title: 'Status projektów', desc: 'Stan rozwoju wtyczek, aplikacji, list i systemów.', url: 'project-status.html', tags: ['status', 'aktywny', 'stabilny', 'utrzymywany'] }
