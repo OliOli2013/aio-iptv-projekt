@@ -127,15 +127,15 @@ export async function readPublicPanelCount(env){
   return Math.max(0,Number(row?.handoffs||0));
 }
 export async function recordPublicPanelHandoff(env,filename){
-  if(!/^enigma2-plugin-extensions-panelaio_[0-9][0-9A-Za-z.+-]*_all\.ipk$/.test(String(filename||'')))
+  if(!/^enigma2-plugin-extensions-panelaio_[0-9][0-9A-Za-z.+-]*_all\.(?:ipk|deb)$/.test(String(filename||'')))
     throw new Error('Niedozwolona nazwa wydania AIO Panel.');
   await ensurePublicPanelSchema(env);
   const db=env.COMMUNITY_DB,now=new Date();
   await db.batch([
     db.prepare(`INSERT INTO aio_owner_downloads
       (id,user_id,audience,file_name,file_path,status_code,declared_bytes,created_at,access_reason,source_post_id)
-      VALUES (?,NULL,'guest',?,'/api/aio-panel-ipk',302,NULL,?,'aio_panel_public','')`)
-      .bind(crypto.randomUUID(),filename,now.toISOString()),
+      VALUES (?,NULL,'guest',?,?,302,NULL,?,'aio_panel_public','')`)
+      .bind(crypto.randomUUID(),filename,filename.endsWith('.deb')?'/api/aio-panel-deb':'/api/aio-panel-ipk',now.toISOString()),
     db.prepare(`INSERT INTO aio_public_panel_stats_v1(metric,handoffs,last_handoff_at)
       VALUES('all',1,?) ON CONFLICT(metric) DO UPDATE SET
       handoffs=aio_public_panel_stats_v1.handoffs+1,last_handoff_at=excluded.last_handoff_at`)

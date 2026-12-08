@@ -5,7 +5,7 @@ import {OWNER_LIST_HINT,OWNER_LIST_PANEL} from './_aio_list_owner_markup.js';
 import {readAppealSession} from './_aio_appeal_session_v2.js';
 import {checkProtectedSessionNetwork} from './_aio_session_network_v1.js';
 import {ACCOUNT_RESTRICTED} from './_aio_public_notices_v1.js';
-import {PUBLIC_IPK_PATH,isAioPanelIpkAlias} from './_aio_panel_public_v1.js'; // AIO_PUBLIC_PANEL_V1
+import {PUBLIC_IPK_PATH,PUBLIC_DEB_PATH,isAioPanelIpkAlias} from './_aio_panel_public_v1.js'; // AIO_PUBLIC_PANEL_V1
 const notice=ACCOUNT_RESTRICTED;
 const browserHeaders = {
   'X-Frame-Options':'SAMEORIGIN',
@@ -111,7 +111,7 @@ async function authorizeRequest(context,url){
   if(isAioInternalRepoPath(path))return new Response(request.method==='HEAD'?null:'Not Found',{status:404,headers:{'Cache-Control':'private, no-store','Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'}});
   // AIO_PUBLIC_PANEL_V1: a public author package stays available even to accounts with holds.
   // This does NOT exempt any other /api/, /pliki/, login, or admin route.
-  if(path===PUBLIC_IPK_PATH||isAioPanelIpkAlias(path)||path==='/plugin-aio-panel.html'||path==='/plugin-aio-panel')return context.next();
+  if(path===PUBLIC_IPK_PATH||path===PUBLIC_DEB_PATH||isAioPanelIpkAlias(path)||path==='/plugin-aio-panel.html'||path==='/plugin-aio-panel')return context.next();
   const normalCookie=hasCookie(request,'aio_community_session');
   if(!normalCookie){
     if(hasCookie(request,'aio_appeal_session')){

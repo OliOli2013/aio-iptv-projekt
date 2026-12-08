@@ -5,8 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0d2633" name="theme-color"/>
-<title>AIO Panel 18.2.1 — nowy wygląd, galeria skórek i picony | AIO TunerHub</title>
-<meta content="AIO Panel 18.2.1 dla Enigma2: 9 motywów, kolorowe ikony, prawdziwe podglądy skórek, piconów i wtyczek. Aktualizacja IPK / DEB, Python 2 i 3." name="description"/>
+<title>AIO Panel 18.2.3 Stable · pobieranie | AIO TunerHub</title>
+<meta content="AIO Panel 18.2.3 Stable dla Enigma2. Animowane intro z postępem, płynne przejście do menu, szybsze sprawdzanie list kanałów, rozszerzone INFO, OSCam Master Zeroconf i numery wersji Softcam. IPK i DEB bez logowania." name="description"/>
 <link href="pliki/logo.png?v=20261024-tunerhub-v11" rel="icon"/>
 <link href="manifest.json" rel="manifest"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Caveat:wght@700&amp;display=swap" rel="stylesheet"/>
 <link href="assets/css/user-premium.css?v=20260724-v14" rel="stylesheet"/>
 <link href="assets/css/pro-suite.css?v=20260724-pro3" rel="stylesheet"/><meta content="dark" name="color-scheme"/>
-<meta content="AIO Panel 18.2.1 | AIO TunerHub" property="og:title"/><meta content="Nowy wygląd, 9 motywów, kolorowe ikony, galerie skórek z dalszych stron feedu, próbki przezroczystych piconów i podglądy wtyczek." property="og:description"/><meta content="https://aio-iptv-projekt.pages.dev/pliki/aio-panel-18.2.1-kanaly.png" property="og:image"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-aio-panel"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link href="assets/css/aio-2026.css?v=20260816-community-first" rel="stylesheet"/>
+<meta content="AIO Panel 18.2.3 Stable | AIO TunerHub" property="og:title"/><meta content="Animowane intro z postępem, płynne przejście do menu, szybsze sprawdzanie list kanałów, rozszerzone INFO, OSCam Master Zeroconf i numery wersji Softcam." property="og:description"/><meta content="https://aio-iptv-projekt.pages.dev/assets/img/aio-panel-18.2.3.jpg" property="og:image"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-aio-panel"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link href="assets/css/aio-2026.css?v=20260816-community-first" rel="stylesheet"/>
 <link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
 <link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
 <link rel="stylesheet" href="assets/css/aio-panel-page-v2.css?v=20261010-aiopanelpagev2">
@@ -24,12 +24,12 @@
 <link rel="canonical" href="https://aio-iptv-projekt.pages.dev/plugin-aio-panel">
 <link rel="stylesheet" href="assets/css/site-final.css?v=20261010-final1">
 <link rel="stylesheet" href="assets/css/aio-share.css?v=20261010-share1">
-<meta property="og:image:secure_url" content="https://aio-iptv-projekt.pages.dev/pliki/aio-panel-18.2.1-kanaly.png">
-<meta name="twitter:image" content="https://aio-iptv-projekt.pages.dev/pliki/aio-panel-18.2.1-kanaly.png">
-<meta itemprop="image" content="https://aio-iptv-projekt.pages.dev/pliki/aio-panel-18.2.1-kanaly.png">
+<meta property="og:image:secure_url" content="https://aio-iptv-projekt.pages.dev/assets/img/aio-panel-18.2.3.jpg">
+<meta name="twitter:image" content="https://aio-iptv-projekt.pages.dev/assets/img/aio-panel-18.2.3.jpg">
+<meta itemprop="image" content="https://aio-iptv-projekt.pages.dev/assets/img/aio-panel-18.2.3.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image:width" content="807">
-<meta property="og:image:height" content="476">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
 <link rel="stylesheet" href="assets/css/aio-mascot-widget.css?v=20261014-mascot-v21-fix1">
 <link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-palette-v4">
@@ -76,42 +76,54 @@
   <section class="aio-panel-v2-hero aio-panel18-hero">
     <div class="aio-panel-v2-hero-grid">
       <div>
-        <p class="aio-panel-v2-kicker">AIO TEAM · ENIGMA2 · WYDANIE 21.11.2026</p>
-        <h1>AIO Panel 18.2.1</h1>
-        <p id="aio-panel-public-info" aria-live="polite" style="padding:10px 13px;border:1px solid #47ab98;border-radius:9px;background:rgb(var(--orbit-p4-raised, 11 57 64));color:rgb(var(--orbit-p4-text, 215 255 246));font-weight:750">AIO Panel IPK: zawsze najnowsza wersja — bez logowania, bez limitów i bez zużycia darmowej puli.</p>
-        <p class="lead">Nowoczesne ikony, dziewięć motywów kolorystycznych i rozszerzone podglądy skórek, piconów, wtyczek oraz list kanałów. Klawisz INFO otwiera podgląd, a EXIT wraca do wybranej pozycji. Zachowano bezpieczną aktualizację list SAT oraz zakładkę „Moje projekty”.</p>
+        <p class="aio-panel-v2-kicker">AIO TEAM · ENIGMA2 · WYDANIE 08.12.2026</p>
+        <h1>AIO Panel 18.2.3</h1>
+        <p id="aio-panel-public-info" aria-live="polite" style="padding:10px 13px;border:1px solid #47ab98;border-radius:9px;background:rgb(var(--orbit-p4-raised, 11 57 64));color:rgb(var(--orbit-p4-text, 215 255 246));font-weight:750">AIO Panel 18.2.3 Stable: IPK i DEB bez logowania i bez zużycia darmowej puli.</p>
+        <p class="lead">Animowane intro z postępem, płynne przejście do menu, szybsze sprawdzanie list kanałów, rozszerzone INFO, OSCam Master Zeroconf i numery wersji Softcam.</p>
         <div class="aio-panel-v2-badges">
           <span class="aio-panel-v2-badge green">● wydanie stabilne</span>
           <span class="aio-panel-v2-badge">Python 2 / 3</span>
           <span class="aio-panel-v2-badge">Polski / English</span>
           <span class="aio-panel-v2-badge">IPK i DEB</span>
-          <span class="aio-panel-v2-badge">21 listopada 2026</span>
+          <span class="aio-panel-v2-badge">8 grudnia 2026</span>
         </div>
         <div class="aio-panel-v2-actions">
-          <a class="button primary" href="/api/aio-panel-ipk" target="_blank" rel="noopener noreferrer">Pobierz AIO Panel · najnowszy IPK (bez limitów)</a>
-          <a class="button" href="/pliki/enigma2-plugin-extensions-panelaio_18.2.1_all.deb" target="_blank" rel="noopener noreferrer">Pobierz DEB</a>
+          <a class="button primary" href="/api/aio-panel-ipk?version=18.2.3" target="_blank" rel="noopener noreferrer">Pobierz IPK 18.2.3</a>
+          <a class="button" href="/api/aio-panel-deb?version=18.2.3" target="_blank" rel="noopener noreferrer">Pobierz DEB 18.2.3</a>
           <a class="button" href="#instalacja">Jak zainstalować?</a>
         </div>
       </div>
       <figure class="aio-panel-v2-visual">
-        <a href="pliki/aio-panel-18.2.1-kanaly.png" target="_blank" rel="noopener noreferrer"><img src="pliki/aio-panel-18.2.1-kanaly.png" alt="AIO Panel 18.2.1 — ekran list kanałów na odbiorniku Enigma2" width="807" height="476" loading="eager"></a>
-        <span class="aio-panel-v2-release">18.2.1 · 21.11.2026</span>
-        <figcaption>Autentyczny zrzut ekranu AIO Panel 18.2.1 — Listy kanałów.</figcaption>
+        <a href="assets/img/aio-panel-18.2.3.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/img/aio-panel-18.2.3.jpg" alt="AIO Panel 18.2.3 — ekran list kanałów na odbiorniku Enigma2" width="1920" height="1080" loading="eager"></a>
+        <span class="aio-panel-v2-release">18.2.3 · 08.12.2026</span>
+        <figcaption>Autentyczny zrzut ekranu AIO Panel 18.2.3 — Listy kanałów.</figcaption>
       </figure>
     </div>
   </section>
 
   <nav class="aio-panel-v2-nav" aria-label="Sekcje AIO Panel">
-    <a href="#nowosci1821">Nowości 18.2.1</a>
+    <a href="#nowosci1823">Nowości 18.2.3</a>
     <a href="#informacje">Pobierz IPK / DEB</a>
     <a href="#instalacja">Instalacja i aktualizacja</a>
     <a href="#hd-satelit">HD Satelit</a>
     <a href="#historia-funkcji">Pozostałe funkcje</a>
   </nav>
 
+  <section class="aio-panel-v2-panel" id="nowosci1823">
+    <div class="aio-panel-v2-heading"><div><p class="eyebrow">8 grudnia 2026 · wydanie stabilne</p>
+      <h2>Nowości AIO Panel 18.2.3</h2>
+      <p>Wersja standardowa dla Enigma2. Aktualizacja z poziomu AIO Panel niebieskim przyciskiem „Aktualizacja”.</p></div></div>
+    <div class="aio-panel1821-feature-list">
+      <div><strong>Czołówka startowa</strong><span>Pokazuje postęp i pozostaje widoczna, aż Panel przygotuje menu. OK pomija, EXIT zamyka.</span></div>
+      <div><strong>Zweryfikowane listy kanałów</strong><span>Listy pojawiają się w miarę sprawdzania, według daty wydania. INFO pokazuje szczegóły i zmiany AIO Team.</span></div>
+      <div><strong>Softcam / OSCam</strong><span>OSCam Master Zeroconf z feedu tunera oraz numery wersji dla niego i NCam.</span></div>
+      <div><strong>Moje projekty i raport instalacji</strong><span>Sprawdzisz zgodność projektów i zapiszesz lokalny raport po nieudanej instalacji.</span></div>
+    </div>
+  </section>
+
   <section class="aio-panel-v2-panel" id="nowosci1821">
     <div class="aio-panel-v2-heading"><div><p class="eyebrow">21 listopada 2026 · wydanie stabilne</p>
-      <h2>Nowości AIO Panel 18.2.1</h2>
+      <h2>Z wcześniejszego wydania: wygląd i galeria podglądów</h2>
       <p>Przebudowany wygląd panelu i znacznie większa liczba rzeczywistych podglądów. Wszystkie zrzuty poniżej pochodzą z działającej wersji 18.2.1.</p></div></div>
     <div class="aio-panel1821-feature-list">
       <div><strong>🎨 9 motywów i kolorowe ikony</strong><span>Nowoczesne ikony kategorii oraz wybór palety. Ikony i podglądy można włączać oddzielnie w MENU → Wygląd panelu.</span></div>
@@ -129,24 +141,24 @@
   </section>
 
   <section class="aio-panel-v2-panel" id="informacje">
-    <div class="aio-panel-v2-heading"><div><p class="eyebrow">21 listopada 2026 · oficjalne wydanie GitHub</p>
-      <h2>AIO Panel 18.2.1 — pobieranie i kontrola SHA-256</h2>
-      <p>Pakiety IPK i DEB zweryfikowano z oficjalnym wydaniem GitHub 18.2.1. Strona udostępnia również własne lustrzane pliki instalacyjne.</p></div></div>
+    <div class="aio-panel-v2-heading"><div><p class="eyebrow">8 grudnia 2026 · oficjalne wydanie GitHub</p>
+      <h2>AIO Panel 18.2.3 — pobieranie i kontrola SHA-256</h2>
+      <p>Oficjalne pakiety AIO Panel 18.2.3 z repozytorium autora. Poniżej znajduje się suma SHA-256 dla każdego formatu.</p></div></div>
     <div class="aio-panel-v2-facts">
-      <div class="aio-panel-v2-fact"><span>Wersja</span><strong>18.2.1 stable</strong></div>
-      <div class="aio-panel-v2-fact"><span>Data wydania</span><strong>21.11.2026</strong></div>
+      <div class="aio-panel-v2-fact"><span>Wersja</span><strong>18.2.3 stable</strong></div>
+      <div class="aio-panel-v2-fact"><span>Data wydania</span><strong>08.12.2026</strong></div>
       <div class="aio-panel-v2-fact"><span>Platforma</span><strong>Enigma2 · Python 2 / Python 3</strong></div>
       <div class="aio-panel-v2-fact"><span>Autor</span><strong>Paweł Pawełek · AIO Team</strong></div>
-      <div class="aio-panel-v2-fact"><span>IPK · 8,39 MiB</span><strong>enigma2-plugin-extensions-panelaio_18.2.1_all.ipk</strong></div>
-      <div class="aio-panel-v2-fact"><span>DEB · 8,38 MiB</span><strong>enigma2-plugin-extensions-panelaio_18.2.1_all.deb</strong></div>
-      <div class="aio-panel-v2-fact aio-panel-v2-sha"><span>SHA-256 — IPK</span><div class="aio-panel-v2-copy-row"><code>daea5a21daa8f9d7122b9ecf5bdfb76eba915aa3d791f5486eca53007af73236</code><button type="button" data-copy="daea5a21daa8f9d7122b9ecf5bdfb76eba915aa3d791f5486eca53007af73236">Kopiuj SHA</button></div></div>
-      <div class="aio-panel-v2-fact aio-panel-v2-sha"><span>SHA-256 — DEB</span><div class="aio-panel-v2-copy-row"><code>4b17c8eb81502832a5c6fbb024904eded2403a7f73bef3550272a449793cc48c</code><button type="button" data-copy="4b17c8eb81502832a5c6fbb024904eded2403a7f73bef3550272a449793cc48c">Kopiuj SHA</button></div></div>
+      <div class="aio-panel-v2-fact"><span>IPK · 9,37 MiB</span><strong>enigma2-plugin-extensions-panelaio_18.2.3_all.ipk</strong></div>
+      <div class="aio-panel-v2-fact"><span>DEB · 9,37 MiB</span><strong>enigma2-plugin-extensions-panelaio_18.2.3_all.deb</strong></div>
+      <div class="aio-panel-v2-fact aio-panel-v2-sha"><span>SHA-256 — IPK</span><div class="aio-panel-v2-copy-row"><code>729c20525fa2670a560fabfb794c3baa30038196b3f6b61a123607a735f38b63</code><button type="button" data-copy="729c20525fa2670a560fabfb794c3baa30038196b3f6b61a123607a735f38b63">Kopiuj SHA</button></div></div>
+      <div class="aio-panel-v2-fact aio-panel-v2-sha"><span>SHA-256 — DEB</span><div class="aio-panel-v2-copy-row"><code>c6c0574b8a5bbc36d53a60e753f94570eb88ceeead31ec8502c5c42ee538b200</code><button type="button" data-copy="c6c0574b8a5bbc36d53a60e753f94570eb88ceeead31ec8502c5c42ee538b200">Kopiuj SHA</button></div></div>
     </div>
-    <p class="aio-panel18-caution"><strong>Publiczny IPK:</strong> Plik 18.2.1 poniżej odpowiada podanej sumie SHA-256. Pobranie IPK nie wymaga logowania i nie zużywa limitu. Skrót „najnowszy IPK” na górze strony może prowadzić do nowszego stabilnego wydania.</p>
+    <p class="aio-panel18-caution"><strong>Publiczne pobranie:</strong> oba pakiety są bezpłatne, nie wymagają logowania i nie zużywają puli FREE.</p>
     <div class="aio-panel-v2-actions">
-      <a class="button primary" href="/api/aio-panel-ipk?version=18.2.1" target="_blank" rel="noopener noreferrer">Pobierz IPK 18.2.1 · bez limitów</a>
-      <a class="button" href="/pliki/enigma2-plugin-extensions-panelaio_18.2.1_all.deb" download>Pobierz DEB 18.2.1</a>
-      <a class="button" href="https://github.com/OliOli2013/PanelAIO-Plugin/releases/tag/18.2.1" target="_blank" rel="noopener noreferrer">Oficjalne wydanie GitHub</a>
+      <a class="button primary" href="/api/aio-panel-ipk?version=18.2.3" target="_blank" rel="noopener noreferrer">Pobierz IPK 18.2.3 · bez limitów</a>
+      <a class="button" href="/api/aio-panel-deb?version=18.2.3">Pobierz DEB 18.2.3</a>
+      <a class="button" href="https://github.com/OliOli2013/PanelAIO-Plugin/pull/3" target="_blank" rel="noopener noreferrer">Wydanie w repozytorium autora</a>
     </div>
   </section>
 
@@ -175,22 +187,22 @@
       <button class="aio-panel-v2-tab" type="button" data-install-tab="deb">Pakiet DEB przez FTP</button>
     </div>
     <div class="aio-panel-v2-install-panel" data-install-panel="direct"><div class="command"><div><strong>Instalacja / aktualizacja z oficjalnego instalatora</strong><button type="button" data-copy='wget -q -O - "https://raw.githubusercontent.com/OliOli2013/PanelAIO-Plugin/main/installer.sh?$(date +%s)" | /bin/sh'>Kopiuj</button></div><pre><code>wget -q -O - "https://raw.githubusercontent.com/OliOli2013/PanelAIO-Plugin/main/installer.sh?$(date +%s)" | /bin/sh</code></pre></div></div>
-    <div class="aio-panel-v2-install-panel" data-install-panel="ftp" hidden><p>Wgraj plik IPK do katalogu <code>/tmp/</code> tunera przez FTP/SFTP. Poniższe polecenie dotyczy aktualnej wersji 18.2.1. Następnie uruchom:</p><div class="command"><div><strong>OpenATV / OpenPLi (opkg)</strong><button type="button" data-copy="opkg install --force-reinstall /tmp/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk">Kopiuj</button></div><pre><code>opkg install --force-reinstall /tmp/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk</code></pre></div></div>
-    <div class="aio-panel-v2-install-panel" data-install-panel="deb" hidden><p>Wgraj plik DEB do <code>/tmp/</code> na obrazie Enigma2 używającym menedżera <code>dpkg</code>. Następnie uruchom:</p><div class="command"><div><strong>Instalacja DEB (dpkg)</strong><button type="button" data-copy="dpkg -i /tmp/enigma2-plugin-extensions-panelaio_18.2.1_all.deb">Kopiuj</button></div><pre><code>dpkg -i /tmp/enigma2-plugin-extensions-panelaio_18.2.1_all.deb</code></pre></div></div>
+    <div class="aio-panel-v2-install-panel" data-install-panel="ftp" hidden><p>Wgraj plik IPK do katalogu <code>/tmp/</code> tunera przez FTP/SFTP. Poniższe polecenie dotyczy aktualnej wersji 18.2.3. Następnie uruchom:</p><div class="command"><div><strong>OpenATV / OpenPLi (opkg)</strong><button type="button" data-copy="opkg install --force-reinstall /tmp/enigma2-plugin-extensions-panelaio_18.2.3_all.ipk">Kopiuj</button></div><pre><code>opkg install --force-reinstall /tmp/enigma2-plugin-extensions-panelaio_18.2.3_all.ipk</code></pre></div></div>
+    <div class="aio-panel-v2-install-panel" data-install-panel="deb" hidden><p>Wgraj plik DEB do <code>/tmp/</code> na obrazie Enigma2 używającym menedżera <code>dpkg</code>. Następnie uruchom:</p><div class="command"><div><strong>Instalacja DEB (dpkg)</strong><button type="button" data-copy="dpkg -i /tmp/enigma2-plugin-extensions-panelaio_18.2.3_all.deb">Kopiuj</button></div><pre><code>dpkg -i /tmp/enigma2-plugin-extensions-panelaio_18.2.3_all.deb</code></pre></div></div>
   </section>
 
 <details class="aio-panel1821-history" id="historia-funkcji">
-    <summary><strong>Pozostałe funkcje AIO Panel 18.2.1</strong><span>Listy SAT, Moje projekty, OSCam i historia wcześniejszych usprawnień</span></summary>
+    <summary><strong>Pozostałe funkcje AIO Panel</strong><span>Listy SAT, Moje projekty, OSCam i historia wcześniejszych usprawnień</span></summary>
     <div class="aio-panel1821-history-content">
   <section class="aio-panel-v2-panel aio-panel-v2-highlight" id="najwazniejsze">
     <div class="aio-panel-v2-highlight-grid">
       <div>
-        <p class="eyebrow">Funkcja z wcześniejszych wydań, nadal dostępna w 18.2.1</p>
+        <p class="eyebrow">Funkcja z wcześniejszych wydań, nadal dostępna w 18.2.3</p>
         <h2>Aktualizacja SAT bez utraty własnej konfiguracji</h2>
         <p>Mechanizm podczas aktualizacji <strong>tej samej listy</strong> odświeża jej część satelitarną. Zachowuje własne bukiety FAVOURITES, ich układ, kolejność, separatory i numerację, a także lokalne kanały DVB-T/T2, DVB-C oraz IPTV.</p>
         <p>Można też instalować kolejne, różne listy obok już posiadanych, bez wymuszonego usuwania poprzednich zestawów. Mechanizm weryfikuje dane i przewiduje wycofanie zmian po wykryciu błędu.</p>
       </div>
-      <div class="aio-panel1821-history-fact"><strong>Aktualnie: 18.2.1</strong><span>Funkcja dostępna od wydania 18.0.0</span></div>
+      <div class="aio-panel1821-history-fact"><strong>Aktualnie: 18.2.3</strong><span>Funkcja dostępna od wydania 18.0.0</span></div>
     </div>
   </section>
 
@@ -206,7 +218,7 @@
 
   <section class="aio-panel-v2-panel" id="moje-projekty">
     <div class="aio-panel-v2-heading"><div><p class="eyebrow">Wcześniej dodana funkcja</p><h2>„Moje projekty” — jedno miejsce dla autorskich dodatków</h2><p>Nową sekcję znajdziesz bezpośrednio pod „Listy kanałów”. Autorskie projekty nie są już powielane w pozostałych kategoriach samej wtyczki.</p></div></div>
-    <p class="aio-panel1821-history-note">Zakładka „Moje projekty” nadal jest dostępna w AIO Panel 18.2.1. Aktualne zdjęcia interfejsu znajdują się w galerii nowego wydania powyżej.</p>
+    <p class="aio-panel1821-history-note">Zakładka „Moje projekty” nadal jest dostępna w AIO Panel 18.2.3. Aktualne zdjęcia interfejsu znajdują się w galerii nowego wydania powyżej.</p>
     <div class="aio-panel18-projects">
       <span>AIO Panel</span><span>IPTV Dream</span><span>MyUpdater</span><span>PiconUpdater</span><span>Simple IPTV EPG</span>
       <span>NeoRadio</span><span>PP Channel Sync</span><span>E2 Doctor (Python 3)</span><span>AIOHD NEXT</span><span>OpenCamView</span>
@@ -240,14 +252,14 @@
 <p>© <span id="year"></span> Paweł Pawełek • <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a></p>
 </footer>
 </div>
-<script defer="" src="assets/js/user-premium.js?v=20261127-slow-dialog-v2"></script>
+<script defer="" src="assets/js/user-premium.js?v=20261208-panel-1823"></script>
 <script defer="True" src="assets/js/pro-suite.js?v=20261205-recommendations"></script><script defer src="assets/js/aio-panel-page-v2.js?v=20261010-aiopanelpagev2"></script>
 <script defer="" src="assets/js/aio-experience.js?v=20261008-cloudflare-clean1"></script>
 <script defer src="assets/js/content-protection.js?v=20261009-protect1"></script>
 <script defer src="assets/js/aio-header-v2.js?v=20261204-orbit-complete-v3"></script>
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>
 <script defer src="assets/js/aio-mascot-widget.js?v=20261014-mascot-v21-fix1"></script>
-<script defer src="assets/js/aio-panel-public-v1.js?v=20261121-public-1821"></script>
+<script defer src="assets/js/aio-panel-public-v1.js?v=20261208-public-1823"></script>
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 </body>

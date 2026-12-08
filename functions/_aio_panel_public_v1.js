@@ -8,6 +8,7 @@ const TTL=300000; // Changes in GitHub release metadata appear within five minut
 let remembered=null;
 
 export const PUBLIC_IPK_PATH='/api/aio-panel-ipk';
+export const PUBLIC_DEB_PATH='/api/aio-panel-deb';
 const BASENAME=/^enigma2-plugin-extensions-panelaio_([0-9][0-9A-Za-z.+-]*)_all\.ipk$/i;
 export function isAioPanelIpkAlias(path){
   if(typeof path!=='string')return false;

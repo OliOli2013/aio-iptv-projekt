@@ -11,38 +11,49 @@ registerHooks({resolve(s,c,next){
  }
  return next(s,c);
 }});
-const {onRequestGet,onRequestHead}=await import('../functions/api/aio-panel-ipk.js');
-const filename=v=>'enigma2-plugin-extensions-panelaio_'+v+'_all.ipk';
-const asset=v=>'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/'+v+'/'+filename(v);
-const path='/api/aio-panel-ipk';
-const fixed=path+'?version=18.2.1';
-const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const ipk=await import('../functions/api/aio-panel-ipk.js');
+const deb=await import('../functions/api/aio-panel-deb.js');
+const v='18.2.3', prev='18.2.1', base='https://aio-iptv-projekt.pages.dev';
+const pin='b5c828a2947f3b8c1022965b932de59eded755f2';
+const filename=(v='18.2.3',ext='ipk')=>'enigma2-plugin-extensions-panelaio_'+v+'_all.'+ext;
+const release=v=>'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/'+v+'/'+filename(v);
+const asset=ext=>'https://raw.githubusercontent.com/OliOli2013/PanelAIO-Plugin/'+pin+'/release/'+filename(v,ext);
+const url=(ext,ver=v)=>'/api/aio-panel-'+ext+(ver?'?version='+ver:'');
+const file=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
-test('18.2.1 remains pinned; latest follows stable release and fallback does not loop',async()=>{
- const env={hits:[]}, ctx={env,latest:{version:'18.3.0',filename:filename('18.3.0'),url:asset('18.3.0')}};
- const req=(url,method='HEAD',extra={})=>(method==='HEAD'?onRequestHead:onRequestGet)({...ctx,...extra,request:new Request('https://aio-iptv-projekt.pages.dev'+url,{method})});
- for(const [url,version,extra] of [[fixed,'18.2.1',{}],[path,'18.3.0',{}],[path,'18.2.1',{fail:true}]]){
-  const res=await req(url,'HEAD',extra);
-  assert.equal(res.status,302);
-  assert.equal(res.headers.get('location'),asset(version));
+test('only the two standard packages currently advertised are public, keeping the previous IPK alias',async()=>{
+ const env={hits:[]},ctx={env,latest:{version:prev,filename:filename(prev),url:release(prev)}};
+ const req=(ext,ver,method='HEAD',more='',extra={})=>
+  (ext==='deb'?deb:ipk)[method==='HEAD'?'onRequestHead':'onRequestGet']({...ctx,...extra,request:new Request(base+url(ext,ver)+more,{method})});
+ for(const ext of ['ipk','deb']){
+  assert.equal((await req(ext,v)).headers.get('location'),asset(ext));
+  assert.equal((await req(ext,'')).headers.get('location'),asset(ext));
+  const info=await req(ext,v,'GET','&info=1');
+  const obj=await info.json();assert.equal(obj.version,v);assert.equal(obj.file_name,filename(v,ext));
+  for(const wrong of ['18.2.2-r10','18.2.1+hds2','999.9.9']) assert.equal((await req(ext,wrong,'GET')).status,404);
  }
- const info=await req(fixed+'&info=1','GET');
- assert.equal((await info.json()).version,'18.2.1');
+ assert.equal((await req('ipk',prev)).headers.get('location'),release(prev));
+ assert.equal((await req('deb',prev)).status,404);
+ assert.equal((await req('ipk','', 'HEAD','',{fail:true})).headers.get('location'),asset('ipk'));
+ assert.equal((await req('ipk','', 'HEAD','',{latest:{version:'18.3.0',filename:filename('18.3.0'),url:release('18.3.0')}})).headers.get('location'),release('18.3.0'));
  assert.equal(env.hits.length,0);
- assert.equal((await req(path+'?version=18.3.0','GET')).status,404);
- assert.equal((await req(fixed,'GET')).headers.get('location'),asset('18.2.1'));
- assert.deepEqual(env.hits,[filename('18.2.1')]);
+ for(const ext of ['ipk','deb'])assert.equal((await req(ext,v,'GET')).headers.get('location'),asset(ext));
+ assert.deepEqual(env.hits,['ipk','deb'].map(ext=>filename(v,ext)));
 });
 
-test('both checksum cards and the generated catalog use the pinned download',()=>{
- assert.ok(read('_redirects').includes('/assets/releases/'+filename('18.2.1')+' '+fixed+' 302'));
+test('both checksum cards and the generated catalog expose the same exact public version',()=>{
+ const sums=file('assets/releases/SHA256SUMS-18.2.3.txt').trim().split('\n').map(line=>line.split(/\s+/)[0]);
+ assert.ok(file('_redirects').includes('/assets/releases/'+filename(prev)+' '+url('ipk',prev)+' 302'));
  for(const page of ['plugin-aio-panel.html','downloads.html']){
-  const html=read(page);
-  assert.ok(html.includes('href="'+fixed+'"'));
-  assert.ok(html.includes('daea5a21daa8f9d7122b9ecf5bdfb76eba915aa3d791f5486eca53007af73236'));
+  const html=file(page);assert.ok(html.includes('assets/img/aio-panel-18.2.3.jpg'));
+  for(const [i,ext] of ['ipk','deb'].entries()){
+   assert.ok(html.includes('href="'+url(ext)+'"'));assert.ok(html.includes(sums[i]));
+  }
  }
- for(const records of [JSON.parse(read('data/downloads.json')),JSON.parse(read('data/aio-catalog-v1.json')).files]){
-  const item=records.find(x=>x.title==='AIO Panel 18.2.1 — IPK');
-  assert.equal(item.href,fixed);
+ for(const records of [JSON.parse(file('data/downloads.json')),JSON.parse(file('data/aio-catalog-v1.json')).files]){
+  for(const ext of ['ipk','deb']){
+   const item=records.find(x=>x.title==='AIO Panel '+v+' — '+ext.toUpperCase());
+   assert.equal(item.href,url(ext));assert.equal(item.access,'publiczny');
+  }
  }
 });

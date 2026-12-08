@@ -37,12 +37,12 @@
     ]
   },
   {
-    "title": "AIO Panel 18.2.1 — najnowsza wersja Enigma2",
-    "desc": "AIO Panel 18.2.1: nowoczesne kolorowe ikony, 9 motywów, prawdziwe podglądy skórek również z dalszych stron feedu, próbki przezroczystych piconów i podglądy wtyczek. INFO powiększa grafikę, EXIT wraca do tej samej pozycji. Zachowano bezpieczne aktualizacje list SAT.",
+    "title": "AIO Panel 18.2.3 Stable — pobieranie dla Enigma2",
+    "desc": "Animowane intro z postępem, płynne przejście do menu, szybsze sprawdzanie list kanałów, rozszerzone INFO, OSCam Master Zeroconf i numery wersji Softcam.",
     "url": "plugin-aio-panel.html",
     "tags": [
       "AIO Panel",
-      "18.2.1",
+      "18.2.3",
       "Enigma2",
       "motywy",
       "kolorowe ikony",

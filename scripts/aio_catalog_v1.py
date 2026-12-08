@@ -92,7 +92,10 @@ def create_catalog():
         item['origin']='legacy'
         item['published_at']=None
         item['verified_at']=None
-        item['access']='konto_AIO' if str(item.get('href','')).startswith('pliki/') else 'zgodnie_ze_zrodlem'
+        href=str(item.get('href',''))
+        public_panel=(pid=='aio-panel' and item.get('access')=='publiczny' and
+                      re.fullmatch(r'/api/aio-panel-(?:ipk|deb)\?version=\d+\.\d+\.\d+',href))
+        item['access']='publiczny' if public_panel else ('konto_AIO' if href.startswith('pliki/') else 'zgodnie_ze_zrodlem')
         release={
             'id':file_id,'project_id':pid,'project_name':project_lookup.get(pid,{}).get('name') or name,
             'version':version,'date':iso_date(item.get('date')),

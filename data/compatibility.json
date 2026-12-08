@@ -12,7 +12,7 @@
   },
   {
     "name": "AIO Panel",
-    "version": "18.2.1",
+    "version": "18.2.3",
     "type": "Wtyczka Enigma2",
     "python": "Python 2 i 3",
     "systems": "OpenATV, OpenPLi, Egami, OpenViX, OpenBH, Pure2 i inne obrazy Enigma2",
