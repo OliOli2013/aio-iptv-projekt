@@ -20,10 +20,11 @@
   let fixedEmail='';
   form.addEventListener('submit',async e=>{e.preventDefault();next.disabled=true;
    const target=email.value.trim();
-   try{status.textContent=await send({action:'send_code',email:target});fixedEmail=target;email.readOnly=true;
+   email.readOnly=true;
+   try{status.textContent=await send({action:'send_code',email:target});fixedEmail=target;email.value=target;
     description.textContent='Wniosek dotyczy tylko konta przypisanego do: '+fixedEmail;
     step.hidden=false;next.textContent='Wyślij kod ponownie';code.focus();
-   }catch(error){status.textContent=error.message;}finally{next.disabled=false;}
+   }catch(error){email.readOnly=!!fixedEmail;status.textContent=error.message;}finally{next.disabled=false;}
   });
   const back=node('button','Zmień e-mail');back.type='button';back.className='button';row.append(document.createTextNode(' '),back);
   back.addEventListener('click',()=>{fixedEmail='';email.readOnly=false;step.hidden=true;code.value='';status.textContent='';next.textContent='Wyślij kod na e-mail';email.focus();});
