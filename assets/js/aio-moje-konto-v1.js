@@ -39,7 +39,7 @@
       document.body.classList.add('aio-account-auth-checked');
       login.hidden=authorized;resend.hidden=true;downloads.hidden=true;profile.hidden=true;
       if(!authorized){
-        show({title:'Nie jesteś zalogowany',description:'Zaloguj się, aby zobaczyć swoje konto.',icon:'👤'});
+        show({title:'Nie jesteś zalogowany',description:'Bez logowania możesz odzyskać hasło, napisać do administratora lub złożyć wniosek o usunięcie własnego konta.',icon:'👤'});
         return;
       }
       const name=session.user?.display_name||'Użytkowniku';

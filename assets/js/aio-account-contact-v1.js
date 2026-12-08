@@ -13,10 +13,10 @@
    if(!response.ok||body.ok!==true){const error=new Error(body.error||'Błąd połączenia: HTTP '+response.status);error.status=response.status;throw error;}
    return body;
  }
- let section,form,subject,message,send,notice,history,historyTitle,refreshButton;
+ let section,form,subject,message,send,notice,history,historyTitle,refreshButton,historyBlock,description,mailOption;
  let authorized=false,loading=false,sending=false,epoch=0;
  function status(text,isError=false){notice.textContent=text||'';notice.classList.toggle('aac1-error',isError);}
- function canSend(allow){authorized=allow;form.hidden=!allow;send.disabled=!allow||sending;}
+ function canSend(allow){authorized=allow;form.hidden=!allow;send.disabled=!allow||sending;if(historyBlock)historyBlock.hidden=!allow;if(mailOption)mailOption.hidden=allow;if(description)description.textContent=allow?'Odpowiedź zobaczysz poniżej.':'Bez logowania napisz e-mailem. Odpowiedź otrzymasz na adres, z którego napiszesz.';}
  function dateTime(s){return format(s);}
  function showHistory(items){
    history.replaceChildren();
@@ -63,7 +63,7 @@
      if(generation!==epoch)return;
      if(data.authenticated&&data.user?.is_owner===true){section.hidden=true;status('');return;}
      section.hidden=false;
-     if(!data.authenticated){status('Aby napisać do administratora, zaloguj się na swoje konto AIO.');return;}
+     if(!data.authenticated){status('');return;}
      if(!data.email_verified||data.email_verification_required){status('Potwierdź adres e-mail na koncie AIO, aby korzystać z prywatnych wiadomości.');return;}
      canSend(true);status('Możesz wysłać prywatną wiadomość do właściciela AIO.');
      void loadHistory(false);
@@ -91,11 +91,12 @@
  }
  function init(){
    const host=document.querySelector('.aio-account-main');if(!host)return;
-   section=el('section','aac1-root');section.id='aio-contact-admin';section.hidden=true;
+   section=el('section','aac1-root');section.id='aio-contact-admin';
    section.setAttribute('aria-labelledby','aac1-title');
    const head=el('div','aac1-heading');
-   const left=el('div','');left.append(el('p','aac1-kicker','KONTAKT PRYWATNY'),el('h2','', '✉ Napisz do administratora'),el('p','aac1-description','Napisz do administratora. Odpowiedź zobaczysz poniżej.'));
+   const left=el('div','');description=el('p','aac1-description');left.append(el('p','aac1-kicker','KONTAKT'),el('h2','', '✉ Napisz do administratora'),description);
    head.append(left);section.append(head);
+   mailOption=el('p','aac1-actions');const mail=el('a','aac1-send','Napisz e-mail do administratora');mail.href='mailto:aio-iptv@wp.pl';const contact=el('a','aac1-appeal-link','Inne sposoby kontaktu →');contact.href='/contact#kontakt-bezposredni';mailOption.append(mail,contact);section.append(mailOption);
    form=el('form','aac1-form');form.hidden=true;form.noValidate=true;
    const labelSubject=el('label','aac1-field');labelSubject.append(el('span','', 'Temat wiadomości'));
    subject=el('input','aac1-input');subject.type='text';subject.name='subject';subject.required=true;subject.minLength=5;subject.maxLength=120;subject.autocomplete='off';subject.placeholder='Np. Pytanie o dostęp VIP';labelSubject.append(subject);
@@ -111,7 +112,7 @@
    const appealHint=el('p','aac1-hint','Masz zablokowane konto?');
    appealHint.append(' ',appealLink);section.append(appealHint);
    const histHeader=el('div','aac1-history-head');historyTitle=el('h3','', 'Twoja korespondencja');refreshButton=el('button','aac1-refresh','↻ Odśwież');refreshButton.type='button';refreshButton.addEventListener('click',()=>{if(authorized)void loadHistory(true);else void verifyAccount();});histHeader.append(historyTitle,refreshButton);
-   history=el('div','aac1-history');section.append(histHeader,history);
+   history=el('div','aac1-history');historyBlock=el('div','');historyBlock.hidden=true;historyBlock.append(histHeader,history);section.append(historyBlock);
    const slot=host.querySelector('#aio-account-contact-slot');const before=host.querySelector('.aio-account-panels');if(slot)slot.append(section);else if(before)before.before(section);else host.append(section);
    const toolbar=host.querySelector('.aio-account-actions');
    if(toolbar&&!host.classList.contains('a2-main')&&!toolbar.querySelector('[data-account-contact]')){

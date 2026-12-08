@@ -10,6 +10,7 @@ import {ensureListInbox,sendListNoticeEmail} from '../_aio_list_notice.js';
 import {sendWpSmtp,wpSmtpReady} from '../_aio_wp_smtp.js';
 import {deleteAccountSafely} from '../_aio_delete_account_v1.js';
 import {forgetRecovery,recoveryEnabled} from '../_aio_quota_recovery_v1.js';
+import {ensureGuestDeleteProof,guestMailboxProof} from '../_aio_guest_delete_proof.js';
 const HEAD={'content-type':'application/json; charset=utf-8','cache-control':'private, no-store','vary':'Cookie','x-content-type-options':'nosniff','referrer-policy':'no-referrer'};
 const out=(data,status=200,extra={})=>new Response(JSON.stringify(data),{status,headers:{...HEAD,...extra}});
 const fail=(status,message)=>Object.assign(new Error(message),{status});
@@ -132,11 +133,15 @@ async function approveDeleteRequest(env,body){
  await ensureListInbox(env);await schema(env);
  const db=env.COMMUNITY_DB,owner=await getOwnerId(env);
  if(!owner)throw fail(503,'Nie potwierdzono konfiguracji właściciela.');
- const row=await db.prepare(`SELECT m.id request_id,m.body,p.id,p.role,p.display_name,a.email
+ await ensureGuestDeleteProof(db);
+ const row=await db.prepare(`SELECT m.id request_id,m.body,p.id,p.role,p.display_name,a.email,g.mailbox_hash,g.user_id as proof_user
  FROM aio_list_inbox m JOIN community_profiles p ON p.id=m.sender_id JOIN community_auth a ON a.user_id=p.id
+ LEFT JOIN aio_guest_delete_proofs_v1 g ON g.request_id=m.id
  WHERE m.id=? AND m.kind='contact' AND m.subject=? AND m.status IN ('new','read')`).bind(body.request_id,SUBJECTS.request_delete).first();
  if(!row||!UUID.test(row.id)||row.id===owner||row.role!=='user')throw fail(409,'Wniosek nie jest aktywny lub konto jest chronione.');
  if(row.display_name!==body.expected_name)throw fail(409,'Dane konta zmieniły się. Odśwież skrzynkę.');
+ if(row.mailbox_hash&&(row.proof_user!==row.id||row.mailbox_hash!==await guestMailboxProof(row.id,row.email)))
+  throw fail(409,'Adres konta zmienił się po złożeniu wniosku. Poproś o nowy wniosek.');
  // The ordinary contact endpoint can submit the same subject. Require explicit owner
  // verification of identity and mailbox, never treat message text as proof of OTP.
  const existing=await tables(db);
