@@ -4,11 +4,12 @@ import {readFileSync} from 'node:fs';
 
 const codes={
   '../_community.js':'',
-  './_community.js':`export const getSession=async(req,env)=>env.session;`,
+  './_community.js':`export const getSession=async(req,env)=>env.session,requireAdmin=async()=>{throw Error('Owner-only route');};`,
   './_aio_appeal_session_v2.js':`export const readAppealSession=async(req,env)=>env.limited;`,
   './_aio_session_network_v1.js':`export const checkProtectedSessionNetwork=async(env)=>env.verdict||{allowed:true};`,
   './_aio_public_notices_v1.js':`export const ACCOUNT_RESTRICTED='Ograniczenie konta';`,
-  './_aio_panel_public_v1.js':`export const PUBLIC_IPK_PATH='/public-panel.ipk',isAioPanelIpkAlias=()=>false;`,
+  './_aio_free_plugins_v1.js':`export const publicPluginKey=p=>p==='/pliki/public-author.ipk'?p.slice(1):null;`,
+  './_aio_panel_public_v1.js':`export const PUBLIC_IPK_PATH='/public-panel.ipk',PUBLIC_DEB_PATH='/public-panel.deb',isAioPanelIpkAlias=()=>false;`,
 };
 const hooks=registerHooks({
   resolve(spec,ctx,next){
@@ -60,6 +61,11 @@ for(const [env,cookie] of [[{session:blocked},AUTH],[vpn,AUTH]]){
     assert.equal(response.status,403,path);
     assert.equal(requests.length,0,path);
   }
+}
+for(const [env,cookie] of [[{session:blocked},AUTH],[vpn,AUTH]]){
+  const guestPackage=await run('/pliki/public-author.ipk',{env,cookie});
+  assert.equal(guestPackage.response.status,200);
+  assert.equal((await run('/pliki/public-author.ipk.zip',{env,cookie})).response.status,403);
 }
 for(const [env,cookie] of [[{session:blocked},AUTH],[{limited},LIMITED]]){
   const portal=await run('/konto.html',{env,cookie});

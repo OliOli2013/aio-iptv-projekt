@@ -82,5 +82,6 @@ test('both registration paths still use shared preflight; old guards remain wire
  assert.match(src('functions/_middleware.js'),/rename_required/);
  assert.match(src('functions/_aio_security_core_v1.js'),/checkProtectedSessionNetwork/);
  const legacy=src('functions/api/aio-account-access.js');
- assert.match(legacy,/if\(action==='consume'\)[\s\S]*?await reviewPaidSessionSharing[\s\S]*?await consumeFree/);
+ assert.match(legacy,/if\(action==='consume'\)return response\(\{ok:false,paid_required:true/);
+ assert.doesNotMatch(legacy,/consumeFree\(/);
 });
