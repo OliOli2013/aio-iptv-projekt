@@ -3,7 +3,7 @@
 No external API calls, no production login, no real administrative data.
 Other scripts are deliberately blocked to test presentation independently.
 """
-import re, sys, os, threading, functools
+import json, re, sys, os, threading, functools
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import parse_qs, urlsplit
@@ -113,7 +113,18 @@ def verify_guided_start(page, width):
     expect(plugin.get_by_role('link', name='Pokaż instrukcję dla HD Satelit')).to_have_attribute('href', 'plugin-aio-panel.html#hd-satelit')
     expect(plugin.get_by_role('link', name='Pobierz standardowy AIO Panel', exact=True)).to_be_hidden()
     system.select_option('dreamos')
-    expect(plugin.get_by_role('link', name='Pobierz AIO Panel 18.2.1 dla DreamOS')).to_have_attribute('href', '/pliki/enigma2-plugin-extensions-panelaio_18.2.1_all.deb')
+    # The guide must point to the same current public DEB as the download catalog.
+    catalog = json.loads((root/'data/downloads.json').read_text(encoding='utf-8'))
+    dreamos_packages = [entry for entry in catalog
+                       if entry.get('sourcePage') == 'plugin-aio-panel.html'
+                       and entry.get('kind') == 'DEB' and entry.get('status') == 'Aktualna']
+    assert len(dreamos_packages) == 1, dreamos_packages
+    package = dreamos_packages[0]
+    assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', package['version'])
+    assert package.get('access') == 'publiczny'
+    assert package['href'] == '/api/aio-panel-deb?version=' + package['version']
+    expect(plugin.get_by_role('link', name=f"Pobierz AIO Panel {package['version']} dla DreamOS",
+                              exact=True)).to_have_attribute('href', package['href'])
     system.select_option('openpli')
     expect(plugin.get_by_role('link', name='Instrukcja przesłania i instalacji pakietu przez sieć')).to_have_attribute('href', 'guide-instalacja-pakietow-enigma2.html#instalacja-ipk-terminal')
     system.select_option('openatv')

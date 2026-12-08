@@ -22,6 +22,17 @@ def color(p,selector,kind):
     actual=loc.evaluate('(e)=>getComputedStyle(e).backgroundColor')
     assert actual==expected[kind],(selector,actual,expected[kind])
     checks+=1
+def catalog_card(p,selector,wash,accent):
+    global checks
+    loc=p.locator(selector).first
+    assert loc.count(),selector
+    actual=loc.evaluate('''(e)=>{
+        const cs=getComputedStyle(e);
+        return [cs.backgroundImage,cs.borderInlineStartColor,cs.borderInlineStartWidth];
+    }''')
+    wanted=[f'linear-gradient(145deg, {wash}, rgb(26, 25, 39) 75%)',accent,'3px']
+    assert actual==wanted,(selector,actual,wanted)
+    checks+=1
 def fits(p,selector):
     global checks
     loc=p.locator(selector).first
@@ -40,7 +51,11 @@ try:
             p.locator('#aiChatStatus').evaluate('(e)=>e.dataset.state="online"')
             assert p.locator('#aiChatStatus').evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgb(13, 51, 43)';checks+=1
             p.goto(base+'/guides.html',wait_until='load')
-            for sel,kind in [('.aio-guides-v2-search','panel'),('.aio-guides-v2-quick a','raised'),('.module','panel'),('.choice-card','raised')]: color(p,sel,kind)
+            for sel in ('.aio-guides-v2-search','.module'): color(p,sel,'panel')
+            catalog_card(p,'.aio-guides-v2-quick a[data-aio-guide-tone="packages"]',
+                         'rgb(60, 43, 38)','rgb(255, 193, 132)')
+            catalog_card(p,'[data-guides-v2-group] .choice-card[data-guides-v2-topic="start"]',
+                         'rgb(32, 49, 68)','rgb(156, 206, 255)')
             fits(p,'.aio-guides-v2-search');fits(p,'.aio-guides-v2-quick a')
             p.close()
         browser.close()
