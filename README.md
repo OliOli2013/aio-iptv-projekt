@@ -5,8 +5,8 @@
 ![Enigma2](https://img.shields.io/badge/Enigma2-OpenATV%20%7C%20OpenPLi-blue?style=for-the-badge&logo=linux)
 ![Python](https://img.shields.io/badge/Python-2%20%7C%203-yellow?style=for-the-badge&logo=python)
 ![Status](https://img.shields.io/badge/Status-Active-success?style=for-the-badge)
-![AIO Panel](https://img.shields.io/badge/AIO%20Panel-18.2.1-00bcd4?style=for-the-badge)
-![AIOHD NEXT](https://img.shields.io/badge/AIOHD%20NEXT-3.2.1-f0b84b?style=for-the-badge)
+[![AIO Panel — wydania](https://img.shields.io/badge/AIO%20Panel-Wydania-00bcd4?style=for-the-badge)](https://github.com/OliOli2013/PanelAIO-Plugin/releases/latest)
+[![AIOHD NEXT — projekt](https://img.shields.io/badge/AIOHD%20NEXT-Projekt-f0b84b?style=for-the-badge)](https://github.com/OliOli2013/AIOHD-NEXT-Skin)
 
 ---
 
@@ -29,9 +29,9 @@ Gruntowna przebudowa importu EPG. Program TV i picony dla list AIO Team i pozost
 
 W polu „Źródło EPG” wybierz tryb dopasowany do listy, a następnie naciśnij zielony przycisk „Importuj EPG”.
 
-[Opis, zdjęcia i darmowy IPK](plugin-simple-iptv-epg.html) • [GitHub Releases](https://github.com/OliOli2013/SimpleIPTV_EPG/releases/tag/4.0.0)
+[Opis, zdjęcia i darmowy IPK](https://aio-iptv-projekt.pages.dev/plugin-simple-iptv-epg) • [GitHub Releases](https://github.com/OliOli2013/SimpleIPTV_EPG/releases/tag/4.0.0)
 
-### 🔄 09.10.2026 — Simple IPTV EPG 3.1.0 r1
+### Archiwum: 09.10.2026 — Simple IPTV EPG 3.1.0 r1
 
 Nowa wersja poprawia obsługę EPG dla list IPTV i dokładność mapowania kanałów.
 
@@ -42,7 +42,7 @@ Nowa wersja poprawia obsługę EPG dla list IPTV i dokładność mapowania kana�
 - rozszerzona diagnostyka i kontrola widoczności EPG;
 - aktualizacja dostępna bezpośrednio z poziomu wtyczki oraz przez **AIO Panel**.
 
-[Pobierz IPK 3.1.0 r1](pliki/enigma2-plugin-extensions-simpleiptvepg_3.1.0-r1_all.ipk) • [Opis i instrukcja](plugin-simple-iptv-epg.html)
+To poprzednie wydanie. Do instalacji wybierz [aktualny pakiet Simple IPTV EPG](https://github.com/OliOli2013/SimpleIPTV_EPG/releases/tag/4.0.0).
 
 
 ### 🧹 09.10.2026 — porządkowanie i optymalizacja AIO TunerHub
@@ -69,7 +69,14 @@ Ochrona sieciowa tunera Enigma2: zapora IPv4/IPv6, profile DOM, ZAUFANE i LOCKDO
 Aktywna zapora wymaga modułów netfilter. E2 Security nie zastępuje zabezpieczeń routera.
 
 
-### 🔷 AIO Panel 17.0.2
+### 🔷 AIO Panel 18.2.3 Stable
+
+Animowana czołówka z postępem, szybsze wczytywanie sprawdzonych list i rozszerzony ekran INFO. Jeśli masz już wtyczkę, użyj niebieskiego przycisku **Aktualizacja** w kanale **Stable**.
+
+[IPK (OPKG)](https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.2.3/enigma2-plugin-extensions-panelaio_18.2.3_all.ipk) · [DEB (DPKG)](https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.2.3/enigma2-plugin-extensions-panelaio_18.2.3_all.deb) · [Opis na AIO TunerHub](https://aio-iptv-projekt.pages.dev/plugin-aio-panel)
+
+<details>
+<summary>Archiwum: AIO Panel 17.0.2 i 18.2.1</summary>
 
 AIO Panel to rozbudowane centrum zarządzania odbiornikiem Enigma2. W wersji 17.0.2 poprawiono instalację E2iPlayer na wybranych image, zgodność z Pythonem 3.14 oraz dodano OpenCamView 2.0.1 do Wtyczek Online.
 
@@ -81,13 +88,14 @@ Aktualizacja **17.0.2 — 2026-10-23**
 - Usprawniono walidację instalatorów i pakiety IPK/DEB, sprawdzono SHA-256.
 - Zachowano dotychczasowe funkcje z wersji 17.0.1.
 
-[Pobierz zawsze aktualny IPK — bez logowania i limitów](https://aio-iptv-projekt.pages.dev/api/aio-panel-ipk) • [Pobierz DEB 18.2.1](https://aio-iptv-projekt.pages.dev/pliki/enigma2-plugin-extensions-panelaio_18.2.1_all.deb) • [Opis i instalacja](plugin-aio-panel.html)
 
 **Nowości 18.2.1 (21.11.2026):** dziewięć motywów, kolorowe ikony, prawdziwe podglądy skórek (także z dalszych stron feedu), piconów i wtyczek; osobne próbki piconów z przełączaniem tła, INFO i powrót EXIT do tej samej pozycji. Zachowano wcześniejsze zmiany SAT z 18.0.0.
 
-### 📹 OpenCamView 2.0.1 — Python 3
+</details>
 
-Kamery IP w Enigma2: RTSP, ONVIF, PTZ, JPEG, PiP, ściana 4 kamer, patrol, skan sieci LAN, bukiety i M3U. Ulepszony interfejs oraz poprawka zawieszania Enigma2 podczas dodawania kamery. Dostępne pakiety IPK i DEB. [Opis i instalacja](plugin-opencamview.html).
+### 📹 OpenCamView 2.0.3 — Python 3
+
+Kamery IP w Enigma2: RTSP, ONVIF, PTZ, JPEG, PiP, ściana 4 kamer, patrol, skan sieci LAN, bukiety i M3U. Interfejs w sześciu językach, ręczne sprawdzanie aktualizacji i pakiety IPK oraz DEB. [Oficjalne wydanie](https://github.com/OliOli2013/OpenCamView-Plugin/releases/tag/v2.0.3).
 
 AIO Panel oferuje m.in.:
 
@@ -104,7 +112,9 @@ AIO Panel oferuje m.in.:
 
 ---
 
-## 🎨 NOWY PROJEKT — AIOHD NEXT 3.2.1
+## 🎨 AIOHD NEXT
+
+**Live Grid 4.0.0-r0** to [wydanie testowe](https://github.com/OliOli2013/AIOHD-NEXT-Skin/releases/tag/4.0.0), nie nowe Stable.
 
 **AIOHD NEXT** to nowoczesny skin Full HD dla **OpenATV / Enigma2**, rozwijany z naciskiem na czytelność, funkcjonalność i wygodne wykorzystanie informacji EPG.
 
