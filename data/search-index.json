@@ -360,13 +360,11 @@
     ]
   },
   {
-    "title": "Simple IPTV EPG 3.2.6 RC11.1 — XMLTV i picony IPTV",
-    "desc": "Nowy ekran PL/EN i status importu; lepsze uzgadnianie referencji IPTV, pełne XMLTV EPG.PW w AUTO i prawdziwe picony zamiast tekstowych atrap.",
+    "title": "Simple IPTV EPG 4.0.0 Stable | EPG i picony",
+    "desc": "Gruntowna przebudowa importu EPG. Program TV i picony dla list AIO Team i pozostałych bukietów IPTV na tunerze; pokrycie zależy od źródła i referencji kanałów.",
     "url": "plugin-simple-iptv-epg.html",
     "tags": [
       "Simple IPTV EPG",
-      "3.2.6",
-      "RC11.1",
       "Enigma2",
       "IPTV",
       "EPG",
@@ -378,6 +376,9 @@
       "import w tle",
       "automapper",
       "Python 2",
+      "Python 3",
+      "4.0.0",
+      "Stable",
       "Python 3"
     ]
   },

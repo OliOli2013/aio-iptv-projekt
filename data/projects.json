@@ -184,14 +184,14 @@
   {
     "id": "simple-iptv-epg",
     "name": "Simple IPTV EPG",
-    "version": "3.2.6 RC11.1",
+    "version": "4.0.0 Stable",
     "page": "plugin-simple-iptv-epg.html",
     "category": "Wtyczka Enigma2",
-    "status": "active",
-    "statusLabel": "Nowa wersja RC11.1",
-    "updated": "2026-10-30",
-    "summary": "Nowy ekran PL/EN i status importu; lepsze uzgadnianie referencji IPTV, pełne XMLTV EPG.PW w AUTO i prawdziwe picony zamiast tekstowych atrap.",
-    "tested": "Enigma2 • deklarowana zgodność Python 2 / Python 3; działanie zależy od image, list i źródeł XMLTV",
+    "status": "stable",
+    "statusLabel": "Stabilny",
+    "updated": "2026-12-09",
+    "summary": "Gruntowna przebudowa importu EPG. Program TV i picony dla list AIO Team i pozostałych bukietów IPTV na tunerze; pokrycie zależy od źródła i referencji kanałów.",
+    "tested": "Enigma2 • Python 3 • OPKG dla pakietu IPK",
     "next": "Dalsza weryfikacja zgodności referencji i rzeczywistego pokrycia EPG na tunerach."
   },
   {

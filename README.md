@@ -23,17 +23,13 @@ W jednym miejscu znajdziesz wtyczki, skin, listy kanałów, narzędzia systemowe
 ## ⭐ Najnowsze aktualizacje
 
 
-### 📺 30.10.2026 — Simple IPTV EPG 3.2.6 RC11.1
+### 📺 09.12.2026 — Simple IPTV EPG 4.0.0 Stable
 
-- automatyczny lub ręczny język polski i angielski oraz widoczny status pobierania, mapowania i importu;
-- uzgadnianie referencji z bukietów i pamięci Enigma2 bez łączenia różnych adresów URL;
-- pełny XMLTV EPG.PW jako dodatkowe źródło AUTO oraz wydajniejsze indeksowanie dużych przewodników;
-- autentyczne picony IPTV zamiast tekstowych atrap, bez automatycznego usuwania istniejących logotypów;
-- import EPG w tle i diagnostyka pokrycia kanałów; usunięto nieaktualną pozycję czyszczenia RC8 z Narzędzi.
+Gruntowna przebudowa importu EPG. Program TV i picony dla list AIO Team i pozostałych bukietów IPTV na tunerze; pokrycie zależy od źródła i referencji kanałów.
 
-**Uwaga:** pakiet ma wersję `3.2.6-rc11.1-menu-cleanup`. W nowej instalacji kopiowanie EPG SAT → IPTV jest domyślnie włączone; istniejące ustawienia mogą być zachowane.
+W polu „Źródło EPG” wybierz tryb dopasowany do listy, a następnie naciśnij zielony przycisk „Importuj EPG”.
 
-[Pobierz aktualny IPK](pliki/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk) • [Opis i aktualny zrzut ekranu](plugin-simple-iptv-epg.html)
+[Opis, zdjęcia i darmowy IPK](plugin-simple-iptv-epg.html) • [GitHub Releases](https://github.com/OliOli2013/SimpleIPTV_EPG/releases/tag/4.0.0)
 
 ### 🔄 09.10.2026 — Simple IPTV EPG 3.1.0 r1
 

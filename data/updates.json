@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-09",
+    "ts": 1796774400000,
+    "type": "release",
+    "title": "Simple IPTV EPG 4.0.0 Stable | EPG i picony dla bukietów IPTV",
+    "desc": "Gruntowna przebudowa importu EPG. Program TV i picony dla list AIO Team i pozostałych bukietów IPTV na tunerze; pokrycie zależy od źródła i referencji kanałów.",
+    "details": "Gruntownie przebudowano mechanizm dopasowania ramówki do kanałów. Tryb „Wszystkie bukiety IPTV (AUTO)” obejmuje listy AIO Team i pozostałe bukiety; dostępny jest też wybór konkretnego źródła.\n\nW polu „Źródło EPG” wybierz tryb dopasowany do listy, a następnie naciśnij zielony przycisk „Importuj EPG”. Logotypy można uzupełnić także z menu „Narzędzia”.\n\nImport nie zmienia bukietów. Dostępność EPG i piconów zależy od danych źródłowych oraz referencji kanału. Pakiet IPK jest bezpłatny, bez logowania. Wymaga Enigma2 z Pythonem 3 i OPKG.",
+    "url": "plugin-simple-iptv-epg.html",
+    "tags": [
+      "Simple IPTV EPG",
+      "4.0.0",
+      "Enigma2",
+      "IPTV",
+      "EPG",
+      "Picony",
+      "IPK"
+    ]
+  },
+  {
     "date": "2026-11-22",
     "ts": 1795305600000,
     "type": "release",

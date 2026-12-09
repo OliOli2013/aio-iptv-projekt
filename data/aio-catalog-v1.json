@@ -187,14 +187,14 @@
     {
       "id": "simple-iptv-epg",
       "name": "Simple IPTV EPG",
-      "version": "3.2.6 RC11.1",
+      "version": "4.0.0 Stable",
       "page": "plugin-simple-iptv-epg.html",
       "category": "Wtyczka Enigma2",
-      "status": "active",
-      "statusLabel": "Nowa wersja RC11.1",
-      "updated": "2026-10-30",
-      "summary": "Nowy ekran PL/EN i status importu; lepsze uzgadnianie referencji IPTV, pełne XMLTV EPG.PW w AUTO i prawdziwe picony zamiast tekstowych atrap.",
-      "tested": "Enigma2 • deklarowana zgodność Python 2 / Python 3; działanie zależy od image, list i źródeł XMLTV",
+      "status": "stable",
+      "statusLabel": "Stabilny",
+      "updated": "2026-12-09",
+      "summary": "Gruntowna przebudowa importu EPG. Program TV i picony dla list AIO Team i pozostałych bukietów IPTV na tunerze; pokrycie zależy od źródła i referencji kanałów.",
+      "tested": "Enigma2 • Python 3 • OPKG dla pakietu IPK",
       "next": "Dalsza weryfikacja zgodności referencji i rzeczywistego pokrycia EPG na tunerach."
     },
     {
@@ -546,22 +546,22 @@
       "verified_at": null
     },
     {
-      "title": "enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk",
-      "href": "pliki/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk",
+      "title": "enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk",
+      "href": "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk",
       "category": "Wtyczki",
       "platform": "Enigma2",
-      "version": "3.2.6-rc11.1-menu-cleanup",
-      "date": "30.10.2026",
+      "version": "4.0.0-r1",
+      "date": "09.12.2026",
       "status": "Aktualna",
       "sourcePage": "plugin-simple-iptv-epg.html",
-      "sourceTitle": "3.2.6 RC11.1",
+      "sourceTitle": "Simple IPTV EPG 4.0.0 Stable",
       "kind": "IPK",
-      "size": "98.2 KB",
-      "sha256": "0d737ca979f94b54eb55388ee5b309f714dc721066c89e0a7f1bae9ad4110abe",
+      "size": "885 KiB",
+      "sha256": "deecb44d56e29c7627afd726a69e8818b2090f143b1ae6ca4a1ddae1c1fd4e89",
       "official": "Autorska wtyczka · bez logowania i limitu",
       "access": "publiczny",
       "project_id": "simple-iptv-epg",
-      "release_id": "legacy-cd160093105bc4cb",
+      "release_id": "legacy-cfd8d87ce1cbac45",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null
@@ -1563,20 +1563,20 @@
       ]
     },
     {
-      "id": "legacy-cd160093105bc4cb",
+      "id": "legacy-cfd8d87ce1cbac45",
       "project_id": "simple-iptv-epg",
       "project_name": "Simple IPTV EPG",
-      "version": "3.2.6-rc11.1-menu-cleanup",
-      "date": "2026-10-30",
-      "title": "enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk",
-      "summary": "Nowy ekran PL/EN i status importu; lepsze uzgadnianie referencji IPTV, pełne XMLTV EPG.PW w AUTO i prawdziwe picony zamiast tekstowych atrap.",
+      "version": "4.0.0-r1",
+      "date": "2026-12-09",
+      "title": "enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk",
+      "summary": "Gruntowna przebudowa importu EPG. Program TV i picony dla list AIO Team i pozostałych bukietów IPTV na tunerze; pokrycie zależy od źródła i referencji kanałów.",
       "page": "plugin-simple-iptv-epg.html",
       "channel": "legacy",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
       "files": [
-        "pliki/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk"
+        "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk"
       ]
     },
     {

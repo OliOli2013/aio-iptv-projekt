@@ -4,8 +4,8 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="theme-color" content="#0d2633"/>
-<title>Simple IPTV EPG 3.2.6 RC11.1 | AIO TunerHub</title>
-<meta name="description" content="Simple IPTV EPG 3.2.6 RC11.1: EPG XMLTV, rzeczywiste picony IPTV, naprawa i diagnostyka referencji, języki PL/EN oraz import w tle."/>
+<title>Simple IPTV EPG 4.0.0 Stable | AIO TunerHub</title>
+<meta name="description" content="Gruntowna przebudowa importu EPG. Program TV i picony dla list AIO Team i pozostałych bukietów IPTV na tunerze; pokrycie zależy od źródła i referencji kanałów."/>
 <link href="pliki/logo.png?v=20261024-tunerhub-v11" rel="icon"/>
 <link href="manifest.json" rel="manifest"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -14,11 +14,11 @@
 <link href="assets/css/user-premium.css?v=20260724-v14" rel="stylesheet"/>
 <link href="assets/css/pro-suite.css?v=20260815-news1" rel="stylesheet"/>
 <meta name="color-scheme" content="dark"/>
-<meta property="og:title" content="Simple IPTV EPG 3.2.6 RC11.1 | AIO TunerHub"/>
-<meta property="og:description" content="RC11.1: PL/EN, referencje IPTV, pełne XMLTV, prawdziwe picony i diagnostyka importu."/>
+<meta property="og:title" content="Simple IPTV EPG 4.0.0 Stable | AIO TunerHub"/>
+<meta property="og:description" content="Gruntowna przebudowa importu EPG. Program TV i picony dla list AIO Team i pozostałych bukietów IPTV na tunerze; pokrycie zależy od źródła i referencji kanałów."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-simple-iptv-epg">
-<meta property="og:image" content="https://aio-iptv-projekt.pages.dev/pliki/simple-iptv-epg-3.2.6-rc11.1-menu.webp?v=326rc111"/>
+<meta property="og:image" content="https://aio-iptv-projekt.pages.dev/pliki/simple-iptv-epg-4.0.0-menu.png"/>
 <script src="assets/js/auto-language.js?v=20261012-rodo1"></script>
 <link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
 <link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
@@ -26,14 +26,14 @@
 <link rel="canonical" href="https://aio-iptv-projekt.pages.dev/plugin-simple-iptv-epg">
 <link rel="stylesheet" href="assets/css/site-final.css?v=20261010-final1">
 <link rel="stylesheet" href="assets/css/aio-share.css?v=20261010-share1">
-<meta property="og:image:secure_url" content="https://aio-iptv-projekt.pages.dev/pliki/simple-iptv-epg-3.2.6-rc11.1-menu.webp?v=326rc111">
-<meta name="twitter:image" content="https://aio-iptv-projekt.pages.dev/pliki/simple-iptv-epg-3.2.6-rc11.1-menu.webp?v=326rc111">
-<meta itemprop="image" content="https://aio-iptv-projekt.pages.dev/pliki/simple-iptv-epg-3.2.6-rc11.1-menu.webp?v=326rc111">
+<meta property="og:image:secure_url" content="https://aio-iptv-projekt.pages.dev/pliki/simple-iptv-epg-4.0.0-menu.png">
+<meta name="twitter:image" content="https://aio-iptv-projekt.pages.dev/pliki/simple-iptv-epg-4.0.0-menu.png">
+<meta itemprop="image" content="https://aio-iptv-projekt.pages.dev/pliki/simple-iptv-epg-4.0.0-menu.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image:width" content="579">
-<meta property="og:image:height" content="360">
+<meta property="og:image:width" content="639">
+<meta property="og:image:height" content="392">
 <link rel="stylesheet" href="assets/css/aio-mascot-widget.css?v=20261014-mascot-v21-fix1">
-<style>.aio-epg-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.aio-epg-gallery figure{margin:0}.aio-epg-gallery img{width:100%;height:auto;object-fit:contain;border-radius:10px;display:block}.aio-epg-gallery figcaption{font-size:.87rem;line-height:1.45;margin-top:7px}</style>
+<style>.aio-epg-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px}.aio-epg-gallery figure{margin:0}.aio-epg-gallery img{width:100%;height:auto;object-fit:contain;border-radius:10px;display:block}.aio-epg-gallery figcaption{font-size:.87rem;line-height:1.45;margin-top:7px}</style>
 <link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
@@ -79,64 +79,51 @@
 <section class="hero-compact">
   <div>
     <p class="script-line">Projekt <span>Paweł Pawełek | AIO Team</span></p>
-    <p class="eyebrow">30 października 2026 • Enigma2 • Python 2 / Python 3</p>
-    <h1>Simple IPTV EPG 3.2.6 RC11.1</h1>
-    <p class="lead">Aktualizacja dla IPTV: pełniejsze mapowanie XMLTV, prawdziwe picony kanałów, rozpoznawanie referencji z bukietów i pamięci Enigma2, status pracy w tle oraz języki polski i angielski.</p>
-    <div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk" download data-aio-public-plugin="1">Pobierz IPK 3.2.6 RC11.1</a><a class="button" href="updates.html">Aktualizacje</a><a class="button" href="plugins.html">Wszystkie wtyczki</a></div>
+    <p class="eyebrow">9 grudnia 2026 • Enigma2 • Python 3</p>
+    <h1>Simple IPTV EPG 4.0.0 Stable</h1>
+    <p class="lead">Gruntownie przebudowana wtyczka uzupełnia program TV (EPG) i picony (logotypy kanałów) w dowolnych bukietach IPTV na tunerze Enigma2, nie tylko AIO Team. Wybierz źródło odpowiednie dla swojej listy.</p>
+    <div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk" download data-aio-public-plugin="1">Pobierz IPK 4.0.0 Stable</a><a class="button" href="#zrodlo-epg">Jak wybrać źródło?</a><a class="button" href="updates.html">Aktualizacje</a></div>
+    <p><small>Bezpłatnie, bez logowania i bez limitu transferu AIO.</small></p>
   </div>
-  <figure><a href="pliki/simple-iptv-epg-3.2.6-rc11.1-menu.webp" target="_blank" rel="noopener"><img alt="Simple IPTV EPG 3.2.6 RC11.1 — aktualny ekran główny" src="pliki/simple-iptv-epg-3.2.6-rc11.1-menu.webp" loading="eager"></a><figcaption>RC11.1 — menu ustawień, status ostatniego importu i przyciski narzędzi</figcaption></figure>
+  <figure><a href="pliki/simple-iptv-epg-4.0.0-menu.png" target="_blank" rel="noopener"><img src="pliki/simple-iptv-epg-4.0.0-menu.png" alt="Menu Simple IPTV EPG 4.0.0 Stable na tunerze" width="639" height="392" loading="eager"></a><figcaption>Menu wtyczki: źródło EPG, ustawienia piconów i import</figcaption></figure>
 </section>
 <div class="detail-grid">
-  <section class="module"><h2>Aktualne wydanie</h2>
-    <p><strong>Wersja pakietu:</strong> 3.2.6-rc11.1-menu-cleanup</p>
-    <p><strong>Data wydania:</strong> 30.10.2026</p>
-    <p><strong>Platforma:</strong> Enigma2 (Python 2 / Python 3; zgodność zależy od image)</p>
-    <p><strong>Plik:</strong> <a href="pliki/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk" data-aio-public-plugin="1">enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk</a></p>
-    <p><strong>Rozmiar:</strong> 98.2 KB (100 510 bajtów)</p>
-    <p><strong>SHA-256:</strong> <code>0d737ca979f94b54eb55388ee5b309f714dc721066c89e0a7f1bae9ad4110abe</code></p>
-    <p><strong>Autor:</strong> Paweł Pawełek | AIO Team</p>
+  <section class="module" id="informacje"><h2>Aktualne wydanie</h2>
+    <p><strong>Wersja:</strong> 4.0.0 Stable (pakiet <code>4.0.0-r1</code>)</p>
+    <p><strong>Data wydania:</strong> 09.12.2026</p>
+    <p><strong>Wymagania:</strong> Enigma2 z Pythonem 3 oraz OPKG do instalacji IPK.</p>
+    <p><strong>Rozmiar:</strong> 885 KiB (906 240 bajtów)</p>
+    <p><strong>SHA-256:</strong> <code style="overflow-wrap:anywhere">deecb44d56e29c7627afd726a69e8818b2090f143b1ae6ca4a1ddae1c1fd4e89</code></p>
+    <p><a href="https://github.com/OliOli2013/SimpleIPTV_EPG/releases/tag/4.0.0" data-aio-public-plugin="1">Wydanie na GitHubie</a></p>
   </section>
-  <section class="module"><h2>Ustawienia po instalacji</h2>
+  <section class="module" id="zrodlo-epg"><h2>Jak wybrać źródło EPG?</h2>
     <ul class="clean-list">
-      <li><strong>Źródło EPG:</strong> AUTO AIO Polska (zgodność z ustawieniami 2.x).</li>
-      <li><strong>Automatyczny import:</strong> co 24 godziny.</li>
-      <li><strong>Uzupełnianie piconów IPTV:</strong> Tak, prawdziwymi logotypami.</li>
-      <li><strong>Język interfejsu:</strong> automatyczny, Polski lub English.</li>
-      <li><strong>Kopiuj EPG SAT → IPTV:</strong> w nowej instalacji domyślnie Tak; „Preferuj EPG z SAT” — Nie. Zmień według własnych potrzeb.</li>
+      <li><strong>Wszystkie bukiety IPTV (AUTO)</strong> to najlepszy punkt startowy dla list AIO Team i własnych bukietów, także z kanałami z różnych krajów.</li>
+      <li><strong>Tylko listy AIO Team (AUTO)</strong> ogranicza import do bukietów AIO Team.</li>
+      <li><strong>Źródło ręczne</strong> wybierz, jeśli chcesz użyć konkretnego przewodnika, np. „PL - EPG.OVH standard” dla polskich kanałów. Przy aktualizacji poprzedni wybór źródła może się zachować.</li>
     </ul>
-    <p>Ustawienia starszej instalacji mogą zostać zachowane przy aktualizacji. Kopiowanie SAT → IPTV nie oznacza usuwania przewodnika satelitarnego.</p>
+    <p>Po wybraniu źródła naciśnij zielony przycisk <strong>Importuj EPG</strong>. Aby uzupełnić same logotypy, wybierz <strong>Narzędzia → Uzupełnij prawdziwe picony IPTV (bez atrap)</strong>.</p>
   </section>
 </div>
-<section class="module"><h2>Co zmieniło się w RC6–RC11.1?</h2>
+<section class="module"><h2>Co się zmieniło w 4.0.0?</h2>
   <ul class="clean-list">
-    <li><strong>PL/EN i status:</strong> automatyczny lub ręczny wybór języka, komunikaty pobierania, mapowania i importu również po ponownym otwarciu wtyczki.</li>
-    <li><strong>Referencje IPTV:</strong> porównywanie danych z plików bukietów i pamięci Enigma2; łączenie wariantów tego samego URL bez mieszania różnych strumieni o identycznej nazwie.</li>
-    <li><strong>XMLTV:</strong> większy zasięg źródeł, w tym pełny przewodnik EPG.PW jako dodatkowe źródło AUTO; zoptymalizowane indeksowanie dużych plików.</li>
-    <li><strong>Picony:</strong> zamiast tekstowych atrap pobierane są rzeczywiste logotypy, gdy są dostępne. Wcześniejsze atrapy RC8 mogą zostać zastąpione; nie ma automatycznego usuwania piconów.</li>
-    <li><strong>Diagnostyka:</strong> liczby i raporty referencji z plików i pamięci, dopasowania, źródła, rozbieżności DVB i przypomnienie o restarcie GUI po naprawie list.</li>
-    <li><strong>RC11.1:</strong> usunięto z menu Narzędzia pozycję „Usuń picony zastępcze RC8”; pozostały mechanizmy EPG i prawdziwych piconów.</li>
+    <li><strong>Nowy silnik dopasowania:</strong> dobiera ramówkę według kraju, wersji regionalnej i identyfikatora kanału. Może użyć skonfigurowanego mapowania BouquetMakerXtream.</li>
+    <li><strong>Import w tle:</strong> sprawdza kilka źródeł. Jeśli jedno nie odpowie, pozostałe nadal mogą dostarczyć dane.</li>
+    <li><strong>Ochrona istniejącego EPG:</strong> tryb AUTO uzupełnia braki i sprawdza, czy dane zapisały się w Enigma2. Import nie zmienia układu bukietów ani adresów strumieni.</li>
+    <li><strong>Czytelny raport:</strong> pokazuje, gdzie dodano program i dlaczego na części kanałów go brakuje, także w bukietach spoza AIO Team.</li>
   </ul>
-  <p><strong>Ważne:</strong> standardowy import nie edytuje bukietów. Opcjonalne naprawy referencji wymagają osobnej decyzji użytkownika; po naprawie może być potrzebny restart GUI. Samo pobranie źródła XMLTV nie gwarantuje EPG dla każdego kanału.</p>
+  <p>Wtyczka nie wymaga EPGImport. Program TV i picony pojawiają się dla kanałów, dla których można dopasować aktualną ramówkę lub logotyp. Nie każda stacja ma dostępne dane, a do zapisania EPG potrzebna jest użyteczna referencja kanału.</p>
 </section>
-<section class="module" style="border-left:4px solid #4bc2b4"><h2>Pobieranie i mapowanie EPG w tle</h2>
-  <p>Po włączeniu <strong>IMPORTUJ EPG</strong> możesz zamknąć ekran wtyczki i nadal korzystać z tunera. Status zadania można sprawdzić po ponownym otwarciu wtyczki; czas operacji zależy od tunera, liczby kanałów IPTV i wielkości XMLTV.</p>
-  <p><strong>Nie uruchamiaj ponownie interfejsu Enigma2 podczas importu.</strong> Przy pełnym źródle XMLTV wtyczka sprawdza wolną przestrzeń w <code>/tmp</code> (co najmniej 90 MiB przed pobraniem dużego przewodnika).</p>
-</section>
-<section class="module"><h2>Zrzut ekranu i starsze przykłady</h2>
-  <p>Aktualny ekran pochodzi z RC11.1 (30.10.2026). Pozostałe zdjęcia są archiwalnymi przykładami RC5 i nie stanowią potwierdzenia pokrycia EPG w najnowszym wydaniu.</p>
+<section class="module"><h2>Zdjęcia z tunera</h2>
   <div class="guide-gallery aio-epg-gallery">
-    <figure><a href="pliki/simple-iptv-epg-3.2.6-rc11.1-menu.webp" target="_blank" rel="noopener"><img loading="lazy" src="pliki/simple-iptv-epg-3.2.6-rc11.1-menu.webp" alt="Aktualny ekran Simple IPTV EPG 3.2.6 RC11.1"></a><figcaption>Nowy ekran RC11.1: status, język, EPG i picony</figcaption></figure>
-    <figure><a href="pliki/simple-iptv-epg-3.2.0-rc5-01-tvp.webp" target="_blank" rel="noopener"><img loading="lazy" src="pliki/simple-iptv-epg-3.2.0-rc5-01-tvp.webp" alt="Archiwum RC5 — EPG TVP"></a><figcaption>Archiwum RC5: TVP</figcaption></figure>
-    <figure><a href="pliki/simple-iptv-epg-3.2.0-rc5-02-aio-polska.webp" target="_blank" rel="noopener"><img loading="lazy" src="pliki/simple-iptv-epg-3.2.0-rc5-02-aio-polska.webp" alt="Archiwum RC5 — AIO Polska"></a><figcaption>Archiwum RC5: AIO Polska</figcaption></figure>
-    <figure><a href="pliki/simple-iptv-epg-3.2.0-rc5-03-wedkarstwo.webp" target="_blank" rel="noopener"><img loading="lazy" src="pliki/simple-iptv-epg-3.2.0-rc5-03-wedkarstwo.webp" alt="Archiwum RC5 — kanały tematyczne"></a><figcaption>Archiwum RC5: kanały tematyczne</figcaption></figure>
-    <figure><a href="pliki/simple-iptv-epg-3.2.0-rc5-04-narzedzia.webp" target="_blank" rel="noopener"><img loading="lazy" src="pliki/simple-iptv-epg-3.2.0-rc5-04-narzedzia.webp" alt="Archiwum RC5 — Narzędzia"></a><figcaption>Archiwum RC5: dawne menu Narzędzia</figcaption></figure>
+    <figure><a href="pliki/simple-iptv-epg-4.0.0-dla-dzieci.jpg" target="_blank" rel="noopener"><img src="pliki/simple-iptv-epg-4.0.0-dla-dzieci.jpg" alt="Przewodnik EPG i picony w bukiecie IPTV dla dzieci" width="1920" height="1080" loading="lazy"></a><figcaption>Przykład: program TV i picony w bukiecie dziecięcym</figcaption></figure>
+    <figure><a href="pliki/simple-iptv-epg-4.0.0-sport.jpg" target="_blank" rel="noopener"><img src="pliki/simple-iptv-epg-4.0.0-sport.jpg" alt="Program TV i picony w sportowym bukiecie IPTV" width="1920" height="1080" loading="lazy"></a><figcaption>Przykład: EPG i logotypy w bukiecie sportowym</figcaption></figure>
   </div>
 </section>
 <section class="module"><h2>Instalacja i aktualizacja</h2>
-  <p>Skopiuj IPK do <code>/tmp</code>, a następnie zainstaluj poleceniem poniżej. Możesz też użyć instalatora online z repozytorium SimpleIPTV_EPG — pobierana przez niego wersja może różnić się od pliku dostępnego na tej stronie.</p>
-  <div class="command"><div><strong>Instalator online z repozytorium projektu</strong><button data-copy="wget -qO - https://raw.githubusercontent.com/OliOli2013/SimpleIPTV_EPG/main/installer.sh | /bin/sh" type="button">Kopiuj</button></div><pre><code>wget -qO - https://raw.githubusercontent.com/OliOli2013/SimpleIPTV_EPG/main/installer.sh | /bin/sh</code></pre></div>
-  <div class="command"><div><strong>Instalacja aktualnego IPK z /tmp</strong><button data-copy="opkg install /tmp/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk" type="button">Kopiuj</button></div><pre><code>opkg install /tmp/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk</code></pre></div>
-  <p><small>W zależności od obrazu Enigma2 i sposobu instalacji może być potrzebne ponowne uruchomienie GUI. Nie każdy kanał ma wiarygodne źródło XMLTV ani dostępny picon.</small></p>
+  <p>Pobierz IPK, skopiuj go do <code>/tmp</code> i zainstaluj poleceniem poniżej. Jeśli masz betę 4.0.0, użyj IPK zamiast sprawdzania aktualizacji w starej wtyczce.</p>
+  <div class="command"><div><strong>Instalacja aktualnego IPK z /tmp</strong><button data-copy="opkg install /tmp/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk" type="button">Kopiuj</button></div><pre><code>opkg install /tmp/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk</code></pre></div>
+  <p>Po instalacji uruchom ponownie GUI Enigma2. Nie trzeba kasować <code>epg.dat</code> ani wgrywać list od nowa.</p>
 </section>
 </main>
 </div>

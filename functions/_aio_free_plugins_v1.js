@@ -26,13 +26,15 @@ const PUBLIC=new Set([
   "pliki/enigma2-plugin-extensions-ppchannelsync_1.0.17_all.ipk",
   "pliki/enigma2-plugin-extensions-ppchannelsync_2.1.1_all.ipk",
   "pliki/enigma2-plugin-extensions-simpleiptvepg_3.1.0-r1_all.ipk",
-  "pliki/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk"
+  "pliki/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk",
+  "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk"
 ]);
 const OFFICIAL_RELEASES=new Set(['IPTV-Dream-Plugin','E2-Doctor-Plugin','NeoRadio','PiconUpdater','OpenCamView-Plugin','SimpleIPTV_EPG']);
 const MIRRORS=new Map(['ipk','deb'].map(ext=>{
   const name='enigma2-plugin-extensions-iptvdream_9.0.0_all.'+ext;
   return ['pliki/'+name,'https://github.com/OliOli2013/IPTV-Dream-Plugin/releases/download/9.0.0/'+name];
 }));
+MIRRORS.set("pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk","https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.0/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk");
 export function publicPluginKey(pathname){
   const key=r2KeyFromPath(pathname);
   return PUBLIC.has(key)?key:null;
