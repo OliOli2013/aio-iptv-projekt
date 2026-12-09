@@ -18,6 +18,23 @@
     ]
   },
   {
+    "date": "2026-12-08",
+    "ts": 1796688000000,
+    "type": "release",
+    "title": "AIO Panel 18.2.3 Stable | intro i listy kanałów",
+    "desc": "Animowane intro z paskiem postępu, szybsze wyświetlanie zweryfikowanych list i rozszerzone INFO.",
+    "details": "Nowa czołówka pokazuje postęp i pozostaje widoczna do otwarcia menu. Listy kanałów pojawiają się w miarę sprawdzania, a INFO pokazuje ich szczegóły. W zakładce Softcam dostępny jest OSCam Master Zeroconf z feedu tunera oraz numery wersji OSCam i NCam. Dodano raport po nieudanej instalacji.\n\nAktualizacja z poziomu AIO Panel niebieskim przyciskiem „Aktualizacja”. Na stronie dostępne są też bezpłatne pakiety IPK i DEB.",
+    "url": "plugin-aio-panel.html#nowosci1823",
+    "tags": [
+      "AIO Panel",
+      "18.2.3",
+      "Enigma2",
+      "Stable",
+      "IPK",
+      "DEB"
+    ]
+  },
+  {
     "date": "2026-11-22",
     "ts": 1795305600000,
     "type": "release",
