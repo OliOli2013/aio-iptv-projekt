@@ -41,6 +41,26 @@ def declared_function_route(path):
 
 
 
+# Public package kept in the author's official GitHub Release, not duplicated
+# in the site repository. Require the exact key, handler and fixed destination.
+_SIMPLE_EPG_IPK='pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk'
+_SIMPLE_EPG_RELEASE='https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.0/'+Path(_SIMPLE_EPG_IPK).name
+
+def verified_public_mirror(key):
+ if key!=_SIMPLE_EPG_IPK:return False
+ try:
+  routes=json.loads((ROOT/'_routes.json').read_text('utf-8'))
+  handler=(ROOT/'functions/pliki/[[path]].js').read_text('utf-8')
+  mirrors=(ROOT/'functions/_aio_free_plugins_v1.js').read_text('utf-8')
+ except (ValueError,OSError):return False
+ url='/'+key
+ if url not in routes.get('include',[]) and '/*' not in routes.get('include',[]):return False
+ if any(url==x or (x.endswith('/*') and url.startswith(x[:-1])) for x in routes.get('exclude',[])):return False
+ return ('servePublicPlugin(context,publicKey)' in handler
+         and f'  "{key}"' in mirrors
+         and f'MIRRORS.set("{key}","{_SIMPLE_EPG_RELEASE}")' in mirrors)
+
+
 # Private R2 objects verified on 2026-10-25 by the repository owner (object listing
 # and local SHA-256 of the downloaded bytes). This offline inventory alone does
 # NOT prove that an object remains in R2; see aio_r2_live_verify.py.
@@ -86,7 +106,7 @@ def missing(source,ref):
      dest == (ROOT/p.lstrip('/')).resolve()):return None
  key=dest.relative_to(ROOT.resolve()).as_posix()
  # A metadata/route check, not a live R2 check. Only accept known private keys.
- if key in _VERIFIED_PRIVATE:return None
+ if key in _VERIFIED_PRIVATE or verified_public_mirror(key):return None
  if key==DEB and (ROOT/path_for(key)).is_file() and (ROOT/'functions/pliki/[[path]].js').is_file():return None
  if declared_function_route(p):return None
  return p
@@ -126,6 +146,11 @@ def audit(sha,strict,include_archive=False):
    if sha and not m and not urlsplit(href).scheme and len(str(x.get('sha256','')))==64:
     f=ROOT/href.lstrip('/').split('?')[0]
     if href.lstrip('/')==DEB and not f.is_file():f=ROOT/path_for(DEB)
+    if verified_public_mirror(href.lstrip('/')):
+     sidecar=ROOT/(href.lstrip('/')+'.sha256')
+     expected=f"{str(x['sha256']).lower()}  {f.name}"
+     if not sidecar.is_file() or sidecar.read_text('utf-8').strip()!=expected:
+      bad.append('Publiczny plik: SHA-256 nie zgadza się z katalogiem: '+href)
     if f.is_file():
      h=hashlib.sha256()
      with f.open('rb') as inp:
