@@ -130,3 +130,7 @@
 /aio-security-intelligence.html
   Cache-Control: private, no-store
   X-Robots-Tag: noindex, nofollow
+
+/assets/releases/panelaio-18.2.3-aiohd/*
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment

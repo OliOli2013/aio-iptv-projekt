@@ -3,8 +3,8 @@
 
 Run by Cloudflare Pages as a build command. The allowlist prevents publishing
 root-level scripts, audits, repository internals, historical dumps or caches.
-Only public images from /pliki/ may enter dist. Installer bytes belong in private R2,
-not in Pages static assets. Source files are never moved or removed.
+Only public images from /pliki/ may enter dist. Installer bytes go to private R2
+unless explicitly identified as public, with a pinned digest. Source files are never moved.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
-from aio_private_manifest import public_checksum
+from aio_private_manifest import public_checksum, public_panel_package, verify_public_panel_package
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'dist'
@@ -49,7 +49,11 @@ def copy_safe_tree(source: Path, target: Path) -> None:
             if source.name == 'pliki' and candidate.suffix.lower() not in {'.png','.jpg','.jpeg','.webp','.gif','.svg','.avif'}:
                 continue
             if source.name == 'assets' and relative.parts[0].lower() == 'releases' and not public_checksum(candidate.name):
-                continue
+                key = candidate.relative_to(ROOT).as_posix()
+                if not public_panel_package(key):
+                    continue
+                if not verify_public_panel_package(candidate, key):
+                    raise RuntimeError(f'Niepoprawna suma publicznego pakietu AIO Panel: {key}')
             copy_safe_file(candidate, target / relative)
         else:
             raise RuntimeError(f'Nieobslugiwany typ zasobu: {candidate}')

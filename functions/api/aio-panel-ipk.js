@@ -1,5 +1,5 @@
 /* Public latest stable AIO Panel IPK. Counts handoffs, NOT completed transfers.
- * GET redirects directly to the official GitHub asset. HEAD/info never count.
+ * GET redirects to the verified public asset. HEAD/info never count.
  * This route must remain explicitly exempt from the suspended-session middleware.
  */
 import {latestPanelIpk} from '../_aio_panel_public_v1.js';
@@ -11,12 +11,12 @@ const PREVIOUS_IPK=Object.freeze({
   published_at:'2026-11-21T17:05:20Z', size:8792694
 });
 const STABLE_VERSION='18.2.3';
-const STABLE_REF='b5c828a2947f3b8c1022965b932de59eded755f2';
-function stableAsset(format){
+const PUBLIC_PANEL_DIR='/assets/releases/panelaio-18.2.3-aiohd/';
+function stableAsset(format,requestUrl){
   const filename='enigma2-plugin-extensions-panelaio_'+STABLE_VERSION+'_all.'+format;
-  const url='https://raw.githubusercontent.com/OliOli2013/PanelAIO-Plugin/'+STABLE_REF+'/release/'+filename;
+  const url=new URL(PUBLIC_PANEL_DIR+filename,requestUrl).href;
   return {version:STABLE_VERSION,filename,url,published_at:'2026-12-08T19:56:20Z',
-    size:format==='deb'?9819874:9820088};
+    size:format==='deb'?9820044:9820062};
 }
 function newerStable(version){
   if(!/^\d+\.\d+\.\d+$/.test(version||''))return false;
@@ -34,7 +34,7 @@ export async function servePublicPanel(context,format='ipk'){
     if(format!=='ipk'&&format!=='deb')return json({ok:false},404);
     if(version!==null && version!==STABLE_VERSION && !(format==='ipk' && version===PREVIOUS_IPK.version))
       return json({ok:false,error:'Nieobsługiwana wersja pakietu AIO Panel.'},404);
-    let latest=version===PREVIOUS_IPK.version?PREVIOUS_IPK:stableAsset(format);
+    let latest=version===PREVIOUS_IPK.version?PREVIOUS_IPK:stableAsset(format,request.url);
     if(version===null&&format==='ipk'){
       const candidate=await latestPanelIpk(context).catch(()=>null);
       if(candidate&&newerStable(candidate.version))latest=candidate;

@@ -2,7 +2,7 @@
 """Verify build contains required assets but no technical repo files."""
 import sys
 from pathlib import Path
-from aio_private_manifest import public_checksum
+from aio_private_manifest import public_checksum, PUBLIC_PANEL_ASSETS, verify_public_panel_package
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'dist'
@@ -35,7 +35,11 @@ def check() -> None:
         raise RuntimeError(f'Potencjalne sekrety w dist: {bad[:5]}')
     private = [p for p in (PUBLIC/'pliki').rglob('*') if p.is_file()
                and p.suffix.lower() not in {'.png','.jpg','.jpeg','.webp','.gif','.svg','.avif'}]
-    private += [p for p in (PUBLIC/'assets'/'releases').rglob('*') if p.is_file() and not public_checksum(p.name)]
+    private += [p for p in (PUBLIC/'assets'/'releases').rglob('*') if p.is_file() and not public_checksum(p.name)
+                and not verify_public_panel_package(p, p.relative_to(PUBLIC).as_posix())]
+    for key in PUBLIC_PANEL_ASSETS:
+        if not (PUBLIC/key).is_file():
+            raise RuntimeError(f'Brak publicznego pakietu AIO Panel: {key}')
     if private:
         raise RuntimeError(f'W buildzie znaleziono prywatne pliki: {private[:2]}')
     print('AIO Pages Public Verify V1: OK; zasoby publiczne sa, pliki techniczne pominiete')

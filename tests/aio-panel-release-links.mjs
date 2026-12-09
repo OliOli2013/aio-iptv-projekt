@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 const disc='data:text/javascript,'+encodeURIComponent('export const latestPanelIpk=async ctx=>{if(ctx.fail)throw new Error("metadata offline");return ctx.latest};');
 const audit='data:text/javascript,'+encodeURIComponent('export const recordPublicPanelHandoff=async(env,file)=>env.hits.push(file);export const readPublicPanelCount=async env=>env.hits.length;');
 registerHooks({resolve(s,c,next){
@@ -14,10 +15,10 @@ registerHooks({resolve(s,c,next){
 const ipk=await import('../functions/api/aio-panel-ipk.js');
 const deb=await import('../functions/api/aio-panel-deb.js');
 const v='18.2.3', prev='18.2.1', base='https://aio-iptv-projekt.pages.dev';
-const pin='b5c828a2947f3b8c1022965b932de59eded755f2';
+const panelDir='/assets/releases/panelaio-18.2.3-aiohd/';
 const filename=(v='18.2.3',ext='ipk')=>'enigma2-plugin-extensions-panelaio_'+v+'_all.'+ext;
 const release=v=>'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/'+v+'/'+filename(v);
-const asset=ext=>'https://raw.githubusercontent.com/OliOli2013/PanelAIO-Plugin/'+pin+'/release/'+filename(v,ext);
+const asset=ext=>base+panelDir+filename(v,ext);
 const url=(ext,ver=v)=>'/api/aio-panel-'+ext+(ver?'?version='+ver:'');
 const file=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
@@ -54,6 +55,10 @@ test('both checksum cards and the generated catalog expose the same exact public
   for(const ext of ['ipk','deb']){
    const item=records.find(x=>x.title==='AIO Panel '+v+' — '+ext.toUpperCase());
    assert.equal(item.href,url(ext));assert.equal(item.access,'publiczny');
+   const bytes=readFileSync(new URL('../'+panelDir.slice(1)+filename(v,ext),import.meta.url));
+   const digest=createHash('sha256').update(bytes).digest('hex');
+   assert.equal(bytes.length, ext==='deb'?9820044:9820062);
+   assert.equal(item.sha256,digest);assert.ok(sums.includes(digest));
   }
  }
 });

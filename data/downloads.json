@@ -251,8 +251,8 @@
     "sourceTitle": "AIO Panel 18.2.3 Stable",
     "kind": "IPK",
     "size": "9.37 MiB",
-    "sha256": "729c20525fa2670a560fabfb794c3baa30038196b3f6b61a123607a735f38b63",
-    "official": "Oficjalny pakiet · bez logowania i limitu",
+    "sha256": "d8c9477307734527213880e6e99358ebd6817ad296c0f02ea1eb5094095e219b",
+    "official": "Pakiet z poprawką AIOHD NEXT · bez logowania i limitu",
     "access": "publiczny"
   },
   {
@@ -267,8 +267,8 @@
     "sourceTitle": "AIO Panel 18.2.3 Stable",
     "kind": "DEB",
     "size": "9.37 MiB",
-    "sha256": "c6c0574b8a5bbc36d53a60e753f94570eb88ceeead31ec8502c5c42ee538b200",
-    "official": "Oficjalny pakiet · bez logowania i limitu",
+    "sha256": "e3a757af3f7dc7c2646682daeeff928a45a326061526662f2ce98523b263f84d",
+    "official": "Pakiet z poprawką AIOHD NEXT · bez logowania i limitu",
     "access": "publiczny"
   },
   {

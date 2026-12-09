@@ -7,6 +7,19 @@ import re
 NAME = 'integrity/aio-protected-downloads-v1.json'
 IMAGE = {'.png','.jpg','.jpeg','.webp','.gif','.svg','.avif'}
 DEB = 'pliki/enigma2-plugin-extensions-panelaio_18.2.1_all.deb'
+# Exact public exceptions for the two AIO TunerHub Panel downloads.
+# Never treat another file in the release directory as public.
+PUBLIC_PANEL_ASSETS = {
+    'assets/releases/panelaio-18.2.3-aiohd/enigma2-plugin-extensions-panelaio_18.2.3_all.ipk': 'd8c9477307734527213880e6e99358ebd6817ad296c0f02ea1eb5094095e219b',
+    'assets/releases/panelaio-18.2.3-aiohd/enigma2-plugin-extensions-panelaio_18.2.3_all.deb': 'e3a757af3f7dc7c2646682daeeff928a45a326061526662f2ce98523b263f84d',
+}
+
+def public_panel_package(key):
+    return key in PUBLIC_PANEL_ASSETS
+
+def verify_public_panel_package(path, key):
+    return public_panel_package(key) and sha_file(path) == PUBLIC_PANEL_ASSETS[key]
+
 def public_checksum(name):
     return bool(re.fullmatch(r'SHA256SUMS[-.\w]*\.txt',name,re.I))
 

@@ -3,10 +3,13 @@ import re
 import subprocess
 import sys
 from pathlib import PurePosixPath
+from aio_private_manifest import public_panel_package
 
 
 def allowed(raw):
     path = PurePosixPath(raw)
+    if public_panel_package(raw):
+        return True
     if raw.startswith('pliki/') and path.suffix.lower() in {'.png','.jpg','.jpeg','.gif','.svg','.webp','.avif','.sha256'}:
         return True
     if raw.startswith('assets/releases/') and re.fullmatch(r'SHA256SUMS[-.\w]*\.txt',path.name,re.I):
