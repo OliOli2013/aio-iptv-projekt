@@ -417,3 +417,45 @@ body.aio-news-v2 .community-side-note{
 @media(max-width:430px){
   .aio-news-v2-feed-head-links{grid-template-columns:1fr}
 }
+
+/* Dated hardware offer in Aktualności */
+.aio-news-offer{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(190px,255px);
+  align-items:center;
+  gap:clamp(16px,4vw,48px);
+  scroll-margin-top:110px;
+}
+.aio-news-offer__copy h2{
+  margin:0;
+  color:#f5fbff;
+  font-size:clamp(1.45rem,3vw,2.4rem);
+  line-height:1.15;
+  letter-spacing:-.03em;
+}
+.aio-news-offer__copy>p:not(.aio-news-v2-kicker){
+  max-width:65ch;
+  margin:10px 0 0;
+  color:#d5e7ee;
+  line-height:1.55;
+}
+.aio-news-offer__copy>.aio-news-offer__note{font-size:.875rem}
+.aio-news-offer__photo{
+  margin:0;
+  width:100%;
+  max-width:255px;
+  justify-self:center;
+}
+.aio-news-offer__frame{overflow:hidden;border-radius:12px;background:#f2f2f2}
+.aio-news-offer__search{margin:12px 0 0;width:min(100%,520px)}
+.aio-news-offer__frame img,.aio-news-offer__search img{display:block;width:100%;height:auto}
+.aio-news-offer__search img{border-radius:8px}
+.aio-news-offer__photo figcaption{
+  margin-top:6px;
+  color:#d5e7ee;
+  text-align:center;
+  font-size:.75rem;
+}
+@media (max-width:640px){
+  .aio-news-offer{grid-template-columns:minmax(0,1fr)}
+}
