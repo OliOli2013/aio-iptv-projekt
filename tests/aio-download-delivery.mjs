@@ -80,30 +80,25 @@ test('Multi-Click link requires current verified VIP/7D and never reveals source
  const head=await invoke(base(),'HEAD');assert.equal(head.status,204);assert.equal(head.headers.get('location'),null);
  assert.equal((await invoke(base(),'GET','/api/aio-member-download?id=multi-666')).status,404);
 });
-test('Meridian uses the existing VIP/7D download gate with the pinned 5.0.0 IPK',async()=>{
+test('Meridian exact release is FREE for guests and signed-in accounts without checking quota',async()=>{
  const route='/api/aio-member-download?id=skin-aiohd-500';
  const target='https://github.com/OliOli2013/AIOHD-NEXT-Skin/releases/download/5.0.0-r0/enigma2-plugin-skins-aiohd-next_5.0.0-r0_all.ipk';
- const call=(env,method='GET')=>run(env,method,route,{},member);
- for(const [env,decision] of [
-   [{...base(),user:null},'aio_login'],
-   [{...base(),state:{active:false,email_verified:true,free_remaining:3}},'aio_paid'],
-   [{...base(),state:{active:true,email_verified:false}},'aio_verify_email']
- ]){
-   const denied=await call(env);
-   assert.equal(denied.status,302);
-   const location=new URL(denied.headers.get('location'));
-   assert.equal(location.origin,ORIGIN);
-   assert.equal(location.searchParams.get(decision),'1');
+ for(const policy of [{user:null},{state:{active:false,email_verified:true,free_remaining:0}},
+   {state:{active:true,vip:true}},{state:{active:true}},{state:{active:false,email_verified:false}}]){
+   const env={...base(),...policy};
+   for(const method of ['GET','HEAD']){
+     const ok=await run(env,method,route,{},member);
+     assert.equal(ok.status,302);
+     assert.equal(ok.headers.get('location'),target);
+     assert.equal(ok.headers.get('x-aio-download-limit-kbps'),null);
+     assert.equal(env.auth,0);
+   }
  }
- for(const policy of [{},{vip:true},{owner:true}]){
-   const env=base();Object.assign(env.state,policy);
-   const ok=await call(env);assert.equal(ok.status,302);
-   assert.equal(ok.headers.get('location'),target);
-   assert.equal((await call(env,'HEAD')).status,204);
+ const guest={...base(),user:null};
+ for(const suffix of ['&id=multi-145','&editor=1']){
+   assert.equal((await run(guest,'GET',route+suffix,{},member)).status,404);
  }
- const blocked=await call({...base(),admit:false});
- assert.equal(blocked.status,403);
- assert.equal(blocked.headers.get('location'),null);
+ assert.match((await run(guest,'GET','/api/aio-member-download?id=skin-aiohd-321',{},member)).headers.get('location'),/aio_login/);
 });
 test('Public list projection can only issue opaque identifiers for manifest-controlled packages',async()=>{
  const allowed='https://github.com/OliOli2013/PanelAIO-Lists/raw/main/archives/Polska_13E_AIO_Panel.zip';

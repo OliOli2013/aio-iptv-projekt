@@ -6,6 +6,8 @@ async function handle(context){
   if(url.searchParams.getAll('id').length!==1)return deny(404,'Nie ma takiego materiału.');
   const fixed=fixedTarget(id), list=/^list-[a-f0-9]{32}$/.test(id);
   if(!fixed&&!list || editor&&!list)return deny(404,'Nie ma takiego materiału.');
+  // Public author release: only this pinned file bypasses paid membership.
+  if(id==='skin-aiohd-500'&&fixed)return new Response(null,{status:302,headers:{...HEADERS,Location:fixed}});
   try{
     const gate=await protectedCatalogGate(context);
     if(!gate.user)return catalogDeny(request,gate,{inline:editor,label:list?'Lista kanałów':id.startsWith('multi-')?'System Multi-Click':'Skórka AIOHD NEXT'});

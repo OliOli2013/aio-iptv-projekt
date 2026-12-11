@@ -307,7 +307,7 @@
       "size": "7,79 MiB",
       "sha256": "8094278328e04afc672ad988dbed7203ca667911213143a5cc9dbecd8636fe5b",
       "official": "Oficjalny IPK z GitHuba",
-      "access": "vip_lub_7_dni",
+      "access": "publiczny",
       "project_id": "aiohd-next",
       "release_id": "legacy-02732934b115d2f6",
       "origin": "legacy",
