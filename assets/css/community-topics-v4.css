@@ -187,3 +187,48 @@ body[data-community-page="feed"] .aio-topics-v4{width:100%;max-width:100%}
     object-fit:contain;
   }
 }
+
+/* Reading panels are not entrance animations: a delayed observer must not move the composer. */
+html.aio-js[data-orbit-family="community"] .community-panel.aio-reveal {
+  opacity:1;
+  transform:none;
+  transition:none;
+}
+
+/* The photo viewer keeps the same frame and close button before and after the image loads. */
+dialog.community-image-dialog {
+  box-sizing:border-box;
+  width:min(940px,calc(100vw - 28px));
+  height:min(72vh,720px);
+  height:min(72dvh,720px);
+  max-width:calc(100vw - 28px);
+  max-height:calc(100vh - 28px);
+  position:fixed;
+  inset:0;
+  margin:auto;
+  padding:50px 12px 12px;
+  overflow:hidden;
+  border:1px solid rgb(var(--orbit-p4-line, 73 111 132));
+  border-radius:14px;
+  background:rgb(var(--orbit-p4-ink, 10 24 33));
+  color:#fff;
+}
+.community-image-dialog::backdrop {background:rgb(2 8 15 / .82)}
+.community-image-dialog > img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.community-image-dialog > button {
+  position:absolute;
+  top:5px;
+  right:8px;
+  min-width:44px;
+  min-height:44px;
+  border:1px solid currentColor;
+  border-radius:10px;
+  background:rgb(var(--orbit-p4-control, 36 68 84));
+  color:inherit;
+  cursor:pointer;
+}

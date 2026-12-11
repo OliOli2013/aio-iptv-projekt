@@ -241,9 +241,16 @@
     }
     state._lastCategory=state.category;
     updateCards();
-    setBoardExpanded(params.get('topics')==='1'||location.hash==='#aio-topics-v4',false);
-    if(params.get('topics')==='1'||location.hash==='#aio-topics-v4')scrollToNode(section);
-    else if(state.category)showResults();
+    const wantsDirectory=params.get('topics')==='1'||location.hash==='#aio-topics-v4';
+    setBoardExpanded(wantsDirectory,false);
+    // A category in the address filters the feed, it is not a request to scroll.
+    // Keep an explicit directory link, but never override a restored/manual position.
+    if(location.hash==='#aio-topics-v4'&&window.scrollY===0&&
+       performance.getEntriesByType('navigation')[0]?.type==='navigate'){
+      window.requestAnimationFrame(()=>{
+        if(window.scrollY===0&&location.hash==='#aio-topics-v4')section.scrollIntoView({behavior:'instant',block:'start'});
+      });
+    }
     document.addEventListener('aio:topics-results',e=>{
       if(!resultInfo)return;
       const n=Number(e.detail?.shown||0);

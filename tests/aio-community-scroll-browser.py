@@ -33,13 +33,13 @@ fixture = """
 const comments=Array.from({length:10},(_,i)=>({id:'c'+i,content:'Odpowiedź '+i,author:{display_name:'Test'}}));
 const makePost=(i)=>({
     id:'post-id-'+i, title:'Wpis '+i, content:'Treść testowa. '.repeat(60),
-    author:{display_name:'Test'}, author_id:'someone', category:'',
+    author:{display_name:'Test'}, author_id:'someone', category:'picony',
     reactions:{mine:null,helpful:0,works:0,thanks:0},
     attachments:[{url:'/__slow-photo?post='+i}]
 });
 window.testFeedCalls=[];
 window.AIOCommunity={
-    ready:true, backendReady:true, user:{id:'test-user'}, config:{postsPerPage:3},
+    ready:true, backendReady:true, user:{id:'test-user'}, config:{postsPerPage:3,categories:[{id:'picony',label:'Picony',icon:'•'}]},
     requireAuth:()=>true,isAdmin:()=>false,isOwner:()=>false,
     apiGet:async(action, p)=>{
         if(action==='post') return {
@@ -66,6 +66,13 @@ window.AIOCommunity={
     category:()=>({label:'Inne'}),friendlyError:e=>e.message,
     characterLabel:(n,m)=>n+' / '+m
 };
+if(location.search.includes('slowStart')){
+    AIOCommunity.ready=false;
+    setTimeout(()=>{
+        AIOCommunity.ready=true;
+        document.dispatchEvent(new CustomEvent('aio-community-ready'));
+    },2600);
+}
 """
 def intercept(route):
     req = route.request
@@ -77,21 +84,59 @@ def intercept(route):
             {'id':f'news-{number}-{i}','title':f'Najnowszy {number}.{i}',
              'attachments':[{'url':f'/__slow-photo?news={number}-{i}'}]} for i in range(3)
         ]})
+    if req.url.startswith(base+'/api/community?action=health'):
+        return route.fulfill(json={'ok':True})
+    if req.url.startswith(base+'/api/community-auth'):
+        return route.fulfill(json={'authenticated':False})
     if '/api/' in req.url:
         return route.abort()
     if req.resource_type == 'script' and req.url.split('?')[0].rsplit('/', 1)[-1] not in {
-        'community-post.js', 'community-feed.js', 'aio-latest-posts-v11.js'
-    }:
+         'community-post.js', 'community-feed.js', 'aio-latest-posts-v11.js',
+        'aio-community-topics-v4.js', 'aio-experience.js'
+    } and not (
+        req.url.split('?')[0].endswith('/community-core.js') and 'fixture=photo' in req.headers.get('referer','')
+    ):
         return route.abort()
-    route.continue_()
+    return route.continue_()
 
 def bring_into_view(node):
+    # Keeping real browser layout and native scroll anchoring is intentional.
     node.evaluate("(n)=>n.scrollIntoView({block:'center',behavior:'instant'})")
+
+def check_no_late_topic_jump(p):
+    p.goto(base+'/community.html?category=picony&slowStart=1',wait_until='domcontentloaded')
+    assert p.evaluate('window.scrollY')==0
+    expect(p.locator('[data-aio-topic-results]')).to_be_visible(timeout=5000)
+    expect(p.locator('[data-community-feed] > [data-post-id]')).to_have_count(3)
+    p.wait_for_timeout(1000)
+    assert p.evaluate('window.scrollY')==0
+    p.locator('.aio-topic-results-change').click()
+    expect(p.locator('#aio-topics-v4')).to_be_visible()
+
+def check_photo_dialog(browser,width,height):
+    p=browser.new_page(viewport={'width':width,'height':height})
+    p.route('**/*',intercept)
+    p.goto(base+'/post.html?fixture=photo',wait_until='domcontentloaded')
+    p.wait_for_function('window.AIOCommunity?.ready')
+    p.evaluate("window.AIOCommunity.openImage('/__slow-photo?viewer','Test')")
+    dlg=p.locator('dialog.community-image-dialog')
+    expect(dlg).to_be_visible()
+    before=dlg.bounding_box()
+    button=dlg.get_by_role('button',name='Zamknij')
+    close_before=button.bounding_box()
+    assert before['height']>240
+    p.wait_for_function("document.querySelector('.community-image-dialog img').naturalHeight>0")
+    assert before==dlg.bounding_box()
+    assert close_before==button.bounding_box()
+    p.keyboard.press('Escape')
+    expect(dlg).not_to_be_visible()
+    p.close()
 
 def check_post(p):
     p.goto(base+'/post.html?id=post-id-0', wait_until='domcontentloaded')
     composer = p.locator('[data-comment-content]')
     expect(composer).to_be_visible()
+    assert composer.evaluate("n=>getComputedStyle(n.closest('.community-panel')).transform")== 'none'
     img = p.locator('[data-community-post] .community-media-grid img')
     img.evaluate("(n)=>{window.originalPhoto=n; n.loading='eager'}")
     before = img.evaluate("(n)=>n.getBoundingClientRect().height")
@@ -154,6 +199,8 @@ with sync_playwright() as pw:
         check_post(page)
         check_feed(page)
         check_latest(page)
+        check_no_late_topic_jump(page)
+        check_photo_dialog(browser,width,height)
         page.close()
         print(f'{width} × {height}: zdjęcia, szkic i pozycja komentarza, reakcje oraz kolejne posty OK')
     browser.close()
