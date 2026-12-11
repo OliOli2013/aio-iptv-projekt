@@ -13,6 +13,7 @@ export function fixedTarget(id){
   if(typeof id!=='string')return null;
   if(id.startsWith('multi-')&&SYSTEM_IDS.has(id.slice(6)))
     return 'https://multi-click.pl/index.php?controller=attachment&id_attachment='+id.slice(6)+'&bcf_download=1';
+  if(id==='skin-aiohd-500')return 'https://github.com/OliOli2013/AIOHD-NEXT-Skin/releases/download/5.0.0-r0/enigma2-plugin-skins-aiohd-next_5.0.0-r0_all.ipk';
   return id==='skin-aiohd-321'?'https://github.com/OliOli2013/AIOHD-NEXT-Skin/releases/download/3.2.1-r3/enigma2-plugin-skins-aiohd-next_3.2.1-r3_all.ipk':null;
 }
 export function normalizeListUrl(value){

@@ -32,19 +32,19 @@
     "access": "vip_lub_7_dni"
   },
   {
-    "title": "AIOHD NEXT 3.2.1-r3 — IPK",
-    "href": "pliki/enigma2-plugin-skins-aiohd-next_3.2.1-r3_all.ipk",
+    "title": "AIOHD NEXT Meridian 5.0.0 — IPK",
+    "href": "/api/aio-member-download?id=skin-aiohd-500",
     "category": "Skórki",
     "platform": "Enigma2",
-    "version": "3.2.1-r3",
-    "date": "14.09.2026",
+    "version": "5.0.0-r0",
+    "date": "11.12.2026",
     "status": "Aktualna",
     "sourcePage": "skin-aiohd-next.html",
-    "sourceTitle": "AIOHD NEXT 3.2.1",
+    "sourceTitle": "AIOHD NEXT Meridian 5.0.0",
     "kind": "IPK",
-    "size": "7.38 MB",
-    "sha256": "b2c4ed0d4e8d69e745e60019639a852e2175ce8a179239c3202609791f03ea15",
-    "official": "Plik na AIO TunerHub",
+    "size": "7,79 MiB",
+    "sha256": "8094278328e04afc672ad988dbed7203ca667911213143a5cc9dbecd8636fe5b",
+    "official": "Oficjalny IPK z GitHuba",
     "access": "vip_lub_7_dni"
   },
   {

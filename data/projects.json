@@ -28,15 +28,15 @@
   {
     "id": "aiohd-next",
     "name": "AIOHD NEXT",
-    "version": "3.2.1-r3",
+    "version": "5.0.0-r0",
     "page": "skin-aiohd-next.html",
     "category": "Skin Enigma2",
     "status": "active",
-    "statusLabel": "3.2.1-r3 · osobno test 4.0.0",
-    "updated": "14.09.2026",
-    "summary": "Nowoczesny skin Full HD dla OpenATV / Enigma2 Python 3: MiniTV, rozbudowane EPG, 3 rozmiary listy kanałów, pogoda bezpośrednio w skinie i 3 warianty kolorystyczne.",
-    "tested": "OpenATV / Enigma2 Python 3; zależność MetrixHD",
-    "next": "AIOHD NEXT 4.0.0 LIVE GRID jest wydaniem testowym. Wersja 3.2.1-r3 pozostaje pakietem z tej strony."
+    "statusLabel": "Meridian 5.0.0 · stabilna",
+    "updated": "11.12.2026",
+    "summary": "Skin Full HD dla OpenATV z nowymi paskami TV i INFO, trybem Lite z czasem do końca audycji oraz listą kanałów z podglądem 16:9 i czterema kolejnymi pozycjami EPG.",
+    "tested": "OpenATV / Enigma2 Python 3; pakiet sprawdzony przez autora na tunerze.",
+    "next": "Wymaga MetrixHD. Szczegóły i galeria na karcie skina."
   },
   {
     "id": "iptv-dream",

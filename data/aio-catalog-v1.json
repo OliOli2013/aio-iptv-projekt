@@ -31,15 +31,15 @@
     {
       "id": "aiohd-next",
       "name": "AIOHD NEXT",
-      "version": "3.2.1-r3",
+      "version": "5.0.0-r0",
       "page": "skin-aiohd-next.html",
       "category": "Skin Enigma2",
       "status": "active",
-      "statusLabel": "3.2.1-r3 · osobno test 4.0.0",
-      "updated": "14.09.2026",
-      "summary": "Nowoczesny skin Full HD dla OpenATV / Enigma2 Python 3: MiniTV, rozbudowane EPG, 3 rozmiary listy kanałów, pogoda bezpośrednio w skinie i 3 warianty kolorystyczne.",
-      "tested": "OpenATV / Enigma2 Python 3; zależność MetrixHD",
-      "next": "AIOHD NEXT 4.0.0 LIVE GRID jest wydaniem testowym. Wersja 3.2.1-r3 pozostaje pakietem z tej strony."
+      "statusLabel": "Meridian 5.0.0 · stabilna",
+      "updated": "11.12.2026",
+      "summary": "Skin Full HD dla OpenATV z nowymi paskami TV i INFO, trybem Lite z czasem do końca audycji oraz listą kanałów z podglądem 16:9 i czterema kolejnymi pozycjami EPG.",
+      "tested": "OpenATV / Enigma2 Python 3; pakiet sprawdzony przez autora na tunerze.",
+      "next": "Wymaga MetrixHD. Szczegóły i galeria na karcie skina."
     },
     {
       "id": "iptv-dream",
@@ -294,22 +294,22 @@
       "verified_at": null
     },
     {
-      "title": "AIOHD NEXT 3.2.1-r3 — IPK",
-      "href": "pliki/enigma2-plugin-skins-aiohd-next_3.2.1-r3_all.ipk",
+      "title": "AIOHD NEXT Meridian 5.0.0 — IPK",
+      "href": "/api/aio-member-download?id=skin-aiohd-500",
       "category": "Skórki",
       "platform": "Enigma2",
-      "version": "3.2.1-r3",
-      "date": "14.09.2026",
+      "version": "5.0.0-r0",
+      "date": "11.12.2026",
       "status": "Aktualna",
       "sourcePage": "skin-aiohd-next.html",
-      "sourceTitle": "AIOHD NEXT 3.2.1",
+      "sourceTitle": "AIOHD NEXT Meridian 5.0.0",
       "kind": "IPK",
-      "size": "7.38 MB",
-      "sha256": "b2c4ed0d4e8d69e745e60019639a852e2175ce8a179239c3202609791f03ea15",
-      "official": "Plik na AIO TunerHub",
+      "size": "7,79 MiB",
+      "sha256": "8094278328e04afc672ad988dbed7203ca667911213143a5cc9dbecd8636fe5b",
+      "official": "Oficjalny IPK z GitHuba",
       "access": "vip_lub_7_dni",
       "project_id": "aiohd-next",
-      "release_id": "legacy-2db0166d287dd9f1",
+      "release_id": "legacy-02732934b115d2f6",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null
@@ -1359,20 +1359,20 @@
       ]
     },
     {
-      "id": "legacy-2db0166d287dd9f1",
+      "id": "legacy-02732934b115d2f6",
       "project_id": "aiohd-next",
       "project_name": "AIOHD NEXT",
-      "version": "3.2.1-r3",
-      "date": "2026-09-14",
-      "title": "AIOHD NEXT 3.2.1-r3 — IPK",
-      "summary": "Nowoczesny skin Full HD dla OpenATV / Enigma2 Python 3: MiniTV, rozbudowane EPG, 3 rozmiary listy kanałów, pogoda bezpośrednio w skinie i 3 warianty kolorystyczne.",
+      "version": "5.0.0-r0",
+      "date": "2026-12-11",
+      "title": "AIOHD NEXT Meridian 5.0.0 — IPK",
+      "summary": "Skin Full HD dla OpenATV z nowymi paskami TV i INFO, trybem Lite z czasem do końca audycji oraz listą kanałów z podglądem 16:9 i czterema kolejnymi pozycjami EPG.",
       "page": "skin-aiohd-next.html",
       "channel": "legacy",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
       "files": [
-        "pliki/enigma2-plugin-skins-aiohd-next_3.2.1-r3_all.ipk"
+        "/api/aio-member-download?id=skin-aiohd-500"
       ]
     },
     {

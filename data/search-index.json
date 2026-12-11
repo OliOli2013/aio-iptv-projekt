@@ -68,22 +68,19 @@
     ]
   },
   {
-    "title": "AIOHD NEXT 3.2.1 — skin Full HD dla OpenATV",
-    "desc": "Nowoczesny skin Enigma2: MiniTV, 3 rozmiary listy, pogoda inline, Aurora / Amber / Violet, rozbudowane EPG i InfoBar.",
+    "title": "AIOHD NEXT Meridian 5.0.0 — skin Full HD dla OpenATV",
+    "desc": "Skin Full HD dla OpenATV z nowymi paskami TV i INFO, trybem Lite z czasem do końca audycji oraz listą kanałów z podglądem 16:9 i czterema kolejnymi pozycjami EPG.",
     "url": "skin-aiohd-next.html",
     "tags": [
       "AIOHD NEXT",
-      "3.2.1",
+      "Meridian",
+      "5.0.0",
       "skin",
       "OpenATV",
       "Enigma2",
       "MiniTV",
       "EPG",
-      "pogoda",
-      "Aurora",
-      "Amber",
-      "Violet",
-      "MetrixHD"
+      "Lite"
     ]
   },
   {

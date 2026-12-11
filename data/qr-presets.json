@@ -12,8 +12,8 @@
     "value": "https://aio-iptv-projekt.pages.dev/skin-aiohd-next.html"
   },
   {
-    "label": "AIOHD NEXT 3.2.1-r3 — instalacja IPK",
-    "value": "wget -q --no-check-certificate \"https://github.com/OliOli2013/AIOHD-NEXT-Skin/releases/download/3.2.1-r3/enigma2-plugin-skins-aiohd-next_3.2.1-r3_all.ipk\" -O /tmp/aiohd-next.ipk && opkg install /tmp/aiohd-next.ipk && rm -f /tmp/aiohd-next.ipk"
+    "label": "AIOHD NEXT Meridian 5.0.0 — instalacja",
+    "value": "https://aio-iptv-projekt.pages.dev/skin-aiohd-next#instalacja"
   },
   {
     "label": "AIO Panel — komenda instalacyjna",
