@@ -2,7 +2,31 @@
 (function(){
   'use strict';
   const q=(s,c=document)=>c.querySelector(s);
-  let post=null,comments=[],replyTo=null;
+  let post=null,comments=[],replyTo=null,requestSeq=0;
+  let loadedPost='',loadedComments='',loadedViewer=null;
+  const viewer=()=>String(AIOCommunity.user?.id||'')+':'+Boolean(AIOCommunity.isAdmin());
+
+  // Read the anchor immediately before changing the DOM, not before waiting for the server.
+  // Never scroll a fresh page or override back/forward restoration.
+  function keepReadingPlace(update,preferComposer=false){
+    const viewport=document.documentElement.clientHeight;
+    const topInset=Math.max(0,Math.min(viewport/3,q('.site-header')?.getBoundingClientRect().bottom||0));
+    const visible=node=>{
+      const rect=node?.getBoundingClientRect();
+      return rect&&rect.height>0&&rect.bottom>topInset&&rect.top<viewport;
+    };
+    const composer=q('[data-comment-content]');
+    const nodes=[...document.querySelectorAll('[data-community-post] h1,[data-comment-id],[data-comment-content]')].filter(visible);
+    const anchor=(preferComposer||document.activeElement===composer)&&visible(composer)?composer:nodes[0];
+    const id=anchor?.id,top=anchor?.getBoundingClientRect().top;
+    const y=window.scrollY;
+    update();
+    if(!anchor||y===0)return;
+    const current=anchor.isConnected?anchor:id?document.getElementById(id):q('[data-community-post] h1');
+    const rect=current?.getBoundingClientRect();
+    const delta=rect&&rect.height>0?rect.top-top:0;
+    if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});
+  }
   const seenNotices=new Set();
   function markSeen(post){
     const user=AIOCommunity.user;
@@ -15,7 +39,7 @@
 
   async function init(){
     bind();
-    document.addEventListener('aio-community-auth',load);
+    document.addEventListener('aio-community-auth',()=>void load());
     await load();
   }
 
@@ -30,15 +54,42 @@
     document.addEventListener('click',handle);
   }
 
-  async function load(){
+  async function load(preferComposer=false){
     const id=new URLSearchParams(location.search).get('id')||'',root=q('[data-community-post]'),commentsRoot=q('[data-community-comments]');
     if(!id){root.innerHTML='<div class="community-error">Brak identyfikatora wpisu.</div>';return;}
+    const current=viewer(), seq=++requestSeq;
+    if(loadedViewer!==null&&loadedViewer!==current){
+      // A genuine session change must not leave the previous account's content or draft visible.
+      post=null;comments=[];replyTo=null;loadedPost='';loadedComments='';
+      root.replaceChildren();commentsRoot?.replaceChildren();
+      const input=q('[data-comment-content]');
+      if(input){input.value='';input.dispatchEvent(new Event('input'));}
+      renderForm();
+      const form=q('[data-comment-form]');if(form)form.hidden=true;
+    }
+    loadedViewer=current;
     try{
       const d=await AIOCommunity.apiGet('post',{id});
-      post=d.post;comments=d.comments||[];
-      renderPost();renderComments();renderForm();markSeen(post);
+      if(seq!==requestSeq||current!==viewer())return;
+      const next=d.post,nextComments=d.comments||[];
+      // Reply totals do not affect the post markup; a new answer must not recreate its photos.
+      const {comment_count,updated_at,...visiblePost}=next;
+      const postKey=JSON.stringify(visiblePost);
+      const commentsKey=JSON.stringify([next.best_comment_id,next.author_id,nextComments]);
+      const update=()=>{
+        post=next;comments=nextComments;
+        if(postKey!==loadedPost){renderPost();loadedPost=postKey;}
+        if(commentsKey!==loadedComments){renderComments();loadedComments=commentsKey;}
+        renderForm();
+      };
+      if(loadedPost)keepReadingPlace(update,preferComposer);else update();
+      markSeen(post);
     }catch(err){
+      if(seq!==requestSeq||current!==viewer())return;
       const msg=AIOCommunity.friendlyError(err);
+      loadedPost='';loadedComments='';post=null;comments=[];replyTo=null;
+      commentsRoot?.replaceChildren();
+      const form=q('[data-comment-form]');if(form)form.hidden=true;
       if(/Zaloguj/i.test(msg)&&!AIOCommunity.user){
         root.innerHTML='<section class="community-access-gate compact"><div class="community-access-icon">🔒</div><h1>Zaloguj się, aby przeczytać ten wpis</h1><button class="button primary" type="button" data-community-login>Zaloguj się / utwórz konto</button></section>';
         if(commentsRoot)commentsRoot.innerHTML='';
@@ -99,11 +150,17 @@
   async function submitComment(e){
     e.preventDefault();
     const input=q('[data-comment-content]',e.currentTarget);
-    if(!input.value.trim())return;
-    const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;
+    const draft=input.value;
+    if(!post||!draft.trim())return;
+    const b=e.currentTarget.querySelector('button[type="submit"]');
+    if(b.disabled)return;
+    b.disabled=true;
+    const current=viewer();
     try{
-      await AIOCommunity.api('create_comment',{postId:post.id,content:input.value.trim(),parentId:replyTo?.id||null});
-      input.value='';replyTo=null;await load();
+      await AIOCommunity.api('create_comment',{postId:post.id,content:draft.trim(),parentId:replyTo?.id||null});
+      if(current!==viewer())return;
+      if(input.value===draft){input.value='';input.dispatchEvent(new Event('input'));}
+      replyTo=null;await load(true);
       AIOCommunity.showToast('Odpowiedź dodana.','success');
     }catch(err){
       AIOCommunity.showToast(AIOCommunity.friendlyError(err),'error');

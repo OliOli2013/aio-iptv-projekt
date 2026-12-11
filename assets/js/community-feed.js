@@ -7,6 +7,7 @@
   const state={page:0,search:(urlFilters.get('search')||'').trim().slice(0,80),category:urlFilters.get('category')||'',subcategory:urlFilters.get('subcategory')||'',brand:urlFilters.get('brand')||'',model:urlFilters.get('model')||'',listingStatus:urlFilters.get('listingStatus')||'',mode:'latest',loading:false,rows:[],pageSize:12,requestSeq:0,activeController:null};
   const q=(s,c=document)=>c.querySelector(s), qa=(s,c=document)=>Array.from(c.querySelectorAll(s));
   let news=false;
+  const reacting=new Set();
 
   function boot(){
     if(!window.AIOCommunity)return;
@@ -136,6 +137,7 @@
     const controller=new AbortController();
     state.activeController=controller;
     state.loading=true;
+    if(more)more.disabled=true;
     try{
       const d=await AIOCommunity.apiGet('feed',{
         mode:state.mode,category:state.category,subcategory:state.subcategory,brand:state.brand,model:state.model,listingStatus:state.listingStatus,search:state.search,page,pageSize:state.pageSize
@@ -145,8 +147,19 @@
       const received=Array.isArray(d.rows)?d.rows:[];
       const matching=state.category?received.filter(post=>post&&post.category===state.category):received;
       const mismatch=matching.length!==received.length;
-      state.rows=reset?matching:state.rows.concat(matching);
-      render();
+      const previous=new Set(state.rows.map(post=>post.id));
+      const added=reset?matching:matching.filter(post=>{
+        if(previous.has(post.id))return false;
+        previous.add(post.id);return true;
+      });
+      if(reset||!state.rows.length){
+        state.rows=added;
+        render();
+      }else if(added.length){
+        state.rows.push(...added);
+        feed.insertAdjacentHTML('beforeend',added.map(card).join(''));
+      }
+      feed.querySelector('[data-community-page-error]')?.remove();
       document.dispatchEvent(new CustomEvent('aio:topics-results',{
         detail:{category:state.category,shown:state.rows.length,hasMore:Boolean(d.hasMore)&&!mismatch}
       }));
@@ -154,10 +167,16 @@
       if(d.hasMore)state.page=page+1;
     }catch(e){
       if(controller.signal.aborted||seq!==state.requestSeq)return;
-      feed.innerHTML=`<div class="community-error"><strong>Nie udało się pobrać wpisów.</strong><p>${AIOCommunity.escape(AIOCommunity.friendlyError(e))}</p></div>`;
+      const error=`<div class="community-error" role="status" data-community-page-error><strong>Nie udało się pobrać wpisów.</strong><p>${AIOCommunity.escape(AIOCommunity.friendlyError(e))}</p></div>`;
+      if(reset)feed.innerHTML=error;
+      else{
+        feed.querySelector('[data-community-page-error]')?.remove();
+        feed.insertAdjacentHTML('beforeend',error);
+      }
     }finally{
       if(seq===state.requestSeq){
         state.loading=false;
+        if(more)more.disabled=false;
         if(state.activeController===controller)state.activeController=null;
       }
     }
@@ -210,7 +229,30 @@
     const row=e.target.closest('[data-post-id]');if(!row)return;const id=row.dataset.postId;
     const pin=e.target.closest('[data-pin-post],[data-feature-post]');
      if(pin){if(!AIOCommunity.isAdmin())return;try{await AIOCommunity.api('admin_action',{target:'post',id,op:pin.hasAttribute('data-pin-post')?'pin':'feature'});await load(true);}catch(err){AIOCommunity.showToast(AIOCommunity.friendlyError(err),'error');}return;}
-     const react=e.target.closest('[data-reaction]');if(react){if(!AIOCommunity.requireAuth())return;try{await AIOCommunity.api('reaction',{postId:id,type:react.dataset.reaction});await load(true);}catch(err){AIOCommunity.showToast(AIOCommunity.friendlyError(err),'error');}return;}
+    const react=e.target.closest('[data-reaction]');
+    if(react){
+      if(!AIOCommunity.requireAuth()||reacting.has(id))return;
+      const item=state.rows.find(post=>post.id===id),type=react.dataset.reaction;
+      const types=['helpful','works','thanks'];
+      if(!item||!types.includes(type))return;
+      reacting.add(id);
+      try{
+        await AIOCommunity.api('reaction',{postId:id,type});
+        if(!row.isConnected||!state.rows.includes(item))return;
+        const next={...(item.reactions||{})},old=next.mine;
+        if(types.includes(old))next[old]=Math.max(0,(Number(next[old])||0)-1);
+        next.mine=old===type?null:type;
+        if(next.mine)next[type]=(Number(next[type])||0)+1;
+        item.reactions=next;
+        qa('[data-reaction]',row).forEach(button=>{
+          const key=button.dataset.reaction;
+          button.classList.toggle('active',key===next.mine);
+          q('span',button).textContent=String(Number(next[key])||0);
+        });
+      }catch(err){AIOCommunity.showToast(AIOCommunity.friendlyError(err),'error');}
+      finally{reacting.delete(id);}
+      return;
+    }
     if(e.target.closest('[data-delete-post]')){if(!confirm('Usunąć ten wpis?'))return;try{await AIOCommunity.api('delete_post',{id});await load(true);}catch(err){AIOCommunity.showToast(AIOCommunity.friendlyError(err),'error');}return;}
     if(e.target.closest('[data-report-post]')){const reason=prompt('Powód zgłoszenia:');if(!reason)return;try{await AIOCommunity.api('report',{targetType:'post',targetId:id,reason});AIOCommunity.showToast('Zgłoszenie wysłane.','success');}catch(err){AIOCommunity.showToast(AIOCommunity.friendlyError(err),'error');}}
   }

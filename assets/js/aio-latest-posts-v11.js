@@ -93,7 +93,8 @@
       list.replaceChildren(); page = 0; hasMore = true;
     }
     const seq=serial, requestedPage=page;
-    const ac = new AbortController(); controller=ac; busy=true; more.hidden=true;
+    const ac = new AbortController(); controller=ac; busy=true; more.disabled=true;
+    if(reset)more.hidden=true;
     feedback.textContent='Wczytuję '+(reset?'najnowsze':'kolejne')+' posty…';
     try {
       const params = new URLSearchParams({action:'feed',mode,page:String(requestedPage),pageSize:'12'});
@@ -118,7 +119,7 @@
       // Preserve the current page number; the user can retry without losing earlier cards.
       more.hidden=false;more.textContent='Ponów pobieranie';
     } finally {
-      if(serial===seq){busy=false; if(controller===ac)controller=null; if(more.hidden)more.textContent='Pokaż kolejne posty ↓';}
+      if(serial===seq){busy=false; more.disabled=false; if(controller===ac)controller=null; if(more.hidden)more.textContent='Pokaż kolejne posty ↓';}
     }
   }
   function applyFilters(){syncFilterUrl();setFilter();void load(true);}

@@ -168,3 +168,22 @@ body[data-community-page="feed"] .aio-topics-v4{width:100%;max-width:100%}
   display:block;max-width:100%;overflow-x:auto;
 }
 .community-post-author strong,.community-post-meta{overflow-wrap:anywhere;min-width:0}
+
+/* Reserve the layout before lazy post photos decode. Show the full image without cropping. */
+.community-shell .aio-teaser-photo img,
+.community-shell .community-media-grid.one img {
+  display:block;
+  width:100%;
+  height:clamp(170px,38vw,440px);
+  object-fit:contain;
+}
+@media(max-width:760px){
+  .community-shell .aio-teaser-photo img,
+  .community-shell .community-media-grid img,
+  .community-shell .community-media-grid.one img {
+    display:block;
+    width:100%;
+    height:clamp(145px,55vw,300px);
+    object-fit:contain;
+  }
+}
