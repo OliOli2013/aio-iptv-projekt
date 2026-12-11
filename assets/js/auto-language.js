@@ -1,172 +1,156 @@
-/* AIO TunerHub — automatic PL/EN language selection, 2026-07-29
-   Polish browser language keeps the original Polish site.
-   Any other browser language opens an English machine-translated view.
-   Optional override: append ?lang=pl or ?lang=en to any page. */
+/* AIO TunerHub: original Polish by default, optional English by explicit choice. */
 (function () {
   'use strict';
-
-  var STORAGE_KEY = 'aio_lang';
+  var CHOICE = 'aio_language_choice_v2';
+  var LEGACY_CHOICE = 'aio_lang';
+  var LEGACY_CONSENT = 'aio_privacy_translate_yes_v1';
   var GOOGLE_COOKIE = 'googtrans';
+  function ready(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, {once:true});
+    else fn();
+  }
 
   function queryLanguage() {
     try {
-      var value = new URLSearchParams(window.location.search).get('lang');
-      value = String(value || '').toLowerCase();
+      var value = new URL(window.location.href).searchParams.get('lang')?.toLowerCase();
       return value === 'pl' || value === 'en' ? value : '';
-    } catch (_) {
-      return '';
-    }
+    } catch (_) { return ''; }
   }
-
-  function savedLanguage() {
+  function consumeLanguageQuery() {
     try {
-      var value = String(window.localStorage.getItem(STORAGE_KEY) || '').toLowerCase();
-      return value === 'pl' || value === 'en' ? value : '';
-    } catch (_) {
-      return '';
-    }
+      var url = new URL(window.location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    } catch (_) {}
   }
-
-  function browserLanguage() {
-    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || navigator.userLanguage || 'pl'];
-    var value = String(list[0] || 'pl').toLowerCase();
-    return value.indexOf('pl') === 0 ? 'pl' : 'en';
-  }
-
-  function storeLanguage(value) {
-    try { window.localStorage.setItem(STORAGE_KEY, value); } catch (_) {}
-  }
-
   function cookieDomain() {
     var host = String(window.location.hostname || '');
-    return host && host.indexOf('.') !== -1 && host !== 'localhost' ? '; domain=.' + host : '';
+    return host.indexOf('.') !== -1 ? '; domain=.' + host : '';
   }
-
-  function setTranslationCookie(value) {
-    var maxAge = 60 * 60 * 24 * 365;
-    document.cookie = GOOGLE_COOKIE + '=' + value + '; path=/; max-age=' + maxAge + '; SameSite=Lax';
-    document.cookie = GOOGLE_COOKIE + '=' + value + '; path=/; max-age=' + maxAge + '; SameSite=Lax' + cookieDomain();
-  }
-
   function clearTranslationCookie() {
-    document.cookie = GOOGLE_COOKIE + '=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
-    document.cookie = GOOGLE_COOKIE + '=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax' + cookieDomain();
+    var clear = GOOGLE_COOKIE + '=; path=/; max-age=0; SameSite=Lax';
+    try { document.cookie = clear + cookieDomain(); document.cookie = clear; } catch (_) {}
+  }
+  function englishCookie() {
+    try {
+      return document.cookie.split(';').some(function (entry) {
+        var match = entry.trim().match(/^googtrans=(.*)$/);
+        return match && /^\/(?:pl|auto)\/en$/i.test(decodeURIComponent(match[1]));
+      });
+    } catch (_) { return false; }
+  }
+  function usePolish() {
+    try {
+      localStorage.setItem(CHOICE, 'pl');
+      localStorage.setItem(LEGACY_CHOICE, 'pl');
+      localStorage.removeItem(LEGACY_CONSENT);
+    } catch (_) {}
+    clearTranslationCookie();
+  }
+  function allowEnglish() {
+    try {
+      clearTranslationCookie();
+      document.cookie = GOOGLE_COOKIE + '=/pl/en; path=/; max-age=31536000; SameSite=Lax';
+      if (!englishCookie()) return false;
+      localStorage.setItem(CHOICE, 'en');
+      localStorage.setItem(LEGACY_CHOICE, 'en');
+      localStorage.setItem(LEGACY_CONSENT, 'yes');
+      return true;
+    } catch (_) { usePolish(); return false; }
   }
 
-  var explicit = queryLanguage();
-  if (explicit) storeLanguage(explicit);
-  var target = explicit || savedLanguage() || browserLanguage();
-  document.documentElement.setAttribute('lang', target);
-  window.AIO_LANGUAGE = target;
+  var explicit = queryLanguage(), english = false;
+  if (explicit) consumeLanguageQuery();
+  try { english = explicit !== 'pl' && localStorage.getItem(CHOICE) === 'en' && englishCookie(); } catch (_) {}
+  // Ignore old automatic choices and respect the translator's own "Show original".
+  if (!english) usePolish();
+  document.documentElement.lang = 'pl';
+  window.AIO_LANGUAGE = 'pl';
 
-  // Keep commands, paths and technical logs unchanged by machine translation.
+  var protectedSelector = 'pre, code, kbd, samp, .command, [data-copy]';
   function protectTechnicalContent(root) {
-    var scope = root && root.querySelectorAll ? root : document;
-    var nodes = scope.querySelectorAll('pre, code, kbd, samp, .command, [data-copy]');
-    for (var i = 0; i < nodes.length; i += 1) {
-      nodes[i].classList.add('notranslate');
-      nodes[i].setAttribute('translate', 'no');
-    }
+    var flag = function (node) { node.classList.add('notranslate'); node.setAttribute('translate', 'no'); };
+    if (root.matches?.(protectedSelector)) flag(root);
+    root.querySelectorAll(protectedSelector).forEach(flag);
+  }
+
+  function consentDialog() {
+    if (!document.body || document.querySelector('#aio-translation-dialog[open]')) return;
+    var dlg = document.createElement('dialog');
+    dlg.id = 'aio-translation-dialog';
+    dlg.className = 'notranslate';
+    dlg.setAttribute('translate','no');
+    dlg.setAttribute('aria-labelledby','aio-translation-title');
+    dlg.style.cssText = 'box-sizing:border-box;width:min(28rem,calc(100% - 2rem));padding:1.25rem;border-radius:12px;border:1px solid #827695;background:#211b2c;color:#fff;';
+    dlg.innerHTML = '<h2 id="aio-translation-title">English translation</h2>' +
+      '<p>English uses Google Translate. If enabled, page content is sent to Google for translation.</p>' +
+      '<p>Wersja angielska korzysta z zewnętrznej usługi Tłumacz Google.</p>' +
+      '<p data-translation-error role="status" hidden></p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:.5rem">' +
+      '<button class="button" type="button" data-translation-no autofocus>Zostań po polsku</button>' +
+      '<button class="button primary" type="button" data-translation-yes>Translate to English</button></div>';
+    dlg.addEventListener('close', function () { dlg.remove(); }, {once:true});
+    dlg.querySelector('[data-translation-no]').onclick = function () { usePolish(); dlg.close(); };
+    dlg.querySelector('[data-translation-yes]').onclick = function () {
+      if (allowEnglish()) { window.location.reload(); return; }
+      var error = dlg.querySelector('[data-translation-error]');
+      error.hidden = false;
+      error.textContent = 'Translation could not be saved in this browser. The original remains in Polish.';
+    };
+    document.body.appendChild(dlg);
+    dlg.showModal();
   }
 
   window.AIOSetLanguage = function (language) {
-    var next = String(language || '').toLowerCase() === 'pl' ? 'pl' : 'en';
-    storeLanguage(next);
-    if (next === 'pl') clearTranslationCookie();
-    else {
-      try { if(localStorage.getItem('aio_privacy_translate_yes_v1')==='yes') setTranslationCookie('/pl/en'); }
-      catch (_) {}
-    }
+    consumeLanguageQuery();
+    if (language === 'en') { if (!english) ready(consentDialog); return; }
+    usePolish();
     window.location.reload();
   };
 
-  /* Privacy V1: Google Translate is a third-party service; ask before loading. */
-  var translationAllowed=false;
-  try { translationAllowed=localStorage.getItem('aio_privacy_translate_yes_v1')==='yes'; } catch (_) {}
-  if(target==='en' && !translationAllowed){
-    clearTranslationCookie();
-    document.documentElement.setAttribute('lang','pl');
-    window.AIO_LANGUAGE='pl';
-    document.addEventListener('DOMContentLoaded',function(){
-      if(!document.body) return;
-      var el=document.createElement('aside');
-      el.className='aio-privacy-choice aio-translation-choice';
-      el.setAttribute('aria-label','Zgoda na tłumaczenie zewnętrzne');
-      var message=document.createElement('div');
-      var strong=document.createElement('strong');strong.textContent='English translation / Tłumaczenie na angielski';
-      var p=document.createElement('p');p.textContent='Google Translate jest usługą zewnętrzną. Włączenie przekazuje treść strony do Google. / This loads an external translation service.';
-      message.append(strong,p);
-      var actions=document.createElement('div');actions.className='aio-privacy-choice-actions';
-      var yes=document.createElement('button');yes.type='button';yes.textContent='Translate to English';
-      var no=document.createElement('button');no.type='button';no.textContent='Zostań po polsku';
-      yes.addEventListener('click',function(){
-        try {localStorage.setItem('aio_privacy_translate_yes_v1','yes');}catch(_){}
-        setTranslationCookie('/pl/en');location.reload();
-      });
-      no.addEventListener('click',function(){
-        try {localStorage.setItem('aio_lang','pl');}catch(_){}
-        clearTranslationCookie();location.reload();
-      });
-      actions.append(no,yes);el.append(message,actions);
-      var header=document.querySelector('.site-header');
-      if(header)header.insertAdjacentElement('afterend',el);else document.body.insertBefore(el,document.body.firstChild);
-    },{once:true});
-    return;
-  }
-
-  if (target === 'pl') {
-    clearTranslationCookie();
-    document.addEventListener('DOMContentLoaded', function () { protectTechnicalContent(document); });
-    return;
-  }
-
-  setTranslationCookie('/pl/en');
-
-  var style = document.createElement('style');
-  style.textContent = [
-    '#google_translate_element{display:none!important}',
-    '.goog-te-banner-frame.skiptranslate,.goog-te-gadget,.goog-logo-link,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}',
-    'body{top:0!important}'
-  ].join('');
-  document.head.appendChild(style);
-
-  window.googleTranslateElementInit = function () {
-    var holder = document.getElementById('google_translate_element');
-    if (!holder) {
-      holder = document.createElement('div');
-      holder.id = 'google_translate_element';
-      holder.setAttribute('aria-hidden', 'true');
-      (document.body || document.documentElement).appendChild(holder);
-    }
+  ready(function () {
     protectTechnicalContent(document);
-    if (window.google && window.google.translate && window.google.translate.TranslateElement) {
-      new window.google.translate.TranslateElement({
-        pageLanguage: 'pl',
-        includedLanguages: 'en',
-        autoDisplay: false
-      }, 'google_translate_element');
+    var footer = document.querySelector('footer.site-footer') || document.querySelector('main');
+    if (footer) {
+      var control = document.createElement('button');
+      control.type = 'button';
+      control.className = 'aio-legal-linkbutton notranslate';
+      control.dataset.aioLanguageSwitch = '';
+      control.setAttribute('translate', 'no');
+      control.textContent = english ? 'Polski (PL)' : 'English (EN)';
+      control.addEventListener('click', function () { window.AIOSetLanguage(english ? 'pl' : 'en'); });
+      (footer.querySelector('.aio-legal-mini') || footer).appendChild(control);
     }
-  };
+    if (!english) {
+      if (explicit === 'en') consentDialog();
+      return;
+    }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    protectTechnicalContent(document);
     var observer = new MutationObserver(function (mutations) {
-      for (var i = 0; i < mutations.length; i += 1) {
-        for (var j = 0; j < mutations[i].addedNodes.length; j += 1) {
-          var node = mutations[i].addedNodes[j];
-          if (node && node.nodeType === 1) protectTechnicalContent(node);
-        }
-      }
+      mutations.forEach(function (mutation) {
+        mutation.addedNodes.forEach(function (node) {
+          if (node.nodeType === 1) protectTechnicalContent(node);
+        });
+      });
     });
-    observer.observe(document.body, { childList: true, subtree: true });
-  });
+    observer.observe(document.body, { childList:true, subtree:true });
 
-  var script = document.createElement('script');
-  script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-  script.async = true;
-  script.onerror = function () {
-    // The original Polish page remains fully usable if the external translation service is unavailable.
-    document.documentElement.setAttribute('lang', 'pl');
-  };
-  document.head.appendChild(script);
+    var holder = document.createElement('div');
+    holder.id = 'google_translate_element';
+    holder.hidden = true;
+    holder.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(holder);
+    window.googleTranslateElementInit = function () {
+      var translator = window.google?.translate?.TranslateElement;
+      if (!translator) return;
+      new translator({pageLanguage:'pl', includedLanguages:'en', autoDisplay:false}, holder.id);
+      document.documentElement.lang = 'en';
+      window.AIO_LANGUAGE = 'en';
+    };
+
+    var script = document.createElement('script');
+    script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    script.async = true;
+    document.head.appendChild(script);
+  });
 }());
