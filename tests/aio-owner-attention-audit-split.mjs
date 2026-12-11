@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+
+const revision=warnings=>createHash('sha256').update(JSON.stringify([...warnings].sort())).digest('hex');
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
 
 class El {
   constructor(tag=''){Object.assign(this,{tag,children:[],dataset:{},style:{},hidden:false,textContent:'',classList:{add(){},remove(){},toggle(){}}});}
@@ -11,7 +15,8 @@ class El {
   replaceChildren(...items){this.children=items;}
   remove(){}
   setAttribute(name,value){this[name]=value;}
-  addEventListener(){}
+  addEventListener(name,fn){(this.events??={})[name]=fn;}
+  click(){if(!this.disabled)this.events?.click?.();}
   scrollIntoView(){}
   descendants(){return this.children.flatMap(n=>[n,...n.descendants()]);}
   querySelector(s){
@@ -24,30 +29,32 @@ class El {
     })||null;
   }
 }
-async function fixture(items,audit_warnings=[],complete=true,authorized=true){
+async function fixture(items,audit_warnings=[],complete=true,authorized=true,storage=new Map(),id='test-owner'){
   const total=items.reduce((sum,item)=>sum+item.count,0);
-  const a={ok:true,total,items,audit_warnings,complete};
+  const a={ok:true,total,items,audit_warnings,complete,audit_revision:audit_warnings.length?revision(audit_warnings):''};
   const known={
-    '/api/community-auth':{authenticated:authorized,email_verified:true,user:{is_owner:authorized,id:'test-owner'}},
+    '/api/community-auth':{authenticated:authorized,email_verified:true,user:{is_owner:authorized,id}},
     '/api/aio-owner-attention':a,
     '/api/list-inbox?scope=admin':{ok:true,items:[],unread:0},
     '/api/aio-health':{ok:true}
   };
   const host=new El('main'),notice=new El('p'),bar=new El('nav');
   host.append(notice);
-  const document={body:host,head:new El('head'),readyState:'complete',createElement:tag=>new El(tag),addEventListener(){},
+  const events=new EventTarget(),winEvents=new EventTarget();
+  const document={body:host,head:new El('head'),readyState:'complete',createElement:tag=>new El(tag),
+    addEventListener:events.addEventListener.bind(events),dispatchEvent:events.dispatchEvent.bind(events),
     querySelector(s){
       return ({'.aio-account-main':host,'.aio-account-notice':notice,'.portal-topbar .portal-topbar-links':bar})[s]||null;
     }};
   const calls=[];
-  const context={window:{setInterval(){},setTimeout,clearTimeout,addEventListener(){}},
+  const context={window:{setInterval(){},setTimeout,clearTimeout,addEventListener:winEvents.addEventListener.bind(winEvents)},
     document,location:{search:'?widok=administracja',hash:'#aio-owner-attention-panel'},URLSearchParams,AbortController,setTimeout,clearTimeout,
-    requestAnimationFrame:fn=>fn(),localStorage:{getItem:()=>null},fetch:async(url)=>{
+    requestAnimationFrame:fn=>fn(),Event,localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},fetch:async(url)=>{
       calls.push(url);assert.ok(Object.hasOwn(known,url),url);return {ok:true,status:200,json:async()=>known[url]};
     }};
   for(const name of ['aio-owner-dashboard-v3.js','aio-owner-bell-v1.js'])vm.runInNewContext(read('assets/js/'+name),context);
-  await new Promise(resolve=>setImmediate(resolve));
-  return {host,bar,calls};
+  await tick();
+  return {host,bar,calls,winEvents};
 }
 test('warning alone stays visible but counts as zero cases or unread items',async()=>{
   const reason='Jedna odmowa rejestracji bez odnośnika do konta.';
@@ -84,4 +91,48 @@ test('non-owner cannot load the attention data or see a marker',async()=>{
   assert.ok(!calls.includes('/api/aio-owner-attention'));
   assert.equal(host.querySelector('.aod3-audit'),null);
   assert.equal(bar.querySelector('.aob1-audit'),null);
+});
+
+test('owner can review audit-only alert; the bell clears without deleting details',async()=>{
+  const reason='Jedna odmowa rejestracji bez odnośnika do konta.';
+  const {host,bar}=await fixture([],[reason]);
+  const button=host.querySelector('.aod3-audit-button');
+  assert.equal(button.disabled,false);
+  button.click();
+  assert.equal(bar.querySelector('.aob1-audit').hidden,true);
+  await tick();
+  assert.equal(bar.querySelector('.aob1-audit').hidden,true);
+  assert.equal(button.textContent,'✓ Audyt przejrzany');
+  assert.ok(host.descendants().some(node=>node.tag==='li'&&node.textContent===reason));
+});
+test('review does not clear unrelated cases or the partial read indicator',async()=>{
+  const {host,bar}=await fixture([{id:'posts',count:3}],['Raport niepełny'],false);
+  host.querySelector('.aod3-audit-button').click();
+  await tick();
+  assert.equal(bar.querySelector('.aob1-audit').hidden,true);
+  assert.equal(bar.querySelector('.aob1-count').textContent,'3');
+  assert.equal(bar.querySelector('.aio-owner-bell').dataset.aobPartial,'1');
+});
+test('same warnings stay reviewed after reload; changed warnings and other owner IDs remain visible',async()=>{
+  const storage=new Map();
+  const first=await fixture([],['A','B'],true,true,storage);
+  first.host.querySelector('.aod3-audit-button').click();
+  assert.deepEqual([...storage.values()],[revision(['A','B'])]);
+  const reload=await fixture([],['B','A'],true,true,storage);
+  assert.equal(reload.bar.querySelector('.aob1-audit').hidden,true);
+  const updated=await fixture([],['A','C'],true,true,storage);
+  assert.equal(updated.bar.querySelector('.aob1-audit').hidden,false);
+  const owner=await fixture([],['A','B'],true,true,storage,'another-owner');
+  assert.equal(owner.bar.querySelector('.aob1-audit').hidden,false);
+});
+test('another open tab updates when the audit is reviewed',async()=>{
+  const storage=new Map();
+  const first=await fixture([],['A'],true,true,storage);
+  const other=await fixture([],['A'],true,true,storage);
+  first.host.querySelector('.aod3-audit-button').click();
+  const event=new Event('storage');
+  event.key='aio_owner_audit_read_v1:test-owner';
+  other.winEvents.dispatchEvent(event);
+  assert.equal(other.bar.querySelector('.aob1-audit').hidden,true);
+  assert.equal(other.host.querySelector('.aod3-audit-button').disabled,true);
 });

@@ -32,6 +32,8 @@
   const READ_PREFIX='aio_owner_attention_read_v1:';
   const fingerprint=item=>String(item?.latest||'') || ('count:'+String(Math.max(0,Number(item?.count)||0)));
   const seenKey=()=>ownerId?READ_PREFIX+ownerId:'';
+  const auditKey=()=>ownerId?'aio_owner_audit_read_v1:'+ownerId:'';
+  const auditRevision=data=>/^[a-f0-9]{64}$/.test(data?.audit_revision||'')?data.audit_revision:'';
   function readSeen(){
     if(!seenKey())return {};
     try{const d=JSON.parse(localStorage.getItem(seenKey())||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{};}
@@ -60,6 +62,15 @@
     }catch(_){
       if(fields.state){fields.state.textContent='Nie udało się zapisać odczytu w przeglądarce. Sprawdź uprawnienia do pamięci witryny.';fields.state.classList.add('aod3-warning');}
     }
+  }
+
+  function acknowledgeAudit(){
+    const revision=auditRevision(latestSnapshot?.[0]?.data);
+    if(!owner||!auditKey()||fields.audit.hidden||!revision)return;
+    try{localStorage.setItem(auditKey(),revision);}
+    catch(_){fields.auditNote.textContent='Nie udało się zapisać ustawienia w tej przeglądarce.';return;}
+    showData(...latestSnapshot);
+    document.dispatchEvent(new Event('aio-owner-attention-read-v1'));
   }
 
   function link(label,href,cls=''){
@@ -97,6 +108,11 @@
     msgs.append(el('div','aod3-entries'));msgs.append(link('Otwórz skrzynkę w Pełnym Centrum →','/owner-hub#panel=inbox','aod3-section-footer'));
     const sec=section('⛨ Bezpieczeństwo','security');sec.append(el('div','aod3-entries'));
     const audit=el('div','aod3-audit');audit.hidden=true;sec.append(audit);
+    const auditDetails=el('div','aod3-audit-details');
+    const auditButton=el('button','aod3-button aod3-audit-button','Oznacz audyt jako przejrzany');
+    auditButton.type='button';auditButton.addEventListener('click',acknowledgeAudit);
+    const auditNote=el('p','aod3-empty');auditNote.setAttribute('role','status');
+    audit.append(auditDetails,auditButton,auditNote);
     sec.append(link('Centrum Bezpieczeństwa →','/aio-security-center.html','aod3-section-footer'),link('Security Intelligence →','/aio-security-intelligence.html','aod3-section-footer'));
     const tasks=section('▤ Decyzje i moderacja','tasks');tasks.append(el('div','aod3-entries'));
     const grid=el('div','aod3-grid');grid.append(msgs,sec,tasks);root.append(grid);
@@ -104,7 +120,7 @@
     const health=el('p','aod3-health','Stan D1 i R2: sprawdzanie…');health.dataset.aodHealth='';
     footer.append(health,link('Przejdź do Pełnego Centrum →',FULL,'aod3-secondary'));root.append(footer);
     anchor.after(root);
-    fields={state,health,grid,msgs,sec,audit,tasks,reload,acknowledgeButton};
+    fields={state,health,grid,msgs,sec,audit,auditDetails,auditButton,auditNote,tasks,reload,acknowledgeButton};
     if(location.hash==='#aio-owner-attention-panel')requestAnimationFrame(()=>root?.scrollIntoView({block:'start'}));
   }
   function reset(){root?.remove();root=null;fields={};currentAttentionItems=[];latestSnapshot=null;ownerId='';owner=false;working=false;pending=false;last=0;document.body.classList.remove('aio-owner-dashboard-v3-active');}
@@ -153,12 +169,19 @@
     auditCount.hidden=!warnings.length;
     auditCount.textContent='Ostrzeżenia audytu: '+digits(warnings.length);
     fields.audit.hidden=!warnings.length;
-    fields.audit.replaceChildren();
+    const revision=auditRevision(a);
+    let reviewed=false;
+    try{reviewed=!!(auditKey()&&revision&&localStorage.getItem(auditKey())===revision);}catch(_){}
+    fields.auditButton.disabled=!revision||!auditKey()||reviewed;
+    fields.auditButton.textContent=reviewed?'✓ Audyt przejrzany':'Oznacz audyt jako przejrzany';
+    fields.auditNote.textContent=reviewed?'Wyciszono dzwonek dla tych ostrzeżeń w tej przeglądarce.':
+      revision?'Nowe lub zmienione ostrzeżenia pojawią się ponownie przy dzwoneczku.':'Odśwież pulpit, aby oznaczyć audyt jako przejrzany.';
+    fields.auditDetails.replaceChildren();
     if(warnings.length){
-      fields.audit.append(el('h4','aod3-warning','Ostrzeżenia audytu ('+digits(warnings.length)+')'));
+      fields.auditDetails.append(el('h4','aod3-warning','Ostrzeżenia audytu ('+digits(warnings.length)+')'));
       const reasons=el('ul','');
       warnings.forEach(reason=>reasons.append(el('li','',reason)));
-      fields.audit.append(reasons);
+      fields.auditDetails.append(reasons);
     }
     const msgList=$('.aod3-entries',fields.msgs);msgList.replaceChildren();
     if(m){
@@ -212,6 +235,9 @@
     void sync();
     document.addEventListener('aio-community-ready',()=>void sync());
     document.addEventListener('aio-community-auth',()=>void sync());
+    window.addEventListener('storage',event=>{
+      if(owner&&latestSnapshot&&event.key===auditKey())showData(...latestSnapshot);
+    });
     window.addEventListener('focus',()=>{if(owner&&!document.hidden)void refresh();});
     document.addEventListener('visibilitychange',()=>{if(owner&&!document.hidden)void refresh();});
     window.setInterval(()=>{if(owner&&!document.hidden)void refresh(true);},120000);

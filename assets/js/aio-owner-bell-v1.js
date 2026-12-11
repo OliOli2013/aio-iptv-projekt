@@ -8,13 +8,20 @@
   const API='/api/aio-owner-attention';
   const HEALTH='/api/aio-health';
   const TARGET='/konto.html?widok=administracja#aio-owner-attention-panel';
-  let owner=false,busy=false,epoch=0,lastRefresh=0,link=null,pill=null,auditPill=null,attempt=0,lastTotal=0,lastWarnings=0,rerun=false,ownerId="";
+  let owner=false,busy=false,epoch=0,lastRefresh=0,link=null,pill=null,auditPill=null,attempt=0,lastTotal=0,lastAudit=null,lastPartial=false,rerun=false,ownerId="";
   const cssHref='/assets/css/aio-owner-bell-v1.css?v=20261207-audit-split';
   const $=s=>document.querySelector(s);
   /* Read/acknowledged OWNER BELL items: presentation only, never a D1 decision. */
   const READ_PREFIX='aio_owner_attention_read_v1:';
   const fingerprint=item=>String(item?.latest||'') || ('count:'+String(Math.max(0,Number(item?.count)||0)));
   const seenKey=()=>ownerId?READ_PREFIX+ownerId:'';
+  const auditKey=()=>ownerId?'aio_owner_audit_read_v1:'+ownerId:'';
+  function auditCount(){
+    if(!lastAudit)return 0;
+    try{if(auditKey()&&/^[a-f0-9]{64}$/.test(lastAudit.revision||'')&&
+      localStorage.getItem(auditKey())===lastAudit.revision)return 0;}catch(_){}
+    return lastAudit.count;
+  }
   function readSeen(){
     if(!seenKey())return {};
     try{const d=JSON.parse(localStorage.getItem(seenKey())||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{};}
@@ -38,7 +45,7 @@
     }finally{window.clearTimeout(timeout);}
   }
   function remove(){
-    link?.remove();link=null;pill=null;auditPill=null;lastRefresh=0;lastTotal=0;lastWarnings=0;
+    link?.remove();link=null;pill=null;auditPill=null;lastRefresh=0;lastTotal=0;lastAudit=null;lastPartial=false;
   }
   function loadCss(){
     if(document.querySelector('link[data-aio-owner-bell-style]'))return;
@@ -73,7 +80,9 @@
     });
     return link;
   }
-  function paint(total,partial,warnings){
+  function paint(total,partial){
+    lastPartial=partial;
+    const warnings=auditCount();
     if(!owner||!ensureUI())return;
     const count=Math.max(0,Math.floor(Number(total)||0));
     const label=count?`${count} spraw wymagających uwagi`:'Brak spraw wymagających uwagi';
@@ -96,22 +105,22 @@
       const [a,h]=await Promise.allSettled([get(API),get(HEALTH)]);
       if(!owner||current!==epoch)return;
       if(a.status!=='fulfilled'){
-        paint(lastTotal,true,lastWarnings);return;
+        paint(lastTotal,true);return;
       }
       const result=a.value;
       if(result.status===401||result.status===403){owner=false;ownerId='';epoch++;remove();return;}
-      if(!result.ok||result.data?.ok!==true){paint(lastTotal,true,lastWarnings);return;}
+      if(!result.ok||result.data?.ok!==true){paint(lastTotal,true);return;}
       // The bell shows NEW, not ALL active cases; acknowledged cases stay in the owner dashboard.
-    let total=unreadCount(result.data.items);
+      const total=unreadCount(result.data.items);
       let partial=result.data.complete===false||(Array.isArray(result.data.unavailable)&&result.data.unavailable.length>0);
       if(h.status==='fulfilled'){
         if(h.value.status>=500)partial=true; // Health failures are warnings, not fake unread messages.
         else if(!h.value.ok||h.value.data?.ok===false)partial=true;
       }else partial=true;
-      lastWarnings=Array.isArray(result.data.audit_warnings)?result.data.audit_warnings.length:0;
-      lastTotal=total;paint(total,partial,lastWarnings);
+      lastAudit={count:Array.isArray(result.data.audit_warnings)?result.data.audit_warnings.length:0,revision:result.data.audit_revision};
+      lastTotal=total;paint(total,partial);
       lastRefresh=Date.now();attempt=0;
-    }catch(_){if(owner&&current===epoch)paint(lastTotal,true,lastWarnings);}
+    }catch(_){if(owner&&current===epoch)paint(lastTotal,true);}
     finally{busy=false;if(rerun&&owner){rerun=false;void refresh(true);}}
   }
   async function sync(){
@@ -127,8 +136,12 @@
   function boot(){
     void sync();
     document.addEventListener('aio-community-auth',()=>void sync());
-    document.addEventListener('aio-owner-attention-read-v1',()=>{if(owner)void refresh(true);});
-    window.addEventListener('storage',event=>{if(owner&&event.key===seenKey())void refresh(true);});
+    document.addEventListener('aio-owner-attention-read-v1',()=>{if(owner){paint(lastTotal,lastPartial);void refresh(true);}});
+    window.addEventListener('storage',event=>{
+      if(!owner)return;
+      if(event.key===auditKey())paint(lastTotal,lastPartial);
+      else if(event.key===seenKey())void refresh(true);
+    });
     document.addEventListener('aio-community-ready',()=>{if(!owner&&attempt++<2)void sync();});
     window.addEventListener('focus',()=>{if(owner)void refresh();});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(owner)void refresh();else void sync();}});

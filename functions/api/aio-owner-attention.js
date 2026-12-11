@@ -185,8 +185,14 @@ export async function onRequestGet({request,env}){
       unavailable.push('AIO Security Intelligence');
       console.error('[AIO owner attention] audit',String(audit.reason?.message||'error').slice(0,160));
     }
+    // A stable review marker: report refreshes and source ordering alone are not new warnings.
+    // Send a digest so the browser does not need to store private warning text.
+    const warningBytes=new TextEncoder().encode(JSON.stringify([...audit_warnings].sort()));
+    const audit_revision=audit_warnings.length?Array.from(
+      new Uint8Array(await crypto.subtle.digest('SHA-256',warningBytes)),
+      byte=>byte.toString(16).padStart(2,'0')).join(''):'';
     const total=items.reduce((n,item)=>n+item.count,0);
-    return response({ok:true,total,items:items.filter(x=>x.count>0),audit_warnings,unavailable,
+    return response({ok:true,total,items:items.filter(x=>x.count>0),audit_warnings,audit_revision,unavailable,
       complete:unavailable.length===0,checked_at:now,
       note:'Zdarzenia wymagające decyzji, w tym nowe blokady V6 i IP V8.1. Nie obejmuje całych logów Cloudflare.'});
   }catch(error){
