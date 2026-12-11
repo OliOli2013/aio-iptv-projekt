@@ -33,7 +33,7 @@
 }
 .aio-home-releases__list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: .65rem;
   list-style: none;
   padding: 0;
@@ -51,6 +51,12 @@
   border-inline-start: 3px solid var(--release-accent);
   border-radius: .72rem;
   background: #1b2435;
+}
+.aio-home-releases__card--meridian {
+  --release-accent: #d3b9ff;
+  background: #232238;
+  border-color: #675a82;
+  border-inline-start-color: var(--release-accent);
 }
 .aio-home-releases__card--panel {
   --release-accent: #ffcd9a;
