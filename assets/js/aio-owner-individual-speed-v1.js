@@ -16,7 +16,7 @@
      const s=d.stored,g=d.global,e=d.effective;
      panel.append(el('p','Domyślnie: '+(g.enabled?speed(g):'ograniczenie wyłączone')+' · Aktualnie dla FREE: '+(e.enabled?speed(e):'pełna dostępna prędkość')));
      if(s.mode!=='default')panel.append(el('p','Zapisany wyjątek: '+speed(s)+' · '+when(s.expires_ms)+(s.expired?' (wygasł)':s.grouped?' (wstrzymany – grupa kont)':'')+' · '+s.reason));
-     if(s.grouped)panel.append(el('p','Potwierdzona grupa kont: obowiązuje wspólny limit. Można cofnąć istniejący wyjątek, ale nie można nadać nowego.'));
+     if(s.grouped)panel.append(el('p','Potwierdzona grupa kont: obowiązują zasady transferu dla grupy. Można cofnąć istniejący wyjątek, ale nie można nadać nowego.'));
      const mode=select([['default','Domyślny limit'],['custom','Indywidualny limit'],['unlimited','Pełna dostępna prędkość']]);mode.value=s.expired?'default':s.mode;
      if(s.grouped){for(const o of mode.options)if(o.value!=='default')o.disabled=true;mode.value='default';}
      const kb=el('input');kb.type='number';kb.min=String(g.kbps);kb.max='10000';kb.step='1';kb.value=String(Math.max(g.kbps,s.kbps||250));

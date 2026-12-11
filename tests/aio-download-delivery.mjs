@@ -2,8 +2,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-import {DatabaseSync} from 'node:sqlite';
-import {readFileSync} from 'node:fs';
 const fake='data:text/javascript,'+encodeURIComponent([
   'export const initAccess=async e=>{e.auth++;},sessionUser=async(r,e)=>e.user,getStatus=async e=>e.stateSequence?.length?e.stateSequence.shift():e.state;',
   'export const coreAdmitDownload=async e=>({allowed:e.admit!==false});',
@@ -108,12 +106,4 @@ test('Public list projection can only issue opaque identifiers for manifest-cont
  ]));
  assert.equal(rows.length,1);assert.match(rows[0].key,/^list-[a-f0-9]{32}$/);
  assert.equal(rows[0].row.description,'Opis ');assert.equal(rows[0].row.extra,undefined);assert.equal(rows[0].row.url,undefined);
-});
-test('warunkowy zapis rzeczywistego licznika: tylko trzy wydania, czwarte nie przesuwa daty odnowienia',()=>{
-  const src=readFileSync(new URL('../functions/_aio_monthly_access.js',import.meta.url),'utf8');
-  const q=src.match(/const updated=await env\.COMMUNITY_DB\.prepare\(\x60(UPDATE aio_access_monthly_cycles SET[\s\S]*?)\x60\)/);
-  assert.ok(q);const db=new DatabaseSync(':memory:');
-  db.exec("CREATE TABLE aio_access_monthly_cycles(user_id TEXT PRIMARY KEY,started_ms INTEGER DEFAULT 0,third_ms INTEGER DEFAULT 0,resets_ms INTEGER DEFAULT 0,used INTEGER DEFAULT 0,updated_at TEXT);INSERT INTO aio_access_monthly_cycles(user_id) VALUES('fixture')");
-  const st=db.prepare(q[1]),changes=[1,2,3,4].map(i=>st.run(i,i,100,'synthetic','fixture',100).changes);
-  assert.deepEqual(changes,[1,1,1,0]);assert.equal(db.prepare('SELECT resets_ms FROM aio_access_monthly_cycles').get().resets_ms,100);db.close();
 });

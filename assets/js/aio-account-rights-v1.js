@@ -14,7 +14,7 @@
  function render(d){content.replaceChildren();if(inline){root.closest('details').hidden=!!d.owner;if(d.owner)return;}if(!inline)content.append(el('p','Konto: '+(d.account||'Użytkownik')));
   if(d.restricted)content.append(el('p',d.reason));
   if(!d.owner){
-   content.append(el('p','Usunięcie jest trwałe. Limit pobierania nie odnawia się automatycznie.'));
+   content.append(el('p','Usunięcie konta jest trwałe.'));
    if(d.direct_delete){const code=el('input');code.type='text';code.autocomplete='one-time-code';code.maxLength=128;code.setAttribute('aria-label','Kod potwierdzający usunięcie z e-maila');code.placeholder='Kod z wiadomości e-mail';
     const send=button('Usuń moje konto',async()=>{if(!confirm('Usunąć konto? Wyślemy kod potwierdzający na Twój e-mail.'))return;await submit('send_delete_code');if(inline)code.closest('p').hidden=false;});
     const finish=button('Potwierdź usunięcie',async()=>{if(!code.value.trim())throw new Error('Wklej kod z e-maila.');if(confirm('Potwierdzasz trwałe usunięcie konta lub przekazanie potwierdzonego wniosku, jeżeli sprawa wymaga obsługi?')){const v=code.value.trim();code.value='';await submit('confirm_delete',{code:v});}});
@@ -22,9 +22,7 @@
    }
    content.append(group(button('Zleć usunięcie administratorowi',async()=>{if(confirm('Złożyć wniosek o usunięcie konta? To nie jest natychmiastowe usunięcie.'))await submit('request_delete');})));
   }else{
-   content.append(el('h3','Obsługa praw użytkowników – właściciel'),el('p','Usunięcie rekordu retencji wykonuj wyłącznie po rozpatrzeniu żądania. Nie zmienia ono bieżącego licznika istniejącego konta.'));
-   const email=el('input');email.type='email';email.placeholder='E-mail do rozpatrzonego wniosku';email.setAttribute('aria-label','E-mail do usunięcia rekordu Quota Recovery');
-   content.append(group(email,button('Usuń zapis Quota Recovery',async()=>{if(!email.reportValidity()||!email.value.trim())throw Error('Podaj e-mail.');if(confirm('Usunąć pomocniczy rekord limitu po rozpatrzeniu żądania?')){const r=await request({action:'forget_quota',confirm:true,email:email.value.trim()});email.value='';status.textContent='Usunięte rekordy pomocnicze: '+r.removed;}})),group(button('Sprawdź pozostałości R2 usuniętych kont',async()=>{if(confirm('Sprawdzić kolejkę i usunąć tylko pliki należące do już skasowanych kont?')){const r=await request({action:'media_cleanup',confirm:true});status.textContent='Sprawdzono: '+r.checked+' · błędy: '+r.errors+'. Kontrola ponowna po 24 h zamyka kolejkę.';}})));
+   content.append(el('h3','Obsługa praw użytkowników – właściciel'),group(button('Sprawdź pozostałości R2 usuniętych kont',async()=>{if(confirm('Sprawdzić kolejkę i usunąć tylko pliki należące do już skasowanych kont?')){const r=await request({action:'media_cleanup',confirm:true});status.textContent='Sprawdzono: '+r.checked+' · błędy: '+r.errors+'. Kontrola ponowna po 24 h zamyka kolejkę.';}})));
   }
   // Existing requests remain visible and answerable; removal of shortcuts is not deletion.
   const requests=(d.items||[]).filter(item=>!inline||item.subject==='[RODO AIO] Wniosek o usunięcie konta');

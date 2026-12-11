@@ -34,7 +34,7 @@ function protectedFile(req){
 async function handle(context){
   const {request,env}=context;
   // AIO_PUBLIC_PANEL_V1: standard AIO Panel IPK (also old /pliki/ aliases)
-  // goes to the public counted gateway before any login/quota check. DEB is unchanged.
+  // goes to the public counted gateway before authentication. DEB is unchanged.
   if(isAioPanelIpkAlias(new URL(request.url).pathname))
     return new Response(null,{status:302,headers:{Location:PUBLIC_IPK_PATH,'Cache-Control':'private, no-store'}});
   const publicKey=publicPluginKey(new URL(request.url).pathname);
@@ -104,7 +104,7 @@ async function handle(context){
     // Private files never delegate to the static site. Misconfiguration is a service error.
     if(!privateStorageEnabled(env))return accessDenied('Prywatny magazyn plików nie jest jeszcze gotowy.',503);
     const asset=await readPrivateFile(request,env);
-    if(request.method==='HEAD')return asset; // HEAD nigdy nie zużywa limitu
+    if(request.method==='HEAD')return asset; // HEAD zwraca jedynie metadane
     if(asset.status!==200 && asset.status!==206)return asset;
     speedAsset=asset;
     const contentType=String(asset.headers.get('content-type')||'').toLowerCase();

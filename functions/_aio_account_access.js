@@ -1,12 +1,9 @@
-import {pendingMultikontaReview} from './_aio_multikonta_guard_v2.js';
-import {coreAdmitDownload} from './_aio_security_core_v1.js'; // AIO_SECURITY_CORE_V1
 /* AIO Access — server-side account entitlements. No entitlement is inferred from an IP or an unsigned browser cookie. */
+import {pendingMultikontaReview} from './_aio_multikonta_guard_v2.js';
 import {getSession,ensureSchema,sha256,isOwnerId} from './_community.js';
 import {createListNotice} from './_aio_list_notice.js';
 import {getVipStatus} from './_aio_vip.js';
 import {emailVerificationStatus} from './_aio_email_verification.js';
-import {monthlyStatus,consumeMonthly} from './_aio_monthly_access.js';
-import {FREE_MONTHLY_LIMIT} from './_aio_month_boundary_v1.js';
 export const SUPPORT_MS = 7 * 24 * 60 * 60 * 1000;
 export const ROLLOUT = '2026-10-14T21:42:50.000Z';
 /* Immutable upper boundary for historical browser-flow events. No future client-submitted event can manufacture a legacy grant. */
@@ -24,9 +21,6 @@ export async function initAccess(env){
     env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_access_account_grants (
       user_id TEXT PRIMARY KEY, issued_at TEXT NOT NULL, expires_at TEXT NOT NULL,
       source TEXT NOT NULL, reference TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL)`),
-    env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_access_account_daily (
-      user_id TEXT NOT NULL, day TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0,
-      PRIMARY KEY(user_id,day))`),
     env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_access_account_flows (
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, method TEXT NOT NULL,
       created_ms INTEGER NOT NULL, opened_ms INTEGER NOT NULL DEFAULT 0,
@@ -36,7 +30,6 @@ export async function initAccess(env){
       method TEXT NOT NULL DEFAULT 'buycoffee', reference TEXT NOT NULL,
       created_at TEXT NOT NULL, PRIMARY KEY(email_hash,paid_at))`),
     env.COMMUNITY_DB.prepare(`CREATE INDEX IF NOT EXISTS idx_aio_access_flows_user ON aio_access_account_flows(user_id,created_ms)`),
-    env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_access_guest_trials (guest_hash TEXT PRIMARY KEY, created_at TEXT NOT NULL, used_at TEXT)`),
     env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_access_approval_requests (
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, method TEXT NOT NULL,
       flow_id TEXT UNIQUE NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
@@ -46,12 +39,6 @@ export async function initAccess(env){
     )`),
     env.COMMUNITY_DB.prepare('CREATE INDEX IF NOT EXISTS idx_aio_access_approvals_queue ON aio_access_approval_requests(status,created_at)'),
     env.COMMUNITY_DB.prepare('CREATE INDEX IF NOT EXISTS idx_aio_access_approvals_user ON aio_access_approval_requests(user_id,created_at)'),
-    env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_access_account_file_retries (
-      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, day TEXT NOT NULL,
-      file_key TEXT NOT NULL, opened_ms INTEGER NOT NULL, expires_ms INTEGER NOT NULL
-    )`),
-    env.COMMUNITY_DB.prepare('CREATE INDEX IF NOT EXISTS idx_aio_free_retries_day ON aio_access_account_file_retries(user_id,day)'),
-    env.COMMUNITY_DB.prepare('CREATE INDEX IF NOT EXISTS idx_aio_free_retries_file ON aio_access_account_file_retries(user_id,file_key,expires_ms)')
   ]))().catch(e=>{schemaInit=null;throw e;});
   await schemaInit;
   __aioCFReady_schemaInit = true; // AIO_CF_PROMISE_LOGIN_FIX_V1_20261119
@@ -89,15 +76,6 @@ export async function recoverForUser(env,userId){
     if(receipt) await putGrant(env,userId,receipt.paid_at,'verified_receipt',receipt.reference);
   }
 }
-export const FREE_DAILY_LIMIT = FREE_MONTHLY_LIMIT; // legacy exported symbol; quota resets at the Warsaw month boundary
-
-/** Path keys are taken from URL.pathname, never from an unsigned browser token. */
-export function validLocalFileKey(value){
-  return typeof value==='string' && value.startsWith('/pliki/') && value.length<=800 &&
-    !/[\\\x00-\x1f\x7f]/.test(value) && !/\.(?:png|jpe?g|webp|gif|svg|avif)$/i.test(value);
-}
-
-export async function hasActiveFileRetry(){return false;} // No same-file exemptions.
 /* Sole site owner: derive both account role and owner ID from server-side D1/config.
  * Never trust email, display name, browser flags or a generic moderator role.
  */
@@ -109,42 +87,24 @@ export async function getStatus(env,userId){
   await initAccess(env);
   const ev=await emailVerificationStatus(env,userId);
   if(ev.required) return {authenticated:true,email_verified:false,email_verification_required:true,
-    active:false,vip:false,expires_at:null,source:null,free_limit:FREE_MONTHLY_LIMIT,
-    free_remaining:0,free_period_hours:null,retry_files:[],free_resets_at:null};
-  // Owner bypasses ALL rolling quota and 7/30-day expiry checks.
+    active:false,vip:false,expires_at:null,source:null};
+  // Owner access has no expiry.
   // Email verification above remains mandatory for the owner too.
   if(await isDownloadOwner(env,userId))return {
     authenticated:true,email_verified:true,email_verification_required:false,
-    owner:true,unlimited:true,active:true,vip:false,expires_at:null,source:'site_owner',
-    free_limit:null,free_remaining:null,free_period_hours:null,
-    free_window_started_at:null,free_resets_at:null,retry_files:[]
+    owner:true,unlimited:true,active:true,vip:false,expires_at:null,source:'site_owner'
   };
   await recoverForUser(env,userId);
   const netReview=await pendingMultikontaReview(env,userId);
-  const free=await monthlyStatus(env,userId);
   const vip=await getVipStatus(env,userId);
   if(vip.active)return {authenticated:true,email_verified:true,active:true,vip:true,expires_at:vip.expires_at,
-    source:'owner_vip',...free,free_remaining:FREE_MONTHLY_LIMIT,free_period_hours:null};
+    source:'owner_vip'};
   const grant=await env.COMMUNITY_DB.prepare('SELECT expires_at,source FROM aio_access_account_grants WHERE user_id=?').bind(userId).first();
   const trusted=['verified_receipt','owner_verified_support','owner_manual_grant'].includes(String(grant?.source||''));
   const active=!!grant&&trusted&&Date.parse(grant.expires_at)>Date.now();
   return {authenticated:true,email_verified:true,active,vip:false,expires_at:active?grant.expires_at:null,
-    source:active?grant.source:null,...free,free_remaining:active?FREE_MONTHLY_LIMIT:(netReview?0:free.free_remaining),review_pending:!active&&!!netReview,
-    free_period_hours:null};
+    source:active?grant.source:null,review_pending:!active&&!!netReview};
 }
-export async function consumeFree(env,userId,fileKey=null,request=null){
-  const status=await getStatus(env,userId);
-  // AIO_SECURITY_CORE_V1: single admission policy before EVERY debit / handoff.
-  const admission=await coreAdmitDownload(env,request,userId,status);
-  if(!admission.allowed){
-    if(admission.reason==='email')throw fail(403,'Potwierdź adres e-mail przed pobraniem plików.');
-    return {...status,allowed:false,reason:admission.reason};
-  }
-  if(status.active)return {...status,allowed:true,reason:status.owner===true?'owner':(status.vip?'vip':'grant')};
-  if(fileKey!==null&&!validLocalFileKey(fileKey))throw fail(400,'Nieprawidłowa ścieżka pliku.');
-  return consumeMonthly(env,userId,fileKey);
-}
-
 export async function startFlow(env,userId,method){
   if(!['buycoffee','revolut','kofi'].includes(method))throw fail(400,'Nieprawidłowa metoda wsparcia.');
   const id=crypto.randomUUID(),now=Date.now();
@@ -214,43 +174,4 @@ export async function registerReceipt(env,email,paidAt,reference){
       WHERE user_id=? AND status='pending'`).bind(new Date().toISOString(),user.user_id).run();
   }
   return {ok:true,matched_account:!!user?.user_id,expires_at:expires};
-}
-
-/* AIO ACCESS GUEST V3 — one anonymous trial per persistent browser token, not IP.
- * Guest browsers clearing cookies cannot be identified reliably. This is a convenience
- * limitation, not a payment entitlement or identity/anti-fraud guarantee.
- */
-const GUEST_COOKIE='aio_access_guest_v3';
-function readGuestToken(request){
-  const match=String(request.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(GUEST_COOKIE+'='));
-  const value=match?match.slice(GUEST_COOKIE.length+1):'';
-  return /^[a-f0-9]{32}$/.test(value)?value:null;
-}
-function makeGuestCookie(token){
-  return `${GUEST_COOKIE}=${token}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`;
-}
-export async function guestState(env,request){
-  await initAccess(env);
-  let token=readGuestToken(request), cookie=null;
-  if(!token){token=crypto.randomUUID().replace(/-/g,'');cookie=makeGuestCookie(token);}
-  const hash=await sha256(token);
-  await env.COMMUNITY_DB.prepare('INSERT OR IGNORE INTO aio_access_guest_trials(guest_hash,created_at,used_at) VALUES(?,?,NULL)')
-    .bind(hash,new Date().toISOString()).run();
-  const state=await env.COMMUNITY_DB.prepare('SELECT used_at FROM aio_access_guest_trials WHERE guest_hash=?').bind(hash).first();
-  if(!state)throw fail(503,'Nie można odczytać próbnego pobrania.');
-  return {guest_hash:hash,guest_remaining:state.used_at?0:1,cookie};
-}
-export async function consumeGuest(env,request,knownState=null){
-  const state=knownState||await guestState(env,request);
-  if(!state.guest_remaining)return {allowed:false,guest_remaining:0,cookie:state.cookie};
-  const changed=await env.COMMUNITY_DB.prepare('UPDATE aio_access_guest_trials SET used_at=? WHERE guest_hash=? AND used_at IS NULL')
-    .bind(new Date().toISOString(),state.guest_hash).run();
-  const allowed=Number(changed.meta?.changes||0)===1;
-  return {allowed,guest_remaining:0,cookie:state.cookie};
-}
-export function applyGuestCookie(resp,cookie){
-  if(!cookie)return resp;
-  const headers=new Headers(resp.headers);headers.append('Set-Cookie',cookie);
-  headers.set('Cache-Control','private, no-store');
-  return new Response(resp.body,{status:resp.status,statusText:resp.statusText,headers});
 }

@@ -27,7 +27,7 @@ export async function onRequestPost({request,env}){try{
   const reason=String(b.reason||'').trim().replace(/[\x00-\x1f\x7f]/g,' ').slice(0,180);if(reason.length<5)fail(400,'Podaj powód (minimum 5 znaków).');
   const previous=await individualSpeed(env,id),effective=await speedConfig(env,id),global={kbps:effective.base_kbps};let kbps=null,expires=null;
   if(b.mode!=='default'){
-    if(previous.grouped)fail(409,'Konto należy do potwierdzonej grupy. Obowiązuje wspólny limit.');
+    if(previous.grouped)fail(409,'Konto należy do potwierdzonej grupy. Obowiązują zasady transferu dla grupy.');
     if(!Object.hasOwn(durations,b.duration))fail(400,'Nieprawidłowy okres.');
     if(b.mode==='custom'){kbps=b.kbps;if(!Number.isInteger(kbps)||kbps<global.kbps||kbps>10000)fail(400,'Podaj prędkość od '+global.kbps+' do 10000 KB/s.');}
     expires=durations[b.duration]===null?null:Date.now()+durations[b.duration];

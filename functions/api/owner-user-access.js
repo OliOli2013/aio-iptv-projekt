@@ -45,7 +45,6 @@ export async function onRequestGet({request,env}){
       created_at:p.created_at,last_login_at:p.last_login_at,banned_until:p.banned_until},
       entitlement:{email_verified:state.email_verified!==false,active:state.active===true,
         unlimited:state.unlimited===true,vip_active:vipActive,
-        free_remaining:state.free_remaining,free_limit:state.free_limit,free_resets_at:state.free_resets_at,
         source:state.source||'',expires_at:state.expires_at||null},
       vip:{active:vipActive,issued_at:vip?.issued_at||null,expires_at:vip?.expires_at||null},
       grant:{active:grantActive,source:grant?.source||'',issued_at:grant?.issued_at||null,expires_at:grant?.expires_at||null},

@@ -9,8 +9,7 @@ const mock='data:text/javascript,'+encodeURIComponent(`
  export const requireAdmin=async(r,e)=>{if(!e.owner)throw Object.assign(Error('forbidden'),{status:403});return {user:{id:'owner',role:'admin'}};};
  export const getOwnerId=async()=> 'owner';
  export const initAccess=async()=>{},sessionUser=async(r,e)=>e.user,getStatus=async e=>e.state;
- export const coreAdmitDownload=async(e,r,u,s)=>({allowed:e.allowed&& (s.active||s.free_remaining>0),reason:e.allowed?'limit':'restricted'});
- export const consumeFree=async e=>{if(!e.allowed||!e.state.active&&e.state.free_remaining<=0)return {allowed:false,reason:'limit'};if(e.state.active)return {allowed:true,reason:'vip'};e.charged++;e.state.free_remaining--;return {allowed:true,reason:'free'};};
+ export const coreAdmitDownload=async(e,r,u,s)=>({allowed:e.allowed&&s.active===true,reason:e.allowed?'paid_required':'restricted'});
  export const reviewPaidSessionSharing=async()=>null,logSecurity=async()=>{},monitorDownload=async()=>({blocked:false});
 `);
 registerHooks({resolve(s,c,next){if(c.parentURL?.includes('/functions/api/')&&['../_community.js','../_aio_account_access.js','../_aio_security_core_v1.js','../_aio_security_journal.js','../_aio_security_v6.js'].includes(s))return {url:mock,shortCircuit:true};return next(s,c);}});
@@ -45,18 +44,22 @@ test('HTML, missing length, oversize, non-200, truncated body rejected',async()=
  for(const r of [new Response('<html>',{headers:{'Content-Type':'text/html','Content-Length':'6'}}),new Response('x',{headers:{'Content-Type':'application/octet-stream'}}),new Response('x',{headers:{'Content-Type':'application/octet-stream','Content-Length':'2147483649'}}),new Response('x',{status:404})])await assert.rejects(helper.fetchExternalFile(GOOD,async()=>r));
  const r=await helper.fetchExternalFile(GOOD,async()=>new Response('x',{headers:{'Content-Type':'application/octet-stream','Content-Length':'2'}}));await assert.rejects(r.text());
 });
-test('policy disabled preserves legacy; enabled blocks unsupported FREE without debit; paid gets ticket; no quota means no ticket',async()=>{
- const {env,db}=fixture();db.exec('UPDATE aio_external_speed_policy_v1 SET enabled=0');assert.equal(await prepare(env),null);db.exec('UPDATE aio_external_speed_policy_v1 SET enabled=1');
- let r=await prepare(env,BAD);assert.equal(r.status,409);assert.equal(r.data.external_unavailable,true);assert.equal(env.charged,0);assert.equal(db.prepare('SELECT COUNT(*) n FROM aio_external_speed_tickets_v1').get().n,0);
- env.state.free_remaining=0;assert.equal((await prepare(env)).status,429);env.state.active=true;r=await prepare(env,BAD);assert.equal(r.data.kind,'managed_external');assert.ok(token(r));assert.equal(env.charged,0);db.close();
+test('basic users cannot get external tickets with or without the speed switch',async()=>{
+ const {env,db}=fixture();
+ for(const enabled of [0,1]){
+  db.exec('UPDATE aio_external_speed_policy_v1 SET enabled='+enabled);
+  const r=await prepare(env);assert.equal(r.status,403);assert.equal(r.data.paid_required,true);
+ }
+ assert.equal(db.prepare('SELECT COUNT(*) n FROM aio_external_speed_tickets_v1').get().n,0);
+ env.state.active=true;assert.ok(token(await prepare(env,BAD)));db.close();
 });
 test('tickets bound to user, expiration, atomic single use and no debit when preflight cancelled',async()=>{
- const {env,db}=fixture();const r=await prepare(env);assert.equal(r.data.kind,'managed_external');assert.equal(env.charged,0);const t=token(r);assert.equal(await helper.readTicket(env,t,'other'),null);assert.equal(await helper.readTicket(env,t,'free',Date.now()+700000),null);
+ const {env,db}=fixture();env.state.active=true;const r=await prepare(env);assert.equal(r.data.kind,'managed_external');assert.equal(env.charged,0);const t=token(r);assert.equal(await helper.readTicket(env,t,'other'),null);assert.equal(await helper.readTicket(env,t,'free',Date.now()+700000),null);
  const res=await Promise.all([helper.takeTicket(env,t,'free'),helper.takeTicket(env,t,'free')]);assert.equal(res.filter(Boolean).length,1);assert.equal(env.charged,0);db.close();
 });
 test('old FREE ticket provides no file and makes no upstream request',async()=>{
  const {env,db}=fixture(),old=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;return bytes();};
- try{const t=token(await prepareCatalog(env));const r=await get(env,t);assert.equal(r.status,403);assert.equal(r.headers.get('Location'),null);assert.equal(env.charged,0);assert.equal(calls,0);}
+ try{env.state.active=true;const t=token(await prepareCatalog(env));env.state.active=false;const r=await get(env,t);assert.equal(r.status,403);assert.equal(r.headers.get('Location'),null);assert.equal(env.charged,0);assert.equal(calls,0);}
  finally{globalThis.fetch=old;db.close();}
 });
 test('deleted post, wrong user, blocked state, HEAD or Range never issue a file',async()=>{
@@ -70,7 +73,7 @@ test('deleted post, wrong user, blocked state, HEAD or Range never issue a file'
 test('legacy individual unlimited setting cannot grant entitlement',async()=>{
  const {env,db}=fixture();try{
  db.prepare("INSERT INTO aio_download_speed_users_v1(user_id,mode,kbps,expires_ms,reason,updated_at) VALUES(?,?,?,?,?,?)").run('free','unlimited',null,null,'test','2026-11-27');
- const t=token(await prepareCatalog(env));const r=await get(env,t);assert.equal(r.status,403);assert.equal(r.headers.get('Location'),null);assert.equal(env.charged,0);
+ env.state.active=true;const t=token(await prepareCatalog(env));env.state.active=false;const r=await get(env,t);assert.equal(r.status,403);assert.equal(r.headers.get('Location'),null);assert.equal(env.charged,0);
  }finally{db.close();}
 });
 test('VIP redirect without debit; expired VIP unsupported link cannot fall back to external server',async()=>{
@@ -78,11 +81,11 @@ test('VIP redirect without debit; expired VIP unsupported link cannot fall back 
 });
 test('owner-only mapping, confirmed object, safe local path and report; mapped link reuses existing local route',async()=>{
  const {env,db}=fixture();const save={action:'save',href:BAD,path:'/pliki/test.zip',confirm:true};assert.equal((await callOwner(env,save)).status,403);env.owner=true;assert.equal((await callOwner(env,save,'https://evil.test')).status,403);assert.equal((await callOwner(env,{...save,path:'/pliki/missing.zip'})).status,400);assert.equal((await callOwner(env,{...save,path:'/pliki/../test.zip'})).status,400);assert.equal((await callOwner(env,save)).status,200);
- const r=await prepare(env,BAD,{commentId:COMMENT});assert.equal(r.data.kind,'local');assert.equal(r.data.mapped_external,true);assert.match(r.data.href,/^\/pliki\/test\.zip\?aio_post=/);assert.equal(new URL(r.data.href,ORIGIN).searchParams.get('aio_map'),await helper.sourceHash(BAD));assert.equal(env.charged,0);
- const rep=await (await callOwner(env,{action:'report'})).json();assert.ok(rep.ok);assert.equal(rep.items.find(x=>x.href===BAD).mode,'mapped');assert.equal((await callOwner(env,{action:'remove',href:BAD,confirm:true})).status,200);assert.equal((await prepare(env,BAD)).status,409);assert.equal(db.prepare('SELECT COUNT(*) n FROM community_moderation_log').get().n,2);db.close();
+ env.state.active=true;const r=await prepare(env,BAD,{commentId:COMMENT});assert.equal(r.data.kind,'local');assert.equal(r.data.mapped_external,true);assert.match(r.data.href,/^\/pliki\/test\.zip\?aio_post=/);assert.equal(new URL(r.data.href,ORIGIN).searchParams.get('aio_map'),await helper.sourceHash(BAD));assert.equal(env.charged,0);
+ const rep=await (await callOwner(env,{action:'report'})).json();assert.ok(rep.ok);assert.equal(rep.items.find(x=>x.href===BAD).mode,'mapped');assert.equal((await callOwner(env,{action:'remove',href:BAD,confirm:true})).status,200);env.state.active=false;assert.equal((await prepare(env,BAD)).status,403);assert.equal(db.prepare('SELECT COUNT(*) n FROM community_moderation_log').get().n,2);db.close();
 });
 test('published chat/comment source validated; modified or unpublished comment cannot issue proxy',async()=>{
- const {env,db}=fixture();let t=token(await prepare(env,GOOD,{source:'chat',sourceId:'chat-123'}));assert.ok(await helper.verifyTicketSource(env,await helper.readTicket(env,t,'free'),ORIGIN));t=token(await prepare(env,GOOD,{commentId:COMMENT}));assert.ok(await helper.verifyTicketSource(env,await helper.readTicket(env,t,'free'),ORIGIN));db.exec("UPDATE community_comments SET status='hidden'");assert.equal((await get(env,t)).status,403);db.close();
+ const {env,db}=fixture();env.state.active=true;let t=token(await prepare(env,GOOD,{source:'chat',sourceId:'chat-123'}));assert.ok(await helper.verifyTicketSource(env,await helper.readTicket(env,t,'free'),ORIGIN));t=token(await prepare(env,GOOD,{commentId:COMMENT}));assert.ok(await helper.verifyTicketSource(env,await helper.readTicket(env,t,'free'),ORIGIN));db.exec("UPDATE community_comments SET status='hidden'");assert.equal((await get(env,t)).status,403);db.close();
 });
 
 
@@ -154,7 +157,8 @@ test('MediaFire entitlement: both switches, FREE/individual, paid, report, old t
   for(const href of [media,'https://www.mediafire.com/file/abcdefghijklm/backup.zip/file','https://download1527.mediafire.com/a/b/backup.zip'])for(const source of ['post','chat','catalog']){
    const r=await prepare(env,href,{source});assert.equal(r.status,403);assert.equal(r.data.paid_file_provider,'MediaFire');assert.equal(r.data.href,undefined);
   }
-  assert.equal(await prepare(env,GOOD)==null,!global||!external);
+  assert.equal((await prepare(env,GOOD)).status,403);
+  env.state.active=true;assert.equal(await prepare(env,GOOD)==null,!global||!external);env.state.active=false;
   for(const grant of [{active:true,vip:true},{active:true,vip:false},{active:true,owner:true}]){
    env.state={...env.state,...grant};const p=await prepare(env,media);const r=await get(env,token(p));assert.equal(r.status,302);assert.equal(r.headers.get('Location'),media);env.state={authenticated:true,email_verified:true,active:false,free_remaining:3};
   }
@@ -183,7 +187,9 @@ test('Multi-Click: canonical ZIP routes; existing tickets require paid access',a
   assert.equal(helper.directSource(url).attachmentId,id);
   const {env,db}=fixture();
   try{
-   assert.equal((await get(env,token(await prepareCatalog(env,url)))).status,403);
+   assert.equal((await prepareCatalog(env,url)).status,403);
+   const old=await helper.createTicket(env,env.user.id,{source:'catalog',href:url});
+   assert.equal((await get(env,old)).status,403);
    env.state.active=true;
    const r=await get(env,token(await prepareCatalog(env,url)));
    assert.equal(r.status,302);assert.equal(r.headers.get('Location'),url);assert.equal(env.charged,0);
@@ -213,7 +219,7 @@ test('monthly allowance and loyalty configuration do not authorize a protected e
  const {env,db}=fixture();try{
   const {LOYALTY_SCHEMA}=await import('../functions/_aio_loyalty_speed_v1.js');
   db.exec(LOYALTY_SCHEMA);db.prepare('INSERT INTO aio_download_loyalty_config_v1 VALUES(1,1,15,50,30,?)').run(new Date().toISOString());
-  const r=await get(env,token(await prepareCatalog(env)));assert.equal(r.status,403);assert.equal(env.charged,0);
+  const p=await prepareCatalog(env);assert.equal(p.status,403);assert.equal(p.data.paid_required,true);assert.equal(env.charged,0);
  }finally{db.close();}
 });
 

@@ -1,4 +1,3 @@
-import {restoreQuotaStatements} from './_aio_quota_recovery_v1.js';
 export const RULES_VERSION='2026-12-03-v1';
 const fail=()=>Object.assign(new Error('Przeczytaj i zaakceptuj aktualny regulamin oraz potwierdź zapoznanie się z informacją o przetwarzaniu danych.'),{status:400,code:'AIO_RULES_REQUIRED'});
 export function requireRules(body){
@@ -20,7 +19,7 @@ export async function registrationPolicyStatements(env,id,email,acceptedAt,metho
   if(!acceptedAt||!['password','google','facebook'].includes(method))throw fail();
   await schema(env);
   return [env.COMMUNITY_DB.prepare('INSERT INTO aio_registration_policy_v1(user_id,version,accepted_at,method) VALUES(?,?,?,?)')
-    .bind(id,RULES_VERSION,acceptedAt,method),...await restoreQuotaStatements(env,id,email)];
+    .bind(id,RULES_VERSION,acceptedAt,method)];
 }
 export async function rememberOAuthRules(env,stateHash,acceptedAt){
   if(!acceptedAt)throw fail();

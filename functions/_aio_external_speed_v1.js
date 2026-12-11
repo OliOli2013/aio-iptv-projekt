@@ -62,21 +62,20 @@ export async function externalPolicy(env){
  return row?.enabled===1;
 }
 export async function prepareExternal(env,user,status,{source,sourceId='',commentId='',href}){
- // Independent entitlement rule: never expose a raw URL or mapped R2 path to FREE.
+ // Keep provider-specific controls after the membership check.
  if(isPaidFileHost(href)){
   const denied=paidFileDenied(href,status);if(denied)return {status:403,data:denied};
   const token=await createTicket(env,user.id,{source,sourceId,commentId,href});
   if(!token)return {status:429,data:{ok:false,error:'Za dużo oczekujących pobrań. Spróbuj ponownie za kilka minut.'}};
   return {status:200,data:{ok:true,kind:'managed_external',href:'/api/aio-external-download?t='+token,counted:false}};
  }
+ if(status?.active!==true||status.email_verified===false)return {status:403,data:{ok:false,paid_required:true,error:'Wymagany aktywny VIP lub dostęp 7 dni.',support_url:'/support.html#wesprzyj-projekt'}};
  const global=await speedConfig(env);
  if(!global.enabled||!await externalPolicy(env))return null; // original handoff until separately enabled
- if(!status.active&&!(Number(status.free_remaining)>0))return {status:429,data:{ok:false,limit_reached:true,free_resets_at:status.free_resets_at||null,error:'Wykorzystano limit darmowych pobrań.'}};
  const mapped=await mappedPath(env,href);
  // Reuse ordinary R2 delivery and its Range, quota, shared lease and audit controls.
  if(mapped){const suffix=source==='post'?'?aio_post='+encodeURIComponent(sourceId)+(commentId?'&aio_comment='+encodeURIComponent(commentId):'')+'&aio_map='+await sourceHash(href):'';
   return {status:200,data:{ok:true,kind:'local',href:mapped.split('/').map(encodeURIComponent).join('/')+suffix,counted:false,accounted_by:'file_server',mapped_external:true}};}
- if(!status.active&&!directSource(href))return {status:409,data:{ok:false,external_unavailable:true,error:unavailable,support_url:'/support.html#wesprzyj-projekt'}};
  const token=await createTicket(env,user.id,{source,sourceId,commentId,href});
  if(!token)return {status:429,data:{ok:false,error:'Za dużo oczekujących pobrań. Spróbuj ponownie za kilka minut.'}};
  return {status:200,data:{ok:true,kind:'managed_external',href:'/api/aio-external-download?t='+token,counted:false}};

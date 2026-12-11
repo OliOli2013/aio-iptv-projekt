@@ -8,7 +8,7 @@ import {ensurePostLinkSchema,safePostFileName,paidFileMessage} from '../_aio_pos
 import {readTicket,takeTicket,verifyTicketSource} from '../_aio_external_speed_v1.js';
 const headers={'Cache-Control':'private, no-store','Content-Type':'text/plain; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 const fail=(msg,status=403)=>new Response(msg,{status,headers});
-const denied=p=>fail(p.reason==='limit'?'Wykorzystano limit darmowych pobrań.': 'Dostęp do pobierania jest obecnie ograniczony.',p.reason==='limit'?429:403);
+const denied=()=>fail('Dostęp do pobierania jest obecnie ograniczony.',403);
 async function record(env,uid,t,reason){
  // Historical accounting retains the same table as original post link handoffs.
  try{

@@ -41,14 +41,14 @@ globalThis.__coreFixture.session.user={id:key,role:'user',is_owner:false};
 globalThis.__coreFixture.strict=null;globalThis.__coreFixture.ip=null;globalThis.__coreFixture.shared=null;
 await expect(vip,true,'Active VIP remains unlimited');
 await expect(grant,true,'Active 7-day support remains unlimited');
-await expect(free,true,'Free account with 2 remaining remains allowed');
-console.log('OK 5-7: VIP, 7-day and free access preserved');
+await expect(free,false,'Basic account cannot use legacy quota');
+console.log('OK 5-7: VIP and 7-day access preserved; basic accounts denied');
 globalThis.__coreFixture.shared={};
 await expect(vip,false,'VIP must still obey genuine account safety hold');
 console.log('OK 8: VIP security holds remain active');
 globalThis.__coreFixture.shared=null;
-await expect({...free,free_remaining:0},false,'Free quota must still be enforced');
-console.log('OK 9: free quota limit retained');
+await expect({...free,free_remaining:0},false,'Legacy quota cannot grant access');
+console.log('OK 9: legacy quota unavailable');
 for(const rel of ['functions/pliki/[[path]].js','functions/api/aio-post-link.js']){
   const body=read(rel);
   assert.match(body,/user\.is_owner===true&&user\.role==='admin'/,rel+' owner bypass');

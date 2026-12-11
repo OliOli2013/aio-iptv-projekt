@@ -26,5 +26,5 @@ export async function onRequestPost({request,env}){
  const token=String(form?.get('token')||'');
  try {await confirmVerificationToken(env,token);}
  catch {return page('Weryfikacja nieudana','<p>Link wygasł lub został już wykorzystany. Zaloguj się i poproś o wysłanie nowego.</p><a href="/community.html">Przejdź do AIO</a>',400);}
- return page('E-mail potwierdzony','<p>Adres został zweryfikowany. Możesz wrócić do swojego konta i pobierać pliki w ramach obowiązujących limitów.</p><a href="/community.html">Przejdź do AIO</a>');
+ return page('E-mail potwierdzony','<p>Adres został zweryfikowany. Możesz wrócić do swojego konta i korzystać z materiałów zgodnie z uprawnieniami konta.</p><a href="/community.html">Przejdź do AIO</a>');
 }

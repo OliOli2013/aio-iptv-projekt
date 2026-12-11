@@ -4,7 +4,7 @@ const headers={'Content-Type':'text/html; charset=utf-8','Cache-Control':'privat
   'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'"};
 const page=`<!doctype html><html data-orbit-family="owner" data-orbit-page="owner-safety" data-orbit-shell="standalone" lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bezpieczeństwo i dostęp | Centrum Właściciela AIO</title><link rel="stylesheet" href="/assets/css/owner-safety.css?v=1">
-<script defer src="/assets/js/owner-safety.js?v=1"></script><link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
+<script defer src="/assets/js/owner-safety.js?v=20261212-paid-or-public"></script><link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 </head><body class="aio-orbit-site"><header><a href="/owner-hub">Centrum Właściciela</a><small>AIO TunerHub · strefa prywatna</small></header>

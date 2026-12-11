@@ -62,12 +62,12 @@
     const seq=++selected,root=$('detail');root.textContent='Sprawdzam ograniczenia…';$('konto').scrollIntoView();
     try{const d=await api('/api/owner-unified-access?user_id='+encodeURIComponent(id));if(seq!==selected)return;
       root.replaceChildren();root.append(el('h3',d.user.name),el('p','ID: '+d.user.id));
-      const qbox=el('p','Odczytuję limit i uprawnienia…');root.append(qbox);
-      void api('/api/owner-safety?view=quota&id='+encodeURIComponent(id)).then(q=>{
+      const qbox=el('p','Odczytuję terminy dostępu…');root.append(qbox);
+      void api('/api/owner-safety?view=membership&id='+encodeURIComponent(id)).then(q=>{
         if(seq!==selected)return;
         const fmt=s=>new Date(s).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'}),period=x=>!x.known?'brak odczytu':x.until?'do '+fmt(x.until):'brak aktywnego wpisu';
-        qbox.textContent=(q.known?'Pula '+(q.shared?'wspólna':'konta')+': '+q.remaining+'/3.'+(q.resets_at?' Odnowienie: '+fmt(q.resets_at)+'.':''):'Pula: brak odczytu lub brak wyliczonego cyklu. Potwierdź w historii pobrań.')+' VIP: '+period(q.vip)+'; 7D: '+period(q.seven)+'. Aktywne VIP/7D nie zużywają puli. To zapis uprawnień, nie test dostępu.';
-      }).catch(()=>{if(seq===selected)qbox.textContent='Brak odczytu limitu i uprawnień. To nie oznacza zera pobrań.';});
+        qbox.textContent='VIP: '+period(q.vip)+'; 7D: '+period(q.seven)+'. To zapis uprawnień, nie test dostępu.';
+      }).catch(()=>{if(seq===selected)qbox.textContent='Nie udało się odczytać terminów dostępu.';});
       const active=Object.entries(d.signals||{}).filter(([,n])=>n>0).map(([k,v])=>(labels[k]||k)+': '+v);
       root.append(el('p',active.length?active.join(' · '):'Brak znanych ograniczeń w odpowiedzi serwera.'),el('p',d.note));
       const p=el('p');p.setAttribute('role','status');
@@ -83,7 +83,7 @@
           if(seq===selected){await openAccount(id);if(selected===seq+1)$('detail').prepend(el('p',r.message));}void blocks();}
         catch(e){p.textContent=e.message;changing=false;b.disabled=false;if(clear)clear.disabled=!d.can_release;}
       });
-      b.className='caution';root.append(label,b,el('p','Powyższy przycisk zmienia wyłącznie blokadę profilu. Nie usuwa konta i nie resetuje limitu pobrań.'));
+      b.className='caution';root.append(label,b,el('p','Powyższy przycisk zmienia wyłącznie blokadę profilu. Nie usuwa konta i nie zmienia terminów VIP ani 7 dni.'));
       for(const item of d.issues||[])root.append(el('p',String(item)));
       if(Object.entries(d.signals||{}).some(([k,v])=>v>0&&k!=='email_verification')){
         clear=button('Przywróć dostęp we wszystkich bezpiecznych warstwach',async()=>{

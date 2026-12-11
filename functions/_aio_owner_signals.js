@@ -1,25 +1,16 @@
-import {quotaMonth} from './_aio_month_boundary_v1.js';
 // Local account evidence only: no external lookup, raw IP, email, account write or risk-based ban.
 const DAY=86400000;
 export const PAGE_SIZE=30;
 export const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// Owner inspection must never refresh, create or debit the user's cycle.
-export async function quotaSnapshot(db,id,now=Date.now()){
+export async function membershipSnapshot(db,id,now=Date.now()){
   if(!UUID.test(String(id||''))||!(await db.prepare("SELECT id FROM community_profiles WHERE id=? AND role='user'").bind(id).first()))throw Object.assign(new Error('Nie znaleziono zwykłego konta.'),{status:400});
   const queries=[
-    'SELECT g.used,g.resets_ms,g.started_ms,g.third_ms FROM aio_multikonta_quota_members_v2 m JOIN aio_multikonta_quota_groups_v2 g ON g.group_id=m.group_id WHERE m.user_id=?',
-    'SELECT used,resets_ms,started_ms,third_ms FROM aio_access_monthly_cycles WHERE user_id=?',
     "SELECT expires_at FROM aio_vip_grants WHERE user_id=? AND status='active'",
     "SELECT expires_at FROM aio_access_account_grants WHERE user_id=? AND source IN ('verified_receipt','owner_verified_support','owner_manual_grant')"
   ];
-  const [group,own,vip,grant]=await Promise.allSettled(queries.map(async sql=>db.prepare(sql).bind(id).first()));
-  const row=group.status==='fulfilled'?(group.value||(own.status==='fulfilled'&&own.value)):null;
-  const {start,end}=quotaMonth(now);
-  const active=row&&Math.max(row.started_ms,row.third_ms)>=start;
-  const valid=row&&Number.isInteger(row.used)&&row.used>=0&&row.used<=3;
+  const [vip,grant]=await Promise.allSettled(queries.map(async sql=>db.prepare(sql).bind(id).first()));
   const term=x=>({known:x.status==='fulfilled',until:x.status==='fulfilled'&&Date.parse(x.value?.expires_at)>now?x.value.expires_at:null});
-  return {known:Boolean(valid),shared:Boolean(group.value),remaining:valid?(active?3-row.used:3):null,
-    resets_at:valid?new Date(end).toISOString():null,vip:term(vip),seven:term(grant)};
+  return {vip:term(vip),seven:term(grant)};
 }
 const error=(status,message)=>Object.assign(new Error(message),{status});
 const time=(ms)=>new Date(ms).toISOString();

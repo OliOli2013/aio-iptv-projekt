@@ -9,7 +9,6 @@ import {activeSharedHold} from '../_aio_security_journal.js';
 import {ensureListInbox,sendListNoticeEmail} from '../_aio_list_notice.js';
 import {sendWpSmtp,wpSmtpReady} from '../_aio_wp_smtp.js';
 import {deleteAccountSafely} from '../_aio_delete_account_v1.js';
-import {forgetRecovery,recoveryEnabled} from '../_aio_quota_recovery_v1.js';
 import {ensureGuestDeleteProof,guestMailboxProof} from '../_aio_guest_delete_proof.js';
 const HEAD={'content-type':'application/json; charset=utf-8','cache-control':'private, no-store','vary':'Cookie','x-content-type-options':'nosniff','referrer-policy':'no-referrer'};
 const out=(data,status=200,extra={})=>new Response(JSON.stringify(data),{status,headers:{...HEAD,...extra}});
@@ -148,7 +147,7 @@ async function approveDeleteRequest(env,body){
  const listFilter=existing.has('aio_list_submissions')?" AND NOT EXISTS(SELECT 1 FROM aio_list_submissions l WHERE l.user_id=p.id AND l.status IN ('published','publishing','removing','editing','applied'))":'';
  if(listFilter&&!await db.prepare(`SELECT p.id FROM community_profiles p WHERE p.id=?${listFilter}`).bind(row.id).first())throw fail(409,'Konto ma opublikowaną lub przetwarzaną listę. Najpierw zakończ jej moderację i rozlicz publikację.');
  // Check request, owner exclusion, role, name and current mailbox again in the
- // SAME transaction as deletion, quota preservation and the R2 cleanup marker.
+ // SAME transaction as deletion, the R2 cleanup marker.
  const guard=db.prepare(`SELECT CASE WHEN EXISTS(SELECT 1 FROM community_profiles p JOIN community_auth a ON a.user_id=p.id JOIN aio_list_inbox m ON m.sender_id=p.id
  WHERE p.id=? AND p.id<>? AND p.role='user' AND p.display_name=? AND a.email=?
  AND m.id=? AND m.kind='contact' AND m.subject=? AND m.status IN ('new','read') AND m.body=?${listFilter})
@@ -189,7 +188,7 @@ export async function onRequestGet({request,env}){try{
  if(!u.restricted){try{status=await getStatus(env,u.id);if(!u.owner)hold=await activeSharedHold(env,request,u.id);}catch{status=null;}}
  const reason=u.restricted?restriction(u):hold?'Pobieranie wstrzymane do weryfikacji współdzielenia konta lub połączenia.':status?.review_pending?'Oczekiwanie na weryfikację konta.':status?.email_verification_required?'Wymagane potwierdzenie e-maila.':status?'Brak wykrytego ograniczenia konta w tym odczycie.':'Status dostępu chwilowo niedostępny.';
  const sessions=await db.prepare("SELECT COUNT(*) n FROM community_sessions WHERE user_id=? AND datetime(expires_at)>datetime('now')").bind(u.id).first();
- return out({ok:true,account:u.p.display_name,owner:u.owner,restricted:u.restricted||!!hold||!!status?.review_pending||!!status?.email_verification_required,reason,sessions:Number(sessions?.n||0),free_remaining:u.restricted||hold||status?.review_pending?null:status?.free_remaining??null,free_resets_at:status?.free_resets_at??null,items:items.results||[],direct_delete:directEnabled(env)&&!u.owner,quota_recovery:recoveryEnabled(env)});
+ return out({ok:true,account:u.p.display_name,owner:u.owner,restricted:u.restricted||!!hold||!!status?.review_pending||!!status?.email_verification_required,reason,sessions:Number(sessions?.n||0),items:items.results||[],direct_delete:directEnabled(env)&&!u.owner});
  }catch(e){return error(e);}}
 export async function onRequestPost({request,env}){try{
  if(!sameOrigin(request))throw fail(403,'Niedozwolone źródło żądania.');
@@ -200,9 +199,8 @@ export async function onRequestPost({request,env}){try{
   await requireAdmin(request,env,true);
   return out(await approveDeleteRequest(env,body));
  }
- if(action==='forget_quota'||action==='media_cleanup'){
+ if(action==='media_cleanup'){
   await requireAdmin(request,env,true);if(body.confirm!==true)throw fail(400,'Potwierdź operację.');
-  if(action==='forget_quota')return out({ok:true,removed:await forgetRecovery(env,body.email)});
   await schema(env);const rows=await env.COMMUNITY_DB.prepare('SELECT user_id FROM aio_self_delete_media_v1 ORDER BY checked_ms,deleted_ms LIMIT 25').all();let checked=0,errors=0;
   for(const row of rows.results||[]){try{await mediaCheck(env,row.user_id);checked++;}catch{errors++;}}
   return out({ok:true,checked,errors});

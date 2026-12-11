@@ -1,5 +1,5 @@
 import {coreAdmitDownload} from '../_aio_security_core_v1.js';
-/* AIO Access V5: verified post links, same rolling quota for local and external files.
+/* AIO Access V5: verified post links with active membership for protected materials.
  * Locally served files are debited by /pliki/ only on a successful 200/206 GET.
  * For external files, a debit means URL handoff, not third-party delivery.
  */

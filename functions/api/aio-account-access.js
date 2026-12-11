@@ -13,9 +13,9 @@ export async function onRequestGet({request,env}){
   try{
     await initAccess(env);
     const user=await sessionUser(request,env);
-    if(!user)return response({ok:true,authenticated:false,active:false,free_remaining:0,login_required:true});
+    if(!user)return response({ok:true,authenticated:false,active:false,login_required:true});
     const hold=await activeSharedHold(env,request,user.id);
-    if(hold)return response({ok:true,...await getStatus(env,user.id),restricted:true,restriction_expires_at:hold.expires_at,restriction_message:'Dostęp do pobierania jest obecnie ograniczony. Skontaktuj się z nami.',active:false,unlimited:false,free_remaining:0,retry_files:[]});
+    if(hold)return response({ok:true,...await getStatus(env,user.id),restricted:true,restriction_expires_at:hold.expires_at,restriction_message:'Dostęp do pobierania jest obecnie ograniczony. Skontaktuj się z nami.',active:false,unlimited:false});
     return response({ok:true,...await getStatus(env,user.id),restricted:false});
   }catch(e){return err(e);}
 }

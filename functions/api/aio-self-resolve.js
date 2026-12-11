@@ -6,7 +6,6 @@ import {json,hashPassword,safeEqual,getOwnerId,moderationLog} from '../_communit
 import {readAppealSession} from '../_aio_appeal_session_v2.js';
 import {gmailMailbox} from '../_aio_network_prefix_v1.js';
 import {strictGlobalHold,releaseStrictV4} from '../_aio_strict_ip_v4.js';
-import {monthlyStatus,nextCalendarMonth} from '../_aio_monthly_access.js';
 import {deleteAccountSafely} from '../_aio_delete_account_v1.js';
 
 const VALID_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -60,7 +59,7 @@ async function confirmedPeers(env,self){
         proven.set(row.id,{id:row.id,name:fmt(row.display_name),created_at:row.created_at});
     }
   }
-  // A group expressly created by the site owner as a CONFIRMED shared quota.
+  // A group expressly created by the site owner as a CONFIRMED account relationship.
   // Never return provisional matches from the owner analytics/scoring table.
   const linked=await db.prepare(`SELECT other.user_id AS id,p.display_name AS name,p.created_at
     FROM aio_multikonta_quota_members_v2 mine
@@ -125,41 +124,6 @@ async function hasExternallyStoredContent(db,targetId){
   return false;
 }
 
-async function mergedQuotaStatements(env,keeperId,removedId){
-  const db=env.COMMUNITY_DB,now=Date.now();
-  const [a,b]=await Promise.all([monthlyStatus(env,keeperId,now),monthlyStatus(env,removedId,now)]);
-  const group=await db.prepare(`SELECT mine.group_id AS gid,
-    (SELECT group_id FROM aio_multikonta_quota_members_v2 WHERE user_id=?) AS other_gid
-    FROM aio_multikonta_quota_members_v2 mine WHERE mine.user_id=? LIMIT 1`)
-    .bind(removedId,keeperId).first()
-    .catch(e=>{if(/no such table/i.test(String(e?.message||'')))return null;throw e;});
-  if(group?.gid&&group.gid===group.other_gid){return [];}
-  // Do not split an existing quota group into independent, reusable allowances.
-  if(group?.other_gid&&group.other_gid!==group.gid)
-    throw bad(409,'Rozliczenie pobrań wymaga indywidualnego rozpatrzenia. Wyślij odwołanie.');
-  const used=Math.min(3,Math.max(0,Number(a.free_used)||0)+Math.max(0,Number(b.free_used)||0));
-  const newReset=used>0?nextCalendarMonth(now):0;
-  const stamp=new Date(now).toISOString();
-  const startMs=now;
-  if(group?.gid){
-    // Existing confirmed group survives; adding deleted account's unshared quota.
-    return [db.prepare(`UPDATE aio_multikonta_quota_groups_v2 SET used=?,
-      started_ms=CASE WHEN started_ms=0 THEN ? ELSE started_ms END,
-      third_ms=CASE WHEN ?=3 AND third_ms=0 THEN ? ELSE third_ms END,
-      resets_ms=?
-      WHERE group_id=?`).bind(used,startMs,used,now,newReset,group.gid)];
-  }
-  return [db.prepare(`INSERT INTO aio_access_monthly_cycles
-    (user_id,started_ms,used,third_ms,resets_ms,source,updated_at)
-    VALUES(?,?,?,?,?,'self_resolve',?)
-    ON CONFLICT(user_id) DO UPDATE SET
-      used=MAX(aio_access_monthly_cycles.used,excluded.used),
-      started_ms=CASE WHEN aio_access_monthly_cycles.started_ms=0 THEN excluded.started_ms ELSE aio_access_monthly_cycles.started_ms END,
-      third_ms=CASE WHEN excluded.used=3 THEN MAX(aio_access_monthly_cycles.third_ms,excluded.third_ms) ELSE aio_access_monthly_cycles.third_ms END,
-      resets_ms=excluded.resets_ms,
-      source='self_resolve',updated_at=excluded.updated_at`)
-    .bind(keeperId,startMs,used,used===3?now:0,newReset,stamp)];
-}
 async function maybeReleaseStrict(env,selfId){
   const db=env.COMMUNITY_DB;
   const protectedReview=await db.prepare(`SELECT 1 v FROM aio_related_account_review_v1
@@ -208,18 +172,13 @@ export async function onRequestPost({request,env}){
     if(!safeEqual(computed.hash,target.password_hash))return reply({ok:false,error:'Nie udało się potwierdzić usunięcia konta.'},403);
     if(await isPaidOrProtected(db,id))return reply({ok:false,error:'Konto ma aktywne uprawnienia lub rozpatrywane zgłoszenie. Skorzystaj z odwołania.'},409);
     if(await hasExternallyStoredContent(db,id))return reply({ok:false,error:'Konto zawiera materiały lub pliki wymagające bezpiecznego usunięcia przez administrację. Wyślij odwołanie.'},409);
-    const quota=await mergedQuotaStatements(env,self.id,id);
     // Transactional recheck: password/email/role must still be unchanged.
     const guard=db.prepare(`SELECT CASE WHEN EXISTS(
       SELECT 1 FROM community_profiles p JOIN community_auth a ON a.user_id=p.id
       WHERE p.id=? AND p.display_name=? AND p.role='user' AND a.email=? AND a.password_hash=?
     ) THEN 1 ELSE json_extract('AIO_SELF_RESOLVE_DENIED','$') END AS authorized`)
       .bind(id,name,target.email,target.password_hash);
-    const tables=(await db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).results||[];
-    const existing=new Set(tables.map(t=>t.name));
-    const cleanup=[...quota];
-    if(existing.has('aio_access_monthly_cycles'))cleanup.push(db.prepare('DELETE FROM aio_access_monthly_cycles WHERE user_id=?').bind(id));
-    await deleteAccountSafely(env,id,{guardStatement:guard,preDeleteStatements:cleanup});
+    await deleteAccountSafely(env,id,{guardStatement:guard});
     // Keep a non-identifying audit trail. Never touch another admin/security ban.
     await moderationLog(env,null,{targetType:'user',targetId:self.id,action:'self_resolve_related_account_removed',
       reason:'Samodzielne uporządkowanie kont przez użytkownika.',metadata:{keeper_id:self.id,removed_account_id:id}})

@@ -1,4 +1,3 @@
-import {quotaMonth,nextCalendarMonth,FREE_MONTH_POLICY} from './_aio_month_boundary_v1.js';
 import {signupBrowserConflict} from './_aio_signup_browser_v1.js';
 /* AIO Multikonta V2.  Register: correlation + scoped free-download review.
  * Never bans an account on common IPv6 prefixes. Owner releases/links manually.
@@ -165,16 +164,6 @@ export async function registrationPreflight(env,request,{email,displayName,turns
   if(peers.some(x=>display.length>=5&&normalizeLogin(x.display_name)===display)){
     score+=2;flags.push('same_display_name');
   }
-  if(peers.length){
-    const ids=peers.map(x=>x.user_id).slice(0,15);
-    if(ids.length){const placeholders=ids.map(()=>'?').join(',');
-      const exhausted=await db.prepare(`SELECT 1 yes FROM aio_access_monthly_cycles WHERE user_id IN (${placeholders})
-        AND used>=3 AND MAX(started_ms,third_ms)>=? LIMIT 1`).bind(...ids,quotaMonth().start).first().catch(e=>{
-          if(/no such table/i.test(String(e?.message||'')))return null;throw e;
-        });
-      if(exhausted){score+=2;flags.push('peer_quota_exhausted');}
-    }
-  }
   // AIO_ANTI_ABUSE_V1: the same shared registration gate covers password and OAuth.
   // Do not turn failed authentication into an IP ownership claim. Correlate only
   // recent server-side journal rows, and let the existing owner review decide.
@@ -203,42 +192,7 @@ export async function pendingMultikontaReview(env,userId){
   return await env.COMMUNITY_DB.prepare("SELECT risk_score,indicators,created_at FROM aio_multikonta_reviews_v2 WHERE user_id=? AND status='pending' LIMIT 1")
     .bind(userId).first();
 }
-async function linkedGroup(env,userId){
-  await ensureMultikontaGuard(env);
-  const r=await env.COMMUNITY_DB.prepare('SELECT g.* FROM aio_multikonta_quota_members_v2 m JOIN aio_multikonta_quota_groups_v2 g ON g.group_id=m.group_id WHERE m.user_id=? LIMIT 1').bind(userId).first();
-  return r||null;
-}
-async function refreshLinked(env,userId,now){
-  let group=await linkedGroup(env,userId);if(!group)return null;
-  const {start}=quotaMonth(now);
-  if(group.used>0&&Math.max(group.started_ms,group.third_ms)<start){
-    await env.COMMUNITY_DB.prepare(`UPDATE aio_multikonta_quota_groups_v2 SET used=0,started_ms=0,third_ms=0,resets_ms=0
-      WHERE group_id=? AND used>0 AND MAX(started_ms,third_ms)<?`).bind(group.group_id,start).run();
-    group=await linkedGroup(env,userId);
-  }
-  return group;
-}
-function quotaView(g,now){const used=Math.min(3,Math.max(0,Number(g.used||0)));return {
-  free_limit:3,free_remaining:3-used,free_used:used,free_period:FREE_MONTH_POLICY,free_period_hours:null,
-  free_window_started_at:g.started_ms?new Date(Number(g.started_ms)).toISOString():null,
-  free_resets_at:new Date(nextCalendarMonth(now)).toISOString(),
-  retry_files:[],shared_confirmed_group:true
-};}
-export async function linkedMonthlyStatus(env,userId,now=Date.now()){
-  const group=await refreshLinked(env,userId,now);return group?quotaView(group,now):null;
-}
-export async function consumeLinkedMonthly(env,userId,now=Date.now()){
-  const group=await refreshLinked(env,userId,now);if(!group)return null;
-  const result=await env.COMMUNITY_DB.prepare(`UPDATE aio_multikonta_quota_groups_v2 SET
-    started_ms=CASE WHEN used=0 THEN ? ELSE started_ms END,
-    third_ms=CASE WHEN used=2 THEN ? ELSE third_ms END,
-    resets_ms=?,used=used+1
-    WHERE group_id=? AND used>=0 AND used<3 AND MAX(started_ms,third_ms)<?`)
-    .bind(now,now,nextCalendarMonth(now),group.group_id,nextCalendarMonth(now)).run();
-  const rest=await linkedMonthlyStatus(env,userId,now);
-  return {allowed:Number(result.meta?.changes||0)===1,reason:result.meta?.changes?'free':'limit',...rest};
-}
-export async function createConfirmedQuotaGroup(env,ownerId,userIds){
+export async function createConfirmedAccountGroup(env,ownerId,userIds){
   await ensureMultikontaGuard(env);
   const ids=[...new Set((userIds||[]).map(String))];
   if(ids.length<2||ids.length>10||ids.some(x=>!/^[0-9a-f-]{36}$/i.test(x)))throw invalid(400,'Wskaż 2–10 różnych identyfikatorów kont.');
@@ -246,19 +200,12 @@ export async function createConfirmedQuotaGroup(env,ownerId,userIds){
   const profiles=await db.prepare(`SELECT id,role FROM community_profiles WHERE id IN (${placeholders})`).bind(...ids).all();
   if(profiles.results.length!==ids.length||profiles.results.some(x=>x.role!=='user'))throw invalid(403,'Nie można połączyć kont właściciela lub nieznanych kont.');
   const prior=await db.prepare(`SELECT user_id FROM aio_multikonta_quota_members_v2 WHERE user_id IN (${placeholders}) LIMIT 1`).bind(...ids).first();
-  if(prior)throw invalid(409,'Jedno z kont należy już do połączonej grupy limitu.');
-  const cycle=await db.prepare(`SELECT user_id,used,started_ms,third_ms,resets_ms FROM aio_access_monthly_cycles
-    WHERE user_id IN (${placeholders})`).bind(...ids).all().catch(e=>{if(/no such table/i.test(String(e?.message||'')))return {results:[]};throw e;});
-  const now=Date.now(),{start,end}=quotaMonth(now);
-  const active=(cycle.results||[]).filter(x=>Math.max(x.started_ms,x.third_ms)>=start);
-  const used=Math.min(3,active.reduce((n,x)=>n+Math.max(0,Math.min(3,Number(x.used||0))),0));
-  const third=used===3?now:0,resets=used>0?end:0;
-  const started=Math.min(...active.map(x=>Number(x.started_ms||0)).filter(Boolean),now);
+  if(prior)throw invalid(409,'Jedno z kont należy już do grupy powiązanych kont.');
   const groupId=crypto.randomUUID(),at=stamp();
   await db.batch([
     db.prepare(`INSERT INTO aio_multikonta_quota_groups_v2(group_id,used,started_ms,third_ms,resets_ms,created_at,created_by)
-      VALUES(?,?,?,?,?,?,?)`).bind(groupId,used,started,third,resets,at,ownerId),
+      VALUES(?,?,?,?,?,?,?)`).bind(groupId,0,0,0,0,at,ownerId),
     ...ids.map(id=>db.prepare(`INSERT INTO aio_multikonta_quota_members_v2(user_id,group_id,linked_at) VALUES(?,?,?)`).bind(id,groupId,at))
   ]);
-  return {group_id:groupId,accounts:ids.length,free_remaining:3-used};
+  return {group_id:groupId,accounts:ids.length};
 }

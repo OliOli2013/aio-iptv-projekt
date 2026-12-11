@@ -57,7 +57,7 @@ export const SOURCES={
    }},
  'core-state':{
    title:'Security Core — liczniki blokad i limity',group:'Bezpieczeństwo Core',
-   columns:['generated_at','blocked_profiles','strict_v4','ip_v8','v6','restricted_unique','monthly_free_limit','public_aio_panel_ipk'],
+   columns:['generated_at','blocked_profiles','strict_v4','ip_v8','v6','restricted_unique','public_aio_panel_ipk'],
    sql:`SELECT ? generated_at,
      (SELECT COUNT(*) FROM community_profiles WHERE banned_until>?) blocked_profiles,
      (SELECT COUNT(DISTINCT user_id) FROM aio_strict_ip_holds_v4 WHERE status='active') strict_v4,
@@ -69,7 +69,7 @@ export const SOURCES={
        UNION SELECT user_id FROM aio_v6_blocks WHERE status='active' AND expires_at>?
        UNION SELECT user_id FROM aio_security_shared_holds WHERE status='active' AND expires_at>?
        UNION SELECT user_id FROM aio_security_paid_holds WHERE status='active' AND expires_at>?)) restricted_unique,
-     3 monthly_free_limit,1 public_aio_panel_ipk`,
+     1 public_aio_panel_ipk`,
    params:now=>[now,now,now,now,now,now,now]},
  'vpn-reviews':{
    title:'VPN Guard — wyniki skanów kont',group:'VPN Guard',

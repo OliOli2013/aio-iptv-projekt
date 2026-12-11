@@ -8,7 +8,7 @@
   const login=q('[data-account-login]'),resend=q('[data-account-resend]'),downloads=q('[data-account-downloads]');
   const profile=q('[data-account-profile]'),notice=q('[data-account-message]');
   let busy=false, pending=false;
-  function metrics(plan='—',quota='—',date='—',label='Odnowienie limitu'){
+  function metrics(plan='—',quota='—',date='—',label='Ważność dostępu'){
     const values={'[data-v2-plan]':plan,'[data-v2-quota]':quota,'[data-v2-expiry]':date,'[data-v2-date-label]':label};
     for(const [selector,value] of Object.entries(values)){const node=q(selector);if(node)node.textContent=value;}
   }
@@ -57,14 +57,14 @@
       if(access.restricted===true||access.review_pending===true)metrics('Ograniczone','Wstrzymane','—');
       else if(access.owner===true&&access.active===true)metrics('Właściciel','Bez limitu','Bezterminowo','Ważność dostępu');
       else if(access.active===true)metrics(access.vip?'VIP':'7D','Bez limitu',ends||'—','Ważność dostępu');
-      else metrics('Konto podstawowe','Wtyczki autorskie','VIP / 7 dni','Pozostałe pliki');
+      else metrics('Konto podstawowe','Projekty autorskie','VIP / 7 dni','Pozostałe pliki');
 
       let description='';let more='';
       if(access.restricted===true||access.review_pending===true){description='Pobieranie jest obecnie ograniczone.';more='Jeśli uważasz to za pomyłkę, skontaktuj się z nami w zakładce Kontakt.';}
       else if(access.owner===true&&access.unlimited===true&&access.active===true){description='Konto właściciela.';more='';}
       else if(access.vip&&access.active){description='Aktywny dostęp VIP.';more='';}
       else if(access.active){description='Aktywny dostęp 7D.';more='';}
-      else{description='Autorskie wtyczki Enigma2 pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają aktywnego VIP albo dostępu 7 dni.';more='';}
+      else{description='Autorskie projekty AIO pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają aktywnego VIP albo dostępu 7 dni.';more='';}
       show({title:'Witaj, '+name+' — e-mail potwierdzony',description,more,icon:'✓',state:'verified'});
     }catch(error){document.body.classList.remove('aio-owner-clean','aio-account-authenticated');document.body.classList.add('aio-account-auth-checked');show({title:'Nie udało się sprawdzić konta',description:'Sprawdź połączenie ze stroną i spróbuj ponownie.',more:'Spróbuj ponownie później.',icon:'!'});}
     finally{busy=false;document.dispatchEvent(new Event('aio-account-v2-state'));if(pending){pending=false;refresh();}}

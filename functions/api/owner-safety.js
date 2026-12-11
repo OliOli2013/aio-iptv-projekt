@@ -1,6 +1,6 @@
 import {requireAdmin} from '../_community.js';
 import {vpnGuardConfig,budgetCeiling} from '../_aio_vpn_guard_v1.js';
-import {scanPage,reviewSignal,quotaSnapshot} from '../_aio_owner_signals.js';
+import {scanPage,reviewSignal,membershipSnapshot} from '../_aio_owner_signals.js';
 const head={'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store','Vary':'Cookie','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 const reply=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:head});
 const err=e=>{const status=[400,401,403,409].includes(e?.status)?e.status:503;
@@ -9,8 +9,8 @@ export async function onRequestGet({request,env}){
   try{
     await requireAdmin(request,env,true);
     const q=new URL(request.url).searchParams,db=env.COMMUNITY_DB;
+    if(q.get('view')==='membership')return reply({ok:true,...await membershipSnapshot(db,q.get('id'))});
     if(q.get('view')==='scan')return reply({ok:true,...await scanPage(db,{after:q.get('after')||'',at:q.get('at')})});
-    if(q.get('view')==='quota')return reply({ok:true,...await quotaSnapshot(db,q.get('id'))});
     const cfg=vpnGuardConfig(env),day=new Date().toISOString().slice(0,10);
     const [counts,budget]=await Promise.allSettled([
       Promise.resolve().then(()=>db.prepare('SELECT phase,outcome,SUM(n) n FROM aio_vpn_auth_counts_v2 WHERE day=? GROUP BY phase,outcome').bind(day).all()),

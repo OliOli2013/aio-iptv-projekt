@@ -21,7 +21,7 @@ const core=await import(url(source));
 let total=0;
 const check=(name,fn)=>{fn();console.log('OK '+(++total)+' '+name)};
 const normal={authenticated:true,email_verified:true,active:false,free_remaining:2};
-check('Normal user authorized without CAPTCHA',()=>assert.equal(core.coreDecision({authenticated:true,status:normal}).allowed,true));
+check('Basic account cannot download members-only content',()=>assert.equal(core.coreDecision({authenticated:true,status:normal}).allowed,false));
 check('Active VIP/owner access survives zero free quota',()=>assert.equal(core.coreDecision({authenticated:true,status:{...normal,active:true,free_remaining:0}}).allowed,true));
 for(const reason of ['accountBlocked','strictHold','ipHold','sharedHold']){
  check(reason+' denies download',()=>assert.equal(core.coreDecision({authenticated:true,[reason]:true,status:normal}).allowed,false));
@@ -29,11 +29,11 @@ for(const reason of ['accountBlocked','strictHold','ipHold','sharedHold']){
 check('No authenticated session is denied',()=>assert.equal(core.coreDecision({status:normal}).reason,'session'));
 check('Unverified email is denied',()=>assert.equal(core.coreDecision({authenticated:true,status:{...normal,email_verified:false}}).reason,'email'));
 check('Pending review blocks free access',()=>assert.equal(core.coreDecision({authenticated:true,status:{...normal,review_pending:true}}).reason,'review'));
-check('Zero quota denied',()=>assert.equal(core.coreDecision({authenticated:true,status:{...normal,free_remaining:0}}).reason,'limit'));
+check('Legacy allowance cannot grant access',()=>assert.equal(core.coreDecision({authenticated:true,status:{...normal,free_remaining:0}}).reason,'paid_required'));
 check('Missing quota fails closed',()=>assert.equal(core.coreDecision({authenticated:true,status:{authenticated:true,email_verified:true}}).allowed,false));
 check('Missing state fails closed',()=>assert.equal(core.coreDecision({authenticated:true}).allowed,false));
 const userId='USER-A';const request={headers:new Headers()};
-const run=()=>core.coreAdmitDownload({},request,userId,normal);
+const run=()=>core.coreAdmitDownload({},request,userId,{...normal,active:true});
 async function asyncCheck(name,fn){await fn();console.log('OK '+(++total)+' '+name)}
 globalThis.__aioCoreTest={session:{user:{id:userId},banned:false,blocked:false},shared:null,ip:null,strict:null};
 await asyncCheck('Pre-debit admission succeeds for valid session',async()=>assert.equal((await run()).allowed,true));
@@ -54,7 +54,7 @@ await asyncCheck('Shared/paid hold denied',async()=>assert.equal((await run()).r
 await asyncCheck('Request is mandatory',async()=>assert.equal((await core.coreAdmitDownload({},null,userId,normal)).reason,'session'));
 // Installed routes require paid access, independently of historical limits.
 const access=read('functions/_aio_account_access.js');
-assert.match(access,/coreAdmitDownload\(env,request,userId,status\)/);
+assert.doesNotMatch(access,/consumeFree|consumeMonthly|free_remaining/);
 assert.match(read('functions/api/aio-post-link.js'),/coreAdmitDownload\(env,request,user\.id,current\)/);
 assert.match(read('functions/api/aio-account-access.js'),/if\(action==='consume'\)return response\(\{ok:false,paid_required:true/);
 const files=read('functions/pliki/[[path]].js');
@@ -63,5 +63,5 @@ assert.match(files,/const current=await admitFile\(\);[\s\S]*?if\(!current.allow
 assert.doesNotMatch(files,/consumeFree\(/);
 const member=read('functions/api/aio-member-download.js');
 assert.match(member,/protectedCatalogGate\(context\)[\s\S]*?if\(!gate.user\)[\s\S]*?request.method==='HEAD'[\s\S]*?Location:fixed/);
-for(const p of ['functions/api/aio-panel-ipk.js','functions/_aio_monthly_access.js','functions/_aio_multikonta_guard_v2.js'])assert.ok(existsSync(resolve(root,p)),p);
+for(const p of ['functions/api/aio-panel-ipk.js','functions/_aio_multikonta_guard_v2.js'])assert.ok(existsSync(resolve(root,p)),p);
 console.log(`AIO Security Core V1: ${total} policy tests PASS; integration and HEAD assertions PASS`);

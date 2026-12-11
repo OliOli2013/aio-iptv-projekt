@@ -1,4 +1,4 @@
-name: AIO Quota Recovery and Account Rights V1
+name: AIO Account Rights and Auxiliary Retention
 on:
   pull_request:
   schedule:
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/aio-quota-rights-v1.mjs
+      - run: node --test tests/aio-quota-rights-v1.mjs tests/aio-membership-without-quota.mjs
       - run: python3 tests/aio-quota-retention-v1.py
       - run: python3 scripts/aio_rodo_validate.py
   retention:

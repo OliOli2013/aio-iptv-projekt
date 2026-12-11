@@ -12,7 +12,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 read=lambda p:(root/p).read_text('utf-8')
 required={
- 'functions/_aio_account_access.js':'coreAdmitDownload(env,request,userId,status)',
+ 'functions/_aio_security_core_v1.js':"return deny('paid_required')",
  'functions/pliki/[[path]].js':'coreAdmitDownload(env,request,user.id,current)',
  'functions/api/aio-post-link.js':'coreAdmitDownload(env,request,user.id,current)',
  'functions/api/aio-external-download.js':'coreAdmitDownload(env,request,user.id,fresh)',
@@ -20,7 +20,6 @@ required={
  'functions/api/aio-account-access.js':"if(action==='consume')return response({ok:false,paid_required:true",
  'functions/_aio_catalog_downloads_v2.js':'coreAdmitDownload(env,request,user.id,state)',
  'functions/api/aio-member-download.js':'protectedCatalogGate(context)',
- 'functions/_aio_monthly_access.js':'used>=0 AND used<3',
  'functions/api/aio-panel-ipk.js':'PUBLIC',
  'functions/_aio_security_core_v1.js':'coreAdmitDownload',
  'functions/api/aio-security-core.js':'requireAdmin',
@@ -50,25 +49,16 @@ ordered('functions/api/aio-external-download.js','verifyTicketSource(env,t,url.o
         'takeTicket(env,token,user.id)','if(!canOpenPostLink(fresh))',
         'coreAdmitDownload(env,request,user.id,fresh)',"'Location':t.href")
 ordered('functions/api/aio-member-download.js','await protectedCatalogGate(context)','if(!gate.user)',
-        "request.method==='HEAD'","Location:fixed","Location:selected.item.href")
-# Historical quota tools remain in place, but no current delivery route may debit monthly FREE.
-allowed=set()
-found=[]
-for p in sorted((root/'functions').rglob('*.js')):
-    path=p.relative_to(root).as_posix()
-    if path=='functions/_aio_account_access.js':continue
-    if re.search(r'\bconsumeFree\s*\(',p.read_text('utf-8')):
-        found.append(path)
-        failures.append('Nieuprawniona nowa ścieżka naliczenia: '+path)
-# Scan for accidental access to the atomic quota primitive outside current trusted module.
+        "request.method==='HEAD'","recordCatalogHandoff(context,gate","Location:selected.item.href")
+# Refuse to reintroduce the retired allowance.
+allowed=set(); found=[]
 quota=[]
 for p in (root/'functions').rglob('*.js'):
     path=p.relative_to(root).as_posix()
-    if path=='functions/_aio_monthly_access.js':continue
     src=p.read_text('utf-8')
-    if re.search(r'\bconsumeMonthly\s*\(',src):quota.append(path)
+    if re.search(r'\b(?:consumeFree|consumeMonthly|consumeGuest)\s*\(',src):quota.append(path)
 for path in quota:
-    if path!='functions/_aio_account_access.js':failures.append('Nowa ścieżka bezpośredniego zużywania limitu: '+path)
+    failures.append('Nowa ścieżka bezpośredniego zużywania limitu: '+path)
 tracked_backup=False
 try:
     import subprocess

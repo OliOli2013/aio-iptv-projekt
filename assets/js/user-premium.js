@@ -480,16 +480,8 @@
   const IMAGE_EXTENSIONS = /\.(?:png|jpe?g|webp|gif|svg|avif)(?:$|[?#])/i;
   const SUPPORT_HOSTS = /(?:^|\.)(?:ko-fi\.com|revolut\.me|buycoffee\.to)$/i;
 
-  const DAILY_USAGE_KEY = 'aio_download_daily_usage_v1';
-  const LEGACY_COMMUNITY_LINK_USAGE_KEY = 'aio_community_link_daily_usage_v1';
-  const DAILY_UNLOCK_KEY = 'aio_download_support_unlock_v1';
-  const DAILY_USAGE_COOKIE = 'aio_dl_usage_v21';
-  const LEGACY_COMMUNITY_COOKIE = 'aio_community_usage_v21';
-  const DAILY_UNLOCK_COOKIE = 'aio_support_unlock_v21';
   const FLOW_PREFIX = 'aio_access_flow_v21_';
   const FLOW_TTL_MS = 15 * 60 * 1000;
-  /* AIO ACCESS 7D V1 — preserve old one-day tokens until midnight */
-  const SUPPORT_UNLOCK_MS = 7 * 24 * 60 * 60 * 1000;
 
   let modal = null;
   let pendingDownload = null;
@@ -547,10 +539,10 @@
         window.AIOCommunity?.openAuth?.('Potwierdź adres e-mail, aby pobierać pliki.');
       },250);
     }
-    if(accessParams.has('aio_paid')||accessParams.has('aio_limit')){
+    if(accessParams.has('aio_paid')){
       window.setTimeout(async()=>{
         try{const status=await accountApi();if(status.authenticated){
-          openSupportModal({href:location.origin+'/downloads.html',label:accessParams.get('aio_file')||'Plik AIO'},'limit');
+          openSupportModal({href:location.origin+'/downloads.html',label:accessParams.get('aio_file')||'Plik AIO'},'paid');
         }}catch(_){}
       },200);
     }
@@ -639,84 +631,6 @@
     return `${year}-${month}-${day}`;
   }
 
-  function readCookie(name) {
-    const prefix = `${name}=`;
-    const part = document.cookie.split(';').map(v => v.trim()).find(v => v.startsWith(prefix));
-    return part ? decodeURIComponent(part.slice(prefix.length)) : '';
-  }
-
-  function writeCookie(name, value) {
-    const maxAge = 60 * 60 * 24 * 3;
-    document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
-  }
-
-  function parseCookieUsage(name) {
-    const raw = readCookie(name);
-    const [date, countText] = raw.split('|');
-    const count = Number(countText);
-    return date === localDateKey() && Number.isFinite(count) ? { date, count } : { date: localDateKey(), count: 0 };
-  }
-
-  function readUsage(storageKey, cookieName) {
-    const today = localDateKey();
-    let local = { date: today, count: 0 };
-    try {
-      const value = JSON.parse(localStorage.getItem(storageKey) || '{}');
-      if (value.date === today && Number.isFinite(Number(value.count))) local = { date: today, count: Number(value.count) };
-    } catch (error) {}
-    const cookie = parseCookieUsage(cookieName);
-    return { date: today, count: Math.max(local.count, cookie.count) };
-  }
-
-  function saveUsage(storageKey, cookieName, value) {
-    try { localStorage.setItem(storageKey, JSON.stringify(value)); } catch (error) {}
-    writeCookie(cookieName, `${value.date}|${value.count}`);
-  }
-
-  // Jeden wspólny limit dla zwykłych pobrań i chronionych linków Społeczności AIO.
-  // Stary licznik społeczności jest tylko odczytywany/synchronizowany, aby użytkownik,
-  // który wykorzystał już darmowy link przed tą poprawką, nie dostał drugiego gratisu.
-  function readDailyUsage() {
-    const primary = readUsage(DAILY_USAGE_KEY, DAILY_USAGE_COOKIE);
-    const legacyCommunity = readUsage(LEGACY_COMMUNITY_LINK_USAGE_KEY, LEGACY_COMMUNITY_COOKIE);
-    return { date: localDateKey(), count: Math.max(primary.count, legacyCommunity.count) };
-  }
-  function saveDailyUsage(value) {
-    saveUsage(DAILY_USAGE_KEY, DAILY_USAGE_COOKIE, value);
-    saveUsage(LEGACY_COMMUNITY_LINK_USAGE_KEY, LEGACY_COMMUNITY_COOKIE, value);
-  }
-
-  function unlockEndOf(raw, now) {
-    // Previous-version YYYY-MM-DD grants are never automatically extended.
-    if (raw === localDateKey(new Date(now))) {
-      const end = new Date(now);
-      end.setHours(24, 0, 0, 0);
-      return end.getTime();
-    }
-    if (!/^t7:\d{13}$/.test(raw || '')) return 0;
-    const start = Number(raw.slice(3));
-    return Number.isSafeInteger(start) && start <= now && now - start < SUPPORT_UNLOCK_MS
-      ? start + SUPPORT_UNLOCK_MS : 0;
-  }
-
-  function supportUnlockUntil() {
-    const now = Date.now();
-    let fromLocal = '';
-    try { fromLocal = localStorage.getItem(DAILY_UNLOCK_KEY) || ''; } catch (error) {}
-    return Math.max(unlockEndOf(fromLocal, now), unlockEndOf(readCookie(DAILY_UNLOCK_COOKIE), now));
-  }
-
-  function isUnlockedToday() {
-    return supportUnlockUntil() > Date.now();
-  }
-
-  function registerFreeDownload() {
-    const usage = readDailyUsage();
-    usage.count += 1;
-    saveDailyUsage(usage);
-    updateAccessIndicator();
-  }
-
   function accessVisitorId(){try{return localStorage.getItem('aio_site_visitor_v1')||'';}catch(error){return '';}}
   function accessSafeTarget(item){if(!item)return '';if(item.label)return String(item.label).slice(0,180);try{return fileNameFromUrl(item.href||'');}catch(error){return '';}}
   function trackAccessActivity(eventType,item,extra={}){try{fetch('/api/access-activity',{method:'POST',credentials:'include',cache:'no-store',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({event:eventType,kind:extra.kind||'download',target:accessSafeTarget(item),method:extra.method||'',path:location.pathname,visitorId:accessVisitorId()})}).catch(()=>{});}catch(error){}}
@@ -759,20 +673,19 @@
     updateAccessIndicator();
   }
 
-  function freeResetLabel(info){const raw=info?.free_resets_at;const d=raw?new Date(raw):null;return d&&Number.isFinite(d.getTime())?new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d):'pierwszego dnia kolejnego miesiąca';}
   function updateAccessIndicator() {
     if(!accessIndicator)return;
     accountApi().then(info=>{
       if(!accessIndicator)return;
        if(!info.authenticated){
          accessIndicator.className='aio-access-indicator is-locked';
-         accessIndicator.innerHTML='<span class="aio-access-dot">!</span><div><strong>Pobieranie tylko dla zalogowanych</strong><small>Rejestracja jest bezpłatna. Ten materiał wymaga aktywnego VIP albo dostępu 7 dni.</small></div><a href="community.html">Zaloguj się / Dołącz</a>';
+         accessIndicator.innerHTML='<span class="aio-access-dot">!</span><div><strong>Projekty autorskie bez logowania</strong><small>Pozostałe materiały wymagają aktywnego VIP albo dostępu 7 dni.</small></div><a href="community.html">Zaloguj się / Dołącz</a>';
       }else if(info.email_verified===false){
         accessIndicator.className='aio-access-indicator is-locked';
         accessIndicator.innerHTML='<span class="aio-access-dot">!</span><div><strong>Potwierdź e-mail</strong><small>Przed pobieraniem plików musisz potwierdzić adres e-mail konta AIO. Zaloguj się ponownie, aby wysłać link.</small></div><a href="community.html?email_verification=1">Potwierdź adres</a>';
       }else if(info.owner===true && info.unlimited===true && info.active===true){
         accessIndicator.className='aio-access-indicator is-unlocked';
-        accessIndicator.innerHTML='<span class="aio-access-dot">★</span><div><strong>AIO — konto właściciela</strong><small>Stały, nielimitowany dostęp do pobierania. Standardowe limity pobierania nie dotyczą konta właściciela.</small></div><a href="konto.html">Moje konto</a>';
+        accessIndicator.innerHTML='<span class="aio-access-dot">★</span><div><strong>AIO — konto właściciela</strong><small>Stały, nielimitowany dostęp do pobierania. </small></div><a href="konto.html">Moje konto</a>';
       }else if(info.restricted===true){
         accessIndicator.className='aio-access-indicator is-locked';
         accessIndicator.innerHTML='<span class="aio-access-dot">!</span><div><strong>Pobieranie wstrzymane</strong><small>Jeśli uważasz to za pomyłkę, skontaktuj się z nami przez Moje konto.</small></div><a href="konto.html">Moje konto</a>';
@@ -803,7 +716,7 @@
         <div class="support-gate-icon" aria-hidden="true">♥</div>
         <p class="support-gate-eyebrow">WSPARCIE PROJEKTÓW AIO</p>
         <h2 id="support-gate-title">Pomóż rozwijać projekty dla Enigma2</h2>
-        <p id="support-gate-description">Autorskie wtyczki pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają VIP lub dostępu 7 dni.</p>
+        <p id="support-gate-description">Autorskie projekty pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają VIP lub dostępu 7 dni.</p>
         <div class="aio-access-v31-support-note" role="note" hidden>
           <strong>DOSTĘP VIP LUB 7 DNI</strong>
           <span>Dostęp 7 dni: minimum 15 zł. VIP 30 dni: minimum 30 zł. Uprawnienie włączamy po weryfikacji wpłaty.</span>
@@ -841,7 +754,7 @@
     modal.querySelectorAll('[data-access-method]').forEach(button => {
       button.addEventListener('click', () => {
         selectedMethod = button.dataset.accessMethod || '';
-        trackAccessActivity('support_method_selected',pendingDownload,{kind:modalMode === 'community-link-limit'?'community':'download',method:selectedMethod});
+        trackAccessActivity('support_method_selected',pendingDownload,{kind:modalMode === 'paid-link'?'community':'download',method:selectedMethod});
         modal.querySelectorAll('[data-access-method]').forEach(item => item.classList.toggle('is-selected', item === button));
         statusMessage.textContent = `Wybrano ${methodLabel(selectedMethod)}. Po wpłacie podasz metodę i e-mail lub nazwę do ręcznej weryfikacji. Dostęp będzie aktywny dopiero po zatwierdzeniu przez administratora.`;
         continueButton.disabled = false;
@@ -856,12 +769,12 @@
     return ({ revolut: 'Revolut', buycoffee: 'BuyCoffee', kofi: 'Ko-fi' })[method] || 'wybrana metoda';
   }
 
-/* AIO ACCESS KONTO 7D V2: login required; server-controlled grants and daily quota. */
+/* AIO ACCESS KONTO 7D V2: login required; server-controlled memberships. */
   async function accountApi(body) {
     const options=body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{};
     const r=await fetch('/api/aio-account-access',{credentials:'include',cache:'no-store',...options});
     const d=await r.json().catch(()=>({error:'Błąd odczytu uprawnień.'}));
-    if(!r.ok||d.ok===false){const e=new Error(d.error||'Nie udało się sprawdzić dostępu.');e.limit_reached=d.limit_reached===true||r.status===429;e.free_resets_at=d.free_resets_at||null;throw e;}
+    if(!r.ok||d.ok===false){const e=new Error(d.error||'Nie udało się sprawdzić dostępu.');throw e;}
     return d;
   }
   function requireAccessLogin(){
@@ -881,7 +794,7 @@
     notice.append(strong,subtitle);
     const file=document.createElement('p');file.textContent=item?.label?'Wybrany plik: '+String(item.label).slice(0,110):'Wybrany materiał AIO';
     const rules=document.createElement('p');
-    rules.textContent='Autorskie wtyczki Enigma2 pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają aktywnego VIP albo dostępu 7 dni.';
+    rules.textContent='Autorskie projekty AIO pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają aktywnego VIP albo dostępu 7 dni.';
     rules.style.lineHeight='1.6';
     const buttons=document.createElement('div');buttons.className='aio-access-v31-buttons';
     const join=document.createElement('button');join.type='button';join.className='is-primary';join.textContent='Zaloguj się / Załóż konto';
@@ -897,7 +810,7 @@
     const panel=document.createElement('aside');panel.id='aio-member-welcome-v4';
     panel.setAttribute('role','status');panel.style.cssText='position:fixed;z-index:99999;bottom:20px;right:20px;width:min(92vw,410px);padding:18px;background:#103b48;color:#f1fcff;border:1px solid #56c9d2;border-radius:13px;box-shadow:0 15px 40px #0008;line-height:1.5';
     const title=document.createElement('strong');title.textContent=owner?'Witaj właścicielu AIO! Pobieranie bez limitu.':'Witaj w AIO! Twoje pobieranie jest aktywne.';title.style.display='block';
-    const copy=document.createElement('p');copy.textContent=owner?'Konto właściciela ma stały dostęp do wszystkich chronionych plików AIO. Pobrania nie zużywają limitu FREE i nie wymagają aktywnego VIP-a.':'Autorskie wtyczki pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają VIP lub dostępu 7 dni.';
+    const copy=document.createElement('p');copy.textContent=owner?'Konto właściciela ma stały dostęp do wszystkich chronionych plików AIO. Pobrania nie wymagają aktywnego VIP-a.':'Autorskie projekty pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają VIP lub dostępu 7 dni.';
     const close=document.createElement('button');close.type='button';close.textContent='Rozumiem';close.style.cssText='padding:8px 14px;background:#077986;border:0;color:white;border-radius:7px;cursor:pointer';
     close.addEventListener('click',()=>panel.remove());panel.append(title,copy,close);document.body.append(panel);
   }
@@ -915,13 +828,13 @@ function showAioRestriction(message){
     link.textContent='Skontaktuj się z administratorem →';link.style.cssText='display:inline-block;background:#b9f3ff;color:#063342;padding:9px 12px;border-radius:8px;font-weight:800;text-decoration:none;';
     box.append(text,link);box.scrollIntoView({behavior:'smooth',block:'center'});
   }
-  /* AIO_DOWNLOAD_PROMPT_V1: local handoff is not a debit. The actual GET remains authoritative. */
+  /* The download route rechecks access before serving a protected file. */
   function externalUnavailableDialog(item,info){
     if(document.getElementById('aio-external-unavailable'))return;
     const dlg=document.createElement('dialog');dlg.id='aio-external-unavailable';dlg.className='aio-guest-access-v31';dlg.setAttribute('aria-label','Pobieranie z zewnętrznego hostingu');
     dlg.style.cssText='width:min(92vw,480px);max-width:92vw;box-sizing:border-box;background:rgb(var(--orbit-p4-panel, 16 46 59));color:#effaff;border:1px solid rgb(var(--orbit-p4-line-strong, 91 157 167));border-radius:16px;padding:22px';
-    const h=document.createElement('h2');const paidProvider=info.paid_file_provider||(info.megawrzuta_paid_only?'Megawrzuta':info.mediafire_paid_only?'MediaFire':'');h.textContent=paidProvider?'Dostęp 7D / VIP':'Pobieranie – konto FREE';
-    const p=document.createElement('p');p.textContent=info.error||'Ten hosting nie obsługuje kontrolowanego transferu. Nie naliczono pobrania.';
+    const h=document.createElement('h2');const paidProvider=info.paid_file_provider||(info.megawrzuta_paid_only?'Megawrzuta':info.mediafire_paid_only?'MediaFire':'');h.textContent=paidProvider?'Dostęp 7D / VIP':'Pobieranie z zewnętrznego hostingu';
+    const p=document.createElement('p');p.textContent=info.error||'Ten hosting nie obsługuje kontrolowanego transferu.';
     const a=document.createElement('a');a.textContent='Sprawdź dostęp 7D / VIP';a.href='/support.html#wesprzyj-projekt';a.style.cssText='display:block;background:#78e1d3;color:#082832;padding:12px;border-radius:8px;text-align:center;font-weight:700;text-decoration:none';
     const contact=document.createElement('a');contact.href='/contact.html';contact.textContent='Poproś o kopię pliku w AIO';contact.style.cssText='display:block;margin:12px 0;color:#91e9df';
     const close=document.createElement('button');close.type='button';close.textContent='Anuluj';close.addEventListener('click',()=>dlg.close());
@@ -930,7 +843,7 @@ function showAioRestriction(message){
 
  async function accountDownload(item,kind){
     // All catalog download buttons enter the same server-authorized handoff.
-    // /pliki/ delivery itself is charged only on successful GET (200/206).
+    // The file route separately verifies active membership.
     try{
       const res=await fetch('/api/aio-link-handoff',{
         method:'POST',credentials:'include',cache:'no-store',
@@ -944,13 +857,12 @@ function showAioRestriction(message){
           alert('Potwierdź e-mail konta AIO przed pobraniem pliku.');
           window.AIOCommunity?.openAuth?.('Potwierdź e-mail, aby korzystać z pobierania.');return;
         }
-        if(info.paid_required){openSupportModal(item,'limit');return;}
+        if(info.paid_required){openSupportModal(item,'paid');return;}
         if(info.external_unavailable){externalUnavailableDialog(item,info);return;}
         if(info.restricted){showAioRestriction(info.error);return;}
-        if(info.limit_reached){trackAccessActivity('limit_reached',item,{kind});openSupportModal(item,'limit',{free_resets_at:info.free_resets_at});return;}
         throw new Error(info.error||'HTTP '+res.status);
       }
-      if(info.kind==='external')trackAccessActivity('free_access',item,{kind,source:'catalog'});
+      if(info.kind==='external')trackAccessActivity('unlocked_access',item,{kind,source:'catalog'});
       openDownloadTarget({...item,href:info.href});
       if(info.kind==='external')updateAccessIndicator();
     }catch(e){console.error('AIO unified catalog link',e);alert('Nie udało się otworzyć pobierania. Spróbuj ponownie lub skontaktuj się z nami.');}
@@ -1026,8 +938,7 @@ function showAioRestriction(message){
   }
 
   // AIO Access V5: post links are checked against published D1 text on the server.
-  // Editorial links do not use the download quota. Actual /pliki/ GET is metered
-  // by Cloudflare; an external download-link handoff is metered by this API.
+  // Protected links use the same VIP/7D rule as catalogue downloads.
   async function accountPostLink(item){
     try{
       const fromChat=Boolean(item.chatId);
@@ -1050,11 +961,10 @@ function showAioRestriction(message){
         }
         if(info.external_unavailable){externalUnavailableDialog(item,info);return;}
         if(info.restricted){showAioRestriction(info.error);return;}
-        if(info.limit_reached){openSupportModal(item,'community-link-limit');return;}
         throw new Error(info.error||'HTTP '+res.status);
       }
       if(!fromChat){showAuthorizedPostLink(info.href,item.trigger);return;}
-      if(info.kind==='external')trackAccessActivity('free_access',item,{kind:'community',source:'post'});
+      if(info.kind==='external')trackAccessActivity('unlocked_access',item,{kind:'community',source:'post'});
       openDownloadTarget({...item,href:info.href});
       if(info.kind==='external')updateAccessIndicator();
     }catch(err){console.error('AIO V5 post link',err);alert('Nie udało się otworzyć wybranego pliku. Spróbuj ponownie lub skontaktuj się z nami.');}
@@ -1172,9 +1082,9 @@ function showAioRestriction(message){
     return fileNameFromUrl(getDownloadHref(anchor));
   }
 
-  function openSupportModal(download, mode, quotaInfo) {
+  function openSupportModal(download, mode) {
     if (!modal) createSupportModal();
-    if (mode === 'limit' || mode === 'community-link-limit') trackAccessActivity('access_gate_shown',download,{kind:mode === 'community-link-limit'?'community':'download'});
+    if (mode === 'paid' || mode === 'paid-link') trackAccessActivity('access_gate_shown',download,{kind:mode === 'paid-link'?'community':'download'});
     pendingDownload = download;
     modalMode = mode || 'general';
     selectedMethod = '';
@@ -1190,9 +1100,9 @@ function showAioRestriction(message){
     const cancel = modal.querySelector('.support-gate-cancel');
     const methods = modal.querySelector('.support-gate-methods');
     const accountNotice = modal.querySelector('.aio-access-v31-support-note');
-    if(accountNotice) accountNotice.hidden = !(modalMode === 'limit' || modalMode === 'community-link-limit');
+    if(accountNotice) accountNotice.hidden = !(modalMode === 'paid' || modalMode === 'paid-link');
 
-    if (modalMode === 'community-link-limit' && download) {
+    if (modalMode === 'paid-link' && download) {
       title.textContent = 'Dostęp VIP lub 7 dni';
       description.textContent = 'Ten materiał wymaga aktywnego VIP albo dostępu 7 dni. Dostęp włącza się po potwierdzeniu wsparcia.';
       note.textContent = 'Wybierz metodę wsparcia dla tego linku.';
@@ -1201,7 +1111,7 @@ function showAioRestriction(message){
       fileNameElement.textContent = download.label || 'Link ze Społeczności AIO';
       cancel.textContent = 'Anuluj';
       continueButton.textContent = 'Wybierz metodę wsparcia'; continueButton.disabled = true;
-    } else if ((modalMode === 'limit'||modalMode === 'paid') && download) {
+    } else if (modalMode === 'paid' && download) {
       title.textContent = 'Dostęp VIP lub 7 dni';
       description.textContent = 'Ten materiał wymaga aktywnego VIP albo dostępu 7 dni. Dostęp włącza się po potwierdzeniu wsparcia.';
       note.textContent = 'Wybierz metodę wsparcia dla tego pliku.';
@@ -1212,7 +1122,7 @@ function showAioRestriction(message){
       continueButton.textContent = 'Wybierz metodę wsparcia'; continueButton.disabled = true;
     } else {
       title.textContent = 'Jak działa AIO Access 2.1?';
-      description.textContent = 'Autorskie wtyczki pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają VIP lub dostępu 7 dni.';
+      description.textContent = 'Autorskie projekty pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają VIP lub dostępu 7 dni.';
       note.textContent = 'Samo odwiedzenie strony płatności nie potwierdza wsparcia. Do czasu automatycznego połączenia z operatorem płatności wpłaty weryfikuje administrator.';
       fileBox.hidden = true; methods.hidden = true;
       fileNameElement.textContent = '';
@@ -1220,11 +1130,11 @@ function showAioRestriction(message){
       continueButton.textContent = 'Rozumiem'; continueButton.disabled = false;
     }
 
-    if((modalMode==='limit'||modalMode==='community-link-limit')){
-      let link=modal.querySelector('[data-monthly-support-link]');
-      if(!link){link=document.createElement('a');link.dataset.monthlySupportLink='';link.href='/support.html#wesprzyj-projekt';link.textContent='Wybierz dostęp: 7 dni · min. 15 zł / VIP · min. 30 zł';link.style.cssText='display:block;margin:12px 0;color:#9defff;font-weight:800;text-decoration:underline';description.insertAdjacentElement('afterend',link);}
+    if((modalMode==='paid'||modalMode==='paid-link')){
+      let link=modal.querySelector('[data-paid-support-link]');
+      if(!link){link=document.createElement('a');link.dataset.paidSupportLink='';link.href='/support.html#wesprzyj-projekt';link.textContent='Wybierz dostęp: 7 dni · min. 15 zł / VIP · min. 30 zł';link.style.cssText='display:block;margin:12px 0;color:#9defff;font-weight:800;text-decoration:underline';description.insertAdjacentElement('afterend',link);}
       link.hidden=false;
-    }else{const link=modal.querySelector('[data-monthly-support-link]');if(link)link.hidden=true;}
+    }else{const link=modal.querySelector('[data-paid-support-link]');if(link)link.hidden=true;}
     modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('support-gate-open');
     window.setTimeout(() => (methods.hidden ? continueButton : modal.querySelector('[data-access-method]'))?.focus(), 30);
   }
@@ -1237,7 +1147,7 @@ function showAioRestriction(message){
   }
 
   function continueAfterPrompt() {
-    if (modalMode !== 'limit' && modalMode !== 'community-link-limit') { closeSupportModal(); return; }
+    if (modalMode !== 'paid' && modalMode !== 'paid-link') { closeSupportModal(); return; }
     if (!selectedMethod || !pendingDownload) { statusMessage.textContent = 'Wybierz jedną z metod wsparcia.'; return; }
     startAccessFlow(selectedMethod, pendingDownload, modalMode);
   }
@@ -1248,7 +1158,7 @@ function showAioRestriction(message){
     catch(e){statusMessage.textContent='Zaloguj się, aby rozpocząć wsparcie: '+e.message;return;}
     const token=randomToken();
     const flow={v:21,token,serverFlowId:issued.flow_id,method,
-      kind:mode==='community-link-limit'?'community':'download',
+      kind:mode==='paid-link'?'community':'download',
       href:item.href,target:item.target||'',download:item.download||'',label:item.label||'',
       createdAt:Date.now(),expiresAt:Date.now()+FLOW_TTL_MS,
       returnUrl:location.href,day:localDateKey()};
@@ -1281,7 +1191,7 @@ function showAioRestriction(message){
   function safeDecode(value) { try { return decodeURIComponent(value); } catch (error) { return value; } }
 
   // Publiczny, niesekretny opis konfiguracji dla access.html.
-  window.AIO_ACCESS_V21 = { SUPPORT_LINKS, FLOW_PREFIX, DAILY_UNLOCK_KEY, DAILY_UNLOCK_COOKIE, openCommunityLink: handleCommunityLinkAccess };
+  window.AIO_ACCESS_V21 = { SUPPORT_LINKS, FLOW_PREFIX, openCommunityLink: handleCommunityLinkAccess };
 }());
 
 

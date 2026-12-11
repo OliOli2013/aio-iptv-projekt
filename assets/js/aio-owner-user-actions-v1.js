@@ -29,7 +29,6 @@
    status.append(line('E-mail',access.email_verified?'Zweryfikowany':'Niezweryfikowany'),
      line('VIP',vip.active?'Aktywny do '+dt(vip.expires_at):'Nieaktywny'),
      line('Dostęp 7 dni',grant.active?((grant.source==='owner_manual_grant'?'Ręczny':grant.source==='verified_receipt'||grant.source==='owner_verified_support'?'Potwierdzone wsparcie':'Inny')+' • do '+dt(grant.expires_at)):'Brak aktywnego'),
-     line('Darmowy limit',access.free_remaining===null?'Bez limitu':(access.free_remaining===undefined?'—':access.free_remaining+' / '+(access.free_limit||3))),
      line('Status nazwy użytkownika',namePolicy.required?(namePolicy.reason==='duplicate'?'Zmiana wymagana — zajęta nazwa':'Zmiana wymagana — nazwa zastrzeżona'):'Bez wymogu zmiany'),
      line('Sesje',String(d.active_sessions??0)),
      line('Ostatnie logowanie',dt(u.last_login_at)));

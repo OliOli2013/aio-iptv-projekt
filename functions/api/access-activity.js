@@ -17,7 +17,7 @@ function warsawDayKey(date = new Date()) {
 }
 function dayKeyOffset(days){ return warsawDayKey(new Date(Date.now()+days*86400000)); }
 function allowedEvent(v){
-  return new Set(["free_access","unlocked_access","limit_reached","access_gate_shown","support_method_selected","support_provider_opened","access_unlocked","direct_free","direct_limit"]).has(String(v||"")) ? String(v) : "";
+  return new Set(["unlocked_access","access_gate_shown","support_method_selected","support_provider_opened","access_unlocked","free_access","direct_free"]).has(String(v||"")) ? String(v) : "";
 }
 function safeTarget(v){ return cleanText(v||"",180).replace(/[?#].*$/,""); }
 function safePath(v){ let x=cleanText(v||"/",220); if(!x.startsWith("/"))x="/"+x; return x.replace(/[?#].*$/,""); }

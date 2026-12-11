@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {registerHooks} from 'node:module';
 import {consumeWindowLimit} from '../functions/_aio_auth_window.js';
-import {asOf,scanPage,reviewSignal,quotaSnapshot} from '../functions/_aio_owner_signals.js';
+import {asOf,scanPage,reviewSignal,membershipSnapshot} from '../functions/_aio_owner_signals.js';
 import {checkVpnAtLogin,checkVpnAtRegistration,vpnReply,budgetCeiling,classifyVpnResponse,VPN_COUNT_SQL} from '../functions/_aio_vpn_guard_v1.js';
 import {classifyPostLink} from '../functions/_aio_post_links_v5.js';
 import {isOfficialAioPanelIpkUrl} from '../functions/_aio_panel_public_v1.js';
@@ -69,18 +69,17 @@ test('stary DEB: rozlicza tylko trasa plików; stary IPK: bramka publiczna',()=>
   const d=classifyPostLink(base+p+'deb',base);assert.equal(d.kind,'local');assert.equal(new URL(d.url).pathname,'/pliki/enigma2-plugin-extensions-panelaio_18.2.1_all.deb');
   assert.equal(isOfficialAioPanelIpkUrl(base+p+'ipk',base),true);assert.equal(isOfficialAioPanelIpkUrl(base+p+'deb',base),false);
 });
-test('podgląd limitu nie zmienia bazy; odróżnia brak danych, grupę, 7D i VIP',async()=>{
-  const {raw,db,profile}=fixture(),id=uid(12),now=Date.now();profile(id);
-  const cold=await quotaSnapshot(db,id,now);assert.equal(cold.known,false);assert.equal(cold.vip.known,false);
-  raw.exec("CREATE TABLE aio_multikonta_quota_groups_v2(group_id TEXT,used INTEGER,resets_ms INTEGER);CREATE TABLE aio_multikonta_quota_members_v2(user_id TEXT,group_id TEXT);CREATE TABLE aio_access_monthly_cycles(user_id TEXT,used INTEGER,resets_ms INTEGER);CREATE TABLE aio_vip_grants(user_id TEXT,status TEXT,expires_at TEXT);CREATE TABLE aio_access_account_grants(user_id TEXT,source TEXT,expires_at TEXT)");
-  raw.prepare('INSERT INTO aio_access_monthly_cycles VALUES(?,?,?)').run(id,1,0);
-  raw.prepare('INSERT INTO aio_vip_grants VALUES(?,?,?)').run(id,'active',new Date(now+600000).toISOString());
-  assert.equal((await quotaSnapshot(db,id,now)).remaining,2);
-  raw.prepare('INSERT INTO aio_multikonta_quota_groups_v2 VALUES(?,?,?)').run('fixture',3,now+60000);
-  raw.prepare('INSERT INTO aio_multikonta_quota_members_v2 VALUES(?,?)').run(id,'fixture');
-  const changes=raw.prepare('SELECT total_changes() n').get().n,v=await quotaSnapshot(db,id,now);
-  assert.equal(v.remaining,0);assert.ok(v.shared&&v.vip.until);assert.deepEqual(v.seven,{known:true,until:null});
-  assert.equal((await quotaSnapshot(db,id,now+61000)).remaining,3);assert.equal(raw.prepare('SELECT total_changes() n').get().n,changes);
+test('membership read-only view keeps VIP and 7D expiry, with no quota fields',async()=>{
+ const {raw,db,profile}=fixture(),id=uid(12),now=Date.now();profile(id);
+ assert.deepEqual(await membershipSnapshot(db,id,now),{vip:{known:false,until:null},seven:{known:false,until:null}});
+ raw.exec("CREATE TABLE aio_vip_grants(user_id TEXT,status TEXT,expires_at TEXT);CREATE TABLE aio_access_account_grants(user_id TEXT,source TEXT,expires_at TEXT)");
+ const vip=new Date(now+60000).toISOString(),seven=new Date(now+120000).toISOString();
+ raw.prepare('INSERT INTO aio_vip_grants VALUES(?,?,?)').run(id,'active',vip);
+ raw.prepare('INSERT INTO aio_access_account_grants VALUES(?,?,?)').run(id,'owner_manual_grant',seven);
+ const changes=raw.prepare('SELECT total_changes() n').get().n;
+ assert.deepEqual(await membershipSnapshot(db,id,now),{vip:{known:true,until:vip},seven:{known:true,until:seven}});
+ assert.deepEqual(await membershipSnapshot(db,id,now+61000),{vip:{known:true,until:null},seven:{known:true,until:seven}});
+ assert.equal(raw.prepare('SELECT total_changes() n').get().n,changes);
 });
 // Isolate the session-provider dependency of the route under test; no actual sessions used.
 const adapter='data:text/javascript,'+encodeURIComponent(`export async function requireAdmin(_r,e){if(e.fixtureRole!=='owner')throw Object.assign(new Error('Odmowa'),{status:e.fixtureRole?403:401});return {user:{id:'${owner}'}}}export const clientIp=()=>null;export const moderationLog=()=>{};`);
@@ -88,7 +87,7 @@ registerHooks({resolve(spec,ctx,next){
   const parent=ctx.parentURL||'';
   if(spec.endsWith('_community.js')&&/\/(?:owner-safety|owner-security-actions)\.js$/.test(parent))return {url:adapter,shortCircuit:true};
   if(parent.endsWith('/_middleware.js')&&spec.endsWith('_community.js')){
-    return {url:'data:text/javascript,export async function getSession(){return null}',shortCircuit:true};
+    return {url:'data:text/javascript,export async function getSession(){return null} export async function requireAdmin(){throw Object.assign(Error("Odmowa"),{status:401})}',shortCircuit:true};
   }
   if(parent.endsWith('/_middleware.js')&&spec.endsWith('_aio_appeal_session_v2.js')){
     return {url:'data:text/javascript,export async function readAppealSession(){return null}',shortCircuit:true};

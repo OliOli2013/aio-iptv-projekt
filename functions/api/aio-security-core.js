@@ -27,9 +27,9 @@ export async function onRequestGet({request,env}){
     }
     const r2Mode=privateStorageEnabled(env),binding=Boolean(env.AIO_PRIVATE_FILES&&typeof env.AIO_PRIVATE_FILES.get==='function');
     return send({ok:true,version:AIO_SECURITY_CORE_VERSION,generated_at:now,
-      policies:{single_account_network:'existing_v4_v8_unchanged',monthly_free_limit:3,
+      policies:{single_account_network:'existing_v4_v8_unchanged',download_policy:'public_author_or_active_membership',
         free_reset:'calendar_month_warsaw',public_aio_panel_ipk:true,captcha_on_normal_downloads:false,
-        quota_engine:'existing_atomic_aio_monthly_access',normal_download_ui_unchanged:true},
+        normal_download_ui_unchanged:true},
       protected_paths:['/pliki/*','/api/aio-post-link (external file handoffs)','/api/aio-account-access (legacy consume)'],
       storage:{mode:r2Mode?'r2':'legacy',private_binding_present:binding,
         externally_accessible_r2_endpoints_verified:false},

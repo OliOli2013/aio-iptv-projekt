@@ -1,9 +1,3 @@
-/* AIO SECURITY CORE V1 — shared, server-side admission gate for counted downloads.
- * No browser fingerprint, no CAPTCHA, no second quota counter, no new IP ban.
- * The existing monthly quota remains the only atomic debit authority.
- * This gate rechecks the authenticated identity and currently active holds just
- * before EACH debit, including legacy 'consume' and external file handoffs.
- */
 import {getSession} from './_community.js';
 import {checkProtectedSessionNetwork} from './_aio_session_network_v1.js';
 import {activeSharedHold} from './_aio_security_journal.js';
@@ -20,12 +14,11 @@ export function coreDecision({authenticated=false,accountBlocked=false,strictHol
   if(status.email_verified===false||status.email_verification_required===true)return deny('email');
   if(status.active===true)return {allowed:true,reason:'access'};
   if(status.review_pending===true)return deny('review');
-  if(!Number.isFinite(Number(status.free_remaining))||Number(status.free_remaining)<1)return deny('limit');
-  return {allowed:true,reason:'free'};
+  return deny('paid_required');
 }
 
 /**
- * Called by _aio_account_access.consumeFree for every metered entry point.
+ * Shared admission for member downloads. Public author releases bypass this gate.
  * No fallback to authorizing on error: callers handle D1 failure as HTTP 503.
  * Re-verify the live session even when the route obtained one earlier; a recent
  * administrative ban must not be bypassed by a stale status or open browser tab.
