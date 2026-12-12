@@ -3,6 +3,19 @@
   "note": "Katalog projektów, plików i wydań AIO TunerHub.",
   "projects": [
     {
+      "id": "aio-napisy-pl",
+      "name": "AIO Napisy PL",
+      "version": "1.0.0",
+      "page": "plugin-aio-napisy-pl.html",
+      "category": "Wtyczka Enigma2",
+      "status": "active",
+      "statusLabel": "Nowość · Wersja testowa",
+      "updated": "12.12.2026",
+      "summary": "Polskie napisy na żywo do zagranicznych kanałów na Enigma2. Oryginalny dźwięk pozostaje bez zmian.",
+      "tested": "Testy programowe; zgodność z konkretnym tunerem wymaga próby na sprzęcie.",
+      "next": "Wypróbuj i zgłoś wyniki w Społeczności AIO."
+    },
+    {
       "id": "e2-security",
       "name": "E2 Security",
       "version": "1.1.1",
@@ -251,6 +264,48 @@
     }
   ],
   "files": [
+    {
+      "title": "AIO Napisy PL 1.0.0 — IPK",
+      "href": "pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk",
+      "category": "Wtyczki",
+      "platform": "Enigma2",
+      "version": "1.0.0",
+      "date": "12.12.2026",
+      "status": "Aktualna",
+      "sourcePage": "plugin-aio-napisy-pl.html",
+      "sourceTitle": "AIO Napisy PL 1.0.0",
+      "kind": "IPK",
+      "size": "32,1 KiB",
+      "sha256": "e54bb38432c1565bd0230b1cd1c4b3ce18ca14880c641c45c7d634c79aa9a060",
+      "official": "Wydanie testowe autora z GitHub",
+      "access": "publiczny",
+      "project_id": "aio-napisy-pl",
+      "release_id": "legacy-73692c72082109bd",
+      "origin": "legacy",
+      "published_at": null,
+      "verified_at": null
+    },
+    {
+      "title": "AIO Napisy PL 1.0.0 — DEB",
+      "href": "pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb",
+      "category": "Wtyczki",
+      "platform": "Enigma2",
+      "version": "1.0.0",
+      "date": "12.12.2026",
+      "status": "Aktualna",
+      "sourcePage": "plugin-aio-napisy-pl.html",
+      "sourceTitle": "AIO Napisy PL 1.0.0",
+      "kind": "DEB",
+      "size": "32,1 KiB",
+      "sha256": "ae5c57d6d6608f6fac8ce79bb49063ca33d3f69c55d39923f51d2631c0fab0df",
+      "official": "Wydanie testowe autora z GitHub",
+      "access": "publiczny",
+      "project_id": "aio-napisy-pl",
+      "release_id": "legacy-b11a7bfcd895516d",
+      "origin": "legacy",
+      "published_at": null,
+      "verified_at": null
+    },
     {
       "title": "E2 Security 1.1.1 — IPK",
       "href": "pliki/E2-Security_1.1.1_all.ipk",
@@ -1409,6 +1464,40 @@
   ],
   "releases": [
     {
+      "id": "legacy-73692c72082109bd",
+      "project_id": "aio-napisy-pl",
+      "project_name": "AIO Napisy PL",
+      "version": "1.0.0",
+      "date": "2026-12-12",
+      "title": "AIO Napisy PL 1.0.0 — IPK",
+      "summary": "Polskie napisy na żywo do zagranicznych kanałów na Enigma2. Oryginalny dźwięk pozostaje bez zmian.",
+      "page": "plugin-aio-napisy-pl.html",
+      "channel": "legacy",
+      "origin": "legacy",
+      "published_at": null,
+      "verified_at": null,
+      "files": [
+        "pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk"
+      ]
+    },
+    {
+      "id": "legacy-b11a7bfcd895516d",
+      "project_id": "aio-napisy-pl",
+      "project_name": "AIO Napisy PL",
+      "version": "1.0.0",
+      "date": "2026-12-12",
+      "title": "AIO Napisy PL 1.0.0 — DEB",
+      "summary": "Polskie napisy na żywo do zagranicznych kanałów na Enigma2. Oryginalny dźwięk pozostaje bez zmian.",
+      "page": "plugin-aio-napisy-pl.html",
+      "channel": "legacy",
+      "origin": "legacy",
+      "published_at": null,
+      "verified_at": null,
+      "files": [
+        "pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb"
+      ]
+    },
+    {
       "id": "legacy-41aa65f4c778fbf4",
       "project_id": "e2-security",
       "project_name": "E2 Security",
@@ -2329,9 +2418,9 @@
     }
   ],
   "counts": {
-    "projects": 19,
-    "files": 55,
-    "releases": 54,
+    "projects": 20,
+    "files": 57,
+    "releases": 56,
     "new_publications": 2
   }
 }

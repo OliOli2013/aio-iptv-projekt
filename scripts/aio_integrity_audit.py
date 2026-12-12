@@ -45,6 +45,8 @@ def declared_function_route(path):
 _SIMPLE_EPG_IPK='pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk'
 _PUBLIC_MIRRORS={
  _SIMPLE_EPG_IPK:'https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.0/'+Path(_SIMPLE_EPG_IPK).name,
+ 'pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb':'https://raw.githubusercontent.com/OliOli2013/AIO-Napisy-PL/e59ea7290102c47a8960cc710a8e96a815005829/packages/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb',
+ 'pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk':'https://raw.githubusercontent.com/OliOli2013/AIO-Napisy-PL/e59ea7290102c47a8960cc710a8e96a815005829/packages/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk',
  'pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk':'https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk',
  'pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.deb':'https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/enigma2-plugin-extensions-neoradio_3.3.0_all.deb',
  'pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk':'https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/50897841f5fb78364a11cf6933ff3ddbb3cd3b4f/releases/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk',

@@ -2,6 +2,8 @@
 import {r2KeyFromPath,privateStorageEnabled,readPrivateFile} from './_aio_private_files.js';
 import {queueIssuedFileAudit} from './_aio_owner_downloads.js';
 const PUBLIC=new Set([
+  "pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk",
+  "pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb",
   "pliki/E2-Security_1.1.1_all.ipk",
   "pliki/enigma2-plugin-extensions-e2doctor_2.3_all.ipk",
   "pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk",
@@ -43,6 +45,8 @@ MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk","https://ra
 MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb","https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/50897841f5fb78364a11cf6933ff3ddbb3cd3b4f/releases/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk","https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.deb","https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/enigma2-plugin-extensions-neoradio_3.3.0_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb","https://raw.githubusercontent.com/OliOli2013/AIO-Napisy-PL/e59ea7290102c47a8960cc710a8e96a815005829/packages/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk","https://raw.githubusercontent.com/OliOli2013/AIO-Napisy-PL/e59ea7290102c47a8960cc710a8e96a815005829/packages/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk");
 export function publicPluginKey(pathname){
   const key=r2KeyFromPath(pathname);
   return PUBLIC.has(key)?key:null;

@@ -1,5 +1,18 @@
 [
   {
+    "id": "aio-napisy-pl",
+    "name": "AIO Napisy PL",
+    "version": "1.0.0",
+    "page": "plugin-aio-napisy-pl.html",
+    "category": "Wtyczka Enigma2",
+    "status": "active",
+    "statusLabel": "Nowość · Wersja testowa",
+    "updated": "12.12.2026",
+    "summary": "Polskie napisy na żywo do zagranicznych kanałów na Enigma2. Oryginalny dźwięk pozostaje bez zmian.",
+    "tested": "Testy programowe; zgodność z konkretnym tunerem wymaga próby na sprzęcie.",
+    "next": "Wypróbuj i zgłoś wyniki w Społeczności AIO."
+  },
+  {
     "id": "e2-security",
     "name": "E2 Security",
     "version": "1.1.1",

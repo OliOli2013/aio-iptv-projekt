@@ -1,6 +1,25 @@
 [
   {
     "date": "2026-12-12",
+    "ts": 1797102720000,
+    "type": "release",
+    "title": "AIO Napisy PL 1.0.0 | Nowość w fazie testów",
+    "desc": "Polskie napisy na żywo do zagranicznych kanałów na Enigma2. Oryginalny dźwięk pozostaje bez zmian.",
+    "details": "Pierwsze wydanie testowe. Przetestuj teletekst, napisy tekstowe lub rozpoznawanie mowy i podziel się wynikiem. IPK i DEB dostępne bez logowania.",
+    "url": "plugin-aio-napisy-pl.html",
+    "tags": [
+      "AIO Napisy PL",
+      "Enigma2",
+      "Python 3",
+      "polskie napisy",
+      "tłumaczenie",
+      "teletekst",
+      "MyMemory",
+      "Groq"
+    ]
+  },
+  {
+    "date": "2026-12-12",
     "ts": 1797033600000,
     "type": "release",
     "title": "NeoRadio 3.3.0 | Studio i wyłącznik czasowy",
