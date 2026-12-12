@@ -12,7 +12,7 @@ export const DOWNLOAD_CATEGORIES = [
 export const AIO_PROJECT_IDS = new Set([
   'e2-security','aio-panel','aiohd-next','iptv-dream','pp-channel-sync',
   'e2-doctor','aio-channel-editor','aio-remote','cambridge-android','cambridge-windows',
-  'picon-updater','neoradio','opencamview','simple-iptv-epg','channel-lists','aio-hub-radio'
+  'picon-updater','neoradio','aio-napisy-pl','opencamview','simple-iptv-epg','channel-lists','aio-hub-radio'
 ]);
 export function projectCategory(raw) {
   switch (String(raw || '')) {
