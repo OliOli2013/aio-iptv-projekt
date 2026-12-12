@@ -41,13 +41,19 @@ def declared_function_route(path):
 
 
 
-# Public package kept in the author's official GitHub Release, not duplicated
-# in the site repository. Require the exact key, handler and fixed destination.
+# Exact backed routes for public packages hosted in the author's repositories.
 _SIMPLE_EPG_IPK='pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk'
-_SIMPLE_EPG_RELEASE='https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.0/'+Path(_SIMPLE_EPG_IPK).name
+_PUBLIC_MIRRORS={
+ _SIMPLE_EPG_IPK:'https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.0/'+Path(_SIMPLE_EPG_IPK).name,
+ 'pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk':'https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk',
+ 'pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.deb':'https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/enigma2-plugin-extensions-neoradio_3.3.0_all.deb',
+ 'pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk':'https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/50897841f5fb78364a11cf6933ff3ddbb3cd3b4f/releases/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk',
+ 'pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb':'https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/50897841f5fb78364a11cf6933ff3ddbb3cd3b4f/releases/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb',
+}
 
 def verified_public_mirror(key):
- if key!=_SIMPLE_EPG_IPK:return False
+ destination=_PUBLIC_MIRRORS.get(key)
+ if destination is None:return False
  try:
   routes=json.loads((ROOT/'_routes.json').read_text('utf-8'))
   handler=(ROOT/'functions/pliki/[[path]].js').read_text('utf-8')
@@ -58,7 +64,7 @@ def verified_public_mirror(key):
  if any(url==x or (x.endswith('/*') and url.startswith(x[:-1])) for x in routes.get('exclude',[])):return False
  return ('servePublicPlugin(context,publicKey)' in handler
          and f'  "{key}"' in mirrors
-         and f'MIRRORS.set("{key}","{_SIMPLE_EPG_RELEASE}")' in mirrors)
+         and f'MIRRORS.set("{key}","{destination}")' in mirrors)
 
 
 # Private R2 objects verified on 2026-10-25 by the repository owner (object listing
