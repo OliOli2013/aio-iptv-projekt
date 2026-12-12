@@ -15,6 +15,8 @@ const PUBLIC=new Set([
   "pliki/enigma2-plugin-extensions-myupdater_5.1_all.ipk",
   "pliki/enigma2-plugin-extensions-nagraniaondemand_3.0.0_all.ipk",
   "pliki/enigma2-plugin-extensions-neoradio_3.0.0_all.ipk",
+  "pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk",
+  "pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.deb",
   "pliki/enigma2-plugin-extensions-opencamview_1.3_all.ipk",
   "pliki/enigma2-plugin-extensions-opencamview_2.0.2_all.deb",
   "pliki/enigma2-plugin-extensions-opencamview_2.0.2_all.ipk",
@@ -39,6 +41,8 @@ const MIRRORS=new Map(['ipk','deb'].map(ext=>{
 MIRRORS.set("pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk","https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.0/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk","https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/50897841f5fb78364a11cf6933ff3ddbb3cd3b4f/releases/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb","https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/50897841f5fb78364a11cf6933ff3ddbb3cd3b4f/releases/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk","https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.deb","https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/enigma2-plugin-extensions-neoradio_3.3.0_all.deb");
 export function publicPluginKey(pathname){
   const key=r2KeyFromPath(pathname);
   return PUBLIC.has(key)?key:null;

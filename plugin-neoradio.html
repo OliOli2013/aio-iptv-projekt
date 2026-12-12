@@ -5,8 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0d2633" name="theme-color"/>
-<title>NeoRadio 3.2.1 | AIO TunerHub</title>
-<meta content="Radio internetowe dla Enigma2. Oficjalne wydanie 3.2.1 zawiera pakiety IPK i DEB. Starsze paczki dostępne w archiwum." name="description"/>
+<title>NeoRadio 3.3.0 | AIO TunerHub</title>
+<meta content="Radio internetowe dla Enigma2. Nowy motyw Studio, odświeżone Retro i Future, szybsze wczytywanie playlist i wyłącznik czasowy." name="description"/>
 <link href="pliki/logo.png?v=20261024-tunerhub-v11" rel="icon"/>
 <link href="manifest.json" rel="manifest"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -14,19 +14,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Caveat:wght@700&amp;display=swap" rel="stylesheet"/>
 <link href="assets/css/user-premium.css?v=20260724-v14" rel="stylesheet"/>
 <link href="assets/css/pro-suite.css?v=20260724-pro3" rel="stylesheet"/><meta content="dark" name="color-scheme"/>
-<meta content="NeoRadio 3.2.1 | AIO TunerHub" property="og:title"/><meta content="NeoRadio 3.0.0 dla Enigma2 — pełny audyt, optymalizacja Radio-Browser, bezpieczniejsze aktualizacje, nowa szata AIO, RDS/ICY i poprawiona stabilność." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-neoradio"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
+<meta content="NeoRadio 3.3.0 | AIO TunerHub" property="og:title"/><meta content="Radio internetowe dla Enigma2. Nowy motyw Studio, odświeżone Retro i Future, szybsze wczytywanie playlist i wyłącznik czasowy." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-neoradio"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
 <link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
 <link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
 <link rel="canonical" href="https://aio-iptv-projekt.pages.dev/plugin-neoradio">
 <link rel="stylesheet" href="assets/css/site-final.css?v=20261010-final1">
 <link rel="stylesheet" href="assets/css/aio-share.css?v=20261010-share1">
-<meta property="og:image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
-<meta property="og:image:secure_url" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
-<meta name="twitter:image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
-<meta itemprop="image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
+<meta property="og:image" content="https://aio-iptv-projekt.pages.dev/assets/img/neoradio-3.3.0/studio-hd.jpg">
+<meta property="og:image:secure_url" content="https://aio-iptv-projekt.pages.dev/assets/img/neoradio-3.3.0/studio-hd.jpg">
+<meta name="twitter:image" content="https://aio-iptv-projekt.pages.dev/assets/img/neoradio-3.3.0/studio-hd.jpg">
+<meta itemprop="image" content="https://aio-iptv-projekt.pages.dev/assets/img/neoradio-3.3.0/studio-hd.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1180">
+<meta property="og:image:height" content="660">
 <link rel="stylesheet" href="assets/css/aio-mascot-widget.css?v=20261014-mascot-v21-fix1">
 <link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-palette-v4">
@@ -70,65 +70,47 @@
 <div class="content-layout">
 <aside class="side-panel"><h2>Pomoc użytkownika</h2><nav><a href="plugins.html">Wtyczki</a><a href="android-apps.html">Aplikacje Android</a><a href="guides.html">Poradniki</a><a href="one-liner.html">One‑Liner / FTP</a><a href="channel-lists.html">Listy kanałów</a><a href="systems.html">Multi‑Click i systemy</a><a href="ai-chat.html">AI Chat</a><a href="contact.html">Kontakt i wsparcie</a></nav><div class="side-help"><strong>Szybka pomoc</strong><a href="guide-terminal-openwebif.html">Terminal / OpenWebif</a><a href="guide-oscam.html">Dane do OSCam</a><a href="guide-xstremity.html">IPTV do Xstremity</a><a href="help-softcam-feed.html">SoftCam feed</a><a href="help-picons-serviceref.html">Picony / ServiceRef</a><a href="help-restart-gui.html">Restart GUI</a></div></aside>
 <main class="content-main" id="main-content">
-<section class="module" aria-labelledby="neoradio-current">
-  <p class="eyebrow">OFICJALNE WYDANIE · 05.11.2026</p>
-  <h1 id="neoradio-current">NeoRadio 3.2.1</h1>
-  <p>Radio internetowe dla Enigma2. Oficjalne wydanie 3.2.1 zawiera pakiety IPK i DEB. Poniżej zachowaliśmy opis i pakiety wersji 3.0.0 jako archiwum.</p>
-  <a class="button primary" href="https://github.com/OliOli2013/NeoRadio/releases/tag/v3.2.1" target="_blank" rel="noopener noreferrer" data-aio-public-plugin="1">Otwórz wydanie na GitHub ↗</a>
+<section class="hero-compact" aria-labelledby="neoradio-current">
+  <div>
+    <p class="eyebrow">NOWE WYDANIE · 12.12.2026 · FREE / BEZ KONTA</p>
+    <h1 id="neoradio-current">NeoRadio 3.3.0</h1>
+    <p class="lead">Radio internetowe dla Enigma2. Nowy motyw Studio, odświeżone Retro i Future, szybsze wczytywanie playlist i wyłącznik czasowy.</p>
+    <div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk" data-aio-public-plugin="1" download>Pobierz IPK</a><a class="button primary" href="pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.deb" data-aio-public-plugin="1" download>Pobierz DEB</a><a class="button" href="#zmiany">Co nowego?</a></div>
+  </div>
+  <figure><img src="/assets/img/neoradio-3.3.0/studio-hd.jpg" width="1180" height="660" alt="Panel radia NeoRadio 3.3.0 w motywie Studio" decoding="async"><figcaption>NeoRadio 3.3.0 · Studio</figcaption></figure>
 </section>
-
-<section class="hero-compact">
-<div>
-<p class="script-line">Witam na mojej stronie <span>Paweł Pawełek</span></p>
-<p class="eyebrow">Internet Radio for Enigma2 • duża aktualizacja</p>
-<h2>Archiwum: NeoRadio 3.0.0</h2>
-<p class="lead">Gruntownie przebudowana wersja NeoRadio po pełnym audycie kodu. Wydanie 3.0.0 rozwija obsługę Radio-Browser, stacji użytkownika, RDS/ICY, grafik i piconów, aktualizacji, danych lokalnych oraz interfejsu AIO — z naciskiem na stabilność i możliwie lekkie działanie także na słabszych tunerach.</p>
-<div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-neoradio_3.0.0_all.ipk" data-aio-public-plugin="1">Pobierz NeoRadio 3.0.0</a><a class="button" href="plugins.html">Wróć do wtyczek</a></div>
-</div>
-<figure><img alt="NeoRadio 3.0.0 — ekran główny" src="pliki/neoradio-3.0.0-screen.jpg"/><figcaption>NeoRadio 3.0.0 • nowy interfejs AIO</figcaption></figure>
+<section class="module" id="zmiany">
+  <h2>Co nowego w 3.3.0?</h2>
+  <ul>
+    <li><strong>Studio, Retro i Future:</strong> nowy domyślny motyw Studio oraz poprawione widoki HD i Full HD. W Studio widać osobno słuchaną i zaznaczoną stację. Dopiero OK zmienia odtwarzanie.</li>
+    <li><strong>Wyszukiwanie (2) i wyłącznik (8):</strong> stacje znajdziesz także bez polskich znaków. Wyłącznik po 15–120 minutach zatrzymuje radio bez wyłączania tunera, dopóki wtyczka pozostaje otwarta.</li>
+    <li><strong>Odtwarzanie:</strong> playlisty M3U, PLS, ASX i XSPF wczytują się w tle. Poprawiono odświeżanie tytułów, obsługę błędów, autostart, ulubione i historię.</li>
+    <li><strong>Interfejs po polsku i angielsku:</strong> poprawiono wygaszacz, dopasowanie długich napisów i wskaźniki audio.</li>
+  </ul>
+  <p><a href="https://github.com/OliOli2013/NeoRadio/blob/7998b61d4d74fc073edaca255fad99cb35f7e816/CHANGELOG_3_3_0.md" target="_blank" rel="noopener noreferrer">Pełna lista zmian</a></p>
 </section>
-
-<div class="detail-grid">
-<section class="module"><h2>Najważniejsze informacje</h2>
-<p><strong>Wersja:</strong> 3.0.0</p>
-<p><strong>Pakiet:</strong> <a href="pliki/enigma2-plugin-extensions-neoradio_3.0.0_all.ipk" data-aio-public-plugin="1">enigma2-plugin-extensions-neoradio_3.0.0_all.ipk</a></p>
-<p><strong>Rozmiar:</strong> 10.37 MB</p>
-<p><strong>Wydanie:</strong> 14.08.2026</p>
-<p><strong>Autor:</strong> Paweł Pawełek / AIO Team</p>
-<p><strong>SHA-256:</strong> <code>d9e43b84d64c061fe106aa9d2f5d5c3371a7eb34a4b6d4dc76c99ed1991a11ef</code></p>
+<section class="module" id="podglad">
+  <h2>Trzy motywy interfejsu</h2>
+  <p>Podglądy z dokumentacji projektu pokazują przykładowe dane. Motyw zmienisz w <strong>MENU → Skin interfejsu</strong>. Po zmianie otwórz NeoRadio ponownie.</p>
+  <div class="guide-gallery">
+<figure><a href="/assets/img/neoradio-3.3.0/studio-hd.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/img/neoradio-3.3.0/studio-hd.jpg" width="1180" height="660" alt="NeoRadio 3.3.0: motyw Studio w HD" loading="lazy" decoding="async"></a><figcaption>Studio · HD</figcaption></figure>
+<figure><a href="/assets/img/neoradio-3.3.0/retro-hd.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/img/neoradio-3.3.0/retro-hd.jpg" width="1180" height="660" alt="NeoRadio 3.3.0: motyw Retro w HD" loading="lazy" decoding="async"></a><figcaption>Retro · HD</figcaption></figure>
+<figure><a href="/assets/img/neoradio-3.3.0/future-hd.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/img/neoradio-3.3.0/future-hd.jpg" width="1180" height="660" alt="NeoRadio 3.3.0: motyw Future w HD" loading="lazy" decoding="async"></a><figcaption>Future · HD</figcaption></figure>
+  </div>
+  <p><a href="https://github.com/OliOli2013/NeoRadio/tree/7998b61d4d74fc073edaca255fad99cb35f7e816/docs/previews" rel="noopener noreferrer" target="_blank">Podglądy również w Full HD</a></p>
 </section>
-<section class="module"><h2>Co zmienia 3.0.0?</h2>
-<ul class="clean-list"><li>pełny audyt i uporządkowanie kodu wtyczki</li><li>optymalizacja Radio-Browser i pracy z dużą bazą stacji</li><li>bezpieczniejsza aktualizacja z walidacją pakietu i SHA-256</li><li>cache grafik, limity pobierania oraz obsługa PNG/JPEG</li><li>bezpieczniejszy, atomowy zapis ulubionych, historii i cache</li><li>nowa szata graficzna spójna z rodziną AIO</li><li>poprawiony ekran informacji, kod QR i obsługa przycisku INFO</li><li>automatyczne sprzątanie własnych plików instalacyjnych z <code>/tmp</code></li></ul>
+<section class="module" id="instalacja">
+  <h2>Instalacja i aktualizacja</h2>
+  <p>Wybierz <strong>IPK</strong> dla OPKG albo <strong>DEB</strong> dla DPKG. Skopiuj pakiet do <code>/tmp</code> i uruchom lokalny instalator pakietów lub odpowiednie polecenie:</p>
+  <div class="command"><div><strong>IPK</strong><button data-copy="opkg install /tmp/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk" type="button">Kopiuj</button></div><pre><code>opkg install /tmp/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk</code></pre></div>
+  <div class="command"><div><strong>DEB</strong><button data-copy="dpkg -i /tmp/enigma2-plugin-extensions-neoradio_3.3.0_all.deb" type="button">Kopiuj</button></div><pre><code>dpkg -i /tmp/enigma2-plugin-extensions-neoradio_3.3.0_all.deb</code></pre></div>
+  <p>Na tunerze z OPKG i NeoRadio 3.2.1 możesz użyć opcji aktualizacji GitHub w MENU wtyczki. Przy przejściu ze starszej wersji na DPKG użyj pliku DEB ręcznie. Po instalacji uruchom ponownie GUI Enigma2. Nie trzeba odinstalowywać poprzedniej wersji.</p>
+  <p>Wydanie przeszło testy automatyczne i symulację odbiornika; nie testowano odsłuchu na fizycznym tunerze.</p>
 </section>
-</div>
-
-<section class="module"><h2>🔍 Pełny audyt kodu</h2><p>NeoRadio zostało przeanalizowane od podstaw pod kątem stabilności, zgodności i dalszego rozwoju. Audyt objął strukturę wtyczki, źródła stacji, Radio-Browser API, stacje użytkownika, ulubione i historię, cache, pobieranie grafik, aktualizator, zapis JSON, zgodność Python 2 / Python 3, ActionMap, ekrany HD/FHD, zasoby graficzne oraz strukturę pakietu IPK.</p><p>Usunięto również stary i nieużywany kod pozostały po wcześniejszych wersjach oraz hotfixach.</p></section>
-
-<section class="module"><h2>📻 Poprawiona obsługa stacji</h2><p>Wersja 3.0.0 łączy kilka źródeł stacji zamiast traktować je jako wzajemnie wykluczające się. NeoRadio może korzystać jednocześnie z wbudowanej bazy, własnych stacji użytkownika oraz danych pobranych z Radio-Browser.</p><ul class="clean-list"><li>łączenie i deduplikacja źródeł</li><li>poprawione zachowanie <code>stationuuid</code> i <code>url_resolved</code></li><li>lepsze zachowanie nazwy stacji i kraju</li><li>poprawiona obsługa favicon / logo</li><li>lepsza obsługa bitrate i codec</li></ul></section>
-
-<section class="module"><h2>🌍 Radio-Browser — duża optymalizacja</h2><p>Ograniczono niepotrzebne pobieranie bardzo dużych zbiorów stacji, które na tunerach Enigma2 mogło zwiększać zużycie RAM i obciążać GUI.</p><ul class="clean-list"><li>ograniczona liczba pobieranych rekordów</li><li>mniejsze obciążenie pamięci</li><li>poprawione sortowanie i filtrowanie</li><li>bezpieczniejsza obsługa mirrorów Radio-Browser</li><li>lepsza obsługa błędów sieciowych</li><li>część operacji sieciowych wykonywana poza głównym wątkiem GUI</li></ul></section>
-
-<div class="detail-grid">
-<section class="module"><h2>🖼️ Grafiki i picony stacji</h2><ul class="clean-list"><li>cache grafik</li><li>limit rozmiaru pobieranych plików</li><li>obsługa PNG i JPEG</li><li>bezpieczniejsze pobieranie</li><li>konwersja obrazów tam, gdzie dostępne jest Pillow</li><li>ograniczenie zbędnych operacji sieciowych</li></ul></section>
-<section class="module"><h2>💾 Bezpieczniejszy zapis danych</h2><p>Ulubione, historia, cache i pliki JSON są zapisywane w sposób bardziej odporny na przerwanie pracy tunera. Atomowy zapis zmniejsza ryzyko uszkodzenia danych po restarcie GUI lub zaniku zasilania.</p></section>
-</div>
-
-<section class="module"><h2>🔐 Bezpieczniejsza aktualizacja</h2><p>Mechanizm aktualizacji nie opiera się już na dawnym schemacie <code>wget --no-check-certificate</code>. Wydanie 3.0.0 wykorzystuje HTTPS oraz dodatkową walidację pobieranej paczki.</p><ul class="clean-list"><li>kontrola rozmiaru pobieranego pliku</li><li>obsługa SHA-256</li><li>kontrola struktury IPK</li><li>weryfikacja nazwy pakietu</li><li>weryfikacja numeru wersji</li><li>odrzucenie nieprawidłowej lub uszkodzonej paczki</li></ul></section>
-
-<section class="module"><h2>🎨 Nowa szata graficzna AIO</h2><p>NeoRadio zostało wizualnie zbliżone do AIO Panel, IPTV Dream oraz pozostałych projektów AIO. Wspólna stylistyka wykorzystuje ciemny granat, jasny błękit i złote akcenty, a ekrany zostały uporządkowane pod kątem czytelności.</p><div class="guide-gallery"><figure><a href="pliki/neoradio-3.0.0-screen.jpg" rel="noopener noreferrer" target="_blank"><img alt="NeoRadio 3.0.0 ekran główny" loading="lazy" src="pliki/neoradio-3.0.0-screen.jpg"/></a><figcaption>NeoRadio 3.0.0 — ekran główny po przebudowie.</figcaption></figure></div></section>
-
-<div class="detail-grid">
-<section class="module"><h2>ℹ️ Informacje o projekcie i QR</h2><p>Ekran informacji kieruje bezpośrednio na oficjalną stronę AIO. Dostęp działa z przycisku <strong>INFO</strong> oraz przez <strong>Menu → Informacje → Strona projektu</strong>.</p><ul class="clean-list"><li>nazwa NeoRadio i numer wersji</li><li>informacja o autorze</li><li>adres strony projektu</li><li>kod QR do szybkiego otwarcia strony</li></ul><p><strong>Strona:</strong> <a href="https://aio-iptv-projekt.pages.dev/" rel="noopener noreferrer" target="_blank">https://aio-iptv-projekt.pages.dev/</a></p></section>
-<section class="module"><h2>🎮 Poprawiona obsługa INFO</h2><p>Różne image Enigma2 mapują klawisz INFO na różne akcje. NeoRadio 3.0.0 obsługuje kilka wariantów ActionMap, m.in. <code>info</code>, <code>InfoPressed</code>, <code>IPressed</code> oraz <code>showEventInfo</code>, aby zwiększyć zgodność z OpenATV, OpenPLi i pochodnymi.</p></section>
-</div>
-
-<section class="module"><h2>🧹 Automatyczne czyszczenie /tmp</h2><p>Po instalacji NeoRadio sprząta własne pliki instalacyjne z katalogu <code>/tmp</code>: pobrane IPK, pliki tymczasowe aktualizatora i pozostałości związane wyłącznie z NeoRadio. Mechanizm nie powinien usuwać plików innych wtyczek ani danych systemowych.</p></section>
-
-<section class="module"><h2>⚙️ Optymalizacja paczki i walidacja</h2><p>Duża liczba elementów graficznych interfejsu została zoptymalizowana bez zmiany nazw i wymiarów, aby nie naruszać zgodności ze skinami. Przed przygotowaniem IPK sprawdzono m.in. składnię kodu, strukturę skinów HD/FHD, nazwy widgetów, integralność PNG, strukturę IPK, plik <code>control</code>, numer wersji, nazwę pakietu, mechanizm SHA-256, kod QR oraz zachowanie przy błędnej aktualizacji.</p></section>
-
-<section class="module"><h2>📥 Instalacja pobranego IPK</h2><p>Pobierz pakiet z tej strony, wgraj go przez FTP do <code>/tmp</code>, a następnie wykonaj instalację. Po instalacji zrestartuj GUI Enigma2.</p><div class="command"><div><strong>Instalacja NeoRadio 3.0.0 z /tmp</strong><button data-copy="opkg install /tmp/enigma2-plugin-extensions-neoradio_3.0.0_all.ipk" type="button">Kopiuj</button></div><pre><code>opkg install /tmp/enigma2-plugin-extensions-neoradio_3.0.0_all.ipk</code></pre><p class="command-note">NeoRadio jest również dostępne z poziomu AIO Panel.</p></div></section>
-
-<section class="module"><h2>NeoRadio 3.0.0</h2><p>To wydanie jest efektem pełnego audytu i przebudowy, a nie wyłącznie podniesienia numeru wersji. Najważniejszy kierunek rozwoju to stabilność, mniejsze obciążenie tunera, bezpieczniejsze operacje sieciowe i aktualizacje, lepsza organizacja kodu oraz wspólna stylistyka rodziny AIO.</p><p><strong>NeoRadio 3.0.0 — Internet Radio for Enigma2</strong></p></section>
+<section class="module" id="github">
+  <h2>Kod źródłowy i archiwum</h2>
+  <p><a href="https://github.com/OliOli2013/NeoRadio" target="_blank" rel="noopener noreferrer">Repozytorium projektu</a> · <a href="https://github.com/OliOli2013/NeoRadio/releases/tag/v3.2.1" data-aio-public-plugin="1" target="_blank" rel="noopener noreferrer">Starsza wersja 3.2.1</a></p>
+</section>
 </main>
 </div>
 <footer class="site-footer">

@@ -247,8 +247,8 @@
     ]
   },
   {
-    "title": "NeoRadio 3.2.1",
-    "desc": "Radio internetowe dla Enigma2. Oficjalne wydanie 3.2.1 zawiera pakiety IPK i DEB.",
+    "title": "NeoRadio 3.3.0",
+    "desc": "Radio internetowe dla Enigma2. Nowy motyw Studio, odświeżone Retro i Future, szybsze wczytywanie playlist i wyłącznik czasowy.",
     "url": "plugin-neoradio.html",
     "tags": [
       "neoradio",

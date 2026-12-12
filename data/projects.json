@@ -145,14 +145,14 @@
   {
     "id": "neoradio",
     "name": "NeoRadio",
-    "version": "3.2.1",
+    "version": "3.3.0",
     "page": "plugin-neoradio.html",
     "category": "Wtyczka Enigma2",
     "status": "maintained",
-    "statusLabel": "Oficjalne wydanie",
-    "updated": "05.11.2026",
-    "summary": "Radio internetowe dla Enigma2. Oficjalne wydanie 3.2.1 zawiera pakiety IPK i DEB.",
-    "tested": "Enigma2 • zgodność zależna od image i dostępnych komponentów",
+    "statusLabel": "Aktualne wydanie",
+    "updated": "12.12.2026",
+    "summary": "Radio internetowe dla Enigma2. Nowy motyw Studio, odświeżone Retro i Future, szybsze wczytywanie playlist i wyłącznik czasowy.",
+    "tested": "Python 3.12 i 3.13 w testach automatycznych; bez odsłuchu na tunerze.",
     "next": "Dalsza optymalizacja źródeł, zgodności image i obsługi stacji na podstawie zgłoszeń użytkowników."
   },
   {

@@ -123,3 +123,19 @@ test('E2 Doctor 3.0.0 IPK and DEB are exact publisher mirrors available without 
   assert.equal(publicPluginKey(pathname+'.zip'),null);
  }
 });
+test('NeoRadio 3.3.0 packages are public exact mirrors, not a filename pattern',async()=>{
+ const prefix='/pliki/enigma2-plugin-extensions-neoradio_3.3.0_all';
+ const origin='https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/';
+ for (const ext of ['ipk','deb']) {
+  const name=prefix+'.'+ext;
+  const env={...base(),user:null};
+  for (const method of ['GET','HEAD']) {
+   const response=await run(env,method,name);
+   assert.equal(response.status,302);
+   assert.equal(response.headers.get('location'),origin+name.split('/').at(-1));
+   assert.equal(response.headers.get('x-aio-download-limit-kbps'),null);
+   assert.equal(env.auth,0);
+  }
+  assert.equal(publicPluginKey(name+'.zip'),null);
+ }
+});
