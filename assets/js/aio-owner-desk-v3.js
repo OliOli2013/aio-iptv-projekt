@@ -39,7 +39,7 @@
    {id:'published',name:'Opublikowane wpisy',icon:'▤',desc:'Edycja, ukrywanie i przypinanie',target:'published',tags:'treści posty'},
    {id:'comments',name:'Komentarze',icon:'☷',desc:'Kontrola komentarzy i odpowiedzi',target:'comments',tags:'dyskusja'},
    {id:'chat',name:'Czat',icon:'☏',desc:'Wiadomości czatu i moderacja',target:'chat',tags:'rozmowy'},
-   {id:'downloads',name:'Historia pobrań R2',icon:'⇩',desc:'Wydane pliki, użytkownicy i CSV',target:'downloads',tags:'pliki zip ipk licznik raport'},
+   {id:'downloads',name:'Historia pobrań',icon:'⇩',desc:'Wydane pliki, przekierowania i CSV',target:'downloads',tags:'pliki zip ipk licznik raport'},
    {id:'post-links',name:'Pliki z postów',icon:'⤓',desc:'Przekazania zewnętrzne i pobrania AIO',native:'aio-post-links-history',tags:'linki posty pliki 3 168 godzin'},
    {id:'activity',name:'Aktywność AIO Access',icon:'◉',desc:'Zdarzenia związane z dostępem do plików',target:'access-activity',tags:'pobrania bramka'},
    {id:'catalog',name:'Katalog list kanałów',icon:'▦',desc:'Podgląd opublikowanych list',url:'/channel-lists.html',tags:'bukiety listy publikacje'}

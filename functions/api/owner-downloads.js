@@ -40,8 +40,11 @@ export async function onRequestGet({ request, env }) {
     const params = [since,fileFilter,fileFilter,userFilter,userFilter,userFilter,...(selectedDay?[selectedDay]:[])];
     const db = env.COMMUNITY_DB;
     const run = (sql,...extra) => db.prepare(sql).bind(...params,...extra).all();
+    const counts=`SUM(CASE WHEN d.status_code IN (200,206) THEN 1 ELSE 0 END) AS direct,
+      SUM(CASE WHEN d.status_code=302 THEN 1 ELSE 0 END) AS handoffs`;
     const [totalsRows, dailyRows, filesRows, usersRows, eventRows, activeRows] = await Promise.all([
       run(`SELECT COUNT(*) AS n,
+        ${counts},
         SUM(CASE WHEN d.user_id IS NULL THEN 1 ELSE 0 END) AS guests,
         SUM(CASE WHEN d.access_reason='aio_panel_public' THEN 1 ELSE 0 END) AS aio_panel_public,
         SUM(CASE WHEN d.user_id IS NOT NULL THEN 1 ELSE 0 END) AS accounts,
@@ -51,9 +54,9 @@ export async function onRequestGet({ request, env }) {
         SUM(CASE WHEN d.status_code=206 THEN 1 ELSE 0 END) AS partials,
         SUM(CASE WHEN d.source_post_id<>'' THEN 1 ELSE 0 END) AS from_posts
         ${where}`),
-      run(`SELECT substr(d.created_at,1,10) AS day, COUNT(*) AS n ${where}
+      run(`SELECT substr(d.created_at,1,10) AS day, COUNT(*) AS n, ${counts} ${where}
         GROUP BY substr(d.created_at,1,10) ORDER BY day DESC LIMIT 90`),
-      run(`SELECT d.file_name,COUNT(*) AS n ${where}
+      run(`SELECT d.file_name,COUNT(*) AS n, ${counts} ${where}
         GROUP BY d.file_name ORDER BY n DESC,d.file_name LIMIT 15`),
       run(`SELECT d.user_id,COALESCE(p.display_name,'Konto usunięte') AS name,COUNT(*) AS n ${where}
         AND d.user_id IS NOT NULL GROUP BY d.user_id,p.display_name ORDER BY n DESC LIMIT 20`),
@@ -65,12 +68,12 @@ export async function onRequestGet({ request, env }) {
     ]);
     const totals = totalsRows.results?.[0] || {};
     return json({ok:true,days,all,day:selectedDay,offset,page_size:100,has_more:(offset+(eventRows.results||[]).length)<Number(totals.n||0),retention_days:90,
-      totals:{issued:Number(totals.n||0),guests:Number(totals.guests||0),accounts:Number(totals.accounts||0),
+      totals:{issued:Number(totals.n||0),direct:Number(totals.direct||0),handoffs:Number(totals.handoffs||0),guests:Number(totals.guests||0),accounts:Number(totals.accounts||0),
         aio_panel_public:Number(totals.aio_panel_public||0), // AIO_PUBLIC_PANEL_V1
         on_7d:Number(totals.on_7d||0),on_vip:Number(totals.on_vip||0),legacy_unclassified:Number(totals.legacy_unclassified||0),partials:Number(totals.partials||0),from_posts:Number(totals.from_posts||0),
         active_grants:activeRows?.n === null ? null : Number(activeRows?.n||0)},
       daily:dailyRows.results||[],files:filesRows.results||[],users:usersRows.results||[],events:eventRows.results||[],
-      note:'Odpowiedź 200/206 oznacza wydanie lokalnego pliku. Publiczny AIO Panel IPK jest rejestrowany jako 302 (przekazanie do oficjalnego GitHub), nie ukończone pobranie. Zewnętrzne linki z postów mają osobną historię.'},200,{'cache-control':'no-store'});
+      note:'200/206: wydanie pliku lub jego części. 302: przekazanie do oficjalnej paczki, nie potwierdzenie ukończenia pobrania. Linki z postów mają odrębną historię.'},200,{'cache-control':'no-store'});
   } catch (e) {
     return json({ok:false,error:e?.status === 401 || e?.status === 403 ? 'Brak uprawnień właściciela.' : 'Nie można odczytać statystyk pobierania.'},
       e?.status===401?401:e?.status===403?403:500,{'cache-control':'no-store'});

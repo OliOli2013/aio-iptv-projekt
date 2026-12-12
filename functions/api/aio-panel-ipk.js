@@ -10,6 +10,11 @@ const PREVIOUS_IPK=Object.freeze({
   url:'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.2.1/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk',
   published_at:'2026-11-21T17:05:20Z', size:8792694
 });
+const ARCHIVE_IPK=Object.freeze({
+  version:'18.0.0',filename:'enigma2-plugin-extensions-panelaio_18.0.0_all.ipk',
+  url:'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.0.0/enigma2-plugin-extensions-panelaio_18.0.0_all.ipk',
+  published_at:'',size:null
+});
 const STABLE_VERSION='18.2.3';
 const PUBLIC_PANEL_DIR='/assets/releases/panelaio-18.2.3-aiohd/';
 function stableAsset(format,requestUrl){
@@ -32,9 +37,10 @@ export async function servePublicPanel(context,format='ipk'){
     const params=new URL(request.url).searchParams;
     const version=params.get('version');
     if(format!=='ipk'&&format!=='deb')return json({ok:false},404);
-    if(version!==null && version!==STABLE_VERSION && !(format==='ipk' && version===PREVIOUS_IPK.version))
+    const archived=format==='ipk'?[PREVIOUS_IPK,ARCHIVE_IPK].find(x=>x.version===version):null;
+    if(version!==null && version!==STABLE_VERSION && !archived)
       return json({ok:false,error:'Nieobsługiwana wersja pakietu AIO Panel.'},404);
-    let latest=version===PREVIOUS_IPK.version?PREVIOUS_IPK:stableAsset(format,request.url);
+    let latest=archived||stableAsset(format,request.url);
     if(version===null&&format==='ipk'){
       const candidate=await latestPanelIpk(context).catch(()=>null);
       if(candidate&&newerStable(candidate.version))latest=candidate;
@@ -45,7 +51,8 @@ export async function servePublicPanel(context,format='ipk'){
         public_handoffs:count,published_at:latest.published_at,
         message:'Publiczny AIO Panel '+format.toUpperCase()+' — bez konta i bez limitu. Licznik obejmuje przekierowania do oficjalnych paczek, nie ukończone pobrania.'});
     }
-    if(request.method==='HEAD')return new Response(null,{status:302,headers:{...HEADERS,Location:latest.url}});
+    if(request.method!=='GET'||/prefetch|prerender/i.test((request.headers.get('Sec-Purpose')||'')+' '+(request.headers.get('Purpose')||'')))
+      return new Response(null,{status:302,headers:{...HEADERS,Location:latest.url}});
     // Never block the download because statistics could not be written.
     const audit=recordPublicPanelHandoff(env,latest.filename).catch(e=>
       console.error('[AIO Panel public handoff]',String(e?.message||e).slice(0,120)));

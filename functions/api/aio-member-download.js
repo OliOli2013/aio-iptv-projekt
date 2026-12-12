@@ -1,4 +1,5 @@
 import {HEADERS,deny,fixedTarget,listRows,EDIT_IDS,protectedCatalogGate,catalogDeny,recordCatalogHandoff,fetchWithDeadline} from '../_aio_catalog_downloads_v2.js';
+import {queuePublicPackageHandoff} from '../_aio_owner_downloads.js';
 async function handle(context){
   const {request}=context;
   const url=new URL(request.url),id=url.searchParams.get('id')||'';
@@ -7,7 +8,11 @@ async function handle(context){
   const fixed=fixedTarget(id), list=/^list-[a-f0-9]{32}$/.test(id);
   if(!fixed&&!list || editor&&!list)return deny(404,'Nie ma takiego materiału.');
   // Public author release: only this pinned file bypasses paid membership.
-  if(id==='skin-aiohd-500'&&fixed)return new Response(null,{status:302,headers:{...HEADERS,Location:fixed}});
+  if(id==='skin-aiohd-500'&&fixed){
+    const res=new Response(null,{status:302,headers:{...HEADERS,Location:fixed}});
+    queuePublicPackageHandoff(context,res,'enigma2-plugin-skins-aiohd-next_5.0.0-r0_all.ipk');
+    return res;
+  }
   try{
     const gate=await protectedCatalogGate(context);
     if(!gate.user)return catalogDeny(request,gate,{inline:editor,label:list?'Lista kanałów':id.startsWith('multi-')?'System Multi-Click':'Skórka AIOHD NEXT'});

@@ -109,6 +109,26 @@ export function queueIssuedFileAudit(context, userId, audience, response, access
   } catch (_) { /* logging must never prevent serving files */ }
 }
 
+// Called by the exact author-package routes after selecting their fixed destination.
+export function queuePublicPackageHandoff(context,response,filename) {
+  const request=context.request;
+  if(request.method!=='GET'||response.status!==302||!response.headers.get('Location'))return;
+  if(/prefetch|prerender/i.test((request.headers.get('Sec-Purpose')||'')+' '+(request.headers.get('Purpose')||'')))return;
+  if(!/^[a-z0-9][a-z0-9._+-]{0,218}\.(?:ipk|deb)$/i.test(filename))return;
+  const task=(async()=>{
+    const env=context.env;
+    await ensureOwnerDownloadSchema(env);
+    const now=new Date();
+    await env.COMMUNITY_DB.prepare(`INSERT INTO aio_owner_downloads
+      (id,user_id,audience,file_name,file_path,status_code,declared_bytes,created_at,access_reason,source_post_id)
+      VALUES (?,NULL,'guest',?,?,302,NULL,?,'public_author_handoff','')`)
+      .bind(crypto.randomUUID(),filename,filePathFromRequest(request),now.toISOString()).run();
+    await env.COMMUNITY_DB.prepare('DELETE FROM aio_owner_downloads WHERE created_at < ?')
+      .bind(new Date(now.getTime()-MAX_HISTORY_DAYS*86400000).toISOString()).run();
+  })().catch(err=>console.error('AIO Owner Center: public package audit unavailable',String(err?.message||err)));
+  if(typeof context.waitUntil==='function')context.waitUntil(task);
+}
+
 /* AIO_PUBLIC_PANEL_V1 — the public IPK counts GitHub handoffs, not completed downloads.
  * Reuses the owner's existing download journal and a non-expiring total counter.
  * Never logs an IP, email, user account, cookie, or individual external URL.

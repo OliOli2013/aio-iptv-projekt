@@ -50,28 +50,31 @@
     txt('aoc-account',fmt(d.totals.accounts));
     txt('aoc-guest',fmt(d.totals.guests));
     txt('aoc-active',d.totals.active_grants == null ? '—' : fmt(d.totals.active_grants));
-    txt('aoc-summary','Wydane odpowiedzi serwera ('+(d.day?'dzień UTC: '+d.day:d.all?'cała zachowana historia — 90 dni':'ostatnie '+d.days+' dni')+'): '+fmt(d.totals.issued)+
-      '. Konta: '+fmt(d.totals.accounts)+', goście: '+fmt(d.totals.guests)+'.');
+    txt('aoc-summary','Zdarzenia pobierania ('+(d.day?'dzień UTC: '+d.day:d.all?'cała zachowana historia — 90 dni':'ostatnie '+d.days+' dni')+'): '+fmt(d.totals.issued)+
+      '. Wydane pliki lub części: '+fmt(d.totals.direct)+'. Przekierowania do paczek: '+fmt(d.totals.handoffs)+
+      '. Przekierowanie nie oznacza ukończonego pobrania.');
     renderRows($('aoc-top-files'),d.files,[
       {title:'Plik',view:x=>x.file_name},
-      {title:'Wydania',view:x=>fmt(x.n)}
-    ],'Brak zapisanych lokalnych wydań plików w tym okresie.');
+      {title:'Wydane pliki',view:x=>fmt(x.direct)},
+      {title:'Przekierowania',view:x=>fmt(x.handoffs)}
+    ],'Brak zapisanych zdarzeń w tym okresie.');
     renderRows($('aoc-top-users'),d.users,[
       {title:'Konto',view:x=>x.name||'Użytkownik'},
       {title:'Wydania',view:x=>fmt(x.n)}
     ],'Brak pobrań przypisanych do kont w tym okresie.');
     renderRows($('aoc-days-table'),d.daily,[
       {title:'Data (UTC)',view:x=>x.day},
-      {title:'Wydania',view:x=>fmt(x.n)}
+      {title:'Wydane pliki',view:x=>fmt(x.direct)},
+      {title:'Przekierowania',view:x=>fmt(x.handoffs)}
     ],'Brak danych dziennych.');
-    const accessLabel=x=>x.access_reason==='vip'?'Konto — VIP (30 dni)':x.access_reason==='grant'?'Konto — dostęp po wsparciu (7 dni)':x.access_reason==='free_retry'?'Konto — darmowe wznowienie':x.audience==='account_free'?'Konto — darmowe (7 dni)':x.audience==='account_7d'?'Konto — rozszerzony dostęp (starszy wpis)':x.audience==='guest'?'Gość':'—';
+    const accessLabel=x=>x.status_code===302?'FREE — przekierowanie':x.access_reason==='public_author_plugin'?'FREE — wydanie pliku':x.access_reason==='vip'?'Konto — VIP (30 dni)':x.access_reason==='grant'?'Konto — dostęp po wsparciu (7 dni)':x.access_reason==='free_retry'?'Konto — darmowe wznowienie':x.audience==='account_free'?'Konto — darmowe (7 dni)':x.audience==='account_7d'?'Konto — rozszerzony dostęp (starszy wpis)':x.audience==='guest'?'Gość':'—';
     renderRows($('aoc-history'),d.events,[
       {title:'Data',view:x=>date(x.created_at)},
-      {title:'Użytkownik',view:x=>x.user_id ? (x.user_name||'Konto') : 'Gość bez konta'},
+      {title:'Użytkownik',view:x=>x.user_id ? (x.user_name||'Konto') : 'Anonimowo'},
       {title:'Nazwa pliku',view:x=>x.file_name},
       {title:'Rodzaj',view:x=>accessLabel(x)},
       {title:'HTTP',view:x=>String(x.status_code)}
-    ],'Nie odnotowano wydań plików dla wybranych filtrów.');
+    ],'Nie odnotowano pobrań ani przekierowań dla wybranych filtrów.');
     const from=d.totals.issued?d.offset+1:0;
     const to=d.offset+d.events.length;
     txt('aoc-page-info','Wyświetlono '+from+'–'+to+' z '+fmt(d.totals.issued));

@@ -13,10 +13,15 @@ export const requireAdmin=async(_request,env,ownerOnly)=>{
 registerHooks({resolve(specifier,ctx,next){
   if(ctx.parentURL?.endsWith('/functions/api/owner-downloads.js') && specifier==='../_community.js')
     return {url:auth,shortCircuit:true};
+  if(specifier==='cloudflare:sockets')return {url:'data:text/javascript,export function connect(){throw Error("Network not allowed in tests");}',shortCircuit:true};
   return next(specifier,ctx);
 }});
 const {onRequestGet}=await import('../functions/api/owner-downloads.js');
 const {ensureOwnerDownloadSchema}=await import('../functions/_aio_owner_downloads.js');
+const {servePublicPlugin}=await import('../functions/_aio_free_plugins_v1.js');
+const {onRequest: memberDownload}=await import('../functions/api/aio-member-download.js');
+const {servePublicPanel}=await import('../functions/api/aio-panel-ipk.js');
+
 
 test('owner can read saved history and the public Panel counter without exposing it',async()=>{
   const db=new DatabaseSync(':memory:');
@@ -45,12 +50,48 @@ test('owner can read saved history and the public Panel counter without exposing
   const insert=db.prepare('INSERT INTO aio_owner_downloads(id,user_id,audience,file_name,file_path,status_code,created_at,access_reason) VALUES(?,?,?,?,?,?,?,?)');
   insert.run('one',null,'guest','AIO Panel IPK','/api/aio-panel-ipk',302,ts,'aio_panel_public');
   insert.run('two','user1','account_free','Fixture.zip','/pliki/Fixture.zip',200,ts,'free');
+
+  const pending=[];
+  const request=(path,method='GET',headers={})=>({
+    request:new Request('https://fixture.invalid'+path,{method,headers}),
+    env,waitUntil:p=>pending.push(p)
+  });
+  const fixtures=[
+    ['/pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk',c=>servePublicPlugin(c,new URL(c.request.url).pathname.slice(1))],
+    ['/pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb',c=>servePublicPlugin(c,new URL(c.request.url).pathname.slice(1))],
+    ['/pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.deb',c=>servePublicPlugin(c,new URL(c.request.url).pathname.slice(1))],
+    ['/pliki/E2-Security_1.1.1_all.ipk',c=>servePublicPlugin(c,new URL(c.request.url).pathname.slice(1))],
+    ['/api/aio-member-download?id=skin-aiohd-500',memberDownload],
+    ['/api/aio-panel-ipk?version=18.0.0',servePublicPanel]
+  ];
+  for(const [path,route] of fixtures){
+    const res=await route(request(path));
+    assert.equal(res.status,302);
+    assert.ok(res.headers.get('Location'));
+    const n=pending.length;
+    assert.equal((await route(request(path,'HEAD'))).status,302);
+    assert.equal((await route(request(path,'GET',{'Sec-Purpose':'prefetch'}))).status,302);
+    assert.equal(pending.length,n,'HEAD and speculative GET do not enter history');
+  }
+  assert.equal((await memberDownload(request('/api/aio-member-download?id=not-real'))).status,404);
+  assert.equal(pending.length,fixtures.length,'exactly one audit per real package handoff');
+  await Promise.all(pending);
   const r=await get();
   assert.equal(r.status,200,await r.clone().text());
   const d=await r.json();
-  assert.equal(d.totals.issued,2);
-  assert.equal(d.totals.aio_panel_public,1);
-  assert.equal(d.events.length,2);
+  assert.equal(d.totals.issued,8);
+  assert.equal(d.totals.direct,1);
+  assert.equal(d.totals.handoffs,7);
+  assert.equal(d.totals.aio_panel_public,2);
+  assert.equal(d.events.length,8);
+  assert.equal(d.events.filter(x=>x.access_reason==='public_author_handoff').length,5);
+  assert.ok(d.events.filter(x=>x.status_code===302).every(x=>x.user_id===null&&x.declared_bytes===null));
+  const napisy=await (await get('file=aionapisypl')).json();
+  assert.equal(napisy.totals.issued,1);
+  assert.equal(napisy.totals.handoffs,1);
+  assert.equal(napisy.files[0].handoffs,1);
+  assert.equal(napisy.daily[0].handoffs,1);
+  assert.equal(napisy.totals.direct,0);
   const f=await (await get('user=Fixture')).json();
   assert.equal(f.totals.issued,1);
   assert.equal(f.events[0].file_name,'Fixture.zip');

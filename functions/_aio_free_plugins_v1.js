@@ -1,6 +1,6 @@
 // Exact inventory of public publisher packages. Do not infer this from filename/category.
 import {r2KeyFromPath,privateStorageEnabled,readPrivateFile} from './_aio_private_files.js';
-import {queueIssuedFileAudit} from './_aio_owner_downloads.js';
+import {queueIssuedFileAudit,queuePublicPackageHandoff} from './_aio_owner_downloads.js';
 const PUBLIC=new Set([
   "pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk",
   "pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb",
@@ -67,7 +67,7 @@ export async function servePublicPlugin(context,key){
   const mirror=MIRRORS.get(key);
   if(mirror){
     const res=new Response(null,{status:302,headers:{...headers,Location:mirror}});
-    if(request.method==='GET')queueIssuedFileAudit(context,null,'guest',res,'public_author_plugin');
+    queuePublicPackageHandoff(context,res,key.split('/').pop());
     return res;
   }
   const res=privateStorageEnabled(env)?await readPrivateFile(request,env):null;
@@ -78,13 +78,13 @@ export async function servePublicPlugin(context,key){
     const snapshot='fa047f0e97cd407941eb2f5f0251f70081a43504';
     const target='https://raw.githubusercontent.com/OliOli2013/aio-iptv-projekt/'+snapshot+'/'+key.split('/').map(encodeURIComponent).join('/');
     const redirect=new Response(null,{status:302,headers:{...headers,Location:target}});
-    if(request.method==='GET')queueIssuedFileAudit(context,null,'guest',redirect,'public_author_plugin');
+    queuePublicPackageHandoff(context,redirect,key.split('/').pop());
     return redirect;
   }
   if(/^text\/html/i.test(res.headers.get('Content-Type')||'')){
     await res.body?.cancel().catch(()=>{});
     return new Response('Nieprawidłowy plik.',{status:502,headers});
   }
-  if(request.method==='GET' && res.status===200)queueIssuedFileAudit(context,null,'guest',res,'public_author_plugin');
+  if(request.method==='GET' && [200,206].includes(res.status))queueIssuedFileAudit(context,null,'guest',res,'public_author_plugin');
   return res;
 }

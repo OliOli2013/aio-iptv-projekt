@@ -6,7 +6,7 @@ const fake='data:text/javascript,'+encodeURIComponent([
   'export const initAccess=async e=>{e.auth++;},sessionUser=async(r,e)=>e.user,getStatus=async e=>e.stateSequence?.length?e.stateSequence.shift():e.state;',
   'export const coreAdmitDownload=async e=>({allowed:e.admit!==false});',
   'export const activeSharedHold=async(e)=>e.hold||null,logSecurity=async()=>{},reviewPaidSessionSharing=async(e)=>e.sharing||null;',
-  'export const monitorDownload=async(e)=>({blocked:!!e.blocked}),queueIssuedFileAudit=()=>{};',
+  'export const monitorDownload=async(e)=>({blocked:!!e.blocked}),queueIssuedFileAudit=()=>{},queuePublicPackageHandoff=()=>{};',
   'export const checkAnonymousFileBurst=async()=>({blocked:false}),anonymousDeniedResponse=()=>new Response(null,{status:429}),recordDistributedAnonymousDenied=async()=>{};',
   'export const authorizeRange=async(_e,_r,_u,_k,consume)=>consume();'
 ].join('\n'));
