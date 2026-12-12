@@ -67,15 +67,15 @@
   {
     "id": "e2-doctor",
     "name": "E2 Doctor",
-    "version": "2.4.1",
+    "version": "3.0.0",
     "page": "plugin-e2-doctor.html",
     "category": "Wtyczka Enigma2",
     "status": "active",
-    "statusLabel": "Oficjalne wydanie",
-    "updated": "10.09.2026",
-    "summary": "Narzędzie diagnostyczne dla Enigma2. Oficjalne wydanie 2.4.1 zawiera pakiet IPK.",
-    "tested": "Python 3; OpenATV i inne obrazy",
-    "next": "Rozbudowa reguł diagnostycznych."
+    "statusLabel": "Aktualne wydanie",
+    "updated": "12.12.2026",
+    "summary": "Diagnostyka Enigma2 z Pythonem 3: wykresy na żywo, historia skanów i automatyczna naprawa z podglądem planu.",
+    "tested": "58 testów na każdym z Pythonów 3.12 i 3.13 (atrapy Enigma2); bez testu na tunerze",
+    "next": "Weryfikacja na fizycznych odbiornikach."
   },
   {
     "id": "aio-remote",

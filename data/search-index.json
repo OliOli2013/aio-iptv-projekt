@@ -146,8 +146,8 @@
     ]
   },
   {
-    "title": "E2 Doctor 2.4.1",
-    "desc": "Narzędzie diagnostyczne dla Enigma2. Oficjalne wydanie 2.4.1 zawiera pakiet IPK.",
+    "title": "E2 Doctor 3.0.0",
+    "desc": "Diagnostyka Enigma2 z Pythonem 3: wykresy na żywo, historia skanów i automatyczna naprawa z podglądem planu.",
     "url": "plugin-e2-doctor.html",
     "tags": [
       "E2 Doctor",

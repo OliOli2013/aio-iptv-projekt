@@ -5,8 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0d2633" name="theme-color"/>
-<title>E2 Doctor 2.4.1 | AIO TunerHub</title>
-<meta content="Narzędzie diagnostyczne dla Enigma2. Oficjalne wydanie 2.4.1 zawiera pakiet IPK. Starsze paczki dostępne w archiwum." name="description"/>
+<title>E2 Doctor 3.0.0 | AIO TunerHub</title>
+<meta content="Diagnostyka Enigma2 z Pythonem 3: wykresy na żywo, historia skanów i automatyczna naprawa z podglądem planu." name="description"/>
 <link href="pliki/logo.png?v=20261024-tunerhub-v11" rel="icon"/>
 <link href="manifest.json" rel="manifest"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -14,19 +14,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Caveat:wght@700&amp;display=swap" rel="stylesheet"/>
 <link href="assets/css/user-premium.css?v=20260724-v14" rel="stylesheet"/>
 <link href="assets/css/pro-suite.css?v=20260724-pro3" rel="stylesheet"/><meta content="dark" name="color-scheme"/>
-<meta content="E2 Doctor 2.4.1 | AIO TunerHub" property="og:title"/><meta content="E2 Doctor 2.3 — centrum diagnostyki i bezpiecznej naprawy Enigma2 Python 3. Kontrola kondycji tunera, analiza problemów, bezpieczne działania naprawcze, raporty i aktualizacja z GitHub." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-e2-doctor"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
+<meta content="E2 Doctor 3.0.0 | AIO TunerHub" property="og:title"/><meta content="Diagnostyka Enigma2 z Pythonem 3: wykresy na żywo, historia skanów i automatyczna naprawa z podglądem planu." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-e2-doctor"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
 <link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
 <link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
 <link rel="canonical" href="https://aio-iptv-projekt.pages.dev/plugin-e2-doctor">
 <link rel="stylesheet" href="assets/css/site-final.css?v=20261010-final1">
 <link rel="stylesheet" href="assets/css/aio-share.css?v=20261010-share1">
-<meta property="og:image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
-<meta property="og:image:secure_url" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
-<meta name="twitter:image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
-<meta itemprop="image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
+<meta property="og:image" content="https://aio-iptv-projekt.pages.dev/assets/img/e2-doctor-3.0.0/dashboard-preview-3.0.0.png">
+<meta property="og:image:secure_url" content="https://aio-iptv-projekt.pages.dev/assets/img/e2-doctor-3.0.0/dashboard-preview-3.0.0.png">
+<meta name="twitter:image" content="https://aio-iptv-projekt.pages.dev/assets/img/e2-doctor-3.0.0/dashboard-preview-3.0.0.png">
+<meta itemprop="image" content="https://aio-iptv-projekt.pages.dev/assets/img/e2-doctor-3.0.0/dashboard-preview-3.0.0.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1180">
+<meta property="og:image:height" content="680">
 <link rel="stylesheet" href="assets/css/aio-mascot-widget.css?v=20261014-mascot-v21-fix1">
 <link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-palette-v4">
@@ -70,131 +70,44 @@
 <div class="content-layout">
 <aside class="side-panel"><h2>Pomoc użytkownika</h2><nav><a href="plugins.html">Wtyczki</a><a href="android-apps.html">Aplikacje Android</a><a href="guides.html">Poradniki</a><a href="one-liner.html">One‑Liner / FTP</a><a href="channel-lists.html">Listy kanałów</a><a href="systems.html">Multi‑Click i systemy</a><a href="ai-chat.html">AI Chat</a><a href="contact.html">Kontakt i wsparcie</a></nav><div class="side-help"><strong>Szybka pomoc</strong><a href="guide-terminal-openwebif.html">Terminal / OpenWebif</a><a href="guide-oscam.html">Dane do OSCam</a><a href="guide-xstremity.html">IPTV do Xstremity</a><a href="help-softcam-feed.html">SoftCam feed</a><a href="help-picons-serviceref.html">Picony / ServiceRef</a><a href="help-restart-gui.html">Restart GUI</a></div></aside>
 <main class="content-main" id="main-content">
-<section class="module" aria-labelledby="e2-doctor-current">
-  <p class="eyebrow">OFICJALNE WYDANIE · 10.09.2026</p>
-  <h1 id="e2-doctor-current">E2 Doctor 2.4.1</h1>
-  <p>Narzędzie diagnostyczne dla Enigma2. Oficjalne wydanie 2.4.1 zawiera pakiet IPK. Poniżej zachowaliśmy opis i pakiety wersji 2.3 jako archiwum.</p>
-  <a class="button primary" href="https://github.com/OliOli2013/E2-Doctor-Plugin/releases/tag/2.4.1" target="_blank" rel="noopener noreferrer" data-aio-public-plugin="1">Otwórz wydanie na GitHub ↗</a>
+<section class="hero-compact" aria-labelledby="e2-doctor-current">
+  <div>
+    <p class="eyebrow">NOWE WYDANIE · 12.12.2026 · FREE / BEZ KONTA</p>
+    <h1 id="e2-doctor-current">E2 Doctor 3.0.0</h1>
+    <p class="lead">Diagnostyka Enigma2 z Pythonem 3: wykresy na żywo, historia skanów i automatyczna naprawa z podglądem planu.</p>
+    <div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk" data-aio-public-plugin="1" download>Pobierz IPK</a><a class="button primary" href="pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb" data-aio-public-plugin="1" download>Pobierz DEB</a><a class="button" href="#zmiany">Co nowego?</a></div>
+  </div>
+  <figure><img src="/assets/img/e2-doctor-3.0.0/dashboard-preview-3.0.0.png" width="1180" height="680" alt="Ekran główny z oceną kondycji i modułami diagnostycznymi" decoding="async"><figcaption>Podgląd E2 Doctor 3.0.0</figcaption></figure>
 </section>
-
-<section class="hero-compact">
-<div>
-<p class="script-line">Witam na mojej stronie <span>Paweł Pawełek</span></p>
-<p class="eyebrow">Centrum diagnostyki i bezpiecznej naprawy</p>
-<h2>Archiwum: 🩺 E2 Doctor 2.3</h2>
-<p class="lead">Codzienne narzędzie dla dekoderów Enigma2 z <strong>Pythonem 3</strong>. Sprawdza kondycję tunera, wykrywa problemy, wyjaśnia ich możliwe przyczyny i — tam, gdzie jest to bezpieczne — pozwala uruchomić odpowiednie działanie naprawcze.</p>
-<div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-e2doctor_2.3_all.ipk" data-aio-public-plugin="1">Pobierz IPK 2.3</a><a class="button" href="#github">Instalacja z GitHub</a><a class="button" href="plugins.html">Wróć do wtyczek</a></div>
-</div>
-<figure><img alt="E2 Doctor 2.3 — centrum diagnostyki Enigma2" src="pliki/e2-doctor-2.3-main.png"/><figcaption>E2 Doctor 2.3</figcaption></figure>
+<section class="module" id="zmiany">
+  <h2>Co nowego w 3.0.0?</h2>
+  <ul>
+    <li><strong>Wykresy na żywo (1):</strong> obciążenie CPU i RAM, temperatura, zajętość partycji, ruch sieciowy i odczyty DVB, jeśli udostępnia je tuner.</li>
+    <li><strong>Historia skanów:</strong> porównanie wyniku diagnostyki przed naprawą i po niej. Ocena 0–100 nie jest pomiarem zużycia sprzętu.</li>
+    <li><strong>Automatyczna naprawa (2):</strong> podgląd planu, wybór czynności i ponowny skan. Wtyczka może poprawić odwołania w indeksach bukietów, odtworzyć uszkodzoną pamięć podręczną Python 3 oraz opcjonalnie usunąć stare logi awarii.</li>
+    <li><strong>Zabezpieczenia:</strong> naprawa wymaga potwierdzenia, a nagrywanie w toku ją wstrzymuje. Przed zmianą indeksów powstaje kopia. Usunięcia logów nie można cofnąć i domyślnie jest ono wyłączone.</li>
+  </ul>
+  <p><a href="https://github.com/OliOli2013/E2-Doctor-Plugin/blob/50897841f5fb78364a11cf6933ff3ddbb3cd3b4f/docs/ZMIANY-3.0.0-PL.md" target="_blank" rel="noopener noreferrer">Pełny opis zmian i testów</a></p>
 </section>
-<div class="detail-grid">
-<section class="module">
-<h2>Centrum kondycji tunera</h2>
-<p>E2 Doctor pokazuje ogólną kondycję dekodera w skali <strong>0–100</strong>, liczbę prawidłowych wyników, informacji, ostrzeżeń i błędów. Najważniejsze problemy są wyróżniane, aby użytkownik od razu wiedział, od czego zacząć.</p>
-<p>Każdy moduł ma własny piktogram, krótki opis i czytelne oznaczenie statusu. Wtyczka została przygotowana jako praktyczne narzędzie do regularnej kontroli systemu, a nie tylko jednorazowy skaner.</p>
-</section>
-<section class="module">
-<h2>Informacje o wydaniu</h2>
-<p><strong>Wersja:</strong> 2.3<br/><strong>Wymagania:</strong> Enigma2 Python 3<br/><strong>Autor:</strong> by Paweł Pawełek<br/><strong>Kontakt:</strong> <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a></p>
-<p><strong>Plik:</strong> <a href="pliki/enigma2-plugin-extensions-e2doctor_2.3_all.ipk" data-aio-public-plugin="1">enigma2-plugin-extensions-e2doctor_2.3_all.ipk</a> — około 262 KB</p>
-<p class="info-box">Każda operacja wymagająca zmian musi zostać zatwierdzona przez użytkownika. E2 Doctor nie przywraca ustawień fabrycznych i nie usuwa konfiguracji tunera.</p>
-</section>
-</div>
-<section class="module">
-<h2>Co sprawdza E2 Doctor?</h2>
-<div class="detail-grid">
-<div>
-<ul class="clean-list">
-<li>system, wersję obrazu i Pythona</li>
-<li>pamięć flash, RAM, CPU i temperaturę</li>
-<li>połączenie sieciowe, adres IP, DNS i HTTPS</li>
-<li>listy kanałów, <code>lamedb</code> i odwołania do bukietów</li>
-<li>głowice, konfigurację tunerów i bieżący sygnał</li>
-<li>dyski, pendrive’y i punkty montowania</li>
-</ul>
-</div>
-<div>
-<ul class="clean-list">
-<li>menedżer pakietów OPKG</li>
-<li>działanie OSCam</li>
-<li>EPG i picony</li>
-<li>zainstalowane wtyczki pod kątem zgodności z Pythonem 3</li>
-<li>crashlogi Enigma2 wraz z próbą wskazania źródła błędu</li>
-</ul>
-</div>
-</div>
-</section>
-<section class="module">
-<h2>Pomoc i bezpieczna naprawa</h2>
-<p>Po wejściu w wykryty problem E2 Doctor pokazuje, co zostało wykryte, możliwą przyczynę, konsekwencje problemu, instrukcję postępowania krok po kroku oraz dostępne bezpieczne działania.</p>
-<div class="detail-grid">
-<div>
-<h3>Porządkowanie i pamięć</h3>
-<ul class="clean-list">
-<li>oczyszczenie starych crashlogów i plików tymczasowych</li>
-<li>sprawdzenie największych plików zajmujących pamięć flash</li>
-<li>odświeżenie pamięci RAM bez zatrzymywania procesów</li>
-</ul>
-</div>
-<div>
-<h3>System i usługi</h3>
-<ul class="clean-list">
-<li>usunięcie nieaktywnej blokady OPKG</li>
-<li>ponowne uruchomienie OSCam</li>
-<li>wykonanie rozszerzonego testu sieci</li>
-<li>tymczasowe wyłączenie podejrzanej wtyczki</li>
-</ul>
-</div>
-</div>
-<div class="detail-grid">
-<div>
-<h3>Listy kanałów</h3>
-<ul class="clean-list">
-<li>naprawa brakujących odwołań do bukietów</li>
-<li>przeładowanie listy kanałów</li>
-</ul>
-</div>
-<div>
-<h3>Diagnostyka</h3>
-<ul class="clean-list">
-<li>przygotowanie pełnego raportu diagnostycznego</li>
-<li>analiza crashlogów i próba wskazania źródła problemu</li>
-</ul>
-</div>
-</div>
-</section>
-<section class="module">
-<h2>Język polski i angielski</h2>
-<p>Domyślnie E2 Doctor korzysta z języka systemu:</p>
-<ul class="clean-list">
-<li>🇵🇱 polski system — interfejs polski</li>
-<li>🇬🇧 każdy inny język systemu — interfejs angielski</li>
-</ul>
-<p>Język można również ustawić ręcznie w ustawieniach wtyczki.</p>
-</section>
-<section class="module">
-<h2>Aktualizacja z GitHub i weryfikacja paczki</h2>
-<p>E2 Doctor posiada własny moduł aktualizacji. Wtyczka sprawdza dostępność nowej wersji, pobiera paczkę z GitHub i przed instalacją weryfikuje jej sumę <strong>SHA-256</strong>.</p>
-</section>
-<section class="module">
-<h2>Zdjęcie / podgląd</h2>
-<div class="guide-gallery">
-<figure><a href="pliki/e2-doctor-2.3-main.png" rel="noopener noreferrer" target="_blank"><img alt="E2 Doctor 2.3 — nowoczesny panel diagnostyczny" loading="lazy" src="pliki/e2-doctor-2.3-main.png"/></a><figcaption>Główny ekran E2 Doctor 2.3 z oceną kondycji tunera, statystykami oraz modułami diagnostycznymi.</figcaption></figure>
-</div>
-</section>
-<section class="module" id="github">
-<h2>Instalacja bezpośrednio z GitHub</h2>
-<p>Polecenie wklej w terminalu SSH, Telnet lub konsoli dekodera. Po instalacji wykonaj restart GUI Enigma2.</p>
-<div class="command"><div><strong>E2 Doctor — instalator z repozytorium</strong><button data-copy="wget -q -O - https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/main/installer.sh | /bin/sh" type="button">Kopiuj</button></div><pre><code>wget -q -O - https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/main/installer.sh | /bin/sh</code></pre><p class="command-note">Instalator pobiera aktualne wydanie z repozytorium projektu.</p></div>
+<section class="module" id="podglad">
+  <h2>Podgląd wtyczki</h2>
+  <p>Grafiki z dokumentacji projektu. Wykresy pokazują przykładowe dane.</p>
+  <div class="guide-gallery">
+<figure><a href="/assets/img/e2-doctor-3.0.0/dashboard-preview-3.0.0.png" target="_blank" rel="noopener noreferrer"><img src="/assets/img/e2-doctor-3.0.0/dashboard-preview-3.0.0.png" width="1180" height="680" alt="Ekran główny z oceną kondycji i modułami diagnostycznymi" loading="lazy" decoding="async"></a><figcaption>Ekran główny z oceną kondycji i modułami diagnostycznymi</figcaption></figure>
+<figure><a href="/assets/img/e2-doctor-3.0.0/charts-system-3.0.0.png" target="_blank" rel="noopener noreferrer"><img src="/assets/img/e2-doctor-3.0.0/charts-system-3.0.0.png" width="1180" height="670" alt="Wykresy systemowe: CPU, RAM, temperatura i zajętość partycji" loading="lazy" decoding="async"></a><figcaption>Wykresy systemowe: CPU, RAM, temperatura i zajętość partycji</figcaption></figure>
+<figure><a href="/assets/img/e2-doctor-3.0.0/charts-network-3.0.0.png" target="_blank" rel="noopener noreferrer"><img src="/assets/img/e2-doctor-3.0.0/charts-network-3.0.0.png" width="1180" height="670" alt="Wykres ruchu sieciowego oraz odczyty sygnału DVB" loading="lazy" decoding="async"></a><figcaption>Wykres ruchu sieciowego oraz odczyty sygnału DVB</figcaption></figure>
+  </div>
 </section>
 <section class="module" id="ftp">
-<h2>Instalacja pobranego IPK przez FTP</h2>
-<p>Wgraj plik IPK do katalogu <code>/tmp</code>, a następnie wykonaj poniższe polecenie w terminalu.</p>
-<div class="command"><div><strong>Instalacja IPK z /tmp</strong><button data-copy="opkg install /tmp/enigma2-plugin-extensions-e2doctor_2.3_all.ipk" type="button">Kopiuj</button></div><pre><code>opkg install /tmp/enigma2-plugin-extensions-e2doctor_2.3_all.ipk</code></pre><p class="command-note">Po zakończeniu instalacji wykonaj restart GUI Enigma2.</p></div>
+  <h2>Instalacja na tunerze</h2>
+  <p>Wymagany jest obraz Enigma2 z Pythonem 3. Pobierz jeden pakiet: <strong>IPK</strong> dla OPKG albo <strong>DEB</strong> dla dpkg. Skopiuj go do <code>/tmp</code> i użyj lokalnego instalatora lub odpowiedniego polecenia:</p>
+  <div class="command"><div><strong>IPK</strong><button data-copy="opkg install /tmp/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk" type="button">Kopiuj</button></div><pre><code>opkg install /tmp/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk</code></pre></div>
+  <div class="command"><div><strong>DEB</strong><button data-copy="dpkg -i /tmp/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb" type="button">Kopiuj</button></div><pre><code>dpkg -i /tmp/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb</code></pre></div>
+  <p>Po instalacji zrestartuj GUI. Wtyczka pojawi się w menu wtyczek. Klawisz <strong>0</strong> sprawdza aktualizacje. Pakiety zweryfikowano automatycznie; zgodność z konkretnym tunerem i obrazem wymaga próby na sprzęcie.</p>
 </section>
-<section class="module">
-<h2>Testy i zgłoszenia</h2>
-<p>Wszelkie zauważone problemy oraz propozycje kolejnych funkcji można zgłaszać w komentarzach pod postem lub przez adres <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a>.</p>
+<section class="module" id="github">
+  <h2>Kod źródłowy i archiwum</h2>
+  <p><a href="https://github.com/OliOli2013/E2-Doctor-Plugin" target="_blank" rel="noopener noreferrer">Repozytorium projektu</a> · <a href="https://github.com/OliOli2013/E2-Doctor-Plugin/releases/tag/2.4.1" target="_blank" rel="noopener noreferrer" data-aio-public-plugin="1">Starsza wersja 2.4.1</a></p>
 </section>
 </main>
 </div>

@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-12",
+    "ts": 1797033600000,
+    "type": "release",
+    "title": "E2 Doctor 3.0.0 | Wykresy na żywo i automatyczna naprawa",
+    "desc": "Diagnostyka Enigma2 z Pythonem 3: wykresy na żywo, historia skanów i automatyczna naprawa z podglądem planu.",
+    "details": "Klawisz 1 otwiera wykresy i historię skanów. Klawisz 2 przygotowuje plan napraw: korektę indeksów bukietów, odtworzenie cache Python 3 i opcjonalne czyszczenie starych logów awarii. Przed zapisem użytkownik zatwierdza wybrane czynności, a po naprawie wtyczka ponownie skanuje system.\n\nPakiety IPK i DEB są darmowe i dostępne bez logowania. Wymagany jest Enigma2 z Pythonem 3. Zgodność z konkretnym tunerem wymaga próby na sprzęcie.",
+    "url": "plugin-e2-doctor.html",
+    "tags": [
+      "E2 Doctor",
+      "3.0.0",
+      "Enigma2",
+      "Python 3",
+      "Diagnostyka",
+      "IPK",
+      "DEB"
+    ]
+  },
+  {
     "date": "2026-12-09",
     "ts": 1796774400000,
     "type": "release",

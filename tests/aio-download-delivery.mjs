@@ -107,3 +107,19 @@ test('Public list projection can only issue opaque identifiers for manifest-cont
  assert.equal(rows.length,1);assert.match(rows[0].key,/^list-[a-f0-9]{32}$/);
  assert.equal(rows[0].row.description,'Opis ');assert.equal(rows[0].row.extra,undefined);assert.equal(rows[0].row.url,undefined);
 });
+test('E2 Doctor 3.0.0 IPK and DEB are exact publisher mirrors available without a session',async()=>{
+ const stem='enigma2-plugin-extensions-e2doctor_3.0.0_all';
+ const src='https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/50897841f5fb78364a11cf6933ff3ddbb3cd3b4f/releases/';
+ for(const ext of ['ipk','deb']){
+  const pathname='/pliki/'+stem+'.'+ext;
+  const env={...base(),user:null};
+  for(const method of ['GET','HEAD']){
+   const res=await run(env,method,pathname);
+   assert.equal(res.status,302);
+   assert.equal(res.headers.get('location'),src+stem+'.'+ext);
+   assert.equal(res.headers.get('x-aio-download-limit-kbps'),null);
+   assert.equal(env.auth,0);
+  }
+  assert.equal(publicPluginKey(pathname+'.zip'),null);
+ }
+});

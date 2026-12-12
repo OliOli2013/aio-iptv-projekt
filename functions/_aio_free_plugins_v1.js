@@ -4,6 +4,8 @@ import {queueIssuedFileAudit} from './_aio_owner_downloads.js';
 const PUBLIC=new Set([
   "pliki/E2-Security_1.1.1_all.ipk",
   "pliki/enigma2-plugin-extensions-e2doctor_2.3_all.ipk",
+  "pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk",
+  "pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb",
   "pliki/enigma2-plugin-extensions-iptvdream_6.4_all.ipk",
   "pliki/enigma2-plugin-extensions-iptvdream_6.5.1_all.ipk",
   "pliki/enigma2-plugin-extensions-iptvdream_6.5_all.ipk",
@@ -35,6 +37,8 @@ const MIRRORS=new Map(['ipk','deb'].map(ext=>{
   return ['pliki/'+name,'https://github.com/OliOli2013/IPTV-Dream-Plugin/releases/download/9.0.0/'+name];
 }));
 MIRRORS.set("pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk","https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.0/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk","https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/50897841f5fb78364a11cf6933ff3ddbb3cd3b4f/releases/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb","https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/50897841f5fb78364a11cf6933ff3ddbb3cd3b4f/releases/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb");
 export function publicPluginKey(pathname){
   const key=r2KeyFromPath(pathname);
   return PUBLIC.has(key)?key:null;
