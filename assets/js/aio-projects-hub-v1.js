@@ -1,5 +1,5 @@
 /* AIO Projects Hub V1 — data/projects.json is canonical; no duplicate content DB. */
-import {PROJECT_CATEGORIES, projectCategory, isAioProject, safePage, latestProjectFirst} from './aio-ia-core-v1.mjs?v=20261130-radio-v1';
+import {PROJECT_CATEGORIES, projectCategory, isAioProject, safePage, latestProjectFirst} from './aio-ia-core-v1.mjs?v=20261212-napisy-project';
 const root=document.getElementById('aio-projects-grid');
 const counter=document.getElementById('aio-projects-count');
 const tabs=document.getElementById('aio-projects-tabs');
