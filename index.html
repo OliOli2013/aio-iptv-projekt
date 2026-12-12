@@ -49,7 +49,8 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-guided-start.css?v=1">
 <link rel="stylesheet" href="/assets/css/aio-home-signal.css?v=20261205-swiezy-sygnal">
-<link rel="stylesheet" href="/assets/css/aio-home-releases.css?v=20261211-meridian">
+<link rel="stylesheet" href="/assets/css/aio-home-releases.css?v=20261212-carousel">
+<script defer src="/assets/js/aio-home-releases.js?v=20261212-carousel"></script>
 <link rel="stylesheet" href="/assets/css/aio-new-year.css?v=2027-lampki">
 </head>
 <body class="aio-orbit-site aio-portal-page aio-home-v2 aio-home-v3 aio-header-v2 aio-header-v3 aio-header-v4 aio-design-v4 site-final-v1">
@@ -73,8 +74,9 @@
     <a class="aio-home-releases__history" href="updates.html" aria-label="Historia wydań">Historia<span class="aio-home-releases__history-extra"> wydań</span> <span aria-hidden="true">&nbsp;→</span></a>
   </div>
   <!-- Najnowsze wydania autorskie; starsze wpisy są w historii wydań. -->
-  <ul class="aio-home-releases__list">
-    <li class="aio-home-releases__card">
+  <div class="aio-home-releases__frame">
+  <ul class="aio-home-releases__list" id="aio-home-release-items" role="list">
+    <li class="aio-home-releases__card" data-current="true">
       <img class="aio-home-releases__image" src="/assets/img/e2-doctor-3.0.0/dashboard-preview-3.0.0.png" width="1180" height="680" loading="lazy" decoding="async" alt="Panel diagnostyczny E2 Doctor 3.0.0">
       <div class="aio-home-releases__copy">
         <p class="aio-home-releases__meta"><span>FREE</span><time datetime="2026-12-12">12 grudnia 2026</time></p>
@@ -83,7 +85,7 @@
         <a class="aio-home-releases__action" href="/plugin-e2-doctor">Zmiany i pobieranie</a>
       </div>
     </li>
-    <li class="aio-home-releases__card aio-home-releases__card--meridian">
+    <li class="aio-home-releases__card aio-home-releases__card--meridian" inert aria-hidden="true">
       <img class="aio-home-releases__image" src="/assets/img/aiohd-meridian-5/channel-list.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Lista kanałów z podglądem TV i EPG w skinie AIOHD NEXT Meridian">
       <div class="aio-home-releases__copy">
         <p class="aio-home-releases__meta"><span>Stable</span><time datetime="2026-12-11">11 grudnia 2026</time></p>
@@ -92,7 +94,7 @@
         <a class="aio-home-releases__action" href="/skin-aiohd-next" aria-label="Zobacz galerię i pobieranie AIOHD NEXT Meridian 5.0.0">Galeria i pobieranie</a>
       </div>
     </li>
-    <li class="aio-home-releases__card">
+    <li class="aio-home-releases__card" inert aria-hidden="true">
       <img class="aio-home-releases__image" src="/pliki/simple-iptv-epg-4.0.0-menu.png" width="639" height="392" loading="lazy" decoding="async" alt="Menu wyboru źródła EPG we wtyczce Simple IPTV EPG">
       <div class="aio-home-releases__copy">
         <p class="aio-home-releases__meta"><span>Stable</span><time datetime="2026-12-09">9 grudnia 2026</time></p>
@@ -101,7 +103,7 @@
         <a class="aio-home-releases__action" href="/pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk" download data-aio-public-plugin="1" aria-label="Pobierz darmowy IPK Simple IPTV EPG 4.0.0">Pobierz darmowy IPK</a>
       </div>
     </li>
-    <li class="aio-home-releases__card aio-home-releases__card--panel">
+    <li class="aio-home-releases__card aio-home-releases__card--panel" inert aria-hidden="true">
       <img class="aio-home-releases__image" src="/assets/img/aio-panel-18.2.3.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Ekran list kanałów we wtyczce AIO Panel 18.2.3">
       <div class="aio-home-releases__copy">
         <p class="aio-home-releases__meta"><span>Stable</span><time datetime="2026-12-08">8 grudnia 2026</time></p>
@@ -111,6 +113,14 @@
       </div>
     </li>
   </ul>
+    <div class="aio-home-releases__controls" role="group" aria-label="Przewijanie wydań" hidden>
+      <span class="aio-home-releases__counter" aria-hidden="true"></span>
+      <button type="button" class="aio-home-releases__control" data-release-prev aria-label="Poprzednie wydanie" aria-controls="aio-home-release-items"><span aria-hidden="true">‹</span></button>
+      <button type="button" class="aio-home-releases__control" data-release-toggle aria-label="Wstrzymaj przewijanie" aria-controls="aio-home-release-items"><span aria-hidden="true">Ⅱ</span></button>
+      <button type="button" class="aio-home-releases__control" data-release-next aria-label="Następne wydanie" aria-controls="aio-home-release-items"><span aria-hidden="true">›</span></button>
+    </div>
+    <p class="aio-home-releases__sr" role="status" aria-atomic="true"></p>
+  </div>
 </section>
 <section class="aio-v2-hero ao-home-stage">
   <div class="ao-sky" data-aio-hero-dish aria-hidden="true">
