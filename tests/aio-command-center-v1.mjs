@@ -24,6 +24,7 @@ test('Current file metadata distinguishes mixed and unknown access, not authorsh
  assert.equal(packageSummary([{...pub,access:''}],page).access,'Sprawdź dostęp w katalogu');
  assert.equal(packageSummary([{...pub,status:'Archiwalna'}],page),null);
  assert.equal(packageSummary(null,page),null);
+ assert.equal(packageSummary([{...pub,sourcePage:'windows-apps.html'}],'windows-apps.html'),null);
 });
 test('Original access anchors and private owner gate remain; no new API in catalog/UI',()=>{
  assert(read('downloads.html').includes('id="downloadCatalog"'));

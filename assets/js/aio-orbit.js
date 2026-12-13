@@ -160,6 +160,18 @@
       nav.append(link);
     }
     document.body.append(nav);document.body.classList.add('aio-command-mobile');
+    // Do not toggle a fixed overlay merely because focus moves between controls.
+    // Hide it only when a genuinely reduced visual viewport indicates a keyboard.
+    const viewport=window.visualViewport;
+    if(viewport){
+      const updateKeyboard=()=>document.body.classList.toggle('aio-command-keyboard',
+        matchMedia('(max-width:760px)').matches&&window.innerHeight-viewport.height>110&&
+        document.activeElement?.matches('input,textarea,[contenteditable="true"]'));
+      viewport.addEventListener('resize',updateKeyboard,{passive:true});
+      document.addEventListener('focusin',updateKeyboard);
+      document.addEventListener('focusout',()=>requestAnimationFrame(updateKeyboard));
+      updateKeyboard();
+    }
   }
   function mount() {
     if (!embeddedOwner) { addRail(); addRouteBar(); }

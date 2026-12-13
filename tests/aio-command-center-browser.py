@@ -58,6 +58,14 @@ with sync_playwright() as pw:
             page.locator('.ao-atlas-close').click()
             expect(nav).to_be_visible()
         else:expect(nav).to_be_hidden()
+        if width<=760:
+            open_page(page,'/my-tuner.html#moje-aktualizacje')
+            expect(nav).to_be_visible()
+            # Focus in a form must not make the fixed overlay appear/disappear mid-click.
+            field=page.locator('#aio-updates-version')
+            expect(field).to_be_visible()
+            field.focus()
+            expect(nav).to_be_visible()
         open_page(page,'/projects-aio.html')
         card=page.locator('.aio-ia-project-card').filter(has=page.get_by_role('heading',name='AIO Panel',exact=True))
         expect(card).to_have_count(1)

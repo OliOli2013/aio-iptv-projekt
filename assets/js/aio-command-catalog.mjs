@@ -27,7 +27,8 @@ const previews=Object.freeze({
 });
 export function projectPreview(page){const key=String(page||'').split('#')[0];return Object.hasOwn(previews,key)?previews[key]:null;}
 export function packageSummary(rows,page){
- if(!Array.isArray(rows)||!page)return null;
+ if(!Array.isArray(rows)||typeof page!=='string'||!/^(?:plugin|skin|app)-[a-z0-9-]+\.html$/.test(page))return null;
+ // Shared landing pages can list unrelated packages; do not infer project-specific facts.
  const matches=rows.filter(x=>x&&x.sourcePage===page&&x.status==='Aktualna');
  if(!matches.length)return null;
  const kinds=[...new Set(matches.map(x=>typeof x.kind==='string'?x.kind.trim().slice(0,24):'').filter(Boolean))];

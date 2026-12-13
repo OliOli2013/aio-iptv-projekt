@@ -486,7 +486,9 @@ html[data-orbit-family] .aio-orbit-site {
  .aio-mobile-nav a{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--cmd-muted);font-size:.66rem;font-weight:700;line-height:1.15;text-align:center;text-decoration:none;border:1px solid transparent;border-radius:9px}
  .aio-mobile-nav a svg{width:21px;height:21px;color:inherit}
  .aio-mobile-nav a[aria-current="page"]{color:var(--cmd-accent);background:var(--cmd-raised);border-color:var(--cmd-line)}
- .aio-command-mobile:has(.site-header.nav-open,.ao-atlas-dialog[open],dialog[open],.site-search-modal.open,.support-gate-modal.is-open,[data-aio-search-modal]:not([hidden]),input:focus,textarea:focus,select:focus) .aio-mobile-nav{visibility:hidden;pointer-events:none}
+ .aio-command-mobile:has(.site-header.nav-open,.ao-atlas-dialog[open],dialog[open],.site-search-modal.open,.support-gate-modal.is-open,[data-aio-search-modal]:not([hidden])) .aio-mobile-nav,.aio-command-mobile.aio-command-keyboard .aio-mobile-nav{visibility:hidden;pointer-events:none}
+ html:has(body.aio-command-mobile){scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+ .aio-command-mobile main :is(button,input,textarea,select,a){scroll-margin-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 }
 @media print{.aio-mobile-nav,.aio-command-shortcuts{display:none!important}}
 /* Consistent geometry of existing visible collections; do not override badges or role=alert. */
