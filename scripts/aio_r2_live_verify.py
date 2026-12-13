@@ -5,7 +5,8 @@ Run with read-only R2 S3 credentials in the environment. No public bucket,
 Cloudflare API token, deployment changes, or write permission is needed.
 """
 import hashlib
-import json
+from aio_integrity_audit import load_private_r2_inventory, verification_objects
+from aio_private_manifest import inventory
 import os
 from pathlib import Path
 import sys
@@ -24,8 +25,10 @@ except ImportError:
  print('ERROR: boto3 required. Install: python3 -m pip install boto3',file=sys.stderr)
  sys.exit(2)
 
-manifest=json.loads((ROOT/'integrity/aio_private_r2_inventory.json').read_text('utf-8'))
-assert manifest.get('bucket')=='aio-downloads-private', 'Unexpected R2 bucket'
+# The legacy inventory validates the bucket name. New protected releases have
+# their own manifest and use "size" instead of "size_bytes".
+manifest={'bucket':'aio-downloads-private',
+          'objects':verification_objects(load_private_r2_inventory(),inventory(ROOT))}
 client=boto3.client('s3',endpoint_url=os.environ['AIO_R2_ENDPOINT'],
   aws_access_key_id=os.environ['AIO_R2_ACCESS_KEY_ID'],
   aws_secret_access_key=os.environ['AIO_R2_SECRET_ACCESS_KEY'],
