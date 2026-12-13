@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   import:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -21,8 +21,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
           python -m pip install Pillow==11.3.0
       - run: python scripts/aio_import_academy_bootlogos.py
       - run: python tests/aio-academy-v1.py && python tests/aio-academy-branding.py

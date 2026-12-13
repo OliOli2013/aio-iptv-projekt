@@ -61,8 +61,18 @@ for id,(repo,digest,path,kind) in sources.items():
         original=Path(temp)/('source'+extension)
         original.write_bytes(data)
         frame=Path(temp)/'frame.png'
-        subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',str(original),'-frames:v','1',str(frame)],check=True)
-        im=Image.open(frame).convert('RGB')
+        if extension == '.mvi':
+            if data.startswith(b'\x00\x00\x01\xb3'):
+                fmt='mpegvideo'
+            elif data.startswith((b'\x00\x00\x00\x01',b'\x00\x00\x01')):
+                fmt='h264'
+            else:
+                raise ValueError(f'Unsupported MVI signature: {id}: {data[:16].hex()}')
+            print(f'{id}: decoding explicit {fmt}',flush=True)
+            subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-f',fmt,'-i',str(original),'-frames:v','1',str(frame)],check=True)
+            im=Image.open(frame).convert('RGB')
+        else:
+            im=Image.open(original).convert('RGB')
         im.thumbnail((1280,720),Image.Resampling.LANCZOS)
         if im.width<300 or im.height<160: raise ValueError(f'Invalid dimensions: {id}')
         target=ASSETS/f'{id}-bootlogo.webp'
