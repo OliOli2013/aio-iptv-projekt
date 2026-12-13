@@ -18,7 +18,10 @@ const OPTIONAL_USER_TABLES = [
   'aio_access_free_events',
   'aio_access_free_windows',
   'community_user_ips',
-  'aio_v6_rate'
+  'aio_v6_rate',
+  'aio_connect_state_v1',
+  'aio_connect_votes_v1',
+  'aio_connect_reports_v1'
 ];
 
 export async function deleteAccountSafely(env, userId, options = {}) {
