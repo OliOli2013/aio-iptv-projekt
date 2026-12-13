@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {projectPreview,packageSummary} from '../assets/js/aio-command-catalog.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('Command Center is the first section, original home controls and sections remain once',()=>{
+test('Command Center follows editorial sections, original home controls and sections remain once',()=>{
  const h=read('index.html');
- assert(h.indexOf('id="centrum-tunera"')<h.indexOf('id="najnowsze-wydania"'));
+ assert(h.indexOf('id="centrum-tunera"')>h.indexOf('id="magazyn-aio"'));
  for(const marker of ['data-journey-summary','data-start-profile','data-start-resume hidden','data-start-list-home hidden','data-my-updates-home','id="najnowsze-wydania"','class="aio-v2-community-section"','id="aio-home-legal-title"'])assert.equal(h.split(marker).length,2,marker);
  assert(h.includes('aria-label="Najważniejsze funkcje AIO"'));
 });

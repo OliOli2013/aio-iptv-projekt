@@ -15,12 +15,7 @@ const multi=read('systems-multiclick.html');
 const multiJS=read('assets/js/aio-multiclick-v2.js');
 const styles=read('assets/css/aio-visual-v2.css');
 const core=await import(pathToFileURL(resolve(r,'assets/js/aio-ia-core-v1.mjs')).href);
-check('Latest posts located immediately after quick category navigation',()=>{
- const end=home.indexOf('<!-- AIO_HOME_V3_CATEGORIES: END -->');
- const post=home.indexOf('<section class="aio-v2-community-section">');
- const next=home.indexOf('<section class="aio-v2-block">',end);
- assert(end>=0&&post>end&&post<next);assert(home.slice(end,post).trim()==='<!-- AIO_HOME_V3_CATEGORIES: END -->');
-});
+check('Community is prominent, before technical categories and personal dashboard',()=>{const post=home.indexOf('<section class="aio-v2-community-section">');assert(post>home.indexOf('class="aio-v2-hero ao-home-stage"'));assert(post<home.indexOf('id="centrum-tunera"'));assert(post<home.indexOf('<!-- AIO_HOME_V3_CATEGORIES: START -->'));});
 check('Post category shortcuts link to existing filter query keys',()=>{
  for(const id of ['wtyczki','systemy','kanaly','iptv','picony','aplikacje','pomoc'])
    assert(home.includes('latest-posts.html?category='+id));
