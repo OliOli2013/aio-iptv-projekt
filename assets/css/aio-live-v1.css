@@ -39,3 +39,14 @@ html[data-orbit-family="home"] .aio-orbit-site .aio-command-shortcuts a{padding:
 html[data-orbit-family="home"] .aio-orbit-site .aio-command-shortcuts small{font-size:.74rem}
 @media(max-width:680px){.aio-live-stories,.aio-live-participate,.aio-live-author{grid-template-columns:minmax(0,1fr)}.aio-live-story{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1fr);align-items:center}.aio-live-story:not(:has(>img)){grid-template-columns:minmax(0,1fr)}.aio-live-story>span{padding:10px}.aio-live-story>span>strong{font-size:1rem}.aio-live-story>span>span{font-size:.8rem}.aio-live-section{padding:15px 10px}.aio-live-tip{padding:12px}}
 @media(max-width:360px){.aio-live-story{grid-template-columns:minmax(0,1fr)}.aio-live-options{grid-template-columns:minmax(0,1fr)}}
+
+/* Four user intentions at entry; detailed tasks remain below the personal panel. */
+html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage{grid-template-areas:"sky"!important}
+html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage .aio-v2-hero-copy{min-height:clamp(20rem,28vw,29rem)}
+.aio-live-intents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 0;max-width:680px;background:none;border:0;padding:0}
+.aio-live-intents a{box-sizing:border-box;min-width:0;display:grid;align-content:center;gap:4px;padding:10px 12px;min-height:62px;background:#241e2e;border:1px solid #6b5260;color:#f6f1e9!important;text-decoration:none;border-radius:8px;overflow-wrap:anywhere}
+.aio-live-intents a strong{font-size:.92rem;line-height:1.25}.aio-live-intents a small{font-size:.74rem;line-height:1.35;color:#c7bfd1}
+.aio-live-intents a:focus-visible{outline:2px solid #a9e3f2;outline-offset:2px}
+html[data-orbit-family="home"] .aio-orbit-site .aio-start-home .aio-task-icon{width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important}
+html[data-orbit-family="home"] .aio-orbit-site .aio-start-home .aio-task-top{display:flex;justify-content:space-between;align-items:center}
+@media(max-width:46rem){html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage{grid-template-areas:"sky" "intro"!important}html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage .aio-v2-hero-copy{min-height:0}html[data-orbit-family="home"] .aio-orbit-site .ao-sky{height:clamp(6.5rem,32vw,11rem)}html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage h1{font-size:clamp(2rem,9vw,3.8rem)!important}html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage h1 em{font-size:clamp(1.25rem,5vw,2.1rem)!important}.aio-live-intents a{padding:9px;min-height:64px}}

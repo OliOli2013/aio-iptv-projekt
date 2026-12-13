@@ -30,8 +30,8 @@ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'nume
 const loadCatalog=()=>typeof window.AIOHomeCatalogV1==='function'?window.AIOHomeCatalogV1():fetch('/data/aio-catalog-v1.json').then(r=>{if(!r.ok)throw Error('catalog');return r.json();});
 loadCatalog().then(data=>{const projects=selectedProjects(data.projects),grid=document.querySelector('[data-live-projects]');if(grid&&projects.length){const nodes=projects.map(p=>{const a=link(p.page,undefined);const body=el('div');body.append(el('strong','',clean(p.name,100)+(p.version?' '+clean(p.version,35):'')),el('small','',clean(p.summary,120)));a.append(el('span','',clean(p.name,2).toUpperCase()),body,el('i','','→'));return a;});grid.replaceChildren(...nodes);}
 const lab=document.querySelector('[data-live-lab]'),tests=labProjects(data.projects);if(lab&&tests.length)lab.replaceChildren(...tests.map(story));
-const visit=document.querySelector('[data-live-visit]');if(visit&&/^\d{4}-\d{2}-\d{2}$/.test(previous)&&previous<today){const count=newReleases(data.releases,previous,today);visit.textContent=count?'Od ostatniego dnia wizyty: '+count+' nowych wydań w katalogu.':'Brak nowych wydań od ostatniego dnia wizyty.';visit.hidden=false;}
-try{localStorage.setItem('aio:live-last-day:v1',today);}catch{}
+const visit=document.querySelector('[data-live-visit]');if(visit&&Array.isArray(data.releases)&&/^\d{4}-\d{2}-\d{2}$/.test(previous)&&previous<today){const count=newReleases(data.releases,previous,today);visit.textContent=count?'Od ostatniego dnia wizyty: '+count+' nowych wydań w katalogu.':'Brak nowych wydań od ostatniego dnia wizyty.';visit.hidden=false;}
+if(Array.isArray(data.releases))try{localStorage.setItem('aio:live-last-day:v1',today);}catch{}
 }).catch(()=>{});
 }
 if(typeof document!=='undefined')init();

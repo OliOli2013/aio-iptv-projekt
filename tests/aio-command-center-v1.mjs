@@ -49,7 +49,7 @@ test('Mobile shell excludes owner and embedded frames; genuine modal states, not
 });
 
 test('Seven home SVGs have intrinsic and independent hard size limits; hotfix has a new cache key',()=>{
- const h=read('index.html'),region=h.slice(h.indexOf('id="centrum-tunera"'),h.indexOf('id="magazyn-aio"'));
+ const h=read('index.html'),region=h.slice(h.indexOf('id="centrum-tunera"'),h.indexOf('<section class="aio-start-home"'));
  const icons=[...region.matchAll(/<svg\b[^>]*>/g)].map(m=>m[0]);
  assert.equal(icons.length,7);
  for(const icon of icons){assert.match(icon,/width="24" height="24"/);assert.match(icon,/max-width:24px!important/);assert.match(icon,/max-height:24px!important/);}
