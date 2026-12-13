@@ -15,7 +15,7 @@ registerHooks({resolve(s,c,next){if(c.parentURL?.includes('/functions/')&&fakes.
 const {onRequest}=await import('../functions/pliki/[[path]].js');
 const {onRequest:member}=await import('../functions/api/aio-member-download.js');
 const {publicPluginKey,publicPluginLink}=await import('../functions/_aio_free_plugins_v1.js');
-const {listRows}=await import('../functions/_aio_catalog_downloads_v2.js');
+const {listRows,normalizeListUrl}=await import('../functions/_aio_catalog_downloads_v2.js');
 const ORIGIN='https://fixture.invalid';
 const path='/pliki/test-fixture.zip';
 const access={active:true,email_verified:true};
@@ -157,4 +157,32 @@ test('AIO Napisy PL exact IPK and DEB remain public, without session or FREE thr
   }
   assert.equal(publicPluginKey(name+'.zip'),null);
  }
+});
+
+test('Retired Azman bouquets never enter website catalog or resolve old GET links',async()=>{
+ const upstream='https://raw.githubusercontent.com/azman26/azmanIPTVsettings/main/userbouquet.kamery-toya-rysiek_52.tv';
+ const zip='https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/main/archives/';
+ const fixture=[
+  {name:'Bukiet Azman - Kamery Toya',author:'Azman',url:upstream},
+  {name:'Other label',url:upstream},
+  {name:'Bukiet Azman - mirror',url:zip+'mirror.zip'},
+  {name:'Old mirror',author:' AZMAN ',url:zip+'other.zip'},
+  {id:'polska_13e_aio_panel',name:'Polska 13E AIO Panel',author:'AIO Team',url:zip+'Polska_13E_AIO_Panel.zip'},
+  {name:'JakiTaki 13E',author:'JakiTaki',url:zip+'jakitaki.zip'}
+ ];
+ assert.equal(normalizeListUrl(upstream),null);
+ const rows=await listRows(async()=>Response.json(fixture));
+ assert.deepEqual(rows.map(x=>x.row.author),['AIO Team','JakiTaki']);
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(upstream));
+ const id='list-'+[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32);
+ const original=globalThis.fetch;
+ try{
+  globalThis.fetch=async()=>Response.json(fixture);
+  const old=await run(base(),'GET','/api/aio-member-download?id='+id,{},member);
+  assert.equal(old.status,404);
+  assert.equal(old.headers.get('location'),null);
+  const remaining=await run(base(),'GET','/api/aio-member-download?id='+rows[0].key,{},member);
+  assert.equal(remaining.status,302);
+  assert.equal(remaining.headers.get('location'),zip+'Polska_13E_AIO_Panel.zip');
+ }finally{globalThis.fetch=original;}
 });
