@@ -1,0 +1,86 @@
+{
+  "openatv": {
+    "name": "OpenATV",
+    "hero": "/assets/img/academy/systems/openatv-bootlogo.jpg",
+    "thumbnail": "/assets/img/academy/systems/openatv-logo.png",
+    "kind": "Bootlogo OpenATV 8.0",
+    "source": "https://github.com/oe-alliance/oe-alliance-core/blob/6.0/meta-oe/recipes-distros/openatv/bootlogo/files/bootlogo_hd.jpg",
+    "git_blob_sha": "9b675c200a97e41f0a90401a2b40f84005d0cc28",
+    "thumbnail_source": "https://github.com/openatv/enigma2-doku/blob/main/src/assets/openatv-logo.png",
+    "thumbnail_git_blob_sha": "14ef7e80b64bc7791fe9bbe39e525c9b48d6aa18",
+    "package_manager": "IPK / opkg",
+    "local": true
+  },
+  "openpli": {
+    "name": "OpenPLi",
+    "hero": "/assets/img/academy/systems/openpli-logo.png",
+    "thumbnail": "/assets/img/academy/systems/openpli-logo.png",
+    "kind": "Logo OpenPLi z pakietu bootlogo",
+    "source": "https://github.com/OpenPLi/openpli-oe-core/blob/wrynose/meta-openpli/recipes-openpli/bootlogo/openpli-bootlogo/logo-white.png",
+    "git_blob_sha": "d4eefa2506826d6265e0a6543692d08cb7a1d56f",
+    "package_manager": "IPK / opkg",
+    "local": true
+  },
+  "egami": {
+    "name": "EGAMI",
+    "hero": "/assets/img/academy/systems/egami-bootlogo.jpg",
+    "thumbnail": "/assets/img/academy/systems/egami-bootlogo.jpg",
+    "kind": "Archiwalne bootlogo EGAMI",
+    "source": "https://github.com/BlackHole/oe-alliance-core/blob/3.2-bh/meta-oe/recipes-distros/egami/bootlogo/files/bootlogo.jpg",
+    "git_blob_sha": "ccf6004ce65a90c283e464fd95435368a11aabec",
+    "package_manager": "IPK / opkg",
+    "local": true
+  },
+  "openvix": {
+    "name": "OpenViX",
+    "hero": "/assets/img/academy/systems/openvix-logo.png",
+    "thumbnail": "/assets/img/academy/systems/openvix-logo.png",
+    "kind": "Logo dystrybucji OpenViX",
+    "source": "https://github.com/OpenViX/enigma2/blob/Developer/data/distro-logo.png",
+    "git_blob_sha": "00ec7238109106580ae95200723eb93e4791ac62",
+    "package_manager": "IPK / opkg",
+    "local": true
+  },
+  "openbh": {
+    "name": "OpenBH",
+    "hero": "/assets/img/academy/systems/openbh-logo.png",
+    "thumbnail": "/assets/img/academy/systems/openbh-logo.png",
+    "kind": "Logo dystrybucji OpenBH",
+    "source": "https://github.com/BlackHole/enigma2/blob/Python3.14/data/distro-logo.png",
+    "git_blob_sha": "36773e615f7bc7589887e006173a9db190db779b",
+    "package_manager": "IPK / opkg",
+    "local": true
+  },
+  "vti": {
+    "name": "VTi",
+    "hero": "/assets/img/academy/systems/vti-logo-from-panel.webp",
+    "thumbnail": "/assets/img/academy/systems/vti-logo-from-panel.webp",
+    "kind": "Logo VTi z archiwalnego VTi Panel (wycinek z Vu+ Wiki)",
+    "source": "https://wiki.vuplus-support.org/index.php?title=Datei%3AVTi_Panel.png",
+    "git_blob_sha": "49781e98ba09483801edf12f0d377162ca245bc5",
+    "package_manager": "IPK / opkg",
+    "local": true,
+    "source_image": "https://wiki.vuplus-support.org/images/archive/a/ae/20150725134655%21VTi_Panel.png",
+    "derivation": "Cropped (880,345,1145,580) from 1280×720 PNG, encoded as WebP quality 92; no redrawing or brand alteration."
+  },
+  "pure2": {
+    "name": "PurE2",
+    "hero": "/assets/img/academy/systems/pure2-logo.png",
+    "thumbnail": "/assets/img/academy/systems/pure2-logo.png",
+    "kind": "Logo PurE2 z selektora NFR4XBoot",
+    "source": "https://github.com/carlo0815/openNFR-gui2/blob/7.0/lib/python/Plugins/Extensions/NFR4XBoot/images/pure2.png",
+    "git_blob_sha": "241f8aab27e8826768ef42e9b56fa3eebe8ec924",
+    "package_manager": "IPK / opkg",
+    "local": true
+  },
+  "dreamos": {
+    "name": "DreamOS",
+    "hero": "/assets/img/academy/systems/dreamos-dmm-logo.svg",
+    "thumbnail": "/assets/img/academy/systems/dreamos-dmm-logo.svg",
+    "kind": "Logo Dream Multimedia z oryginalnej skórki Dreambox",
+    "source": "https://github.com/opendreambox/enigma2/blob/master/usr/share/enigma2/Default-FHD/skin_default/icons/dmm_logo.svg",
+    "git_blob_sha": "43c1bac35bec4b816299ab80a4e7938750709345",
+    "package_manager": "DEB / dpkg",
+    "local": true
+  }
+}

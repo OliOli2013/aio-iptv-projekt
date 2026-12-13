@@ -95,19 +95,43 @@ class Tests(unittest.TestCase):
     def test_portal_release_metadata_is_consistent(self):
         raw=json.loads((SRC/'data/downloads.json').read_text());gen=json.loads((SRC/'data/aio-catalog-v1.json').read_text())
         records=[r for r in raw if r.get('sourcePage')=='plugin-aio-panel.html' and r.get('kind') in ('IPK','DEB')]
-        self.assertEqual(len(records),2)
-        self.assertEqual({r['kind'] for r in records},{'IPK','DEB'})
-        self.assertEqual(len({r['version'] for r in records}),1)
+        self.assertEqual(len(records),4)
+        self.assertEqual({(r['version'],r['kind']) for r in records},{(v,k) for v in ('18.2.3','18.2.4') for k in ('IPK','DEB')})
+        current=[r for r in records if r['status']=='Aktualna']
+        self.assertEqual(len(current),2)
+        self.assertEqual({r['version'] for r in current},{'18.2.4'})
+        self.assertEqual({r['kind'] for r in current},{'IPK','DEB'})
+        # The 18.2.3 archive is intentionally served from the verified local allowlist.
+        # 18.2.4 is served via the author's public GitHub release, not copied into dist.
+        # Digests verified against GitHub release/tag/18.2.4 assets on 2026-12-13.
+        github_digests={
+            'deb':'30f34bf030bd6cde990de7d4c4496d1d9af73de4f550bd9cc3b943e35bfd0611',
+            'ipk':'7e657aa40962ea09302b4d77bc4558980bdbbffeaa69864ebf12f2a9b547eb7a',
+        }
+        route=(SRC/'functions/api/aio-panel-ipk.js').read_text()
+        assets=json.loads(route.split('const STABLE_ASSETS=Object.freeze(',1)[1].split(');',1)[0])
+        self.assertEqual(set(assets),{'ipk','deb'})
         for r in records:
-            key=r['href'];entry=next(x for x in gen['files'] if x['href']==key)
+            key=r['href'];matches=[x for x in gen['files'] if x['href']==key]
+            self.assertEqual(len(matches),1);entry=matches[0]
             version=r['version'];kind=r['kind'].lower()
             self.assertEqual(key,f'/api/aio-panel-{kind}?version={version}')
             self.assertEqual(entry['release_id'],'legacy-'+hashlib.sha256(key.encode()).hexdigest()[:16])
             self.assertEqual((r['access'],entry['access']),('publiczny','publiczny'))
             self.assertEqual(entry['sha256'],r['sha256'])
-            public_keys=[p for p in manifest.PUBLIC_PANEL_ASSETS if p.endswith(f'/enigma2-plugin-extensions-panelaio_{version}_all.{kind}')]
-            self.assertEqual(len(public_keys),1)
-            self.assertEqual(r['sha256'],manifest.PUBLIC_PANEL_ASSETS[public_keys[0]])
+            if version=='18.2.3':
+                self.assertEqual(r['status'],'Archiwalna')
+                public_keys=[p for p in manifest.PUBLIC_PANEL_ASSETS if p.endswith(f'/enigma2-plugin-extensions-panelaio_{version}_all.{kind}')]
+                self.assertEqual(len(public_keys),1)
+                self.assertEqual(r['sha256'],manifest.PUBLIC_PANEL_ASSETS[public_keys[0]])
+            else:
+                asset=assets[kind]
+                filename=f'enigma2-plugin-extensions-panelaio_{version}_all.{kind}'
+                self.assertEqual(asset['version'],version)
+                self.assertEqual(asset['filename'],filename)
+                self.assertEqual(asset['url'],f'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/{version}/{filename}')
+                self.assertEqual(r['sha256'],github_digests[kind])
+                self.assertFalse(any(p.endswith('/'+filename) for p in manifest.PUBLIC_PANEL_ASSETS))
     def test_guard_keeps_public_standard_ipk_only(self):
         self.assertTrue(guard.allowed('assets/releases/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk'))
         self.assertFalse(guard.allowed(manifest.DEB));self.assertFalse(guard.allowed('pliki/new-source.zip'))
