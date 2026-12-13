@@ -1493,5 +1493,30 @@
       "EPG",
       "diagnostyka"
     ]
+  },
+  {
+    "title": "Mój plan tunera — AIO Tuner Journey",
+    "desc": "Osiem etapów od doboru odbiornika po aktualizacje, diagnostykę i serwis. Lokalny postęp dla profilu tunera.",
+    "url": "start-here.html#plan-tunera",
+    "tags": [
+      "plan tunera",
+      "konfiguracja",
+      "instalacja",
+      "image",
+      "serwis"
+    ]
+  },
+  {
+    "title": "Generator polecenia IPK / DEB",
+    "desc": "Dobierz polecenie instalacji lokalnego pakietu do zapisanego image i potwierdzonego menedżera pakietów.",
+    "url": "start-here.html#generator-pakietu",
+    "tags": [
+      "opkg",
+      "dpkg",
+      "IPK",
+      "DEB",
+      "SSH",
+      "terminal"
+    ]
   }
 ]

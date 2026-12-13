@@ -1,0 +1,25 @@
+/* AIO Tuner Journey V1 — scoped to the existing portal. */
+.aio-journey{box-sizing:border-box;min-width:0;margin:20px auto;padding:clamp(16px,3vw,30px);border:1px solid rgb(var(--orbit-p4-line,43 89 109));border-radius:18px;background:rgb(var(--orbit-p4-panel,11 42 59));color:rgb(var(--orbit-p4-text,223 247 255));overflow-wrap:anywhere;scroll-margin-top:100px}
+.aio-journey h2,.aio-journey h3{margin:8px 0;line-height:1.2}
+.aio-journey p{margin:8px 0;line-height:1.55}
+.aio-journey-kicker{font-size:.76rem;letter-spacing:.1em;font-weight:800;color:rgb(var(--orbit-p4-accent,100 217 255))}
+.aio-journey-profile{font-weight:750}.aio-journey-small,.aio-journey-stage-desc{font-size:.9rem;color:rgb(var(--orbit-p4-muted,167 205 220))}
+.aio-journey-meter{width:100%;height:12px;accent-color:rgb(var(--orbit-p4-accent,100 217 255));display:block;margin:10px 0}
+.aio-journey-next{display:block;margin:10px 0}
+.aio-journey-link,.aio-journey button,.aio-journey-task-link{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid rgb(var(--orbit-p4-line,43 89 109));border-radius:9px;background:rgb(var(--orbit-p4-raised,10 52 70));color:inherit;text-decoration:none;font:inherit;font-weight:650;cursor:pointer}
+.aio-journey button:disabled{opacity:.55;cursor:not-allowed}
+.aio-journey-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.aio-journey-link:focus-visible,.aio-journey button:focus-visible,.aio-journey summary:focus-visible,.aio-journey input:focus-visible,.aio-journey-task-link:focus-visible{outline:2px solid rgb(var(--orbit-p4-accent,100 217 255));outline-offset:3px}
+.aio-journey-stage{margin:9px 0;border:1px solid rgb(var(--orbit-p4-line,43 89 109));border-radius:12px;padding:0 12px;scroll-margin-top:100px}
+.aio-journey-stage-title{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:54px;cursor:pointer;list-style:none}
+.aio-journey-stage-title::-webkit-details-marker{display:none}
+.aio-journey-number{font-variant-numeric:tabular-nums;color:rgb(var(--orbit-p4-accent,100 217 255));font-weight:800}
+.aio-journey-stage-count{font-size:.84rem;white-space:nowrap}
+.aio-journey-task{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgb(var(--orbit-p4-line,43 89 109))}
+.aio-journey-check{display:flex;align-items:flex-start;gap:10px;min-width:0;line-height:1.5;cursor:pointer}
+.aio-journey-check input[type=checkbox]{flex:0 0 20px;width:20px;height:20px;min-height:0;margin:3px 0;accent-color:rgb(var(--orbit-p4-accent,100 217 255))}
+.aio-journey-task-link{font-size:.85rem}
+.aio-journey-command{margin-top:20px;border-top:1px solid rgb(var(--orbit-p4-line,43 89 109));padding-top:16px}
+.aio-journey-command input[type=text]{box-sizing:border-box;max-width:100%;width:min(100%,550px);min-height:44px;display:block;margin:8px 0;padding:8px 12px;background:rgb(var(--orbit-p4-ink,6 26 44));color:inherit;border:1px solid rgb(var(--orbit-p4-line,43 89 109));border-radius:9px}
+.aio-journey-command pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:rgb(var(--orbit-p4-ink,6 26 44));border-radius:9px}
+@media(max-width:600px){.aio-journey-task{grid-template-columns:minmax(0,1fr)}.aio-journey-task-link{justify-self:start;margin-left:30px}.aio-journey-actions>*{width:100%}.aio-journey-stage-title{grid-template-columns:30px minmax(0,1fr) auto;gap:6px}}

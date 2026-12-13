@@ -23,7 +23,7 @@ http=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str
 threading.Thread(target=http.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{http.server_port}'
 allowed={'aio-orbit.js','aio-orbit-atlas.js','aio-my-updates.mjs','aio-ia-core-v1.mjs'}
-guided={'aio-orbit-reader.js','aio-guided-start.mjs','aio-guide-solutions.mjs','aio-list-manifest.mjs',
+guided={'aio-orbit-reader.js','aio-guided-start.mjs','aio-guide-solutions.mjs','aio-list-manifest.mjs','aio-tuner-journey-core.mjs',
         'channel-lists-v2.js','aio-home-v2.js','community-core.js','community-feed.js'}
 def route(r):
     url=r.request.url
@@ -126,6 +126,10 @@ def verify_guided_start(page, width):
     expect(plugin.get_by_role('link', name=f"Pobierz AIO Panel {package['version']} dla DreamOS",
                               exact=True)).to_have_attribute('href', package['href'])
     system.select_option('openpli')
+    expect(plugin.get_by_role('link', name='Instrukcja pakietów dla wybranego image')).to_have_attribute('href', 'guide-system-openpli.html#pakiety')
+    system.select_option('egami')
+    expect(plugin.get_by_role('link', name='Instrukcja pakietów dla wybranego image')).to_have_attribute('href', 'guide-system-egami.html#pakiety')
+    system.select_option('other-ipk')
     expect(plugin.get_by_role('link', name='Instrukcja przesłania i instalacji pakietu przez sieć')).to_have_attribute('href', 'guide-instalacja-pakietow-enigma2.html#instalacja-ipk-terminal')
     system.select_option('openatv')
     expect(plugin.get_by_role('link', name='Pobierz standardowy AIO Panel', exact=True)).to_have_attribute('href', '/api/aio-panel-ipk')

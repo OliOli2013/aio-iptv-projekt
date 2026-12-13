@@ -37,7 +37,7 @@
     const text=card.textContent||'';
     const topic=card.dataset.guidesV2Topic;
     if(!card.dataset.guideSystem){card.dataset.guideSystem=card.getAttribute('href')?.startsWith('guide-openatv-76.html')?'openatv':'common';
-      const label=d.createElement('span');label.className='aio-academy-tag';label.textContent=card.dataset.guideSystem==='openatv'?'OpenATV 7.6':'Ogólny · sprawdź wymagania';card.appendChild(label);}
+      const label=d.createElement('span');label.className='aio-academy-tag';label.textContent=card.dataset.guideSystem==='openatv'?'OpenATV 7.6':card.dataset.guideManager==='ipk'?'IPK / opkg':card.dataset.guideManager==='deb'?'DEB / dpkg':'Ogólny · sprawdź wymagania';card.appendChild(label);}
     card.dataset.guidesV2Category=topic||classify(text);
     card.dataset.guidesV2Search=norm(text+' '+(card.dataset.guidesV2Keywords||''));
     if(!topic&&!card.querySelector('.aio-guides-v2-badge')){
@@ -59,7 +59,9 @@
       const okQ=words.every(word=>card.dataset.guidesV2Search.includes(word));
       const okC=category==='all' || card.dataset.guidesV2Category.split(/\s+/).includes(category);
       const okS=system==='all'||card.dataset.guideSystem==='common'||card.dataset.guideSystem===system;
-      const ok=okQ && okC && okS;
+      const manager=card.dataset.guideManager;
+      const okM=!manager||system==='all'||system==='common'||(system==='dreamos'?manager==='deb':manager==='ipk');
+      const ok=okQ && okC && okS && okM;
       card.hidden=!ok;
       if(ok) visible++;
     });
