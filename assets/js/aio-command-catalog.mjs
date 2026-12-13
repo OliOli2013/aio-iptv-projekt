@@ -1,5 +1,6 @@
 /* Presentation metadata only. Never creates download links or grants access. */
 const previews=Object.freeze({
+  "plugin-opencamview.html": ["pliki/opencamview-2.0.2-screen.jpg","OpenCamView 2.0.2 — interfejs kamer"],
   "plugin-aio-napisy-pl.html": [
     "assets/img/aio-napisy-pl-1.0.0/panel-hd.png",
     "Panel AIO Napisy PL"
