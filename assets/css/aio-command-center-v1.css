@@ -1,0 +1,93 @@
+/* AIO Orbit UI V5 / Command Center — additive layout on the verified V4 palette.
+   No access, visibility or semantic status overrides. */
+html[data-orbit-family] .aio-orbit-site {
+  --cmd-surface:var(--ot-panel,#211d2e);--cmd-raised:var(--ot-raised,#292337);
+  --cmd-ink:var(--ot-bg,#15121f);--cmd-line:var(--ot-line,#56495f);
+  --cmd-text:var(--ot-text,#f6f1e9);--cmd-muted:var(--ot-muted,#c7bfd1);
+  --cmd-accent:var(--ot-accent,#ffb888);--cmd-cool:#a9e3f2;
+}
+.aio-orbit-site .aio-command-center{box-sizing:border-box;min-width:0;margin:0;padding:clamp(16px,3vw,38px);border:1px solid var(--cmd-line);border-radius:18px;background:linear-gradient(140deg,var(--cmd-raised),var(--cmd-ink) 75%);color:var(--cmd-text);overflow-wrap:anywhere;scroll-margin-top:100px}
+.aio-command-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.aio-command-head>div{min-width:0}
+.aio-command-kicker{font-size:.72rem;letter-spacing:.13em;font-weight:850;color:var(--cmd-accent);margin:0 0 7px}
+.aio-command-head h2{font-size:clamp(1.65rem,3vw,2.7rem);line-height:1.13;letter-spacing:-.04em;margin:0 0 8px}
+.aio-command-head p:not(.aio-command-kicker){color:var(--cmd-muted);line-height:1.55;margin:0}
+.aio-command-profile-link,.aio-command-shortcuts a{box-sizing:border-box;min-width:0;display:flex;align-items:center;gap:11px;min-height:48px;padding:12px;border:1px solid var(--cmd-line);border-radius:12px;background:var(--cmd-surface);color:var(--cmd-text)!important;text-decoration:none}
+.aio-command-profile-link svg,.aio-command-shortcuts svg,.aio-mobile-nav svg{width:24px;height:24px;flex:none;color:var(--cmd-accent)}
+.aio-command-profile-link:hover,.aio-command-shortcuts a:hover{border-color:var(--cmd-accent);background:var(--cmd-raised)}
+.aio-command-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:12px}
+.aio-orbit-site .aio-command-grid>.aio-journey{min-width:0;width:100%;margin:0!important;padding:clamp(14px,2vw,24px);background:var(--cmd-surface);border:1px solid var(--cmd-line);border-radius:14px}
+.aio-orbit-site .aio-command-grid>.aio-start-home-context{min-width:0;width:100%!important;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.aio-orbit-site .aio-command-grid .aio-start-context-card:not([hidden]){box-sizing:border-box;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0;margin:0!important;padding:14px!important;background:var(--cmd-surface)!important;border:1px solid var(--cmd-line)!important;border-radius:12px!important}
+.aio-command-grid .aio-start-context-card h2{font-size:.98rem!important;line-height:1.3}
+.aio-command-grid .aio-start-context-card p{font-size:.88rem!important;line-height:1.5}
+.aio-command-grid .aio-start-context-card a.button{max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.aio-command-grid .aio-journey-meter{accent-color:var(--cmd-cool);height:10px}
+.aio-command-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.aio-command-shortcuts a span{display:grid;gap:4px;min-width:0}
+.aio-command-shortcuts strong{font-size:1rem;line-height:1.2}
+.aio-command-shortcuts small{font-size:.8rem;color:var(--cmd-muted);line-height:1.25}
+.aio-command-center :focus-visible,.aio-mobile-nav a:focus-visible{outline:2px solid var(--cmd-cool);outline-offset:3px}
+.aio-mobile-nav{display:none}
+@media(max-width:850px){.aio-command-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){.aio-command-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.aio-command-shortcuts a{padding:10px;gap:8px;align-items:flex-start}.aio-command-shortcuts svg{width:20px;height:20px}.aio-command-profile-link{width:100%;justify-content:center}.aio-command-grid .aio-start-context-card a.button{width:100%}}
+@media(max-width:370px){.aio-orbit-site .aio-command-grid>.aio-start-home-context{grid-template-columns:minmax(0,1fr)!important}.aio-command-shortcuts a{flex-direction:column}}
+/* Mobile quick access is part of the shared Orbit shell, never an owner/embedded overlay. */
+@media(max-width:760px){
+ html[data-orbit-shell="portal"] body.aio-orbit-site.aio-command-mobile{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}
+ .aio-command-mobile .aio-mobile-nav{position:fixed;inset:auto 0 0;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));background:var(--cmd-ink);border-top:1px solid var(--cmd-line);box-shadow:0 -8px 26px #0005}
+ .aio-mobile-nav a{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--cmd-muted);font-size:.66rem;font-weight:700;line-height:1.15;text-align:center;text-decoration:none;border:1px solid transparent;border-radius:9px}
+ .aio-mobile-nav a svg{width:21px;height:21px;color:inherit}
+ .aio-mobile-nav a[aria-current="page"]{color:var(--cmd-accent);background:var(--cmd-raised);border-color:var(--cmd-line)}
+ .aio-command-mobile:has(.site-header.nav-open,.ao-atlas-dialog[open],dialog[open],.site-search-modal.open,.support-gate-modal.is-open,[data-aio-search-modal]:not([hidden])) .aio-mobile-nav,.aio-command-mobile.aio-command-keyboard .aio-mobile-nav{visibility:hidden;pointer-events:none}
+ html:has(body.aio-command-mobile){scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+ .aio-command-mobile main :is(button,input,textarea,select,a){scroll-margin-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+}
+@media print{.aio-mobile-nav,.aio-command-shortcuts{display:none!important}}
+/* Consistent geometry of existing visible collections; do not override badges or role=alert. */
+@layer ao-overrides {
+ html[data-orbit-family] .aio-orbit-site main :where(.aio-ia-project-card,.aio-ia-group-card,.download-card,.choice-card,.st-card,.studio-v2-card,.community-post-card,.latest-card){min-width:0;overflow-wrap:anywhere}
+ html[data-orbit-family] .aio-orbit-site main :where(.aio-ia-project-card,.aio-ia-group-card,.download-card,.choice-card,.st-card,.studio-v2-card) :where(h2,h3){letter-spacing:-.02em;line-height:1.25}
+ html[data-orbit-family] .aio-orbit-site main :where(.aio-ia-actions,.download-actions,.action-row) :where(a,button):not([hidden]){min-height:44px}
+ html[data-orbit-family] .aio-orbit-site main :where(.aio-ia-actions,.download-actions,.action-row){flex-wrap:wrap;min-width:0}
+}
+.aio-command-progress-line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.aio-command-percent{color:var(--cmd-cool,#a9e3f2);font-size:1.75rem;font-variant-numeric:tabular-nums;line-height:1.1}
+
+/* Screenshots and facts are presentation; original download anchors remain untouched. */
+.aio-command-project-preview{box-sizing:border-box;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:var(--cmd-ink);border:1px solid var(--cmd-line);border-radius:9px}
+.aio-orbit-site .aio-v2-project-art.aio-command-has-preview{display:block!important;aspect-ratio:auto!important;height:auto!important;min-height:0!important;padding:0!important;background:none!important;border:none!important}
+.aio-command-has-preview .aio-command-project-preview{border-radius:10px}
+.aio-command-package-facts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.aio-command-package-facts span{border:1px solid var(--cmd-line);border-radius:7px;padding:5px 8px;font-size:.78rem;color:var(--cmd-muted);background:var(--cmd-surface)}
+.aio-command-project-tests{margin:8px 0;padding:9px;border:1px solid var(--cmd-line);border-radius:8px;color:var(--cmd-muted);font-size:.85rem}
+.aio-command-project-tests summary{cursor:pointer;color:var(--cmd-text);font-weight:650}
+.aio-command-project-tests p{margin:8px 0 0;line-height:1.55}
+.aio-command-access-note{font-size:.82rem;color:var(--cmd-muted);line-height:1.35;margin:5px 0}
+.aio-ia-group-card>.aio-command-project-preview{margin:6px 0}
+
+.aio-command-owner-downloads{box-sizing:border-box;min-width:0;margin:12px 0;padding:clamp(14px,2.4vw,25px);border:1px solid var(--cmd-line);border-radius:14px;background:var(--cmd-surface);color:var(--cmd-text);overflow-wrap:anywhere}
+.aio-command-owner-downloads h2{margin:0 0 6px;font-size:clamp(1.15rem,2vw,1.55rem)}
+.aio-command-owner-downloads p{font-size:.86rem;color:var(--cmd-muted);line-height:1.5;margin:8px 0}
+.aio-command-owner-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.aio-command-owner-metrics>div{min-width:0;background:var(--cmd-ink);border:1px solid var(--cmd-line);border-radius:10px;padding:12px;display:grid;gap:5px}
+.aio-command-owner-metrics strong{font-variant-numeric:tabular-nums;font-size:clamp(1.2rem,2.6vw,1.85rem);color:var(--cmd-text)}
+.aio-command-owner-metrics span{font-size:.79rem;line-height:1.35;color:var(--cmd-muted)}
+.aio-command-owner-downloads meter{width:100%;height:13px;margin:10px 0 3px;display:block}
+.aio-command-owner-downloads meter[hidden]{display:none}
+.aio-command-owner-downloads meter::-webkit-meter-optimum-value{background:var(--cmd-cool)}
+.aio-command-owner-downloads meter::-webkit-meter-bar{background:var(--cmd-raised);border:1px solid var(--cmd-line)}
+.aio-command-owner-downloads meter::-moz-meter-bar{background:var(--cmd-cool)}
+@media(max-width:500px){.aio-command-owner-metrics{grid-template-columns:minmax(0,1fr)}}
+
+/* Hotfix: the icon footprint is explicit even when a legacy style sets svg width:100%. */
+html[data-orbit-family] .aio-orbit-site :is(.aio-command-profile-link,.aio-command-shortcuts a,.aio-mobile-nav a)>svg {
+  box-sizing:border-box!important;display:block!important;inline-size:24px!important;block-size:24px!important;
+  width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
+  max-width:24px!important;max-height:24px!important;flex:0 0 24px!important;
+}
+.aio-command-shortcuts a>span{display:grid!important;gap:4px;min-width:0}
+.aio-command-shortcuts a>span>strong,.aio-command-shortcuts a>span>small{display:block}
+.aio-mobile-nav[hidden]{display:none!important}
+
+/* Independent stylesheet sentinel. */
+html[data-orbit-family]{--aio-command-css-ready:1}
