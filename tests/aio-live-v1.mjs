@@ -22,6 +22,9 @@ test('Project editions and testing state derive from catalog, no invented status
  assert(selectedProjects(catalog.projects).length>=6);
  assert(labProjects(catalog.projects).some(p=>p.id==='aio-napisy-pl'));
  assert(!labProjects(catalog.projects).some(p=>p.id==='aio-panel'));
+ assert(!selectedProjects(catalog.projects).some(p=>p.id==='aio-hub-radio'));
+ assert(!labProjects(catalog.projects).some(p=>p.id==='aio-hub-radio'));
+ assert(selectedProjects(catalog.projects).some(p=>p.id==='neoradio'));
  assert.deepEqual(selectedProjects([{id:'aio-napisy-pl',page:'https://example.test',name:'bad'}]),[]);
 });
 test('Since last visit counts editions only once, excludes future, undated and same-day',()=>{

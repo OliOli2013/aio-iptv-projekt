@@ -50,7 +50,8 @@ check('Date ordering accepts both PL and ISO',()=>{
   assert.equal(list[0].name,'b');
 });
 check('Filters include relevant sections',()=>{
-  assert.equal(DOWNLOAD_CATEGORIES.length,8);
+  assert.equal(DOWNLOAD_CATEGORIES.length,9);
+  assert(DOWNLOAD_CATEGORIES.some(x=>x[0]==='Radiokomunikacja'));
   assert(PROJECT_CATEGORIES.find(x=>x[0]==='Windows'));
 });
 check('HTML has accessible controls and canonical project link',()=>{
@@ -116,3 +117,16 @@ check('Watched releases use the public Enigma2 catalog and internal project page
   assert(!projects.some(p=>['aio-hub-radio','invalid'].includes(p.id)));
 });
 console.log(`AIO INFORMATION ARCHITECTURE V1: ${n}/${n} testów OK.`);
+
+const {isRadioProject,projectMatchesCategory}=await import(pathToFileURL(resolve(root,'assets/js/aio-ia-core-v1.mjs')).href);
+check('Radio project filter and download classification preserve distinct platforms and access',()=>{
+ const data=JSON.parse(readFileSync(resolve(root,'data/aio-catalog-v1.json'),'utf8'));
+ const radio=data.projects.find(p=>p.id==='aio-hub-radio'),neo=data.projects.find(p=>p.id==='neoradio');
+ assert(isRadioProject(radio));assert(!isRadioProject(neo));assert(!projectMatchesCategory(radio,'all'));assert(projectMatchesCategory(radio,'Radio'));assert(projectMatchesCategory(neo,'Wtyczki'));
+ const file=data.files.find(f=>f.project_id==='aio-hub-radio');
+ assert.equal(file.category,'Radiokomunikacja');assert.equal(file.platform,'Windows');assert.equal(file.access,'vip_lub_7_dni');assert.equal(file.sha256,'09189b4d1c9fe8d1e60cc60db6370392bf2204e60047009828cefa10448c4100');
+ for(const name of ['index.html','projects-aio.html'])assert(readFileSync(resolve(root,name),'utf8').includes('id="radiokomunikacja"'));
+ assert(readFileSync(resolve(root,'downloads.html'),'utf8').includes('value="Radiokomunikacja"'));
+ const page=readFileSync(resolve(root,'aio-hub-radio.html'),'utf8');
+ assert(page.includes('Niezależne firmware radiotelefonu'));assert(page.includes('/pliki/'+file.href.replace(/^pliki\//,'')));
+});

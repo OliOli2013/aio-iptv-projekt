@@ -6,7 +6,7 @@ export const PROJECT_CATEGORIES = [
 export const DOWNLOAD_CATEGORIES = [
   ['Systemy','Systemy'],['Wtyczki','Wtyczki'],['Skórki','Skórki'],
   ['Listy kanałów','Listy kanałów'],['Android','Android'],['Windows','Windows'],
-  ['Poradniki','Poradniki'],['Dodatki','Dodatki'],['Radio','Radiokomunikacja']
+  ['Poradniki','Poradniki'],['Dodatki','Dodatki'],['Radiokomunikacja','Radiokomunikacja']
 ];
 // Explicit curated AIO project IDs. Inclusion does NOT infer ownership from a title.
 export const AIO_PROJECT_IDS = new Set([
@@ -20,7 +20,7 @@ export function projectCategory(raw) {
     case 'Skin Enigma2': return 'Skórki';
     case 'Android': return 'Android';
     case 'Windows': return 'Windows';
-    case 'Radio': return 'Radio';
+    case 'Radio': case 'Radiokomunikacja': return 'Radio';
     case 'Listy kanałów': return 'Listy kanałów';
     case 'Systemy': return 'Systemy';
     default: return 'Inne';
