@@ -14,6 +14,10 @@
   const groups=[...d.querySelectorAll('[data-guides-v2-group]')];
   const intro=d.querySelector('[data-guides-v2-intro]');
   let category='all';
+  const systemSelect=d.getElementById('aioGuideSystem');
+  let system='all';
+  const requested=new URLSearchParams(location.search).get('system');
+  if(systemSelect&&[...systemSelect.options].some(o=>o.value===requested)){system=requested;systemSelect.value=system;}
 
   const norm=s=>String(s||'').toLowerCase().normalize('NFD')
     .replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
@@ -32,6 +36,8 @@
   cards.forEach(card=>{
     const text=card.textContent||'';
     const topic=card.dataset.guidesV2Topic;
+    if(!card.dataset.guideSystem){card.dataset.guideSystem=card.getAttribute('href')?.startsWith('guide-openatv-76.html')?'openatv':'common';
+      const label=d.createElement('span');label.className='aio-academy-tag';label.textContent=card.dataset.guideSystem==='openatv'?'OpenATV 7.6':'Ogólny · sprawdź wymagania';card.appendChild(label);}
     card.dataset.guidesV2Category=topic||classify(text);
     card.dataset.guidesV2Search=norm(text+' '+(card.dataset.guidesV2Keywords||''));
     if(!topic&&!card.querySelector('.aio-guides-v2-badge')){
@@ -52,12 +58,13 @@
     cards.forEach(card=>{
       const okQ=words.every(word=>card.dataset.guidesV2Search.includes(word));
       const okC=category==='all' || card.dataset.guidesV2Category.split(/\s+/).includes(category);
-      const ok=okQ && okC;
+      const okS=system==='all'||card.dataset.guideSystem==='common'||card.dataset.guideSystem===system;
+      const ok=okQ && okC && okS;
       card.hidden=!ok;
       if(ok) visible++;
     });
     groups.forEach(group=>{group.hidden=!group.querySelector('.choice-card:not([hidden])');});
-    if(intro) intro.hidden=Boolean(words.length)||category!=='all';
+    if(intro) intro.hidden=Boolean(words.length)||category!=='all'||system!=='all';
     chips.forEach(chip=>{
       const selected=chip.dataset.guidesV2Category===category;
       chip.classList.toggle('is-active',selected);
@@ -68,10 +75,11 @@
   }
 
   search?.addEventListener('input',apply);
+  systemSelect?.addEventListener('change',()=>{system=systemSelect.value;apply();});
 
   resets.forEach(reset=>reset.addEventListener('click',()=>{
     if(search) search.value='';
-    category='all';
+    category='all';system='all';if(systemSelect)systemSelect.value='all';
     apply();
     search?.focus();
   }));

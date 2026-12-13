@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-guided-start.css?v=1">
 <link rel="stylesheet" href="/assets/css/aio-catalog-visual.css?v=20261205-kolory">
+<link rel="stylesheet" href="/assets/css/aio-academy-v1.css?v=20261213-v1">
 </head>
 <body data-aio-catalog-visual="guides" class="aio-orbit-site aio-header-v2 aio-header-v3 aio-header-v4 aio-guides-v2 site-final-v1">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -91,6 +92,7 @@
     <button class="aio-guides-v2-chip" type="button" data-guides-v2-category="iptv">IPTV</button>
     <button class="aio-guides-v2-chip" type="button" data-guides-v2-category="channels">Kanały / picony</button>
   </div>
+<div class="aio-academy-select"><label for="aioGuideSystem">System odbiornika</label><select id="aioGuideSystem"><option value="all">Wszystkie systemy</option><option value="common">Poradniki ogólne</option><option value="openatv">OpenATV</option><option value="openpli">OpenPLi</option><option value="egami">EGAMI</option><option value="openvix">OpenViX</option><option value="openbh">OpenBH</option><option value="vti">VTi</option><option value="pure2">PurE2</option><option value="dreamos">DreamOS</option></select><small>Po wybraniu image zobaczysz jego instrukcje i poradniki ogólne. Sprawdzaj wymagania pakietów.</small></div>
   <div class="aio-guides-v2-quick">
     <a href="guide-enigma2-pierwsze-kroki.html#ipk-z-pendrive" data-aio-guide-tone="packages"><b aria-hidden="true">IPK</b><strong>Instalacja z pendrive’a</strong><small>pakiet instalowany pilotem</small></a>
     <a href="guide-instalacja-pakietow-enigma2.html#przeslij-ftp-sftp" data-aio-guide-tone="packages"><b aria-hidden="true">FTP</b><strong>Instalacja przez FTP lub SFTP</strong><small>od przesłania pliku do terminala</small></a>
@@ -103,6 +105,14 @@
   <button id="aioGuidesV2Reset" type="button">Pokaż wszystko</button>
 </div>
 <div class="aio-guides-v2-empty" id="aioGuidesV2Empty">Nie znalazłem pasującego poradnika. Spróbuj krótszej frazy albo wybierz inną kategorię.</div>
+<section class="module aio-guides-level" id="systemy-enigma2" aria-labelledby="aio-academy-system-title" data-guides-v2-group><h2 id="aio-academy-system-title">Akademia AIO — poradniki według systemu</h2><p>Osiem osobnych ścieżek, bez logowania. Zgodność sprzętową sprawdź w dokumentacji wydania.</p><div class="choice-grid"><a class="choice-card" href="guide-system-openatv.html" data-guides-v2-topic="start system packages tools" data-guide-system="openatv" data-guides-v2-keywords="OpenATV IPK / opkg instalacja image flash backup EPG picony SSH konfiguracja"><span class="aio-academy-tag">OpenATV · IPK / opkg</span><strong>OpenATV — instalacja i konfiguracja</strong><p>Flashowanie, sieć, pakiety, kopie, EPG i diagnostyka.</p></a>
+<a class="choice-card" href="guide-system-openpli.html" data-guides-v2-topic="start system packages tools" data-guide-system="openpli" data-guides-v2-keywords="OpenPLi IPK / opkg instalacja image flash backup EPG picony SSH konfiguracja"><span class="aio-academy-tag">OpenPLi · IPK / opkg</span><strong>OpenPLi — instalacja i konfiguracja</strong><p>Flashowanie, sieć, pakiety, kopie, EPG i diagnostyka.</p></a>
+<a class="choice-card" href="guide-system-egami.html" data-guides-v2-topic="start system packages tools" data-guide-system="egami" data-guides-v2-keywords="EGAMI IPK / opkg instalacja image flash backup EPG picony SSH konfiguracja"><span class="aio-academy-tag">EGAMI · IPK / opkg</span><strong>EGAMI — instalacja i konfiguracja</strong><p>Flashowanie, sieć, pakiety, kopie, EPG i diagnostyka.</p></a>
+<a class="choice-card" href="guide-system-openvix.html" data-guides-v2-topic="start system packages tools" data-guide-system="openvix" data-guides-v2-keywords="OpenViX IPK / opkg instalacja image flash backup EPG picony SSH konfiguracja"><span class="aio-academy-tag">OpenViX · IPK / opkg</span><strong>OpenViX — instalacja i konfiguracja</strong><p>Flashowanie, sieć, pakiety, kopie, EPG i diagnostyka.</p></a>
+<a class="choice-card" href="guide-system-openbh.html" data-guides-v2-topic="start system packages tools" data-guide-system="openbh" data-guides-v2-keywords="OpenBH IPK / opkg instalacja image flash backup EPG picony SSH konfiguracja"><span class="aio-academy-tag">OpenBH · IPK / opkg</span><strong>OpenBH — instalacja i konfiguracja</strong><p>Flashowanie, sieć, pakiety, kopie, EPG i diagnostyka.</p></a>
+<a class="choice-card" href="guide-system-vti.html" data-guides-v2-topic="start system packages tools" data-guide-system="vti" data-guides-v2-keywords="VTi IPK / opkg instalacja image flash backup EPG picony SSH konfiguracja"><span class="aio-academy-tag">VTi · IPK / opkg</span><strong>VTi — instalacja i konfiguracja</strong><p>Flashowanie, sieć, pakiety, kopie, EPG i diagnostyka.</p></a>
+<a class="choice-card" href="guide-system-pure2.html" data-guides-v2-topic="start system packages tools" data-guide-system="pure2" data-guides-v2-keywords="PurE2 IPK / opkg instalacja image flash backup EPG picony SSH konfiguracja"><span class="aio-academy-tag">PurE2 · IPK / opkg</span><strong>PurE2 — instalacja i konfiguracja</strong><p>Flashowanie, sieć, pakiety, kopie, EPG i diagnostyka.</p></a>
+<a class="choice-card" href="guide-system-dreamos.html" data-guides-v2-topic="start system packages tools" data-guide-system="dreamos" data-guides-v2-keywords="DreamOS DEB / dpkg instalacja image flash backup EPG picony SSH konfiguracja"><span class="aio-academy-tag">DreamOS · DEB / dpkg</span><strong>DreamOS — instalacja i konfiguracja</strong><p>Flashowanie, sieć, pakiety, kopie, EPG i diagnostyka.</p></a></div></section>
 <section class="module aio-guides-level" aria-labelledby="guide-enigma2-pierwsze-kroki-title" data-guides-v2-group>
   <h2 id="guide-enigma2-pierwsze-kroki-title">Pierwsze kroki</h2>
   <div class="choice-grid">
@@ -196,8 +206,8 @@
 <script defer="" src="assets/js/user-premium.js?v=20261208-download-access-v2"></script>
 <script defer="True" src="assets/js/pro-suite.js?v=20260724-pro3"></script><script defer src="assets/js/aio-experience.js?v=20261008-cloudflare-clean1"></script>
 <script defer src="assets/js/content-protection.js?v=20261009-protect1"></script>
-<script defer src="assets/js/aio-header-v2.js?v=20261204-orbit-complete-v3"></script>
-<script defer src="assets/js/aio-guides-v2.js?v=20261205-poradniki"></script>
+<script defer src="assets/js/aio-header-v2.js?v=20261213-academy"></script>
+<script defer src="assets/js/aio-guides-v2.js?v=20261213-systemy"></script>
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>
   <script defer src="assets/js/aio-mascot-widget.js?v=20261014-mascot-v21-fix1"></script>
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>

@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
+<link rel="stylesheet" href="/assets/css/aio-academy-v1.css?v=20261213-v1">
 </head>
 <body class="aio-orbit-site aio-header-v2 aio-header-v3 aio-header-v4 channel-lists-v2-page site-final-v1">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -69,6 +70,7 @@
 <section class="lists-v2-safety" id="bezpieczenstwo"><div><p class="eyebrow">Przed instalacją</p><h2>Najpierw backup. Dopiero potem podmiana list.</h2><p>Lista kanałów modyfikuje pliki w <code>/etc/enigma2/</code>. Kopia obecnych bukietów pozwala szybko wrócić do poprzedniego układu.</p></div><div class="lists-v2-command"><div><strong>Backup list kanałów</strong><button data-copy="tar -czf /tmp/backup-list-kanalow.tar.gz /etc/enigma2/lamedb* /etc/enigma2/bouquets.* /etc/enigma2/userbouquet.*" type="button">Kopiuj</button></div><code>tar -czf /tmp/backup-list-kanalow.tar.gz /etc/enigma2/lamedb* /etc/enigma2/bouquets.* /etc/enigma2/userbouquet.*</code></div></section>
 <section class="lists-v2-after" id="po-instalacji"><div><p class="eyebrow">Po instalacji</p><h2>Odśwież Enigma2</h2><p>Po wgraniu listy wykonaj restart GUI, aby Enigma2 ponownie wczytała lamedb i bukiety.</p></div><div class="lists-v2-command"><div><strong>Restart GUI</strong><button data-copy="init 4 && sleep 2 && init 3" type="button">Kopiuj</button></div><code>init 4 &amp;&amp; sleep 2 &amp;&amp; init 3</code></div></section>
 <section class="lists-v2-note"><strong>Ważne</strong><p>Pozycje autorów zewnętrznych są prezentowane zgodnie z manifestem. AIO TunerHub nie zmienia ich zawartości. Pobranie paczki z tej strony wymaga VIP lub dostępu 7 dni. Aktualizacja z poziomu tunera działa niezależnie.</p></section>
+<section class="aio-academy-panel" aria-label="Listy kanałów bez zgadywania" data-aio-academy-context><div class="aio-academy-kicker">WARSZTAT AIO · NASTĘPNY KROK</div><h2>Listy kanałów bez zgadywania</h2><p>Najpierw zapisz bieżące bukiety. Po imporcie sprawdź pozycje satelitarne, DiSEqC i EPG.</p><nav class="aio-academy-actions" aria-label="Przydatne instrukcje"><a href="guides.html#systemy-enigma2">Poradniki według systemu</a><a href="guide-kopie-i-serwis-enigma2.html#bukiety">Kopia i import bukietów</a><a href="aio-list-editor.html">Edytor list</a></nav></section>
 </main></div>
 <footer class="site-footer"><div><strong>AIO TunerHub</strong><span>Wtyczki, aplikacje, poradniki, listy kanałów i narzędzia dla Enigma2.</span></div><nav><a href="downloads.html">Pobieranie</a><a href="plugins.html">Wtyczki</a><a href="android-apps.html">Android</a><a href="windows-apps.html">Windows</a><a href="guides.html">Poradniki</a><a href="systems.html">Systemy</a><a href="contact.html">Kontakt</a></nav><p>© <span id="year"></span> Paweł Pawełek • <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a></p></footer>
 </div>
@@ -76,7 +78,7 @@
 <script defer src="assets/js/pro-suite.js?v=20260724-pro3"></script>
 <script defer src="assets/js/aio-experience.js?v=20261008-cloudflare-clean1"></script>
 <script defer src="assets/js/content-protection.js?v=20261009-protect1"></script>
-<script defer src="assets/js/aio-header-v2.js?v=20261204-orbit-complete-v3"></script>
+<script defer src="assets/js/aio-header-v2.js?v=20261213-academy"></script>
 <script type="module" src="assets/js/channel-lists-v2.js?v=20261208-download-access-v2"></script>
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>
 <script defer src="assets/js/aio-mascot-widget.js?v=20261014-mascot-v21-fix1"></script>

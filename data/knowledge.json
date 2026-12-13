@@ -68,5 +68,93 @@
       "opkg install --force-reinstall /tmp/enigma2-plugin-extensions-ppchannelsync_1.0.17_all.ipk"
     ],
     "link": "plugin-pp-channel-sync.html"
+  },
+  {
+    "title": "OpenATV — instalacja i konfiguracja",
+    "summary": "Poradnik OpenATV: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "tags": [
+      "openatv",
+      "system",
+      "instalacja",
+      "backup"
+    ],
+    "link": "guide-system-openatv.html"
+  },
+  {
+    "title": "OpenPLi — instalacja i konfiguracja",
+    "summary": "Poradnik OpenPLi: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "tags": [
+      "openpli",
+      "system",
+      "instalacja",
+      "backup"
+    ],
+    "link": "guide-system-openpli.html"
+  },
+  {
+    "title": "EGAMI — instalacja i konfiguracja",
+    "summary": "Poradnik EGAMI: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "tags": [
+      "egami",
+      "system",
+      "instalacja",
+      "backup"
+    ],
+    "link": "guide-system-egami.html"
+  },
+  {
+    "title": "OpenViX — instalacja i konfiguracja",
+    "summary": "Poradnik OpenViX: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "tags": [
+      "openvix",
+      "system",
+      "instalacja",
+      "backup"
+    ],
+    "link": "guide-system-openvix.html"
+  },
+  {
+    "title": "OpenBH — instalacja i konfiguracja",
+    "summary": "Poradnik OpenBH: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "tags": [
+      "openbh",
+      "system",
+      "instalacja",
+      "backup"
+    ],
+    "link": "guide-system-openbh.html"
+  },
+  {
+    "title": "VTi — instalacja i konfiguracja",
+    "summary": "Poradnik VTi: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "tags": [
+      "vti",
+      "system",
+      "instalacja",
+      "backup"
+    ],
+    "link": "guide-system-vti.html"
+  },
+  {
+    "title": "PurE2 — instalacja i konfiguracja",
+    "summary": "Poradnik PurE2: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "tags": [
+      "pure2",
+      "system",
+      "instalacja",
+      "backup"
+    ],
+    "link": "guide-system-pure2.html"
+  },
+  {
+    "title": "DreamOS — instalacja i konfiguracja",
+    "summary": "Poradnik DreamOS: image, DEB / dpkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "tags": [
+      "dreamos",
+      "system",
+      "instalacja",
+      "backup"
+    ],
+    "link": "guide-system-dreamos.html"
   }
 ]
