@@ -14,6 +14,7 @@ const sql=[
  'CREATE INDEX IF NOT EXISTS aio_connect_reports_status_v1 ON aio_connect_reports_v1(status,created_at)',
  `INSERT INTO aio_connect_polls_v1(id,question,options_json,active,created_at) SELECT 'aio-image-start-20261213','Jakiego image używasz na co dzień?','["OpenATV","OpenPLi","EGAMI","Inny image"]',1,'2026-12-13T00:00:00Z' WHERE NOT EXISTS(SELECT 1 FROM aio_connect_polls_v1) ON CONFLICT DO NOTHING`
 ];
+const RELEASE_SOURCES=Object.freeze({"aio-panel":"PanelAIO-Plugin","aio-napisy-pl":"AIO-Napisy-PL","aiohd-next":"AIOHD-NEXT-Skin","neoradio":"NeoRadio","simple-iptv-epg":"SimpleIPTV_EPG"});
 const initialized=new WeakMap();
 async function schema(db){let promise=initialized.get(db);if(!promise){promise=db.batch(sql.map(s=>db.prepare(s))).catch(e=>{initialized.delete(db);throw e;});initialized.set(db,promise);}await promise;}
 async function owner(req,env){const s=await requireAdmin(req,env,true);if(s.user?.is_owner!==true)fail(403,'Tylko właściciel.');return s;}
@@ -29,8 +30,10 @@ async function poll(db,uid){
 }
 export async function onRequestGet({request,env}){try{
  const action=new URL(request.url).searchParams.get('action')||'state';
- if(!['state','community','owner'].includes(action))fail(400,'Nieznana operacja.');
- const s=action==='owner'?await owner(request,env):await requireUser(request,env),uid=s.user.id,db=env.COMMUNITY_DB;await schema(db);
+ if(!['state','community','owner','release_candidates'].includes(action))fail(400,'Nieznana operacja.');
+ const s=['owner','release_candidates'].includes(action)?await owner(request,env):await requireUser(request,env),uid=s.user.id,db=env.COMMUNITY_DB;
+ if(action==='release_candidates')return out({ok:true,sources:await scanPublicReleases()});
+ await schema(db);
  if(action==='state'){const row=await db.prepare('SELECT revision,payload,updated_at FROM aio_connect_state_v1 WHERE user_id=?').bind(uid).first();return out({ok:true,revision:row?.revision||0,state:row?.payload?snapshot(safeParse(row.payload,{})):null,updated_at:row?.updated_at||null,account:uid,owner:s.user.is_owner===true});}
  if(action==='owner'){return out({ok:true,poll:await poll(db,uid),pending:await all(db.prepare("SELECT id,project,model,system,image,release,result,created_at FROM aio_connect_reports_v1 WHERE status='pending' ORDER BY created_at LIMIT 100"))});}
  return out({ok:true,poll:await poll(db,uid),reports:await all(db.prepare("SELECT project,model,system,image,release,result,COUNT(*) n FROM aio_connect_reports_v1 WHERE status='approved' GROUP BY project,model,system,image,release,result ORDER BY project,model,system,image,release,result LIMIT 500")),mine:await all(db.prepare('SELECT id,project,model,system,image,release,result,status FROM aio_connect_reports_v1 WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(uid))});
@@ -77,3 +80,12 @@ export async function onRequestPost({request,env}){try{
   const r=await db.prepare("UPDATE aio_connect_reports_v1 SET status=? WHERE id=? AND status='pending'").bind(b.status,b.id).run();if(!changes(r))fail(409,'Zgłoszenie zostało już rozpatrzone.');return out({ok:true});
  }
 }catch(e){return error(e);}}
+
+async function scanPublicReleases(){
+ return Promise.all(Object.entries(RELEASE_SOURCES).map(async([project,repo])=>{
+  try{const response=await fetch('https://api.github.com/repos/OliOli2013/'+repo+'/releases?per_page=8',{headers:{Accept:'application/vnd.github+json','User-Agent':'AIO-TunerHub','X-GitHub-Api-Version':'2022-11-28'},redirect:'error',signal:AbortSignal.timeout(8000)});
+   if(!response.ok)throw Error('GitHub HTTP '+response.status);const rows=await response.json();if(!Array.isArray(rows))throw Error('Nieprawidłowa odpowiedź');
+   return {project,repo,rows:rows.slice(0,8).filter(r=>r&&!r.draft&&r.published_at&&typeof r.tag_name==='string').map(r=>({tag:r.tag_name.slice(0,100),date:String(r.published_at).slice(0,10),test:!!r.prerelease||/rc\d*|beta|alpha|test|hds|preview/i.test(r.tag_name),assets:(Array.isArray(r.assets)?r.assets:[]).filter(a=>a?.state==='uploaded'&&/^[A-Za-z0-9][A-Za-z0-9._+~-]{0,180}\.(ipk|deb)$/i.test(String(a.name||''))).slice(0,10).map(a=>({name:a.name,bytes:a.size})),notes:String(r.body||'').slice(0,2000)})).filter(r=>r.assets.length)};
+  }catch{return {project,repo,error:'Nie udało się odczytać publicznych wydań.'};}
+ }));
+}

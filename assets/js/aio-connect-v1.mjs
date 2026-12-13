@@ -53,7 +53,7 @@ function renderLocal(){
  }
 }
 q('[data-connect-add]')?.addEventListener('click',()=>localAction(()=>{const n=capture();if(n.tuners.length>=8)return;const id=crypto.randomUUID();n.tuners.push({id,label:'Odbiornik '+(n.tuners.length+1),profile:{},journey:{},watch:{}});n.active=id;apply(n);location.href='my-tuner.html';}));
-let cloud=null,community=null,owner=false,projects=[],busy=false;
+let cloud=null,community=null,owner=false,projects=[],allReleases=[],busy=false;
 async function request(action,body){
  const res=await fetch('/api/aio-connect-v1?action='+encodeURIComponent(action),{credentials:'same-origin',cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
  let d;try{d=await res.json();}catch{throw Error('Moduł chwilowo niedostępny.');}
@@ -141,5 +141,19 @@ q('[data-connect-gallery-add]')?.addEventListener('click',()=>{try{sessionStorag
 try{state=capture();if(state.active)localStorage.setItem(LOCAL,JSON.stringify(state));}catch{storageOK=false;}
 renderLocal();syncControls();
 window.addEventListener('storage',e=>{if(e.key===null||e.key===LOCAL){try{state=snapshot(read(LOCAL,{}));renderLocal();renderUpdates();}catch{storageOK=false;}}});
-fetch('/data/aio-catalog-v1.json',{cache:'default'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{projects=catalogProjects(data);const select=q('[data-connect-report] select[name="project"]');for(const p of data.projects||[])if(PROJECTS.includes(p.id))select.append(new Option(p.name,p.id));renderUpdates();}).catch(()=>status('[data-connect-updates]','Katalog chwilowo niedostępny.'));
+fetch('/data/aio-catalog-v1.json',{cache:'default'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{projects=catalogProjects(data);allReleases=Array.isArray(data.releases)?data.releases:[];const select=q('[data-connect-report] select[name="project"]');for(const p of data.projects||[])if(PROJECTS.includes(p.id))select.append(new Option(p.name,p.id));renderUpdates();}).catch(()=>status('[data-connect-updates]','Katalog chwilowo niedostępny.'));
 void refresh();const gr=q('[data-connect-gallery]');if('IntersectionObserver'in window){const obs=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){obs.disconnect();void gallery(0);}},{rootMargin:'150px'});obs.observe(gr);}else void gallery(0);
+
+q('[data-connect-scan]')?.addEventListener('click',async()=>{
+ if(!owner)return;const b=q('[data-connect-scan]'),root=q('[data-connect-candidates]');b.disabled=true;root.textContent='Sprawdzanie publicznych repozytoriów…';
+ const normal=v=>String(v||'').trim().toLowerCase().replace(/^v/,'').replace(/\s+/g,'');
+ try{const d=await request('release_candidates');root.replaceChildren();
+ for(const source of d.sources||[]){const block=el('article',undefined,'aio-connect-row');block.append(el('strong',source.repo));if(source.error){block.append(el('p',source.error));root.append(block);continue;}
+ const known=new Set(allReleases.filter(r=>r.project_id===source.project).map(r=>normal(r.version)));const latest=projects.find(p=>p.id===source.project);if(latest)known.add(normal(latest.version));
+ const rows=(source.rows||[]).filter(r=>!known.has(normal(r.tag)));
+ if(!rows.length)block.append(el('p','Brak nowych kandydatów w odczytanym zakresie.'));
+ for(const r of rows){const detail=el('details');detail.append(el('summary',r.tag+' · '+r.date+' · '+(r.test?'Testy':'Do weryfikacji')),el('p',r.assets.map(x=>x.name).join(' · ')),el('p',r.notes||'Brak opisu wydania.'),a('https://github.com/OliOli2013/'+source.repo+'/releases/tag/'+encodeURIComponent(r.tag),'Otwórz wydanie i sprawdź pakiety'));block.append(detail);}
+ root.append(block);
+ }root.append(el('p','To propozycje, nie opublikowane pakiety. Zatwierdzenie wymaga sprawdzenia sum i istniejącego mechanizmu publikacji.'));
+ }catch(e){root.textContent=e.message;}finally{b.disabled=false;}
+});
