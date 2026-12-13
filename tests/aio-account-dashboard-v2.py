@@ -60,5 +60,11 @@ rights=(ROOT/'assets/js/aio-account-rights-v1.js').read_text()
 assert "root.hasAttribute('data-account-inline')" in rights and 'confirm_delete' in rights
 assert 'request_delete' in rights and 'send_delete_code' in rights
 post=(ROOT/'assets/js/community-post.js').read_text()
-assert 'renderPost();renderComments();renderForm();markSeen(post)' in post
+load=post.split('async function load(',1)[1].split('function renderPost()',1)[0]
+assert re.search(r'if\s*\(postKey!==loadedPost\)\s*\{\s*renderPost\(\);',load)
+assert re.search(r'if\s*\(commentsKey!==loadedComments\)\s*\{\s*renderComments\(\);',load)
+assert re.search(r'renderForm\(\);\s*\};',load)
+assert re.search(r'if\(loadedPost\)keepReadingPlace\(update,preferComposer\);else update\(\);\s*markSeen\(post\);',load)
+assert 'seq!==requestSeq||current!==viewer()' in load
+# Actual read-notice dispatch, stable DOM and comment focus are checked in Chromium.
 print('AIO DASHBOARD V2: PASS —  separate pages, read state, account isolation, tab structure and inline deletion hooks')

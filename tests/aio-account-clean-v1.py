@@ -33,8 +33,11 @@ assert 'pageshow' in ui
 rights=(R/'assets/js/aio-account-rights-v1.js').read_text()
 for action in ('request_objection','request_review','request_copy','logout_all'):
     assert f"submit('{action}'" not in rights,action
-for action in ('send_delete_code','confirm_delete','request_delete','forget_quota','media_cleanup'):
+for action in ('send_delete_code','confirm_delete','request_delete','media_cleanup'):
     assert action in rights,action
+assert 'forget_quota' not in rights, 'Retired quota action must not return to the UI'
+rights_api=(R/'functions/api/aio-account-rights-v1.js').read_text()
+assert 'forget_quota' not in rights_api, 'Retired quota action must not return to the API'
 page=(R/'rodo-rights.html').read_text()
 assert '<h2>Skarga do organu nadzorczego</h2>' not in page
 assert 'privacy-community.html#prawa' in page

@@ -139,3 +139,22 @@ test('NeoRadio 3.3.0 packages are public exact mirrors, not a filename pattern',
   assert.equal(publicPluginKey(name+'.zip'),null);
  }
 });
+
+test('AIO Napisy PL exact IPK and DEB remain public, without session or FREE throttle',async()=>{
+ const stem='enigma2-plugin-extensions-aionapisypl_1.0.0_all';
+ const origin='https://raw.githubusercontent.com/OliOli2013/AIO-Napisy-PL/e59ea7290102c47a8960cc710a8e96a815005829/packages/';
+ for(const ext of ['ipk','deb']){
+  const name='/pliki/'+stem+'.'+ext;
+  for(const policy of [{user:null},{state:{active:false,email_verified:true}},{state:{active:true,vip:true}},{state:{active:true}}]){
+   const env={...base(),...policy};
+   for(const method of ['GET','HEAD']){
+    const res=await run(env,method,name);
+    assert.equal(res.status,302);
+    assert.equal(res.headers.get('location'),origin+stem+'.'+ext);
+    assert.equal(res.headers.get('x-aio-download-limit-kbps'),null);
+    assert.equal(env.auth,0);
+   }
+  }
+  assert.equal(publicPluginKey(name+'.zip'),null);
+ }
+});

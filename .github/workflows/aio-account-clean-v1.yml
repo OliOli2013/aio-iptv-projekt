@@ -1,5 +1,6 @@
 name: AIO Account Clean V1
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -8,6 +9,41 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 tests/aio-account-clean-v1.py
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 tests/aio-account-dashboard-v2.py
+  rodo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/aio_rodo_validate.py
+      - run: python3 tests/aio-quota-retention-v1.py
+  syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,12 +51,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: python3 tests/aio-account-clean-v1.py
-      - run: python3 tests/aio-account-dashboard-v2.py
-      - run: python3 scripts/aio_rodo_validate.py
       - run: |
           node --input-type=module --check < functions/_aio_post_notifications.js
           node --input-type=module --check < functions/api/aio-owner-messages.js
           node --check assets/js/aio-account-dashboard-v2.js
           node --check assets/js/community-post.js
           for f in assets/js/aio-{owner-messages-account,post-notify-account,account-rights,account-contact,moje-konto}-v1.js; do node --check "$f" || exit 1; done
+  access-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Membership, public and protected downloads, owner download history
+        run: node --test tests/aio-membership-without-quota.mjs tests/aio-download-delivery.mjs tests/aio-owner-download-history.mjs
+      - name: Account rights and verified mailbox deletion
+        if: ${{ !cancelled() }}
+        run: node --test tests/aio-quota-rights-v1.mjs tests/aio-guest-delete-request.mjs
+      - name: Core admission regression
+        if: ${{ !cancelled() }}
+        run: node tests/aio-security-core-v1-regression.mjs .
+      - name: Owner and VIP exemption regression
+        if: ${{ !cancelled() }}
+        run: node tests/aio-security-core-owner-v12.mjs .
+      - name: Security coverage audit
+        if: ${{ !cancelled() }}
+        run: python3 scripts/aio_security_core_audit_v1.py
