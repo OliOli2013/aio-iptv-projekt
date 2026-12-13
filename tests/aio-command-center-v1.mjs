@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {projectPreview,packageSummary} from '../assets/js/aio-command-catalog.mjs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('Command Center is the first section, original home controls and sections remain once',()=>{
+ const h=read('index.html');
+ assert(h.indexOf('id="centrum-tunera"')<h.indexOf('id="najnowsze-wydania"'));
+ for(const marker of ['data-journey-summary','data-start-profile','data-start-resume hidden','data-start-list-home hidden','data-my-updates-home','id="najnowsze-wydania"','class="aio-v2-community-section"','id="aio-home-legal-title"'])assert.equal(h.split(marker).length,2,marker);
+ assert(h.includes('aria-label="Najważniejsze funkcje AIO"'));
+});
+test('Previews refer only to actual bundled assets; no arbitrary image URLs',()=>{
+ const projects=JSON.parse(read('data/projects.json'));
+ let count=0;
+ for(const p of projects){const preview=projectPreview(p.page);if(preview){assert(existsSync(new URL('../'+preview[0],import.meta.url)),preview[0]);assert(preview[1]);count++;}}
+ assert.equal(count,6);
+ assert.equal(projectPreview('https://evil.example/x'),null);
+ assert.equal(projectPreview('constructor'),null);
+});
+test('Current file metadata distinguishes mixed and unknown access, not authorship',()=>{
+ const page='plugin-aio-panel.html',pub={sourcePage:page,status:'Aktualna',kind:'IPK',access:'publiczny'};
+ assert.deepEqual(packageSummary([pub,{...pub,kind:'DEB'}],page),{kinds:['IPK','DEB'],access:'Publiczne pakiety',count:2});
+ assert.equal(packageSummary([pub,{...pub,access:'vip'}],page).access,'Dostęp zależny od pliku');
+ assert.equal(packageSummary([{...pub,access:''}],page).access,'Sprawdź dostęp w katalogu');
+ assert.equal(packageSummary([{...pub,status:'Archiwalna'}],page),null);
+ assert.equal(packageSummary(null,page),null);
+});
+test('Original access anchors and private owner gate remain; no new API in catalog/UI',()=>{
+ assert(read('downloads.html').includes('id="downloadCatalog"'));
+ const group=read('assets/js/aio-download-groups-v1.js');
+ assert(group.includes('The ORIGINAL file anchors stay'));
+ assert(!group.includes('/api/access-consume'));
+ assert(read('functions/owner-hub.js').includes('requireAdmin(request,env,true)'));
+ const desk=read('assets/js/aio-owner-desk-v3.js');
+ assert(desk.includes('d.user?.is_owner!==true||d.email_verified!==true'));
+ assert.equal(desk.split('/api/owner-downloads?days=1').length,2);
+ assert(desk.includes('countOrNull(d.totals?.direct)'));
+ assert(desk.includes('counts.downloadDirect=null;counts.downloadHandoffs=null'));
+ assert(read('functions/_owner_hub_markup.js').includes('id="oh-app" hidden'));
+});
+test('Mobile shell excludes owner and embedded frames; genuine modal states, not hidden dialogs',()=>{
+ const js=read('assets/js/aio-orbit.js'),css=read('assets/css/aio-orbit.css');
+ assert(js.includes("embeddedOwner || family === 'owner'"));
+ assert(js.includes("Szybka nawigacja mobilna"));
+ assert(css.includes('.site-search-modal.open'));
+ assert(css.includes('.support-gate-modal.is-open'));
+ assert(css.includes('safe-area-inset-bottom'));
+});
