@@ -1359,8 +1359,8 @@
     ]
   },
   {
-    "title": "AIO HUB Radio 2.2.0 RC3 PL — iRadio UV98 Plus / RT-880",
-    "desc": "Polskie alternatywne oprogramowanie iRadio UV98 Plus / RT-880: Triple Watch A/B/C, HF/VHF/UHF, radio FM z RDS, skanowanie, widmo i dedykowany instalator Windows x64. Wydanie testowe RC3.",
+    "title": "Radiokomunikacja — AIO HUB Radio 2.2.0 RC3 PL — iRadio UV98 Plus / RT-880",
+    "desc": "Projekt poza Enigma2. Polskie alternatywne oprogramowanie iRadio UV98 Plus / RT-880: Triple Watch A/B/C, HF/VHF/UHF, radio FM z RDS, skanowanie, widmo i dedykowany instalator Windows x64. Wydanie testowe RC3.",
     "url": "aio-hub-radio.html",
     "tags": [
       "AIO HUB Radio",
@@ -1379,7 +1379,10 @@
       "Triple Watch",
       "RDS",
       "Windows",
-      "instalator"
+      "instalator",
+      "radiokomunikacja",
+      "radiotelefon",
+      "poza Enigma2"
     ]
   },
   {

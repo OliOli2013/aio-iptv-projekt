@@ -1,12 +1,12 @@
 /* AIO IA V1 — pure catalog helpers, usable by browser and Node tests. */
 export const PROJECT_CATEGORIES = [
-  ['all','Wszystkie'],['Wtyczki','Wtyczki Enigma2'],['Skórki','Skórki'],
-  ['Android','Android'],['Windows','Windows'],['Radio','Radio'],['Listy kanałów','Listy AIO Team']
+  ['all','Projekty TV i aplikacje'],['Wtyczki','Wtyczki Enigma2'],['Skórki','Skórki'],
+  ['Android','Android'],['Windows','Windows'],['Radio','Radiokomunikacja (poza Enigma2)'],['Listy kanałów','Listy AIO Team']
 ];
 export const DOWNLOAD_CATEGORIES = [
   ['Systemy','Systemy'],['Wtyczki','Wtyczki'],['Skórki','Skórki'],
   ['Listy kanałów','Listy kanałów'],['Android','Android'],['Windows','Windows'],
-  ['Poradniki','Poradniki'],['Dodatki','Dodatki']
+  ['Poradniki','Poradniki'],['Dodatki','Dodatki'],['Radio','Radiokomunikacja']
 ];
 // Explicit curated AIO project IDs. Inclusion does NOT infer ownership from a title.
 export const AIO_PROJECT_IDS = new Set([
@@ -51,3 +51,7 @@ export function latestProjectFirst(a,b) {
   }
   return (day(b)||0)-(day(a)||0) || String(a.name||'').localeCompare(String(b.name||''),'pl');
 }
+
+/* Domain separation: NeoRadio is an Enigma2 plugin, not radiotelephone firmware. */
+export function isRadioProject(p){return p?.id==='aio-hub-radio'||projectCategory(p?.category)==='Radio'||safePage(p?.page).split('#')[0]==='aio-hub-radio.html';}
+export function projectMatchesCategory(p,category){return category==='Radio'?isRadioProject(p):!isRadioProject(p)&&(category==='all'||projectCategory(p?.category)===category);}

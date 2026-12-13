@@ -9,13 +9,13 @@ export const TIPS=Object.freeze([
 ['Dostosuj pilota do swoich przyzwyczajeń','Sprawdź funkcje przycisków dostępne w Twoim image.','guide-enigma2-pilot-funkcje.html'],
 ['Zachowaj własną listę kanałów','Przed importem nowych bukietów zrób kopię obecnych.','channel-lists.html']
 ]);
-const PROJECT_IDS=['aio-napisy-pl','neoradio','e2-doctor','aiohd-next','aio-panel','opencamview','simple-iptv-epg','aio-hub-radio'];
+const PROJECT_IDS=['aio-napisy-pl','neoradio','e2-doctor','aiohd-next','aio-panel','opencamview','simple-iptv-epg'];
 const clean=(s,n=180)=>typeof s==='string'?s.trim().slice(0,n):'';
 export const safeProject=p=>p&&typeof p.page==='string'&&/^[a-z0-9-]+\.html$/.test(p.page)&&clean(p.name,100);
 export function selectedProjects(rows){if(!Array.isArray(rows))return [];return PROJECT_IDS.map(id=>rows.find(p=>p?.id===id&&safeProject(p))).filter(Boolean);}
 export function labProjects(rows){return selectedProjects(rows).filter(p=>/testow|testy|\brc\d|\bbeta\b/i.test(String(p.statusLabel||'')+' '+String(p.version||''))).slice(0,4);}
 export function tipIndex(date=new Date()){const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);return Math.floor(Date.parse(day+'T00:00:00Z')/86400000)%TIPS.length;}
-export function newReleases(rows,lastDay,today){if(!Array.isArray(rows)||!lastDay||!today||lastDay>=today)return 0;const keys=new Set();for(const r of rows){const d=clean(r?.date,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d&&d>lastDay&&d<=today&&r.project_id&&r.version)keys.add(r.project_id+'|'+r.version);}return keys.size;}
+export function newReleases(rows,lastDay,today){if(!Array.isArray(rows)||!lastDay||!today||lastDay>=today)return 0;const keys=new Set();for(const r of rows){const d=clean(r?.date,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d&&d>lastDay&&d<=today&&r.project_id&&r.project_id!=='aio-hub-radio'&&r.version)keys.add(r.project_id+'|'+r.version);}return keys.size;}
 export function galleryRows(rows){if(!Array.isArray(rows))return [];return rows.filter(p=>p&&!p.teaser&&p.category==='skorki'&&/^AIO GALERIA\b/i.test(clean(p.title,140))&&typeof p.id==='string'&&p.id.length<=150&&Array.isArray(p.attachments)).map(p=>({id:p.id,title:clean(p.title,100),image:p.attachments.map(a=>a?.url).find(u=>typeof u==='string'&&/^\/api\/community-media(?:[/?]|$)/.test(u))})).filter(p=>p.image).slice(0,3);}
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const link=(href,txt,cls)=>{const a=el('a',cls,txt);a.href=href;return a;};
