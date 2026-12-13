@@ -21,6 +21,8 @@
       if(!res.ok) return;
       const catalog=await res.json();
       if(!catalog || !Array.isArray(catalog.files))return;
+      // Correct presentation even if a cached catalog still labels the installer as Windows.
+      catalog.files=catalog.files.map(f=>f?.project_id==='aio-hub-radio'||f?.sourcePage==='aio-hub-radio.html'?{...f,category:'Radiokomunikacja'}:f);
       const channels=new Map((Array.isArray(catalog.releases)?catalog.releases:[]).filter(Boolean).map(r=>[r.id,r.channel]));
       const classifyData=(card,f)=>{
         card.dataset.editionVersion=String(f.version||'');

@@ -34,7 +34,6 @@
       pages: [
         ['projects-aio', 'Projekty AIO', 'katalog zespół AIO Team'],
         ['plugin-aio-panel', 'AIO Panel', 'pakiety picony dodatki'],
-        ['aio-hub-radio', 'AIO HUB Radio', 'UV98 RT-880 radio nasłuch'],
         ['plugin-opencamview', 'OpenCamView', 'kamery RTSP ONVIF PiP'],
         ['plugin-iptv-dream', 'IPTV Dream', 'M3U Xtream telewizja'],
         ['plugin-simple-iptv-epg', 'SimpleIPTV EPG', 'przewodnik program picony'],
@@ -44,6 +43,12 @@
       ],
       route: 'Uruchom wtyczkę AIO',
       steps: [['projects-aio', 'Wybierz projekt'], ['compatibility', 'Sprawdź zgodność'], ['downloads', 'Znajdź pakiet']]
+    },
+    {
+      id: 'radio', title: 'Radiokomunikacja',
+      pages: [['aio-hub-radio', 'AIO HUB Radio — poza Enigma2', 'UV98 RT-880 radiotelefon firmware nasłuch']],
+      route: 'Poznaj firmware radiotelefonu',
+      steps: [['aio-hub-radio', 'Sprawdź model i zgodność'], ['aio-hub-radio#pobieranie', 'Przeczytaj instrukcję instalacji']]
     },
     {
       id: 'help', title: 'Warsztat',

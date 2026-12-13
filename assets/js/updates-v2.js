@@ -33,6 +33,7 @@
       ...(Array.isArray(item.tags) ? item.tags : [])
     ].join(' '));
 
+    if(item.url==='aio-hub-radio.html'||hay.includes('aio hub radio')) return 'radio';
     if(hay.includes('aio panel')) return 'aio';
     if(hay.includes('epg') || hay.includes('iptv') || hay.includes('xmltv') || hay.includes('m3u') || hay.includes('stalker')) return 'iptv';
     if(hay.includes('skin') || hay.includes('aiohd') || hay.includes('fhd')) return 'skin';
@@ -44,6 +45,7 @@
     if(item.url) return item.url;
     const title = normalize(item.title);
     const routes = [
+      ['aio hub radio','aio-hub-radio.html'],
       ['simple iptv epg','plugin-simple-iptv-epg.html'],
       ['nagrania on demand','plugin-nagrania-on-demand.html'],
       ['neoradio','plugin-neoradio.html'],
@@ -80,7 +82,8 @@
       iptv:'IPTV / EPG',
       skin:'Skiny',
       apps:'Aplikacje',
-      tools:'Narzędzia'
+      tools:'Narzędzia',
+      radio:'Radiokomunikacja · poza Enigma2'
     }[category] || 'Projekt';
   }
 

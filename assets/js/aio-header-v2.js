@@ -87,7 +87,7 @@
     '<a href="index.html">Start</a>'+
     '<a href="downloads.html">Pobieranie</a>'+
     '<a href="projects-aio.html">Projekty AIO</a>'+
-    '<a href="aio-hub-radio.html" aria-label="AIO HUB Radio — iRadio UV98 Plus / RT-880">AIO Radio</a>'+
+    '<a href="aio-hub-radio.html" aria-label="Radiokomunikacja — AIO HUB Radio, poza Enigma2">Radiokomunikacja</a>'+
     '<a href="systems-multiclick.html" aria-label="Systemy Multi-Click — gotowe obrazy Enigma2">Multi-Click</a>'+
     '<a class="aio-nav-latest" href="latest-posts.html">Nowe posty</a>'+
     '<a href="guides.html">Poradniki</a>'+

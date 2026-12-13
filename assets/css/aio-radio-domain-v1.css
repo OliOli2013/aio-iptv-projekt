@@ -1,0 +1,14 @@
+/* Separate editorial identity for radio firmware without changing the shared Orbit shell. */
+.aio-radio-domain{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,160px);gap:18px;align-items:center;min-width:0;margin:16px 0;padding:clamp(16px,2.4vw,28px);border:1px solid var(--ot-line,#56495f);border-left:4px solid #78d5bf;border-radius:12px;background:var(--ot-panel,#211d2e);color:var(--ot-text,#f6f1e9);scroll-margin-top:100px;overflow-wrap:anywhere}
+.aio-radio-domain-copy{min-width:0}.aio-radio-domain-kicker{font-size:.73rem;font-weight:800;letter-spacing:.08em;color:#9be5d2;margin:0 0 6px}
+.aio-radio-domain h2{margin:0 0 8px;font-size:clamp(1.35rem,2.5vw,1.9rem);line-height:1.2}
+.aio-radio-domain-copy p:not(.aio-radio-domain-kicker){line-height:1.55;margin:8px 0;color:var(--ot-muted,#c7bfd1)}
+.aio-radio-domain-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.aio-radio-domain-actions a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--ot-line,#56495f);border-radius:8px;color:#b9f1e3!important;background:var(--ot-raised,#292337);text-decoration:none;font-weight:650}
+.aio-radio-domain-image{display:flex;justify-content:center;min-width:0}
+.aio-radio-domain-image img{display:block;width:auto!important;max-width:100%;height:auto!important;max-height:210px;object-fit:contain;border-radius:7px}
+.aio-radio-domain-notice{border-left:3px solid #78d5bf;padding:10px 12px;background:var(--ot-panel,#211d2e);color:#b9f1e3;line-height:1.5}
+.aio-radio-domain-card{border-left:3px solid #78d5bf}
+.aio-radio-domain a:focus-visible{outline:2px solid #a9e3f2;outline-offset:3px}
+@media(max-width:540px){.aio-radio-domain{grid-template-columns:minmax(0,1fr) 85px;gap:10px;padding:14px}.aio-radio-domain-image img{max-height:150px}.aio-radio-domain-actions a{font-size:.86rem}}
+@media(max-width:360px){.aio-radio-domain{grid-template-columns:minmax(0,1fr)}.aio-radio-domain-image{display:none}}

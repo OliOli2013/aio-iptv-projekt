@@ -1,5 +1,5 @@
 /* AIO Projects Hub V1 — data/projects.json is canonical; no duplicate content DB. */
-import {PROJECT_CATEGORIES, projectCategory, isAioProject, safePage, latestProjectFirst} from './aio-ia-core-v1.mjs?v=20261212-napisy-project';
+import {PROJECT_CATEGORIES, projectCategory, isAioProject, safePage, latestProjectFirst, isRadioProject, projectMatchesCategory} from './aio-ia-core-v1.mjs?v=20261213-radio1';
 import {previewNode,packageSummary} from './aio-command-catalog.mjs?v=20261213-v1';
 const root=document.getElementById('aio-projects-grid');
 const counter=document.getElementById('aio-projects-count');
@@ -26,15 +26,15 @@ if(root && tabs && search && counter){
     const card=el('article','aio-ia-project-card');
     card.dataset.type=projectCategory(p.category);
     const type=projectCategory(p.category);
-    const visuals={'Wtyczki':['◈','ENIGMA2'],'Skórki':['✦','FHD SKIN'],'Android':['▣','ANDROID'],'Windows':['▦','WINDOWS'],'Radio':['◉','RADIO'],'Listy kanałów':['≋','AIO TEAM']};
+    const visuals={'Wtyczki':['◈','ENIGMA2'],'Skórki':['✦','FHD SKIN'],'Android':['▣','ANDROID'],'Windows':['▦','WINDOWS'],'Radio':['◉','FIRMWARE RADIA'],'Listy kanałów':['≋','AIO TEAM']};
     const [mark,tag]=visuals[type]||['◉','AIO'];
     const art=el('div','aio-v2-project-art');art.setAttribute('aria-hidden','true');
     const preview=previewNode(safePage(p.page));if(preview){art.classList.add('aio-command-has-preview');art.removeAttribute('aria-hidden');art.append(preview);}else art.append(el('strong','',mark),el('em','',tag));card.append(art);
     const meta=el('div','aio-ia-project-meta');
-    meta.append(el('span','aio-ia-pill',projectCategory(p.category)));
+    meta.append(el('span','aio-ia-pill',isRadioProject(p)?'Radiokomunikacja · poza Enigma2':projectCategory(p.category)));
     // For ambiguous authorship use catalog label; do not assert sole ownership.
     meta.append(el('span','aio-ia-pill '+(isAioProject(p)?'aio-ia-pill-primary':''),isAioProject(p)?'AIO Team':'W katalogu AIO'));
-    card.append(meta);
+    if(isRadioProject(p))card.classList.add('aio-radio-domain-card');card.append(meta);
     const h=el('h2','aio-ia-card-title',p.name||'Projekt');card.append(h);
     const line=el('p','aio-ia-project-version','Wersja: '+(p.version||'—')+' · Aktualizacja: '+(p.updated||'brak daty'));card.append(line);
     if(p.statusLabel)meta.append(el('span','aio-ia-pill',p.statusLabel));
@@ -55,7 +55,7 @@ if(root && tabs && search && counter){
     const q=search.value.trim().toLocaleLowerCase('pl');
     const scopeMode=scope?.value||'all';
     const results=all.filter(p=>
-      (active==='all'||projectCategory(p.category)===active) &&
+      projectMatchesCategory(p,active) &&
       (scopeMode!=='aio'||isAioProject(p)) &&
       (!q||[p.name,p.version,p.summary,p.category].join(' ').toLocaleLowerCase('pl').includes(q))
     );

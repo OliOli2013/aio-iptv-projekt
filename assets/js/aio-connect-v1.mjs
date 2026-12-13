@@ -141,7 +141,7 @@ q('[data-connect-gallery-add]')?.addEventListener('click',()=>{try{sessionStorag
 try{state=capture();if(state.active)localStorage.setItem(LOCAL,JSON.stringify(state));}catch{storageOK=false;}
 renderLocal();syncControls();
 window.addEventListener('storage',e=>{if(e.key===null||e.key===LOCAL){try{state=snapshot(read(LOCAL,{}));renderLocal();renderUpdates();}catch{storageOK=false;}}});
-fetch('/data/aio-catalog-v1.json',{cache:'default'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{projects=catalogProjects(data);allReleases=Array.isArray(data.releases)?data.releases:[];const select=q('[data-connect-report] select[name="project"]');for(const p of data.projects||[])if(PROJECTS.includes(p.id))select.append(new Option(p.name,p.id));renderUpdates();}).catch(()=>status('[data-connect-updates]','Katalog chwilowo niedostępny.'));
+fetch('/data/aio-catalog-v1.json',{cache:'default'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{projects=catalogProjects(data);allReleases=Array.isArray(data.releases)?data.releases:[];const select=q('[data-connect-report] select[name="project"]');for(const p of data.projects||[])if(PROJECTS.includes(p.id)&&p.id!=='aio-hub-radio'&&p.category!=='Radio')select.append(new Option(p.name,p.id));renderUpdates();}).catch(()=>status('[data-connect-updates]','Katalog chwilowo niedostępny.'));
 void refresh();const gr=q('[data-connect-gallery]');if('IntersectionObserver'in window){const obs=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){obs.disconnect();void gallery(0);}},{rootMargin:'150px'});obs.observe(gr);}else void gallery(0);
 
 q('[data-connect-scan]')?.addEventListener('click',async()=>{
