@@ -1,5 +1,6 @@
 import { fetchListManifest } from './aio-list-manifest.mjs?v=20261208-download-access-v2';
 import { wireSolutions } from './aio-guide-solutions.mjs';
+import {systemId,guideLink} from './aio-tuner-journey-core.mjs?v=20261213-v1';
 
 const profileKey = 'aio_tuner_profile_v1';
 const listKey = 'aio:chosen-list:v1';
@@ -88,8 +89,8 @@ let manifest;
 
 function profileSystem(system) {
   const value = typeof system === 'string' ? system.toLowerCase().trim() : '';
-  if (value === 'openatv' || value === 'openpli') return value;
-  if (value === 'dreamos') return 'dreamos';
+  const id=systemId(value);
+  if(id)return id;
   if (/^hd\s*satelit$/.test(value)) return 'hds';
   return '';
 }
@@ -189,11 +190,11 @@ function mountStart(root) {
     find('[data-start-plugin-other]').hidden = plugin.value !== 'other';
     find('[data-start-panel-system]').hidden = plugin.value !== 'panel';
     const value = system.value;
-    const variant = { openatv: 'ipk', openpli: 'ipk', 'other-ipk': 'ipk', dreamos: 'deb', hds: 'hds', unknown: 'unknown' }[value];
+    const variant = { openatv: 'ipk', openpli: 'ipk', egami: 'ipk', openvix: 'ipk', openbh: 'ipk', vti: 'ipk', pure2: 'ipk', 'other-ipk': 'ipk', dreamos: 'deb', hds: 'hds', unknown: 'unknown' }[value];
     for (const box of all('[data-start-panel-result]')) box.hidden = box.dataset.startPanelResult !== variant;
     const how = find('[data-start-panel-how]');
-    how.href = value === 'openatv' ? firstGuide + '#ipk-z-pendrive' : packageGuide + '#instalacja-ipk-terminal';
-    how.textContent = value === 'openatv' ? 'Instrukcja instalacji z pendrive’a' : 'Instrukcja przesłania i instalacji pakietu przez sieć';
+    how.href = value === 'openatv' ? firstGuide + '#ipk-z-pendrive' : systemId(value)?guideLink({system:value},'pakiety'):packageGuide + '#instalacja-ipk-terminal';
+    how.textContent = value === 'openatv' ? 'Instrukcja instalacji z pendrive’a' : systemId(value)?'Instrukcja pakietów dla wybranego image':'Instrukcja przesłania i instalacji pakietu przez sieć';
   }
   plugin.addEventListener('change', showPlugin);
   system.addEventListener('change', () => {

@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-guided-start.css?v=1">
 <link rel="stylesheet" href="/assets/css/aio-academy-v1.css?v=20261213-v1">
+<link rel="stylesheet" href="/assets/css/aio-tuner-journey-v1.css?v=20261213-v1">
 </head><body class="aio-orbit-site aio-portal-page aio-ux3-subpage aio-header-v2 aio-header-v3 aio-header-v4 site-final-v1"><a class="skip-link" href="#main-content">Przejdź do treści</a><div class="page-shell"><div aria-label="Skróty AIO TunerHub" class="portal-topbar">
 <div class="portal-topbar-brand"><span class="portal-live-dot"></span><strong>AIO TunerHub</strong><span>Enigma2 • Android • Windows • pomoc</span></div>
 <div class="portal-topbar-links"><a href="news.html">Aktualności</a><a href="community.html">Społeczność</a><a href="support.html">Wsparcie projektu</a></div>
@@ -60,7 +61,7 @@
 <div class="aio-start-flow" data-guided-start>
   <section class="aio-start-intro">
     <h1>Zacznij tutaj</h1>
-    <p>Wybierz, co chcesz zrobić ze swoim tunerem Enigma2.</p>
+    <p>Przejdź przez pełny cykl użytkowania odbiornika lub od razu wybierz konkretne zadanie.</p><p><a class="portal-btn primary" href="#plan-tunera">Rozpocznij lub kontynuuj plan tunera</a></p>
     <nav class="aio-start-choices" aria-label="Wybierz zadanie">
     <a href="#pierwsze-uruchomienie"><strong>Uruchamiam tuner pierwszy raz</strong><span>Model, system i połączenie z siecią</span></a>
     <a href="#lista-kanalow"><strong>Chcę wgrać listę kanałów</strong><span>Wybierz listę AIO Team do swojej anteny</span></a>
@@ -69,6 +70,29 @@
   </nav>
   </section>
 
+<section id="plan-tunera" class="aio-journey" data-journey-plan aria-labelledby="aio-journey-title">
+<p class="aio-journey-kicker">AIO TUNER JOURNEY · 8 ETAPÓW</p>
+<h2 id="aio-journey-title">Twój plan użytkowania odbiornika</h2>
+<p>Nie musisz wykonywać wszystkiego od początku. Zaznacz czynności, które rzeczywiście sprawdziłeś, również świadomą decyzję o pozostawieniu działającej konfiguracji. Poradniki możesz otwierać w dowolnej kolejności.</p>
+<p data-journey-profile class="aio-journey-profile">Wybierz model i image w Moim tunerze.</p>
+<div class="aio-journey-actions"><a class="aio-journey-link" href="my-tuner.html">Ustaw lub zmień profil</a><a class="aio-journey-link" href="guides.html#systemy-enigma2">Wybierz poradnik systemu</a></div>
+<progress class="aio-journey-meter" max="23" value="0" aria-label="Wykonane zadania planu"></progress>
+<p data-journey-count role="status">0 / 23 zadań · 0 / 8 etapów</p>
+<div data-journey-next class="aio-journey-next"></div>
+<div class="aio-journey-actions"><button type="button" data-journey-open-next>Przejdź do następnego etapu</button><button type="button" data-journey-reset>Wyczyść postęp tego tunera</button></div>
+<p class="aio-journey-small" data-journey-status role="status">Postęp zapisywany lokalnie. Odczyt poradnika nie oznacza wykonania zadania.</p>
+<div data-journey-stages><noscript><ol><li><a href="smart-tuner.html">Wybór odbiornika i systemu</a></li><li><a href="guide-instalacja-image.html">Przygotowanie i instalacja image</a></li><li><a href="guide-enigma2-pierwsze-kroki.html">Pierwsza konfiguracja</a></li><li><a href="guide-kopie-i-serwis-enigma2.html#kopia-ustawien">Kopie</a></li><li><a href="channel-lists.html">Kanały, EPG i picony</a></li><li><a href="guide-instalacja-pakietow-enigma2.html">Pakiety</a></li><li><a href="guide-enigma2-pilot-funkcje.html">Codzienne używanie</a></li><li><a href="guide-diagnostyka-enigma2.html">Serwis</a></li></ol></noscript></div>
+<section class="aio-journey-command" id="generator-pakietu" data-journey-command aria-labelledby="journey-command-title">
+<h3 id="journey-command-title">Generator polecenia instalacji pakietu</h3>
+<p>Dotyczy wyłącznie lokalnego pliku przesłanego do <code>/tmp</code> na tunerze. Nic nie zostanie automatycznie wykonane. Najpierw sprawdź wersję image, Pythona i architekturę, a następnie potwierdź dostępność odpowiedniego menedżera.</p>
+<p data-command-system class="aio-journey-profile"></p>
+<pre><code data-command-check></code></pre>
+<label class="aio-journey-check"><input type="checkbox" data-command-confirm disabled><span>Potwierdzam, że odpowiedni menedżer pakietów działa na moim tunerze i plik jest zgodny z image.</span></label>
+<label for="journey-package-file">Nazwa pliku IPK lub DEB (bez ścieżki)</label><input id="journey-package-file" type="text" data-command-file maxlength="160" placeholder="nazwa-pakietu.ipk" autocomplete="off" spellcheck="false" disabled>
+<pre><code data-command-output></code></pre><p data-command-status role="status">Wybierz obsługiwany system w Moim tunerze.</p>
+<div class="aio-journey-actions"><button type="button" data-command-copy disabled>Skopiuj polecenie</button><a class="aio-journey-link" href="guide-instalacja-pakietow-enigma2.html">Instrukcja przesłania pliku i instalacji</a></div>
+</section>
+</section>
   <section id="pierwsze-uruchomienie" class="aio-start-step" data-start-goal aria-labelledby="start-first-title">
     <h2 id="start-first-title" tabindex="-1">Pierwsze uruchomienie tunera</h2>
     <p>Kiedy tuner już się uruchomi, pilotem otwórz <strong>Menu → Informacje → O systemie</strong>. Zapisz model, nazwę systemu i jego wersję. Nazwy pozycji różnią się między systemami. Model sprawdzisz też na obudowie.</p>
@@ -149,7 +173,7 @@
         <select id="start-system">
           <option value="">Wybierz system</option>
           <option value="openatv">OpenATV</option>
-          <option value="openpli">OpenPLi</option>
+          <option value="openpli">OpenPLi</option><option value="egami">EGAMI</option><option value="openvix">OpenViX</option><option value="openbh">OpenBH</option><option value="vti">VTi</option><option value="pure2">PurE2</option>
           <option value="dreamos">DreamOS z pakietami DEB</option>
           <option value="hds">HD Satelit</option>
           <option value="other-ipk">Inny system z potwierdzoną obsługą IPK</option>
@@ -254,5 +278,6 @@
 <script defer src="assets/js/aio-mascot-widget.js?v=20261014-mascot-v21-fix1"></script>
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
-<script type="module" src="/assets/js/aio-guided-start.mjs?v=20261208-download-access-v2"></script>
+<script type="module" src="/assets/js/aio-guided-start.mjs?v=20261213-journey"></script>
+<script type="module" src="/assets/js/aio-tuner-journey.mjs?v=20261213-v1"></script>
 </body></html>
