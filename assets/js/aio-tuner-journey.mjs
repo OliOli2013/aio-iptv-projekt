@@ -17,7 +17,8 @@ function meter(p){
 function renderSummary(){
  const p=progressFor(profile,current());
  for(const node of document.querySelectorAll('[data-journey-summary]')){
-  node.replaceChildren(el('p','aio-journey-profile',profileLabel(profile)),meter(p),el('p','aio-journey-small',p.completed+' / '+p.total+' zadań · '+p.stageCount+' / 8 etapów'));
+  const headline=el('div','aio-command-progress-line');headline.append(el('p','aio-journey-profile',profileLabel(profile)),el('strong','aio-command-percent',p.percent+'%'));
+  node.replaceChildren(headline,meter(p),el('p','aio-journey-small',p.completed+' / '+p.total+' zadań · '+p.stageCount+' / 8 etapów'));
   if(p.next){node.append(el('strong','aio-journey-next','Następny krok: '+p.next.title),a('start-here.html#plan-tunera','Kontynuuj plan','aio-journey-link'));}
   else{node.append(el('strong','aio-journey-next','Plan ukończony. Wróć do serwisu przy kolejnych zmianach.'),a('start-here.html#plan-tunera','Otwórz plan','aio-journey-link'));}
  }

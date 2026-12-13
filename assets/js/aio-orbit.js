@@ -139,9 +139,44 @@
     });
     group.hidden = false;
   }
+  function addMobileNav() {
+    if (embeddedOwner || family === 'owner' || document.documentElement.dataset.orbitShell !== 'portal' || !document.querySelector('.site-header') || document.querySelector('.aio-mobile-nav')) return;
+    const nav=element('nav','aio-mobile-nav');
+    nav.setAttribute('aria-label','Szybka nawigacja mobilna');
+    const items=[
+      ['Start','/index.html',['index'],'M3 10l9-7 9 7v11h-7v-7h-4v7H3z'],
+      ['Plan','/start-here.html#plan-tunera',['start-here','my-tuner'],'M5 4h14v16H5z M8 8h8m-8 4h8m-8 4h5'],
+      ['Pliki','/downloads.html',['downloads'],'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'],
+      ['Wiedza','/guides.html',['guides'],'M12 6C9 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2v15'],
+      ['Konto','/konto.html',['konto'],'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z']
+    ];
+    for (const [label,href,keys,path] of items) {
+      const link=element('a','',label);link.href=href;
+      const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      for(const [key,val] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))icon.setAttribute(key,val);
+      const shape=document.createElementNS('http://www.w3.org/2000/svg','path');shape.setAttribute('d',path);icon.append(shape);
+      link.replaceChildren(icon,element('span','',label));
+      if(keys.includes(page)||(label==='Wiedza'&&/^(guide|help)-/.test(page||'')))link.setAttribute('aria-current','page');
+      nav.append(link);
+    }
+    document.body.append(nav);document.body.classList.add('aio-command-mobile');
+    // Do not toggle a fixed overlay merely because focus moves between controls.
+    // Hide it only when a genuinely reduced visual viewport indicates a keyboard.
+    const viewport=window.visualViewport;
+    if(viewport){
+      const updateKeyboard=()=>document.body.classList.toggle('aio-command-keyboard',
+        matchMedia('(max-width:760px)').matches&&window.innerHeight-viewport.height>110&&
+        document.activeElement?.matches('input,textarea,[contenteditable="true"]'));
+      viewport.addEventListener('resize',updateKeyboard,{passive:true});
+      document.addEventListener('focusin',updateKeyboard);
+      document.addEventListener('focusout',()=>requestAnimationFrame(updateKeyboard));
+      updateKeyboard();
+    }
+  }
   function mount() {
     if (!embeddedOwner) { addRail(); addRouteBar(); }
     enableMission();
+    addMobileNav();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, {once:true});
   else mount();

@@ -53,7 +53,8 @@
  ];
  const sections=groups.flatMap(g=>g.items.map(i=>({...i,group:g.id,groupName:g.name})));
  const byId=new Map(sections.map(s=>[s.id,s]));
- const counts={support:null,posts:null,inbox:null,reports:null,resets:null,lists:null,holds:null,downloads:null};
+ const counts={support:null,posts:null,inbox:null,reports:null,resets:null,lists:null,holds:null,downloads:null,downloadDirect:null,downloadHandoffs:null};
+ const countOrNull=v=>Number.isSafeInteger(v)&&v>=0?v:null;
  let active='dashboard',last='dashboard',iframe=null,frameObserver=null,frameTimer=null,cacheSearch='',loaded=false;
  let pinned=[];try{const data=JSON.parse(localStorage.getItem('aio_owner_v3_pins')||'[]');if(Array.isArray(data))pinned=data.filter(id=>byId.has(id)).slice(0,10);}catch(_){}
  const ICON={dashboard:'⌂'};
@@ -76,13 +77,14 @@
   const cards=[['support','Zgłoszenia wsparcia','approvals'],['posts','Posty do moderacji','pending'],['holds','Blokady pobierania','security-journal'],['downloads','Wydania plików / 24 h','downloads']];
   root.innerHTML=`<div class="aop-hero"><div><span class="aop-eyebrow">CENTRUM ZARZĄDZANIA • ${esc(today)}</span><h1>Panel właściciela</h1><p>Wszystkie sprawy AIO uporządkowane według zadań. Wybierz dział — otworzy się tutaj, bez wędrowania po stronach.</p></div><span class="aop-hero-icon" aria-hidden="true">⌘</span></div>
   <div class="aop-stats" aria-label="Bieżące wskaźniki">${cards.map(([key,title,id])=>`<button class="aop-stat" type="button" data-aop-go="${id}"><small>${title}</small><strong data-aop-count="${key}">${fmt(counts[key])}</strong><span>Przejdź do działu →</span></button>`).join('')}</div>
+  <section class="aio-command-owner-downloads" aria-label="Pobrania w ostatnich 24 godzinach"><h2>Pobrania / 24 h</h2><p>Odczyt z dziennika zdarzeń pobierania.</p><div class="aio-command-owner-metrics"><div><span>Wszystkie zdarzenia</span><strong data-aop-count="downloads">${fmt(counts.downloads)}</strong></div><div><span>Wydania pliku lub części</span><strong data-aop-count="downloadDirect">${fmt(counts.downloadDirect)}</strong></div><div><span>Przekierowania do pakietu</span><strong data-aop-count="downloadHandoffs">${fmt(counts.downloadHandoffs)}</strong></div></div><meter data-command-download-meter min="0" max="1" value="0" aria-label="Udział bezpośrednich wydań w zdarzeniach pobierania" hidden></meter><p>200/206 = wydanie pliku lub części; 302 = przekierowanie, nie potwierdzenie ukończenia pobrania. Linki z postów mają osobną historię.</p><button type="button" class="aop-textbtn" data-aop-go="downloads">Otwórz historię pobrań</button></section>
   <section class="aop-dash-block"><div class="aop-dash-head"><div><span class="aop-eyebrow">PIERWSZE W KOLEJNOŚCI</span><h2>Sprawy wymagające uwagi</h2></div><button type="button" class="aop-textbtn" id="aop-refresh-dash">↻ Odśwież dane</button></div><div class="aop-action-grid">${['approvals','pending','inbox','reports','resets','lists'].map(id=>{const x=byId.get(id);const c=counts[x.stat];return `<button class="aop-action" type="button" data-aop-go="${id}"><span class="aop-action-symbol">${esc(x.icon)}</span><span><strong>${esc(x.name)}</strong><small>${esc(x.desc)}</small></span><span class="aop-action-num" data-aop-count="${esc(x.stat)}">${fmt(c)}</span></button>`;}).join('')}</div><p class="aop-note">Liczby pochodzą z bieżących odpowiedzi API. Znak „—” oznacza brak odczytu, a nie zero zgłoszeń.</p></section>
   ${pinned.length?`<section class="aop-dash-block"><div class="aop-dash-head"><h2>Przypięte funkcje</h2><small>Twoje skróty, tylko w tej przeglądarce</small></div><div class="aop-shortcuts">${pinned.map(id=>renderLink(byId.get(id))).join('')}</div></section>`:''}
   <section class="aop-dash-block"><div class="aop-dash-head"><div><span class="aop-eyebrow">NAJCZĘŚCIEJ POTRZEBNE</span><h2>Szybki dostęp</h2></div></div><div class="aop-shortcuts">${important.map(id=>renderLink(byId.get(id))).join('')}</div></section>
   <section class="aop-dash-block"><div class="aop-dash-head"><div><span class="aop-eyebrow">UPORZĄDKOWANE NARZĘDZIA</span><h2>Wszystkie działy</h2></div></div><div class="aop-chapter-grid">${groups.map(g=>`<article class="aop-chapter"><span class="aop-chapter-symbol">${g.icon}</span><h3>${esc(g.name)}</h3><p>${g.items.length} funkcji w tym dziale</p><div>${g.items.slice(0,4).map(x=>`<button type="button" data-aop-go="${esc(x.id)}">${esc(x.name)} <span>→</span></button>`).join('')}</div></article>`).join('')}</div></section>`;
   const refresh=$('aop-refresh-dash');if(refresh)refresh.addEventListener('click',()=>void fetchCounts());
  }
- function renderCounts(){document.querySelectorAll('[data-aop-count]').forEach(e=>{const key=e.dataset.aopCount;if(Object.hasOwn(counts,key))e.textContent=fmt(counts[key]);});drawNavigation();}
+ function renderCounts(){document.querySelectorAll('[data-aop-count]').forEach(e=>{const key=e.dataset.aopCount;if(Object.hasOwn(counts,key))e.textContent=fmt(counts[key]);});for(const meter of document.querySelectorAll('[data-command-download-meter]')){const total=counts.downloads,direct=counts.downloadDirect;const valid=Number.isSafeInteger(total)&&total>0&&Number.isSafeInteger(direct)&&direct>=0&&direct<=total;meter.hidden=!valid;if(valid){meter.max=total;meter.value=direct;}}drawNavigation();}
  async function getJson(path){const c=new AbortController();const timer=setTimeout(()=>c.abort(),12000);try{const r=await fetch(path,{credentials:'include',cache:'no-store',signal:c.signal});const d=await r.json();if(!r.ok||d.ok!==true)throw new Error('Błąd odczytu '+path);return d;}finally{clearTimeout(timer);}}
  async function fetchCounts(){const status=$('aop-fetch-status');if(status)status.textContent='Aktualizacja danych…';
   const jobs=[
@@ -93,9 +95,9 @@
    ['inbox','/api/list-inbox?scope=admin',d=>(d.items||[]).filter(x=>x.status==='new').length],
    ['lists','/api/list-submissions?view=admin',d=>(d.items||[]).filter(x=>['pending','publish_failed'].includes(x.status)).length],
    ['holds','/api/owner-security-journal?offset=0',d=>Number(d.stats?.active_holds??0)],
-   ['downloads','/api/owner-downloads?days=1',d=>Number(d.totals?.issued??0)]
+   ['downloads','/api/owner-downloads?days=1',d=>{counts.downloadDirect=countOrNull(d.totals?.direct);counts.downloadHandoffs=countOrNull(d.totals?.handoffs);return countOrNull(d.totals?.issued);}]
   ];
-  await Promise.allSettled(jobs.map(async ([id,url,fn])=>{try{const data=await getJson(url);counts[id]=fn(data);}catch(_){counts[id]=null;}renderCounts();}));
+  await Promise.allSettled(jobs.map(async ([id,url,fn])=>{try{const data=await getJson(url);counts[id]=fn(data);}catch(_){counts[id]=null;if(id==='downloads'){counts.downloadDirect=null;counts.downloadHandoffs=null;}}renderCounts();}));
   if(status)status.textContent='Ostatnie odświeżenie: '+new Date().toLocaleTimeString('pl-PL');
  }
  function hideFind(){const box=$('aop-found');if(box)box.hidden=true;}
@@ -179,7 +181,7 @@
  function navigate(id,historyChange=false){id=validate(id);if(historyChange)changeHash(id);last=active;active=id;const item=byId.get(id),desk=$('aop-dashboard'),work=$('aop-work'),title=$('aop-work-title'),desc=$('aop-work-desc'),external=$('aop-open'),crumb=$('aop-crumb');
    if(!desk||!work)return;
    desk.hidden=id!=='dashboard';work.hidden=id==='dashboard';hideFind();
-   if(id==='dashboard'){stopFrame();$('aop-embedded').hidden=true;$('aop-native').hidden=true;drawDashboard();if(crumb)crumb.textContent='Pulpit';}
+   if(id==='dashboard'){stopFrame();$('aop-embedded').hidden=true;$('aop-native').hidden=true;drawDashboard();renderCounts();if(crumb)crumb.textContent='Pulpit';}
    else {if(crumb)crumb.textContent=item.groupName+' / '+item.name;if(title)title.textContent=item.name;if(desc)desc.textContent=item.desc;if(external){external.href=baseLink(item);external.hidden=false;}
      if(item.native)mountNative(item);else if(item.standalone){stopFrame();$('aop-embedded').hidden=true;$('aop-native').hidden=false;$('aop-native').replaceChildren(make('p','aop-note','Pełny panel klasyczny pozostaje dostępny jako osobna strona. Otwórz go przyciskiem „Otwórz osobno”.'));}
      else { $('aop-native').hidden=true;const frame=make('iframe','aop-frame');frame.title='Moduł właściciela: '+item.name;frame.loading='eager';frame.referrerPolicy='same-origin';frame.setAttribute('allow','clipboard-write');setupFrame(frame,item);}
