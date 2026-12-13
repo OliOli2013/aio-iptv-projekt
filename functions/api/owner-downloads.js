@@ -2,6 +2,46 @@
 import { requireAdmin, json } from '../_community.js';
 import { ensureOwnerDownloadSchema } from '../_aio_owner_downloads.js';
 
+// Only aggregate known project pages. Site statistics use Warsaw calendar days.
+const projectPages = Object.freeze({
+  "/plugin-aio-napisy-pl": "AIO Napisy PL",
+  "/plugin-e2-security": "E2 Security",
+  "/plugin-aio-panel": "AIO Panel",
+  "/skin-aiohd-next": "AIOHD NEXT",
+  "/plugin-iptv-dream": "IPTV Dream",
+  "/plugin-pp-channel-sync": "PP Channel Sync",
+  "/plugin-e2-doctor": "E2 Doctor",
+  "/app-aio-panel-remote": "AIO Panel Remote",
+  "/app-cambridge-android": "CamBridge PL Android",
+  "/windows-apps": "CamBridge PL Windows",
+  "/plugin-myupdater": "MyUpdater",
+  "/plugin-picon-updater": "Picon Updater",
+  "/plugin-neoradio": "NeoRadio",
+  "/plugin-opencamview": "OpenCamView",
+  "/plugin-nagrania-on-demand": "Nagrania On Demand",
+  "/plugin-simple-iptv-epg": "Simple IPTV EPG",
+  "/plugin-dreamosatx-signal": "DreamosatX Signal PL",
+  "/channel-lists": "Listy kanałów AIO Panel",
+  "/app-aio-channel-editor": "AIO Channel Editor",
+  "/aio-hub-radio": "AIO HUB Radio"
+});
+async function projectViews(db,days){
+  try{
+    const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'});
+    const until=date.format(new Date());
+    const from=new Date(until+'T00:00:00Z');
+    from.setUTCDate(from.getUTCDate()+1-days);
+    const since=from.toISOString().slice(0,10);
+    const keys=Object.keys(projectPages);
+    const rows=await db.prepare(`SELECT page,SUM(views) AS views FROM (
+      SELECT CASE WHEN path LIKE '%.html' THEN substr(path,1,length(path)-5) ELSE path END AS page,views
+      FROM aio_site_page_views WHERE day>=? AND day<=?
+    ) WHERE page IN (${keys.map(()=>'?').join(',')}) GROUP BY page ORDER BY views DESC,page`)
+      .bind(since,until,...keys).all();
+    return {since,until,rows:(rows.results||[]).map(r=>({name:projectPages[r.page],views:Number(r.views)}))};
+  }catch{return null;}
+}
+
 function intIn(value, choices, fallback) {
   const n = Number(value);
   return choices.includes(n) ? n : fallback;
@@ -42,7 +82,8 @@ export async function onRequestGet({ request, env }) {
     const run = (sql,...extra) => db.prepare(sql).bind(...params,...extra).all();
     const counts=`SUM(CASE WHEN d.status_code IN (200,206) THEN 1 ELSE 0 END) AS direct,
       SUM(CASE WHEN d.status_code=302 THEN 1 ELSE 0 END) AS handoffs`;
-    const [totalsRows, dailyRows, filesRows, usersRows, eventRows, activeRows] = await Promise.all([
+    const showProjects=!selectedDay && !userFilter && !fileFilter;
+    const [totalsRows, dailyRows, filesRows, usersRows, eventRows, activeRows, projects] = await Promise.all([
       run(`SELECT COUNT(*) AS n,
         ${counts},
         SUM(CASE WHEN d.user_id IS NULL THEN 1 ELSE 0 END) AS guests,
@@ -64,7 +105,8 @@ export async function onRequestGet({ request, env }) {
         COALESCE(p.display_name,'Konto usunięte') AS user_name ${where}
         ORDER BY d.created_at DESC LIMIT 100 OFFSET ?`,offset),
       db.prepare(`SELECT COUNT(*) AS n FROM aio_access_account_grants WHERE expires_at > ?`)
-        .bind(new Date().toISOString()).first().catch(() => ({n:null}))
+        .bind(new Date().toISOString()).first().catch(() => ({n:null})),
+      showProjects ? projectViews(db,days) : null
     ]);
     const totals = totalsRows.results?.[0] || {};
     return json({ok:true,days,all,day:selectedDay,offset,page_size:100,has_more:(offset+(eventRows.results||[]).length)<Number(totals.n||0),retention_days:90,
@@ -72,6 +114,7 @@ export async function onRequestGet({ request, env }) {
         aio_panel_public:Number(totals.aio_panel_public||0), // AIO_PUBLIC_PANEL_V1
         on_7d:Number(totals.on_7d||0),on_vip:Number(totals.on_vip||0),legacy_unclassified:Number(totals.legacy_unclassified||0),partials:Number(totals.partials||0),from_posts:Number(totals.from_posts||0),
         active_grants:activeRows?.n === null ? null : Number(activeRows?.n||0)},
+      project_views:projects,project_views_enabled:showProjects,
       daily:dailyRows.results||[],files:filesRows.results||[],users:usersRows.results||[],events:eventRows.results||[],
       note:'200/206: wydanie pliku lub jego części. 302: przekazanie do oficjalnej paczki, nie potwierdzenie ukończenia pobrania. Linki z postów mają odrębną historię.'},200,{'cache-control':'no-store'});
   } catch (e) {

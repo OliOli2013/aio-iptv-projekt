@@ -14,7 +14,7 @@ const sql=[
  'CREATE INDEX IF NOT EXISTS aio_connect_reports_status_v1 ON aio_connect_reports_v1(status,created_at)',
  `INSERT INTO aio_connect_polls_v1(id,question,options_json,active,created_at) SELECT 'aio-image-start-20261213','Jakiego image używasz na co dzień?','["OpenATV","OpenPLi","EGAMI","Inny image"]',1,'2026-12-13T00:00:00Z' WHERE NOT EXISTS(SELECT 1 FROM aio_connect_polls_v1) ON CONFLICT DO NOTHING`
 ];
-const RELEASE_SOURCES=Object.freeze({"aio-panel":"PanelAIO-Plugin","aio-napisy-pl":"AIO-Napisy-PL","aiohd-next":"AIOHD-NEXT-Skin","neoradio":"NeoRadio","simple-iptv-epg":"SimpleIPTV_EPG"});
+const RELEASE_SOURCES=Object.freeze({"aio-napisy-pl":"AIO-Napisy-PL","aio-panel":"PanelAIO-Plugin","aiohd-next":"AIOHD-NEXT-Skin","e2-doctor":"E2-Doctor-Plugin","iptv-dream":"IPTV-Dream-Plugin","myupdater":"MyUpdater-Plugin","neoradio":"NeoRadio","opencamview":"OpenCamView-Plugin","picon-updater":"PiconUpdater","pp-channel-sync":"PPChannelSync-Plugin","simple-iptv-epg":"SimpleIPTV_EPG"});
 const initialized=new WeakMap();
 async function schema(db){let promise=initialized.get(db);if(!promise){promise=db.batch(sql.map(s=>db.prepare(s))).catch(e=>{initialized.delete(db);throw e;});initialized.set(db,promise);}await promise;}
 async function owner(req,env){const s=await requireAdmin(req,env,true);if(s.user?.is_owner!==true)fail(403,'Tylko właściciel.');return s;}

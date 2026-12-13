@@ -34,11 +34,11 @@
   },
   {
     "name": "PP Channel Sync",
-    "version": "2.1.1",
+    "version": "2.1.2",
     "type": "Wtyczka Enigma2",
     "python": "Python 2 i 3",
     "systems": "Egami, OpenATV (w tym nowsze wydania), pozostałe obrazy Enigma2",
-    "requirements": "Enigma2; raport błędów: /tmp/ppchannelsync_error.txt",
+    "requirements": "Enigma2 z opkg lub dpkg. Aktualizacja wymaga obsługi HTTPS i weryfikacji SHA-256.",
     "status": "Stabilna",
     "url": "plugin-pp-channel-sync.html",
     "notes": "Obsługa lamedb/lamedb5, wielu satelitów, kopii i rollbacku."

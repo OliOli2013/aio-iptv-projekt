@@ -36,6 +36,9 @@ export async function readPrivateFile(request,env){
     return reject(503,'Prywatne pliki R2 nie są podłączone do Cloudflare Pages.');
   const key=r2KeyFromPath(new URL(request.url).pathname);
   if(!key)return reject(400,'Niedozwolona ścieżka pliku.');
+  // The legacy R2 object must stay reachable. Its embedded package version is 2.0+pl1.
+  const filename=key==='pliki/enigma2-plugin-extensions-dreamosatxsignal_2.0+pl2_all.ipk'
+    ?'enigma2-plugin-extensions-dreamosatxsignal_2.0+pl1_all.ipk':key.split('/').pop();
   const bucket=env.AIO_PRIVATE_FILES;
   const info=await bucket.head(key);
   if(!info)return reject(404,'Plik nie jest dostępny w prywatnym magazynie.');
@@ -45,13 +48,13 @@ export async function readPrivateFile(request,env){
   const headers=new Headers({
     'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
     'Accept-Ranges':'bytes','Content-Length':String(range?range.length:size),
-    'Content-Disposition':`attachment; filename*=UTF-8''${encodeURIComponent(key.split('/').pop())}`
+    'Content-Disposition':`attachment; filename*=UTF-8''${encodeURIComponent(filename)}`
   });
   info.writeHttpMetadata?.(headers);
   if(!headers.has('Content-Type'))headers.set('Content-Type','application/octet-stream');
   // Never trust stored object metadata to override private delivery.
   headers.set('Cache-Control','private, no-store');
-  headers.set('Content-Disposition',`attachment; filename*=UTF-8''${encodeURIComponent(key.split('/').pop())}`);
+  headers.set('Content-Disposition',`attachment; filename*=UTF-8''${encodeURIComponent(filename)}`);
   if(info.httpEtag)headers.set('ETag',info.httpEtag);
   if(range)headers.set('Content-Range',`bytes ${range.start}-${range.end}/${size}`);
   const status=range?206:200;

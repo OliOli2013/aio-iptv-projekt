@@ -44,6 +44,8 @@ def declared_function_route(path):
 # Exact backed routes for public packages hosted in the author's repositories.
 _SIMPLE_EPG_IPK='pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk'
 _PUBLIC_MIRRORS={
+ 'pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk':'https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.1.2/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk',
+ 'pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb':'https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.1.2/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb',
  'pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.deb':'https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.1/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.deb',
  'pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.ipk':'https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.1/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.ipk',
  'pliki/enigma2-plugin-extensions-myupdater_5.2_all.deb':'https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.2/enigma2-plugin-extensions-myupdater_5.2_all.deb',

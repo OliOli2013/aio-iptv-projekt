@@ -1,6 +1,22 @@
 [
   {
     "date": "2026-12-13",
+    "ts": 1797186918000,
+    "type": "release",
+    "title": "PP Channel Sync 2.1.2",
+    "desc": "Aktualizator dobiera pakiet IPK dla opkg lub DEB dla dpkg. Sprawdza certyfikat HTTPS i sumę SHA-256 przed instalacją.",
+    "details": "Synchronizacja list kanałów z zachowaniem kolejności bukietów. Aktualizator dobiera pakiet IPK dla opkg lub DEB dla dpkg. Sprawdza certyfikat HTTPS i sumę SHA-256 przed instalacją. W razie braku sumy lub niezgodności pliku instalacja zostaje przerwana. Po instalacji uruchom ponownie GUI Enigma2.",
+    "url": "plugin-pp-channel-sync.html",
+    "tags": [
+      "PP Channel Sync",
+      "2.1.2",
+      "Enigma2",
+      "IPK",
+      "DEB"
+    ]
+  },
+  {
+    "date": "2026-12-13",
     "ts": 1797171377000,
     "type": "release",
     "title": "AIO Panel 18.2.4",

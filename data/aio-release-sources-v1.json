@@ -1,7 +1,13 @@
 {
-  "aio-panel": "PanelAIO-Plugin",
   "aio-napisy-pl": "AIO-Napisy-PL",
+  "aio-panel": "PanelAIO-Plugin",
   "aiohd-next": "AIOHD-NEXT-Skin",
+  "e2-doctor": "E2-Doctor-Plugin",
+  "iptv-dream": "IPTV-Dream-Plugin",
+  "myupdater": "MyUpdater-Plugin",
   "neoradio": "NeoRadio",
+  "opencamview": "OpenCamView-Plugin",
+  "picon-updater": "PiconUpdater",
+  "pp-channel-sync": "PPChannelSync-Plugin",
   "simple-iptv-epg": "SimpleIPTV_EPG"
 }

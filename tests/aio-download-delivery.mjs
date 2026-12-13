@@ -207,3 +207,18 @@ test('post-audit publisher packages use only exact public release handoffs',asyn
  assert.equal(publicPluginKey('/pliki/enigma2-plugin-skins-aiohd-next_5.1.0-r0_all.deb'),null);
  assert.equal(env.auth,0);
 });
+
+test('DreamosatX preserves the protected storage key but uses the actual control version on download',async()=>{
+ const path='/pliki/enigma2-plugin-extensions-dreamosatxsignal_2.0+pl2_all.ipk';
+ const env=base();
+ const original=env.AIO_PRIVATE_FILES;
+ env.AIO_PRIVATE_FILES={...original,head:async key=>{
+   assert.equal(key,path.slice(1));
+   return original.head(key);
+ }};
+ for(const method of ['GET','HEAD']){
+   const res=await run(env,method,path);
+   assert.equal(res.status,200);
+   assert.match(res.headers.get('content-disposition'),/dreamosatxsignal_2\.0%2Bpl1_all\.ipk$/);
+ }
+});

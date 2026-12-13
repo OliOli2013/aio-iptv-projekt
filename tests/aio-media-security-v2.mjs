@@ -124,8 +124,8 @@ await check('Uploads reject SVG/HTML',async()=>{
  const form=new FormData();form.append('file',new File(['<svg/>'],'x.svg',{type:'image/svg+xml'}));
  const r=await media.onRequestPost({request:new Request('https://aio-iptv-projekt.pages.dev/api/community-media',{method:'POST',headers:{'x-test-user':'author'},body:form}),env});assert.equal(r.status,400);
 });
-await check('Guest teaser metadata no-store while official metadata remains cacheable',async()=>{
- assert.ok(meta.includes("row.kind==='official'?'public, max-age=0, must-revalidate':'private, no-store, max-age=0'"));
+await check('All post metadata is private and no-store, only official pages are indexable',async()=>{
+ assert.ok(meta.includes("headers.set('Cache-Control','private, no-store, max-age=0')"));
  assert.ok(meta.includes("row.kind==='official'?'index, follow':'noindex, follow'"));
 });
 console.log(`AIO MEDIA & SECURITY V2: ${n}/${n} testów bezpieczeństwa: OK.`);

@@ -51,12 +51,12 @@ test('all three browser sources use gateway, chat is no longer public-bypassed',
   assert.match(code('assets/js/community-chat.js'),/formatText\(m\.content\|\|'',null,false\)/);
   assert.match(code('assets/js/community-core.js'),/const chatId=anchor\?\.closest/);
 });
-test('download and middleware still explicitly distinguish public IPK and protected files',()=>{
+test('download and middleware still explicitly distinguish public IPK/DEB and protected files',()=>{
   const pliki=code('functions/pliki/[[path]].js');
   assert.match(pliki,/isAioPanelIpkAlias/);
   assert.match(pliki,/asset\.status===206\s*\?await authorizeRange/);
   assert.match(pliki,/if\(!permit\.range_chunk\)/);
   const mw=code('functions/_middleware.js');
   assert.match(mw,/checkProtectedSessionNetwork/);
-  assert.match(mw,/if\(path===PUBLIC_IPK_PATH\|\|isAioPanelIpkAlias/);
+  assert.match(mw,/if\(path===PUBLIC_IPK_PATH\|\|path===PUBLIC_DEB_PATH\|\|isAioPanelIpkAlias/);
 });
