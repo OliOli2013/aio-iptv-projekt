@@ -529,3 +529,22 @@ html[data-orbit-family] .aio-orbit-site {
 /* Cache compatibility fallback: new templates also link independently versioned aio-command-center-v1.css. */
 html[data-orbit-family] .aio-orbit-site :is(.aio-command-profile-link,.aio-command-shortcuts a,.aio-mobile-nav a)>svg{width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important}
 .aio-mobile-nav[hidden]{display:none!important}
+
+/* Mobile dock clearance: all five shortcuts remain clickable. Keep the desktop layout unchanged. */
+@media(max-width:760px){
+ html[data-orbit-family] body.aio-orbit-site.aio-command-mobile :is(.aio-share-fab,.aio-mascot-widget){
+   bottom:var(--aio-mobile-dock-clearance,calc(78px + env(safe-area-inset-bottom,0px)))!important;
+ }
+ html[data-orbit-family] body.aio-orbit-site.aio-command-mobile .aio-mascot-widget{--aio-m2-size:56px}
+ html[data-orbit-family] body.aio-orbit-site.aio-command-mobile .aio-mascot-widget .aio-mascot-panel{
+   max-height:min(62dvh,max(110px,calc(100dvh - var(--aio-mobile-dock-clearance,78px) - 100px)))!important;
+ }
+ html[data-orbit-family] body.aio-orbit-site.aio-command-mobile .aio-share-toast-stack{
+   bottom:calc(var(--aio-mobile-dock-clearance,78px) + 60px)!important;
+ }
+ html[data-orbit-family] body.aio-orbit-site.aio-command-mobile.aio-command-keyboard .aio-share-fab{visibility:hidden!important;pointer-events:none!important}
+ html[data-orbit-family] body.aio-orbit-site.aio-command-mobile.aio-command-keyboard .aio-mascot-widget{
+   bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+ }
+ html[data-orbit-family] body.aio-orbit-site.aio-command-mobile.aio-command-keyboard .aio-mascot-widget:not(.is-open){visibility:hidden!important}
+}

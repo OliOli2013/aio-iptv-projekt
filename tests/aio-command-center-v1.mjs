@@ -53,9 +53,16 @@ test('Seven home SVGs have intrinsic and independent hard size limits; hotfix ha
  const icons=[...region.matchAll(/<svg\b[^>]*>/g)].map(m=>m[0]);
  assert.equal(icons.length,7);
  for(const icon of icons){assert.match(icon,/width="24" height="24"/);assert.match(icon,/max-width:24px!important/);assert.match(icon,/max-height:24px!important/);}
- const asset='aio-command-center-v1.css?v=20261213-svg-hotfix1';
+ const asset='aio-command-center-v1.css?v=20261213-dock-hotfix2';
  for(const file of ['index.html','projects-aio.html','downloads.html','my-tuner.html','smart-tuner.html','functions/_owner_hub_markup.js'])assert(read(file).includes(asset),file);
  const js=read('assets/js/aio-orbit.js');assert(js.includes(asset));assert(js.includes("nav.hidden=true;nav.style.display='none'"));assert(js.includes("sheet.addEventListener('load',reveal"));
 });
 
 test('Mobile navigation opens only after actual hotfix CSS is applied',()=>{assert(read('assets/js/aio-orbit.js').includes("getPropertyValue('--aio-command-css-ready')"));assert(read('assets/css/aio-command-center-v1.css').includes('--aio-command-css-ready:1'));assert(!read('assets/css/aio-orbit.css').includes('--aio-command-css-ready:1'));});
+
+test('Floating share and mascot reserve the rendered mobile dock height',()=>{
+ const js=read('assets/js/aio-orbit.js');assert(js.includes('ResizeObserver(measureDock)'));assert(js.includes('Math.ceil(h+12)'));
+ for(const path of ['assets/css/aio-orbit.css','assets/css/aio-command-center-v1.css']){
+  const css=read(path);assert(css.includes(':is(.aio-share-fab,.aio-mascot-widget)'));assert(css.includes('bottom:var(--aio-mobile-dock-clearance'));
+ }
+});
