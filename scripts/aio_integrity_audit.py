@@ -111,6 +111,17 @@ def load_private_r2_inventory():
   result[key]=obj
  return result
 
+def verification_objects(legacy, protected):
+ """Merge trusted inventories only for byte checks. This never changes public access."""
+ merged={key:dict(obj) for key,obj in legacy.items()}
+ for key,item in protected.items():
+  digest,size=item['sha256'],item['size']
+  previous=merged.get(key)
+  if previous and (previous['sha256']!=digest or previous.get('size_bytes') not in (None,size)):
+   raise ValueError('Conflicting R2 metadata for '+key)
+  merged[key]={'key':key,'sha256':digest,'size_bytes':size}
+ return list(merged.values())
+
 def missing(source,ref):
  ref=ref.strip()
  if not ref or ref.startswith(('#','//','/api/')) or '${' in ref or '{{' in ref:return None
@@ -137,7 +148,9 @@ def audit(sha,strict,include_archive=False):
  try:_VERIFIED_PRIVATE=inventory(ROOT)
  except (OSError,ValueError,TypeError) as e:
   bad.append('Manifest prywatny: '+str(e));_VERIFIED_PRIVATE={}
- try:_R2_INVENTORY=load_private_r2_inventory()
+ try:
+  _R2_INVENTORY=load_private_r2_inventory()
+  verification_objects(_R2_INVENTORY,_VERIFIED_PRIVATE)
  except (OSError,ValueError,TypeError) as e:
   bad.append('R2 inventory: '+str(e));_R2_INVENTORY={}
  for page in ROOT.rglob('*.html'):

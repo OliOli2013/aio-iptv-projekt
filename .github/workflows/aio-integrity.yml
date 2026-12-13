@@ -9,6 +9,9 @@ on:
       - "pliki/**"
       - "data/downloads.json"
       - "integrity/aio_private_r2_inventory.json"
+      - "integrity/aio-protected-downloads-v1.json"
+      - "scripts/aio_private_manifest.py"
+      - "tests/aio-r2-inventory.py"
       - "scripts/aio_integrity_audit.py"
       - "scripts/aio_r2_live_verify.py"
       - ".github/workflows/aio-integrity.yml"
@@ -17,6 +20,9 @@ on:
       - "**/*.html"
       - "data/downloads.json"
       - "integrity/aio_private_r2_inventory.json"
+      - "integrity/aio-protected-downloads-v1.json"
+      - "scripts/aio_private_manifest.py"
+      - "tests/aio-r2-inventory.py"
       - "assets/**"
       - "scripts/aio_integrity_audit.py"
       - "scripts/aio_r2_live_verify.py"
@@ -31,6 +37,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Validate the combined R2 inventory offline
+        run: python tests/aio-r2-inventory.py
       - name: Local references and catalog
         run: python scripts/aio_integrity_audit.py --strict-links
       - name: SHA-256 metadata report (legacy mismatches are warnings)
