@@ -102,7 +102,7 @@
     if(typeof draft?.title!=='string' || typeof draft.content!=='string')return;
     note.hidden=false;
     if(!AIOCommunity.user){
-      note.textContent='Szkic pytania jest gotowy. Zaloguj się, aby uzupełnić go przed publikacją.';
+      note.textContent='Szkic wpisu jest gotowy. Zaloguj się, aby uzupełnić go przed publikacją.';
       return;
     }
     const title=q('[data-compose-title]',wrap),content=q('[data-compose-content]',wrap);
@@ -115,7 +115,7 @@
       category.dispatchEvent(new Event('change',{bubbles:true}));
     }
     const type=q('[data-compose-post-type]',wrap);
-    if(type)type.value='problem';
+    if(type){const requested=draft.postType;type.value=requested==='discussion'&&[...type.options].some(o=>o.value===requested)?requested:'problem';}
     content.dispatchEvent(new Event('input',{bubbles:true}));
     note.textContent='Uzupełnij szkic i opublikuj go, gdy będzie gotowy.';
     try { sessionStorage.removeItem(key); } catch { /* The compose form already holds the draft. */ }

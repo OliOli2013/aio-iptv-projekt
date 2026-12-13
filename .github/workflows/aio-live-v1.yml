@@ -1,0 +1,56 @@
+name: AIO LIVE Experience V1
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'community.html'
+      - 'assets/js/aio-live-v1.mjs'
+      - 'assets/js/aio-home-*.js'
+      - 'assets/js/aio-home-*.mjs'
+      - 'assets/js/community-feed.js'
+      - 'assets/css/aio-live-v1.css'
+      - 'data/aio-catalog-v1.json'
+      - 'tests/aio-live*'
+      - '.github/workflows/aio-live-v1.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'community.html'
+      - 'assets/js/aio-live-v1.mjs'
+      - 'assets/js/aio-home-*.js'
+      - 'assets/js/aio-home-*.mjs'
+      - 'assets/js/community-feed.js'
+      - 'assets/css/aio-live-v1.css'
+      - 'data/aio-catalog-v1.json'
+      - 'tests/aio-live*'
+      - '.github/workflows/aio-live-v1.yml'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/aio-live-v1.mjs
+      - run: node --check assets/js/aio-live-v1.mjs && node --check assets/js/community-feed.js && node --check assets/js/aio-home-releases.js
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - run: python3 tests/aio-live-browser.py

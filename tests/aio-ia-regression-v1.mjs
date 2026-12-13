@@ -73,10 +73,12 @@ check('No changes to auth, sessions, D1 or R2 download implementation',()=>{
 });
 check('Homepage has logical sections and projects hub',()=>{
   const s=readFileSync(resolve(root,'index.html'),'utf8');
+  const hero=s.indexOf('class="aio-v2-hero ao-home-stage"');
+  const c=s.indexOf('Życie społeczności</h2>');
+  const p=s.indexOf('Projekty AIO Team</h2>');
   const n=s.indexOf('Najnowsze pliki i aktualizacje');
-  const p=s.indexOf('Projekty AIO pod ręką');
-  const c=s.indexOf('Najnowsze Posty</h2>');
-  assert(c>=0 && c<n && n<p);
+  const categories=s.indexOf('AIO_HOME_V3_CATEGORIES: START');
+  assert(hero>=0 && hero<c && c<p && p<categories && categories<n);
   assert(s.includes('href="projects-aio.html">Wszystkie projekty'));
 });
 check('Projects list and generated catalog remain in sync',()=>{

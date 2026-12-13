@@ -50,11 +50,12 @@
 <link rel="stylesheet" href="/assets/css/aio-guided-start.css?v=1">
 <link rel="stylesheet" href="/assets/css/aio-home-signal.css?v=20261205-swiezy-sygnal">
 <link rel="stylesheet" href="/assets/css/aio-home-releases.css?v=20261212-carousel-clean">
-<script defer src="/assets/js/aio-home-releases.js?v=20261212-carousel-clean"></script>
+<script defer src="/assets/js/aio-home-releases.js?v=20261213-live1"></script>
 <link rel="stylesheet" href="/assets/css/aio-new-year.css?v=2027-lampki">
 <link rel="stylesheet" href="/assets/css/aio-academy-v1.css?v=20261213-v1">
 <link rel="stylesheet" href="/assets/css/aio-tuner-journey-v1.css?v=20261213-v1">
 <link rel="stylesheet" href="/assets/css/aio-command-center-v1.css?v=20261213-svg-hotfix1" data-aio-command-css>
+<link rel="stylesheet" href="/assets/css/aio-live-v1.css?v=20261213-live1">
 </head>
 <body class="aio-orbit-site aio-portal-page aio-home-v2 aio-home-v3 aio-header-v2 aio-header-v3 aio-header-v4 aio-design-v4 site-final-v1">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -71,37 +72,30 @@
   </nav>
 </header>
 <main id="main-content" class="aio-v2-main">
-<section class="aio-command-center" id="centrum-tunera" aria-labelledby="aio-command-title">
-  <header class="aio-command-head"><div><p class="aio-command-kicker">AIO TUNERHUB / COMMAND CENTER</p><h2 id="aio-command-title">Twoje centrum odbiornika</h2><p>Twój profil, postęp konfiguracji i najważniejsze narzędzia. Wszystko pod ręką.</p></div><a class="aio-command-profile-link" href="my-tuner.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span>Ustaw mój tuner</span></a></header>
-  <div class="aio-command-grid">
-    <section class="aio-journey" aria-label="Plan odbiornika"><p class="aio-journey-kicker">AIO TUNER JOURNEY · TWÓJ PLAN</p><h2>Twój następny krok</h2><p>Postęp zapisany lokalnie dla Twojej konfiguracji.</p><div data-journey-summary><a class="aio-journey-link" href="start-here.html#plan-tunera">Otwórz plan odbiornika</a></div></section>
-    <section class="aio-start-home-context" aria-label="Twój tuner i aktualizacje">
-  <article class="aio-start-context-card">
-    <div><h2>Mój tuner</h2><p data-start-profile>Zapisz model i system, aby mieć je pod ręką.</p></div>
-    <a href="my-tuner.html" class="button">Otwórz Mój tuner</a>
-  </article>
-  <article class="aio-start-context-card" data-start-resume hidden>
-    <div><h2>Wróć do poradnika</h2><p data-start-resume-title></p></div>
-    <a href="guides.html" class="button" data-start-resume-link>Kontynuuj poradnik</a>
-  </article>
-  <article class="aio-start-context-card" data-start-list-home hidden>
-    <div><h2>Moja lista kanałów</h2><p data-start-list-title></p><p data-start-list-date aria-live="polite"></p></div>
-    <a href="start-here.html#lista-kanalow" class="button">Otwórz wybraną listę</a>
-  </article>
-  <div class="aio-updates-entry aio-start-context-card" data-my-updates-home>
-    <div>
-      <h2>Moje aktualizacje</h2>
-      <p data-updates-summary>Obserwuj wydania wtyczek, których używasz.</p>
+<section class="aio-v2-hero ao-home-stage">
+  <div class="ao-sky" data-aio-hero-dish aria-hidden="true">
+    <picture>
+      <source media="(max-width: 46rem)" srcset="/assets/branding/orbit-aio-mobile.webp">
+      <img src="/assets/branding/orbit-aio-hero.webp" alt="" width="1942" height="809" fetchpriority="high" decoding="async">
+    </picture>
+  </div>
+  <div class="aio-v2-hero-copy">
+    <div class="aio-home-heading">
+      <p class="aio-v2-kicker">AIO TunerHub • SPOŁECZNOŚĆ PASJONATÓW</p>
+      <h1><span>Odkrywaj.</span> <em>Konfiguruj. Korzystaj.</em></h1>
     </div>
-    <a class="button" href="my-tuner.html#moje-aktualizacje" data-updates-link>Wybierz wtyczki</a>
+    <p>Twój tuner potrafi więcej. Odkrywaj projekty, dziel się doświadczeniem i znajdź pomoc — od pierwszego uruchomienia do codziennego korzystania.</p>
+    <div class="ao-launch"><a class="ao-launch-atlas" href="ecosystem.html" data-orbit-open="" aria-haspopup="dialog"><i class="ao-orbit-mark" aria-hidden="true"></i> Otwórz Atlas AIO</a>
+    <button class="aio-v2-searchbox" type="button" data-aio-search-open aria-haspopup="dialog" aria-label="Otwórz wyszukiwarkę AIO TunerHub"><span class="aio-home-search-icon" aria-hidden="true">⌕</span><span>Czego dzisiaj szukasz?</span><kbd>Ctrl K</kbd></button></div>
+    <nav class="aio-live-intents" aria-label="Co chcesz zrobić?"><a href="start-here.html#plan-tunera"><strong>Konfiguruję tuner</strong><small>Od pierwszych kroków</small></a><a href="downloads.html"><strong>Szukam plików</strong><small>Systemy, wtyczki, listy</small></a><a href="start-here.html#pomoc-z-tunerem"><strong>Potrzebuję pomocy</strong><small>Diagnostyka krok po kroku</small></a><a href="community.html"><strong>Dołączam do dyskusji</strong><small>Społeczność AIO</small></a></nav>
   </div>
+  <button class="ao-hero-motion-toggle" type="button" data-aio-hero-motion-toggle hidden><span>Wstrzymaj animację grafiki</span></button>
+  
 </section>
-  </div>
-  <nav class="aio-command-shortcuts" aria-label="Najważniejsze funkcje AIO"><a href="downloads.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span><strong>Pobieranie</strong> <small>Pakiety i pliki</small></span></a><a href="guides.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6C9 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2v15"/></svg><span><strong>Akademia</strong> <small>Instrukcje image</small></span></a><a href="channel-lists.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/></svg><span><strong>Listy kanałów</strong> <small>Bukiety i EPG</small></span></a><a href="start-here.html#pomoc-z-tunerem"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg><span><strong>Diagnostyka</strong> <small>Znajdź rozwiązanie</small></span></a><a href="projects-aio.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span><strong>Projekty AIO</strong> <small>Wtyczki i aplikacje</small></span></a><a href="community.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h16v13H9l-5 5V3Zm4 5h8m-8 4h6"/></svg><span><strong>Społeczność</strong> <small>Pytania i dyskusje</small></span></a></nav>
-</section>
+
 <section id="najnowsze-wydania" class="aio-home-releases" aria-labelledby="aio-home-releases-title">
   <div class="aio-home-releases__header">
-    <h2 id="aio-home-releases-title">Najnowsze wydania AIO Team</h2>
+    <div><p class="aio-live-kicker">W CENTRUM UWAGI</p><h2 id="aio-home-releases-title">Najnowsze wydania AIO Team</h2></div><div class="aio-live-release-controls" data-live-release-controls hidden><button type="button" data-live-release-prev aria-label="Poprzednie wydanie">←</button><span data-live-release-position aria-live="polite"></span><button type="button" data-live-release-next aria-label="Następne wydanie">→</button></div>
       </div>
   <!-- Najnowsze wydania autorskie; starsze wpisy są w historii wydań. -->
   <div class="aio-home-releases__frame">
@@ -163,57 +157,11 @@
   </ul>
   </div>
 </section>
-<section class="aio-v2-hero ao-home-stage">
-  <div class="ao-sky" data-aio-hero-dish aria-hidden="true">
-    <picture>
-      <source media="(max-width: 46rem)" srcset="/assets/branding/orbit-aio-mobile.webp">
-      <img src="/assets/branding/orbit-aio-hero.webp" alt="" width="1942" height="809" fetchpriority="high" decoding="async">
-    </picture>
-  </div>
-  <div class="aio-v2-hero-copy">
-    <div class="aio-home-heading">
-      <p class="aio-v2-kicker">AIO TunerHub • CENTRUM ENIGMA2</p>
-      <h1><span>Twój tuner.</span> <em>Wszystko w jednym miejscu.</em></h1>
-    </div>
-    <p>Gotowe systemy Enigma2, wtyczki, listy kanałów, aplikacje i poradniki. Szybko znajdź właściwy plik lub sprawdź rozwiązanie problemu.</p>
-    <div class="ao-launch"><a class="ao-launch-atlas" href="ecosystem.html" data-orbit-open="" aria-haspopup="dialog"><i class="ao-orbit-mark" aria-hidden="true"></i> Otwórz Atlas AIO</a>
-    <button class="aio-v2-searchbox" type="button" data-aio-search-open aria-haspopup="dialog" aria-label="Otwórz wyszukiwarkę AIO TunerHub"><span class="aio-home-search-icon" aria-hidden="true">⌕</span><span>Wpisz np. H7S, OpenATV, EPG, AIO Panel…</span><kbd>Ctrl K</kbd></button></div>
-    <div class="aio-v2-hero-actions"><a class="aio-v2-btn primary" href="downloads.html">↓ Centrum pobierania</a><a class="aio-v2-btn" href="community.html">◎ Społeczność AIO</a><a class="aio-v2-btn" href="community.html?topics=1#aio-topics-v4" aria-label="Przeglądaj działy tematyczne Społeczności AIO">▦ Działy tematyczne</a></div>
-  </div>
-  <button class="ao-hero-motion-toggle" type="button" data-aio-hero-motion-toggle hidden><span>Wstrzymaj animację grafiki</span></button>
-  <section class="aio-start-home" aria-labelledby="aio-start-home-title">
-    <h2 id="aio-start-home-title">Co chcesz zrobić?</h2>
-    <nav class="aio-start-choices" aria-label="Wybierz zadanie">
-      <a class="aio-task-card aio-tone-start" href="start-here.html#pierwsze-uruchomienie">
-        <span class="aio-task-top" aria-hidden="true"><svg class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10m-5-4v4m-3-10 2 2 4-4"/></svg><span class="aio-task-arrow">→</span></span>
-        <strong>Uruchamiam tuner pierwszy raz</strong><span>Model, system i połączenie z siecią</span>
-      </a>
-      <a class="aio-task-card aio-tone-lists" href="start-here.html#lista-kanalow">
-        <span class="aio-task-top" aria-hidden="true"><svg class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="aio-task-arrow">→</span></span>
-        <strong>Chcę wgrać listę kanałów</strong><span>Wybierz listę AIO Team do swojej anteny</span>
-      </a>
-      <a class="aio-task-card aio-tone-plugin" href="start-here.html#instalacja-wtyczki">
-        <span class="aio-task-top" aria-hidden="true"><svg class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5m6-5v5M7 8h10v4a5 5 0 0 1-10 0V8Zm5 9v4"/></svg><span class="aio-task-arrow">→</span></span>
-        <strong>Chcę zainstalować wtyczkę</strong><span>Dobierz wersję AIO Panel i sposób instalacji</span>
-      </a>
-      <a class="aio-task-card aio-tone-help" href="start-here.html#pomoc-z-tunerem">
-        <span class="aio-task-top" aria-hidden="true"><svg class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.4 6.4a4 4 0 0 0-5.7 5.7L4 16.8 7.2 20l4.7-4.7a4 4 0 0 0 5.7-5.7L15 12l-3-3 2.4-2.6Z"/></svg><span class="aio-task-arrow">→</span></span>
-        <strong>Coś nie działa</strong><span>Sprawdź objaw i znajdź rozwiązanie</span>
-      </a>
-    </nav>
-    <nav class="aio-start-links" aria-label="Narzędzia tunera">
-      <a href="smart-tuner.html">Smart Tuner</a>
-      <a href="guides.html">Wszystkie poradniki</a>
-      <a href="errors.html">Baza błędów</a>
-    </nav>
-  </section>
-</section>
 
-<section class="aio-academy-panel aio-academy-home" aria-labelledby="aio-academy-home-title"><div class="aio-academy-kicker">AKADEMIA AIO · OD STARTU DO SERWISU</div><h2 id="aio-academy-home-title">Jaki system masz na tunerze?</h2><p>Wybierz image i przejdź do instrukcji instalacji, konfiguracji, kopii, EPG oraz diagnostyki.</p><div class="aio-academy-grid"><a href="guide-system-openatv.html"><strong>OpenATV</strong><small>IPK / opkg</small></a><a href="guide-system-openpli.html"><strong>OpenPLi</strong><small>IPK / opkg</small></a><a href="guide-system-egami.html"><strong>EGAMI</strong><small>IPK / opkg</small></a><a href="guide-system-openvix.html"><strong>OpenViX</strong><small>IPK / opkg</small></a><a href="guide-system-openbh.html"><strong>OpenBH</strong><small>IPK / opkg</small></a><a href="guide-system-vti.html"><strong>VTi</strong><small>IPK / opkg</small></a><a href="guide-system-pure2.html"><strong>PurE2</strong><small>IPK / opkg</small></a><a href="guide-system-dreamos.html"><strong>DreamOS</strong><small>DEB / dpkg</small></a></div><nav class="aio-academy-actions" aria-label="Akademia AIO"><a href="guides.html#systemy-enigma2">Wszystkie instrukcje</a><a href="start-here.html">Nie znam swojego systemu</a></nav></section>
 <section class="aio-home-signal" aria-labelledby="aio-signal-title" data-aio-home-signal>
   <div class="aio-home-signal__head">
     <span class="aio-home-signal__mark"><svg class="aio-home-signal__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 16v4m5-7v7m5-11v11m5-15v15"/></svg></span>
-    <div><p class="aio-home-signal__kicker">NA BIEŻĄCO</p><h2 id="aio-signal-title">Świeży sygnał AIO</h2></div>
+    <div><p class="aio-home-signal__kicker">NA BIEŻĄCO</p><h2 id="aio-signal-title">AIO na bieżąco</h2><p data-live-visit hidden></p></div>
     <a class="aio-home-signal__history" href="updates.html">Historia wydań <span aria-hidden="true">→</span></a>
   </div>
   <ul class="aio-home-signal__items">
@@ -246,6 +194,191 @@
     </a></li>
   </ul>
 </section>
+
+<section class="aio-v2-community-section">
+  <div class="aio-v2-heading"><div><p class="aio-v2-kicker">SPOŁECZNOŚĆ AIO</p><h2>Życie społeczności</h2><p>Co testują inni? Jakie rozwiązania znaleźli? Przeczytaj najnowsze wpisy i dołącz do rozmowy.</p></div><a href="latest-posts.html">Wszystkie najnowsze posty →</a></div>
+  <nav class="aio-v2-post-topics" aria-label="Tematy najnowszych postów">
+    <a href="latest-posts.html">Wszystkie</a>
+    <a href="latest-posts.html?category=wtyczki">Wtyczki</a>
+    <a href="latest-posts.html?category=systemy">Systemy</a>
+    <a href="latest-posts.html?category=kanaly">Listy kanałów</a>
+    <a href="latest-posts.html?category=iptv">IPTV / M3U</a>
+    <a href="latest-posts.html?category=picony">Picony / EPG</a>
+    <a href="latest-posts.html?category=aplikacje">Aplikacje</a>
+    <a href="latest-posts.html?category=pomoc">Pomoc techniczna</a>
+  </nav>
+  <div class="aio-live-community-actions"><a href="community.html?mode=unanswered">Pomóż komuś →</a><a href="community.html?mode=solved">Rozwiązane problemy →</a><a href="community.html#nowy-wpis">Napisz własny wpis →</a></div>
+  <div class="aio-v2-grid4" data-aio-community-latest><div class="aio-v2-skeleton tall"></div><div class="aio-v2-skeleton tall"></div><div class="aio-v2-skeleton tall"></div><div class="aio-v2-skeleton tall"></div></div>
+</section>
+
+<section class="aio-command-center" id="centrum-tunera" aria-labelledby="aio-command-title">
+  <header class="aio-command-head"><div><p class="aio-command-kicker">MOJA KONFIGURACJA</p><h2 id="aio-command-title">Mój tuner</h2><p>Zapisany profil, plan i obserwowane wydania. Nie musisz zaczynać od początku.</p></div><a class="aio-command-profile-link" href="my-tuner.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span>Ustaw mój tuner</span></a></header>
+  <div class="aio-command-grid">
+    <section class="aio-journey" aria-label="Plan odbiornika"><p class="aio-journey-kicker">AIO TUNER JOURNEY · TWÓJ PLAN</p><h2>Twój następny krok</h2><p>Postęp zapisany lokalnie dla Twojej konfiguracji.</p><div data-journey-summary><a class="aio-journey-link" href="start-here.html#plan-tunera">Otwórz plan odbiornika</a></div></section>
+    <section class="aio-start-home-context" aria-label="Twój tuner i aktualizacje">
+  <article class="aio-start-context-card">
+    <div><h2>Mój tuner</h2><p data-start-profile>Zapisz model i system, aby mieć je pod ręką.</p></div>
+    <a href="my-tuner.html" class="button">Otwórz Mój tuner</a>
+  </article>
+  <article class="aio-start-context-card" data-start-resume hidden>
+    <div><h2>Wróć do poradnika</h2><p data-start-resume-title></p></div>
+    <a href="guides.html" class="button" data-start-resume-link>Kontynuuj poradnik</a>
+  </article>
+  <article class="aio-start-context-card" data-start-list-home hidden>
+    <div><h2>Moja lista kanałów</h2><p data-start-list-title></p><p data-start-list-date aria-live="polite"></p></div>
+    <a href="start-here.html#lista-kanalow" class="button">Otwórz wybraną listę</a>
+  </article>
+  <div class="aio-updates-entry aio-start-context-card" data-my-updates-home>
+    <div>
+      <h2>Moje aktualizacje</h2>
+      <p data-updates-summary>Obserwuj wydania wtyczek, których używasz.</p>
+    </div>
+    <a class="button" href="my-tuner.html#moje-aktualizacje" data-updates-link>Wybierz wtyczki</a>
+  </div>
+</section>
+  </div>
+  <nav class="aio-command-shortcuts" aria-label="Najważniejsze funkcje AIO"><a href="downloads.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span><strong>Pobieranie</strong> <small>Pakiety i pliki</small></span></a><a href="guides.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6C9 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2v15"/></svg><span><strong>Akademia</strong> <small>Instrukcje image</small></span></a><a href="channel-lists.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/></svg><span><strong>Listy kanałów</strong> <small>Bukiety i EPG</small></span></a><a href="start-here.html#pomoc-z-tunerem"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg><span><strong>Diagnostyka</strong> <small>Znajdź rozwiązanie</small></span></a><a href="projects-aio.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span><strong>Projekty AIO</strong> <small>Wtyczki i aplikacje</small></span></a><a href="community.html"><svg width="24" height="24" style="width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h16v13H9l-5 5V3Zm4 5h8m-8 4h6"/></svg><span><strong>Społeczność</strong> <small>Pytania i dyskusje</small></span></a></nav>
+</section>
+
+<section class="aio-start-home" aria-labelledby="aio-start-home-title">
+    <h2 id="aio-start-home-title">Szybkie zadania konfiguracyjne</h2>
+    <nav class="aio-start-choices" aria-label="Wybierz zadanie">
+      <a class="aio-task-card aio-tone-start" href="start-here.html#pierwsze-uruchomienie">
+        <span class="aio-task-top" aria-hidden="true"><svg width="24" height="24" style="width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important" class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10m-5-4v4m-3-10 2 2 4-4"/></svg><span class="aio-task-arrow">→</span></span>
+        <strong>Uruchamiam tuner pierwszy raz</strong><span>Model, system i połączenie z siecią</span>
+      </a>
+      <a class="aio-task-card aio-tone-lists" href="start-here.html#lista-kanalow">
+        <span class="aio-task-top" aria-hidden="true"><svg width="24" height="24" style="width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important" class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="aio-task-arrow">→</span></span>
+        <strong>Chcę wgrać listę kanałów</strong><span>Wybierz listę AIO Team do swojej anteny</span>
+      </a>
+      <a class="aio-task-card aio-tone-plugin" href="start-here.html#instalacja-wtyczki">
+        <span class="aio-task-top" aria-hidden="true"><svg width="24" height="24" style="width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important" class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5m6-5v5M7 8h10v4a5 5 0 0 1-10 0V8Zm5 9v4"/></svg><span class="aio-task-arrow">→</span></span>
+        <strong>Chcę zainstalować wtyczkę</strong><span>Dobierz wersję AIO Panel i sposób instalacji</span>
+      </a>
+      <a class="aio-task-card aio-tone-help" href="start-here.html#pomoc-z-tunerem">
+        <span class="aio-task-top" aria-hidden="true"><svg width="24" height="24" style="width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important" class="aio-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.4 6.4a4 4 0 0 0-5.7 5.7L4 16.8 7.2 20l4.7-4.7a4 4 0 0 0 5.7-5.7L15 12l-3-3 2.4-2.6Z"/></svg><span class="aio-task-arrow">→</span></span>
+        <strong>Coś nie działa</strong><span>Sprawdź objaw i znajdź rozwiązanie</span>
+      </a>
+    </nav>
+    <nav class="aio-start-links" aria-label="Narzędzia tunera">
+      <a href="smart-tuner.html">Smart Tuner</a>
+      <a href="guides.html">Wszystkie poradniki</a>
+      <a href="errors.html">Baza błędów</a>
+    </nav>
+  </section>
+
+<section id="magazyn-aio" class="aio-live-section" aria-labelledby="magazyn-aio-title">
+<div class="aio-live-head"><div><p class="aio-live-kicker">MAGAZYN AIO</p><h2 id="magazyn-aio-title">Odkrywaj możliwości tunera</h2><p>Nie tylko instalacje. Praktyczne pomysły na lepsze korzystanie z Enigma2.</p></div><a href="news.html">Wszystkie aktualności →</a></div>
+<div class="aio-live-stories">
+<a class="aio-live-story" href="plugin-neoradio.html"><img src="/assets/img/neoradio-3.3.0/studio-hd.jpg" width="640" height="360" loading="lazy" decoding="async" alt="Interfejs NeoRadio Studio"><span><small>RADIO I ROZRYWKA</small><strong>Radio internetowe na dużym ekranie</strong><span>Odkryj stacje i funkcje NeoRadio.</span></span></a>
+<a class="aio-live-story" href="plugin-opencamview.html"><span class="aio-live-story-text"><small>DOM I TECHNOLOGIA</small><strong>Kamery IP na ekranie telewizora</strong><span>Sprawdź, co oferuje OpenCamView i jakie są wymagania.</span></span></a>
+<a class="aio-live-story" href="skin-aiohd-next.html"><img src="/assets/img/aiohd-meridian-5/channel-list.jpg" width="640" height="360" loading="lazy" decoding="async" alt="Lista kanałów AIOHD NEXT"><span><small>INSPIRACJE</small><strong>Zmień wygląd Enigma2</strong><span>Poznaj skórkę AIOHD NEXT.</span></span></a>
+</div>
+<article class="aio-live-tip" data-live-tip><div><p class="aio-live-kicker">CZY WIESZ, ŻE…?</p><h3 data-live-tip-title>Kopia ustawień przed aktualizacją oszczędza czas</h3><p data-live-tip-body>Zachowaj kopię bukietów i ustawień poza pamięcią tunera, zanim zmienisz image.</p><a data-live-tip-link href="guide-kopie-i-serwis-enigma2.html#kopia-ustawien">Przeczytaj poradnik →</a></div><button type="button" data-live-tip-next hidden>Inna wskazówka</button></article>
+</section>
+
+<section class="aio-academy-panel aio-academy-home" aria-labelledby="aio-academy-home-title"><div class="aio-academy-kicker">AKADEMIA AIO · OD STARTU DO SERWISU</div><h2 id="aio-academy-home-title">Jaki system masz na tunerze?</h2><p>Wybierz image i przejdź do instrukcji instalacji, konfiguracji, kopii, EPG oraz diagnostyki.</p><div class="aio-academy-grid"><a href="guide-system-openatv.html"><strong>OpenATV</strong><small>IPK / opkg</small></a><a href="guide-system-openpli.html"><strong>OpenPLi</strong><small>IPK / opkg</small></a><a href="guide-system-egami.html"><strong>EGAMI</strong><small>IPK / opkg</small></a><a href="guide-system-openvix.html"><strong>OpenViX</strong><small>IPK / opkg</small></a><a href="guide-system-openbh.html"><strong>OpenBH</strong><small>IPK / opkg</small></a><a href="guide-system-vti.html"><strong>VTi</strong><small>IPK / opkg</small></a><a href="guide-system-pure2.html"><strong>PurE2</strong><small>IPK / opkg</small></a><a href="guide-system-dreamos.html"><strong>DreamOS</strong><small>DEB / dpkg</small></a></div><nav class="aio-academy-actions" aria-label="Akademia AIO"><a href="guides.html#systemy-enigma2">Wszystkie instrukcje</a><a href="start-here.html">Nie znam swojego systemu</a></nav></section>
+
+<section id="laboratorium-aio" class="aio-live-section" aria-labelledby="aio-live-lab-title"><div class="aio-live-head"><div><p class="aio-live-kicker">LABORATORIUM AIO TEAM</p><h2 id="aio-live-lab-title">Testuj, odkrywaj, zgłaszaj uwagi</h2><p>Wersje testowe wymagają ostrożności. Sprawdź wymagania i zrób kopię przed instalacją.</p></div><a href="project-status.html">Status projektów →</a></div><div class="aio-live-stories" data-live-lab><a class="aio-live-story" href="plugin-aio-napisy-pl.html"><img src="/assets/img/aio-napisy-pl-1.0.0/panel-hd.png" width="640" height="360" loading="lazy" decoding="async" alt="AIO Napisy PL"><span><small>WERSJA TESTOWA</small><strong>AIO Napisy PL</strong><span>Sprawdź opis i warunki testów.</span></span></a></div><div class="aio-live-community-actions"><a href="community.html?category=testy">Opinie i testy →</a><a href="report-error.html">Zgłoś błąd →</a><a href="projects-aio.html">Wszystkie projekty →</a></div></section>
+
+<section class="aio-v2-block">
+  <div class="aio-v2-heading"><div><p class="aio-v2-kicker">ODKRYWAJ PROJEKTY</p><h2>Projekty AIO Team</h2><p>Wybierz narzędzie, które rozszerzy możliwości Twojego odbiornika.</p></div><a href="projects-aio.html">Wszystkie projekty →</a></div>
+  <div class="aio-v2-projects" data-live-projects><a href="projects-aio.html"><span>AIO</span><div><strong>Odkryj wszystkie projekty</strong><small>Aktualne wersje, wymagania i opisy.</small></div><i>→</i></a></div>
+</section>
+
+<section id="spolecznosc-inspiracje" class="aio-live-section" aria-labelledby="aio-live-part-title"><div class="aio-live-head"><div><p class="aio-live-kicker">TWORZYMY RAZEM</p><h2 id="aio-live-part-title">Twoje doświadczenia mają znaczenie</h2></div></div>
+<div class="aio-live-participate">
+<article class="aio-live-feature"><p class="aio-live-kicker">PYTANIE SPOŁECZNOŚCI</p><h3 data-live-question>Jakiego image używasz na co dzień?</h3><p>Wybierz odpowiedź i podziel się doświadczeniem w społeczności. Odpowiedź jest szkicem wpisu, nie anonimowym głosem.</p><form data-live-survey><fieldset><legend>Twój system</legend><div class="aio-live-options"><label><input type="radio" name="image" value="OpenATV" required> OpenATV</label><label><input type="radio" name="image" value="OpenPLi"> OpenPLi</label><label><input type="radio" name="image" value="EGAMI"> EGAMI</label><label><input type="radio" name="image" value="Inny image"> Inny image</label></div></fieldset><button type="submit" class="aio-live-btn">Przygotuj odpowiedź</button></form><a href="community.html?category=testy&amp;search=AIO%20ANKIETA">Przeczytaj odpowiedzi →</a><p data-live-survey-status role="status"></p></article>
+<article class="aio-live-feature"><p class="aio-live-kicker">GALERIA SPOŁECZNOŚCI</p><h3>Pokaż swojego tunera</h3><p>Masz ciekawy skin, instalację lub własne stanowisko? Dodaj zdjęcie i opisz konfigurację. Nie publikuj adresów IP, danych logowania ani prywatnych informacji.</p><div data-live-gallery><p>Przeglądaj zdjęcia i konfiguracje w Społeczności AIO.</p></div><a href="community.html?category=skorki&amp;search=AIO%20GALERIA">Otwórz galerię →</a><a class="aio-live-btn" data-live-gallery-draft href="community.html#nowy-wpis">Dodaj swoje zdjęcie</a></article>
+</div></section>
+
+<!-- AIO_HOME_V3_CATEGORIES: START -->
+<nav class="aio-v3-categories" aria-labelledby="aio-home-categories-title">
+  <div class="aio-home-category-head">
+    <h2 id="aio-home-categories-title">Kategorie plików</h2>
+    <a class="aio-home-all-files" href="downloads.html">Wszystkie pliki</a>
+  </div>
+  <div class="aio-home-category-grid">
+  <a class="aio-v3-category" href="downloads.html?category=Wtyczki"><span class="aio-v3-category-symbol" aria-hidden="true">◈</span>Wtyczki</a>
+  <a class="aio-v3-category" href="systems-multiclick.html"><span class="aio-v3-category-symbol" aria-hidden="true">◉</span>Multi-Click</a>
+  <a class="aio-v3-category" href="downloads.html?category=Listy%20kanałów"><span class="aio-v3-category-symbol" aria-hidden="true">≋</span>Listy kanałów</a>
+  <a class="aio-v3-category" href="downloads.html?category=Skórki"><span class="aio-v3-category-symbol" aria-hidden="true">▧</span>Skórki</a>
+  <a class="aio-v3-category" href="downloads.html?category=Android"><span class="aio-v3-category-symbol" aria-hidden="true">▣</span>Android</a>
+  <a class="aio-v3-category" href="downloads.html?category=Windows"><span class="aio-v3-category-symbol" aria-hidden="true">▣</span>Windows</a>
+  </div>
+</nav>
+<!-- AIO_HOME_V3_CATEGORIES: END -->
+
+<section class="aio-v2-mc-spotlight" aria-label="Zewnętrzne systemy Multi-Click">
+  <div><p class="aio-ia-eyebrow">GOTOWE SYSTEMY · ODDZIELNY DZIAŁ</p>
+    <h2>Systemy Multi-Click</h2>
+    <p>Przygotowane obrazy Enigma2 z listami kanałów i przydatnymi wtyczkami dla Zgemma, Octagon i Ustym. Wybierz odpowiedni model; po instalacji tuner startuje na kanale 4Fun TV.</p>
+  </div><a href="systems-multiclick.html">Przeglądaj systemy →</a>
+</section>
+
+<section class="aio-v2-block aio-home-graphite">
+  <div class="aio-v2-heading"><div><p class="aio-v2-kicker">CO NOWEGO</p><h2>Najnowsze pliki i aktualizacje</h2><p>Najświeższe pozycje z Centrum pobierania — od razu na stronie głównej.</p></div><a href="downloads.html">Wszystkie pliki →</a></div>
+  <div class="aio-v2-grid4" data-aio-latest-downloads><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div></div>
+</section>
+
+<section class="aio-v2-help-grid">
+  <article class="aio-v2-help"><p class="aio-v2-kicker">MASZ PROBLEM?</p><h2>Najpierw znajdź rozwiązanie.</h2><p>Baza błędów, poradniki i gotowe komendy pomagają szybciej dojść do przyczyny.</p><div class="aio-v2-linklist"><a href="errors.html">Baza błędów <span>→</span></a><a href="guides.html">Poradniki <span>→</span></a><a href="one-liner.html">One-Liner / FTP <span>→</span></a><a href="report-error.html">Zgłoś błąd <span>→</span></a></div></article>
+  <article class="aio-v2-help accent"><p class="aio-v2-kicker">NIE ZNALAZŁEŚ?</p><h2>Zapytaj Społeczność AIO.</h2><p>Dodaj model tunera, nazwę systemu, opis problemu i zdjęcie. Czat zostaje jako funkcja dodatkowa.</p><div class="aio-v2-linklist"><a href="community.html">Przejdź do społeczności <span>→</span></a><a href="community.html?mode=unanswered">Pytania bez odpowiedzi <span>→</span></a><a href="community-chat.html">Czat AIO <span>→</span></a></div></article>
+</section>
+<section class="aio-v2-ai-help aio-v2-ai-help--robot" aria-labelledby="aio-ai-help-title">
+  <div class="aio-v2-ai-help-icon" aria-hidden="true"><span>AI</span></div>
+  <div class="aio-v2-ai-help-copy">
+    <p class="aio-v2-kicker">POMOC AI • ENIGMA2</p>
+    <h2 id="aio-ai-help-title">Masz problem z tunerem? Zapytaj AI Chat.</h2>
+    <p>Opisz model tunera, system i objaw. AI Chat pomoże Ci przejść przez problem krok po kroku — od OSCam i EPG po IPTV, wtyczki, listy kanałów i konfigurację.</p>
+  </div>
+  <div class="aio-v2-ai-help-robot" aria-hidden="true">
+    <div class="aio-v2-ai-help-robot-glow"></div>
+    <svg viewBox="0 0 240 240" role="img" focusable="false">
+      <defs>
+        <linearGradient id="aioRobotStroke" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#6fe0ff"/>
+          <stop offset="55%" stop-color="#55ddb4"/>
+          <stop offset="100%" stop-color="#7a5cff"/>
+        </linearGradient>
+        <linearGradient id="aioRobotFill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0b3950"/>
+          <stop offset="100%" stop-color="#071f2b"/>
+        </linearGradient>
+        <filter id="aioGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+      <g fill="none" stroke="url(#aioRobotStroke)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#aioGlow)">
+        <path d="M120 28v22"/>
+        <path d="M96 30h48"/>
+        <path d="M65 98c0-23 18-41 41-41h28c23 0 41 18 41 41v32c0 26-21 47-47 47h-16c-26 0-47-21-47-47V98z" fill="url(#aioRobotFill)"/>
+        <path d="M86 89h68"/>
+        <circle cx="99" cy="111" r="10" fill="#70ddff" stroke="none"/>
+        <circle cx="141" cy="111" r="10" fill="#70ddff" stroke="none"/>
+        <path d="M97 140c11 9 35 9 46 0"/>
+        <path d="M71 98l-12-9"/>
+        <path d="M169 98l12-9"/>
+        <path d="M90 177v20"/>
+        <path d="M150 177v20"/>
+        <path d="M88 197h22"/>
+        <path d="M130 197h22"/>
+        <rect x="81" y="202" width="78" height="16" rx="8" fill="#0d3345"/>
+        <circle cx="120" cy="210" r="3" fill="#70ddff" stroke="none"/>
+      </g>
+    </svg>
+  </div>
+  <a class="aio-v2-ai-help-cta" href="ai-chat.html" aria-label="Uruchom AI Chat AIO">
+    <span><small>ASYSTENT AIO</small><strong>Uruchom AI Chat</strong></span><b aria-hidden="true">→</b>
+  </a>
+</section>
+
+<section class="aio-live-section aio-live-author" aria-labelledby="aio-live-author-title"><div><p class="aio-live-kicker">OD AUTORA · AIO TEAM</p><h2 id="aio-live-author-title">Projekt dla pasjonatów</h2><p>AIO TunerHub łączy autorskie projekty, wiedzę i doświadczenia społeczności. W dziale aktualności znajdziesz informacje o rozwoju, a w społeczności możesz przekazać uwagi i pomysły.</p></div><div class="aio-live-community-actions"><a href="news.html">Komunikaty i aktualności →</a><a href="contact.html">Kontakt z autorem →</a><a href="support.html">Wesprzyj rozwój →</a></div></section>
+
 <section id="nowy-rok" class="aio-ny" aria-labelledby="aio-ny-title" data-aio-new-year hidden>
   <div class="aio-ny__garland" aria-hidden="true" data-aio-ny-lights>
     <svg class="aio-ny__garland-wire" viewBox="0 0 1000 23" preserveAspectRatio="none" focusable="false">
@@ -331,123 +464,6 @@
   </div>
 </section>
 
-<!-- AIO_HOME_V3_CATEGORIES: START -->
-<nav class="aio-v3-categories" aria-labelledby="aio-home-categories-title">
-  <div class="aio-home-category-head">
-    <h2 id="aio-home-categories-title">Kategorie plików</h2>
-    <a class="aio-home-all-files" href="downloads.html">Wszystkie pliki</a>
-  </div>
-  <div class="aio-home-category-grid">
-  <a class="aio-v3-category" href="downloads.html?category=Wtyczki"><span class="aio-v3-category-symbol" aria-hidden="true">◈</span>Wtyczki</a>
-  <a class="aio-v3-category" href="systems-multiclick.html"><span class="aio-v3-category-symbol" aria-hidden="true">◉</span>Multi-Click</a>
-  <a class="aio-v3-category" href="downloads.html?category=Listy%20kanałów"><span class="aio-v3-category-symbol" aria-hidden="true">≋</span>Listy kanałów</a>
-  <a class="aio-v3-category" href="downloads.html?category=Skórki"><span class="aio-v3-category-symbol" aria-hidden="true">▧</span>Skórki</a>
-  <a class="aio-v3-category" href="downloads.html?category=Android"><span class="aio-v3-category-symbol" aria-hidden="true">▣</span>Android</a>
-  <a class="aio-v3-category" href="downloads.html?category=Windows"><span class="aio-v3-category-symbol" aria-hidden="true">▣</span>Windows</a>
-  </div>
-</nav>
-<!-- AIO_HOME_V3_CATEGORIES: END -->
-<section class="aio-v2-community-section">
-  <div class="aio-v2-heading"><div><p class="aio-v2-kicker">SPOŁECZNOŚĆ AIO</p><h2>Najnowsze Posty</h2><p>Najnowsze wpisy, aktualizacje i rozwiązania opublikowane w Społeczności AIO.</p></div><a href="latest-posts.html">Wszystkie najnowsze posty →</a></div>
-  <nav class="aio-v2-post-topics" aria-label="Tematy najnowszych postów">
-    <a href="latest-posts.html">Wszystkie</a>
-    <a href="latest-posts.html?category=wtyczki">Wtyczki</a>
-    <a href="latest-posts.html?category=systemy">Systemy</a>
-    <a href="latest-posts.html?category=kanaly">Listy kanałów</a>
-    <a href="latest-posts.html?category=iptv">IPTV / M3U</a>
-    <a href="latest-posts.html?category=picony">Picony / EPG</a>
-    <a href="latest-posts.html?category=aplikacje">Aplikacje</a>
-    <a href="latest-posts.html?category=pomoc">Pomoc techniczna</a>
-  </nav>
-  <div class="aio-v2-grid4" data-aio-community-latest><div class="aio-v2-skeleton tall"></div><div class="aio-v2-skeleton tall"></div><div class="aio-v2-skeleton tall"></div><div class="aio-v2-skeleton tall"></div></div>
-</section>
-<section class="aio-v2-mc-spotlight" aria-label="Zewnętrzne systemy Multi-Click">
-  <div><p class="aio-ia-eyebrow">GOTOWE SYSTEMY · ODDZIELNY DZIAŁ</p>
-    <h2>Systemy Multi-Click</h2>
-    <p>Przygotowane obrazy Enigma2 z listami kanałów i przydatnymi wtyczkami dla Zgemma, Octagon i Ustym. Wybierz odpowiedni model; po instalacji tuner startuje na kanale 4Fun TV.</p>
-  </div><a href="systems-multiclick.html">Przeglądaj systemy →</a>
-</section>
-
-<section class="aio-v2-block aio-home-graphite">
-  <div class="aio-v2-heading"><div><p class="aio-v2-kicker">CO NOWEGO</p><h2>Najnowsze pliki i aktualizacje</h2><p>Najświeższe pozycje z Centrum pobierania — od razu na stronie głównej.</p></div><a href="downloads.html">Wszystkie pliki →</a></div>
-  <div class="aio-v2-grid4" data-aio-latest-downloads><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div><div class="aio-v2-skeleton"></div></div>
-</section>
-<section class="aio-v2-block">
-  <div class="aio-v2-heading"><div><p class="aio-v2-kicker">NAJCZĘŚCIEJ WYBIERANE</p><h2>Projekty AIO pod ręką</h2><p>Szybki dostęp do najważniejszych projektów.</p></div><a href="projects-aio.html">Wszystkie projekty →</a></div>
-  <div class="aio-v2-projects">
-    <a href="aio-hub-radio.html"><span>RX</span><div><strong>AIO HUB Radio 2.2.0 RC3</strong><small>Polskie firmware iRadio UV98 Plus / RT-880, nasłuch A/B/C, instalator Windows.</small></div><i>→</i></a>
-    <a href="plugin-opencamview.html"><span>CV</span><div><strong>OpenCamView</strong><small>Kamery IP na TV: RTSP, ONVIF, PTZ, PiP i patrol.</small></div><i>→</i></a>
-    <a href="plugin-aio-panel.html"><span>AP</span><div><strong>AIO Panel 18.2.3 Stable</strong><small>Czołówka z postępem, sprawdzane listy kanałów i OSCam Master Zeroconf. IPK i DEB bez logowania.</small></div><i>→</i></a>
-    <a href="plugin-e2-security.html"><span>E2S</span><div><strong>E2 Security 1.1.1</strong><small>Firewall, audyt bezpieczeństwa i ochrona dostępu.</small></div><i>→</i></a>
-    <a href="plugin-iptv-dream.html"><span>ID</span><div><strong>IPTV Dream 9.0.0</strong><small>LIVE/VOD, M3U, Xtream, MAC/Stalker i nowe intro.</small></div><i>→</i></a>
-    <a href="skin-aiohd-next.html"><span>HD</span><div><strong>AIOHD NEXT</strong><small>Nowoczesny skin Full HD dla Enigma2.</small></div><i>→</i></a>
-    <a href="app-aio-panel-remote.html"><span>AR</span><div><strong>AIO Panel Remote</strong><small>Pilot, EPG, picony i streaming z telefonu.</small></div><i>→</i></a>
-    <a href="app-aio-channel-editor.html"><span>CE</span><div><strong>AIO Channel Editor</strong><small>Mobilna edycja list i bukietów Enigma2.</small></div><i>→</i></a>
-  </div>
-</section>
-<section class="aio-v2-help-grid">
-  <article class="aio-v2-help"><p class="aio-v2-kicker">MASZ PROBLEM?</p><h2>Najpierw znajdź rozwiązanie.</h2><p>Baza błędów, poradniki i gotowe komendy pomagają szybciej dojść do przyczyny.</p><div class="aio-v2-linklist"><a href="errors.html">Baza błędów <span>→</span></a><a href="guides.html">Poradniki <span>→</span></a><a href="one-liner.html">One-Liner / FTP <span>→</span></a><a href="report-error.html">Zgłoś błąd <span>→</span></a></div></article>
-  <article class="aio-v2-help accent"><p class="aio-v2-kicker">NIE ZNALAZŁEŚ?</p><h2>Zapytaj Społeczność AIO.</h2><p>Dodaj model tunera, nazwę systemu, opis problemu i zdjęcie. Czat zostaje jako funkcja dodatkowa.</p><div class="aio-v2-linklist"><a href="community.html">Przejdź do społeczności <span>→</span></a><a href="community.html?mode=unanswered">Pytania bez odpowiedzi <span>→</span></a><a href="community-chat.html">Czat AIO <span>→</span></a></div></article>
-</section>
-<section class="aio-v2-ai-help aio-v2-ai-help--robot" aria-labelledby="aio-ai-help-title">
-  <div class="aio-v2-ai-help-icon" aria-hidden="true"><span>AI</span></div>
-  <div class="aio-v2-ai-help-copy">
-    <p class="aio-v2-kicker">POMOC AI • ENIGMA2</p>
-    <h2 id="aio-ai-help-title">Masz problem z tunerem? Zapytaj AI Chat.</h2>
-    <p>Opisz model tunera, system i objaw. AI Chat pomoże Ci przejść przez problem krok po kroku — od OSCam i EPG po IPTV, wtyczki, listy kanałów i konfigurację.</p>
-  </div>
-  <div class="aio-v2-ai-help-robot" aria-hidden="true">
-    <div class="aio-v2-ai-help-robot-glow"></div>
-    <svg viewBox="0 0 240 240" role="img" focusable="false">
-      <defs>
-        <linearGradient id="aioRobotStroke" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#6fe0ff"/>
-          <stop offset="55%" stop-color="#55ddb4"/>
-          <stop offset="100%" stop-color="#7a5cff"/>
-        </linearGradient>
-        <linearGradient id="aioRobotFill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#0b3950"/>
-          <stop offset="100%" stop-color="#071f2b"/>
-        </linearGradient>
-        <filter id="aioGlow" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="5" result="blur"/>
-          <feMerge>
-            <feMergeNode in="blur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
-      </defs>
-      <g fill="none" stroke="url(#aioRobotStroke)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#aioGlow)">
-        <path d="M120 28v22"/>
-        <path d="M96 30h48"/>
-        <path d="M65 98c0-23 18-41 41-41h28c23 0 41 18 41 41v32c0 26-21 47-47 47h-16c-26 0-47-21-47-47V98z" fill="url(#aioRobotFill)"/>
-        <path d="M86 89h68"/>
-        <circle cx="99" cy="111" r="10" fill="#70ddff" stroke="none"/>
-        <circle cx="141" cy="111" r="10" fill="#70ddff" stroke="none"/>
-        <path d="M97 140c11 9 35 9 46 0"/>
-        <path d="M71 98l-12-9"/>
-        <path d="M169 98l12-9"/>
-        <path d="M90 177v20"/>
-        <path d="M150 177v20"/>
-        <path d="M88 197h22"/>
-        <path d="M130 197h22"/>
-        <rect x="81" y="202" width="78" height="16" rx="8" fill="#0d3345"/>
-        <circle cx="120" cy="210" r="3" fill="#70ddff" stroke="none"/>
-      </g>
-    </svg>
-  </div>
-  <a class="aio-v2-ai-help-cta" href="ai-chat.html" aria-label="Uruchom AI Chat AIO">
-    <span><small>ASYSTENT AIO</small><strong>Uruchom AI Chat</strong></span><b aria-hidden="true">→</b>
-  </a>
-</section>
-<section class="aio-v2-destinations">
-  <a href="systems.html"><span>◉</span><strong>Systemy Enigma2</strong><small>Obrazy systemów dla tunerów</small><i>→</i></a>
-  <a href="plugins.html"><span>▦</span><strong>Wtyczki</strong><small>Projekty AIO i dodatki E2</small><i>→</i></a>
-  <a href="channel-lists.html"><span>⌁</span><strong>Listy kanałów</strong><small>Aktualne zestawy i bukiety</small><i>→</i></a>
-  <a href="android-apps.html"><span>▣</span><strong>Aplikacje</strong><small>Android, Windows i narzędzia</small><i>→</i></a>
-  <a href="guides.html"><span>?</span><strong>Poradniki</strong><small>Instrukcje krok po kroku</small><i>→</i></a>
-</section>
-<!-- AIO_HOME_LEGAL_NOTICE_V1: START -->
 <section class="aio-home-legal" aria-labelledby="aio-home-legal-title">
   <div class="aio-home-legal__icon" aria-hidden="true">✓</div>
   <div class="aio-home-legal__body">
@@ -481,8 +497,9 @@
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 <script type="module" src="/assets/js/aio-guided-start.mjs?v=20261213-journey"></script>
-<script type="module" src="/assets/js/aio-home-signal.mjs?v=20261208-download-access-v2"></script>
+<script type="module" src="/assets/js/aio-home-signal.mjs?v=20261213-live1"></script>
 <script defer src="/assets/js/aio-new-year.js?v=2027-lampki"></script>
 <script defer src="/assets/js/aio-hero-dish.js?v=20261205-observatory-stars"></script>
 <script type="module" src="/assets/js/aio-tuner-journey.mjs?v=20261213-command"></script>
+<script type="module" src="/assets/js/aio-live-v1.mjs?v=20261213-live1"></script>
 </body></html>
