@@ -525,3 +525,7 @@ html[data-orbit-family] .aio-orbit-site {
 .aio-command-owner-downloads meter::-webkit-meter-bar{background:var(--cmd-raised);border:1px solid var(--cmd-line)}
 .aio-command-owner-downloads meter::-moz-meter-bar{background:var(--cmd-cool)}
 @media(max-width:500px){.aio-command-owner-metrics{grid-template-columns:minmax(0,1fr)}}
+
+/* Cache compatibility fallback: new templates also link independently versioned aio-command-center-v1.css. */
+html[data-orbit-family] .aio-orbit-site :is(.aio-command-profile-link,.aio-command-shortcuts a,.aio-mobile-nav a)>svg{width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important}
+.aio-mobile-nav[hidden]{display:none!important}

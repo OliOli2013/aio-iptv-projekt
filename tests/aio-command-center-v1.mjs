@@ -47,3 +47,13 @@ test('Mobile shell excludes owner and embedded frames; genuine modal states, not
  assert(css.includes('.support-gate-modal.is-open'));
  assert(css.includes('safe-area-inset-bottom'));
 });
+
+test('Seven home SVGs have intrinsic and independent hard size limits; hotfix has a new cache key',()=>{
+ const h=read('index.html'),region=h.slice(h.indexOf('id="centrum-tunera"'),h.indexOf('id="najnowsze-wydania"'));
+ const icons=[...region.matchAll(/<svg\b[^>]*>/g)].map(m=>m[0]);
+ assert.equal(icons.length,7);
+ for(const icon of icons){assert.match(icon,/width="24" height="24"/);assert.match(icon,/max-width:24px!important/);assert.match(icon,/max-height:24px!important/);}
+ const asset='aio-command-center-v1.css?v=20261213-svg-hotfix1';
+ for(const file of ['index.html','projects-aio.html','downloads.html','my-tuner.html','smart-tuner.html','functions/_owner_hub_markup.js'])assert(read(file).includes(asset),file);
+ const js=read('assets/js/aio-orbit.js');assert(js.includes(asset));assert(js.includes("nav.hidden=true;nav.style.display='none'"));assert(js.includes("sheet.addEventListener('load',reveal"));
+});

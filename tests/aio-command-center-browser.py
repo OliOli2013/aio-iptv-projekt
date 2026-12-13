@@ -48,6 +48,9 @@ with sync_playwright() as pw:
         expect(command.locator('[data-journey-summary]')).to_contain_text('0%')
         expect(command.locator('.aio-command-shortcuts a')).to_have_count(6)
         fits(command,width)
+        for icon in command.locator('.aio-command-profile-link svg,.aio-command-shortcuts svg').all():
+            size=icon.bounding_box()
+            assert size and 18<=size['width']<=26 and 18<=size['height']<=26,(width,size)
         nav=page.locator('.aio-mobile-nav')
         expect(nav.locator('a[aria-current="page"]')).to_have_count(1)
         if width<=760:
@@ -79,6 +82,37 @@ with sync_playwright() as pw:
         expect(page.locator('#aio-grouped-grid .aio-command-access-note').first).to_be_visible()
         ctx.close()
         print(f'Command Center {width}px: profile, real project cards, original catalog, mobile navigation PASS')
+    # Reproduce the reported rollout failure: new HTML + cached pre-Command Orbit CSS.
+    old_css=(ROOT/'assets/css/aio-orbit.css').read_text().split('/* AIO Orbit UI V5 / Command Center',1)[0]
+    for width in [320,390,412,1366]:
+        ctx=browser.new_context(viewport={'width':width,'height':900},service_workers='block')
+        ctx.route('**/*',route)
+        ctx.route('**/assets/css/aio-orbit.css?*',lambda r:r.fulfill(content_type='text/css',body=old_css))
+        page=ctx.new_page()
+        open_page(page,'/index.html')
+        command=page.locator('#centrum-tunera')
+        expect(command.locator('.aio-command-shortcuts a')).to_have_count(6)
+        assert command.locator('.aio-command-shortcuts').evaluate('(e)=>getComputedStyle(e).display')=='grid'
+        for icon in command.locator('.aio-command-profile-link svg,.aio-command-shortcuts svg').all():
+            box=icon.bounding_box()
+            assert box and 18<=box['width']<=26 and 18<=box['height']<=26,(width,box)
+        first=command.locator('.aio-command-shortcuts a').first
+        assert first.bounding_box()['height']<150
+        assert first.locator('small').evaluate('(e)=>getComputedStyle(e).display')=='block'
+        if width<=760:
+            expect(page.locator('.aio-mobile-nav')).to_be_visible()
+            for icon in page.locator('.aio-mobile-nav svg').all():
+                box=icon.bounding_box()
+                assert box and box['width']<=26 and box['height']<=26,(width,box)
+        # Even if the independently versioned sheet fails to load, icons cannot inflate.
+        ctx.route('**/assets/css/aio-command-center-v1.css?*',lambda r:r.abort())
+        open_page(page,'/index.html')
+        for icon in page.locator('#centrum-tunera svg').all():
+            box=icon.bounding_box()
+            assert box and box['width']<=26 and box['height']<=26,(width,box)
+        expect(page.locator('.aio-mobile-nav')).to_be_hidden()
+        ctx.close()
+        print(f'Cached CSS and unavailable hotfix {width}px: bounded SVG and fail-safe navigation PASS')
     for owner,fail in [(False,False),(True,False),(True,True)]:
         ctx=browser.new_context(viewport={'width':412,'height':915},service_workers='block')
         ctx.route('**/*',lambda r:route(r,owner,fail));page=ctx.new_page()

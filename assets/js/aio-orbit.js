@@ -143,6 +143,7 @@
     if (embeddedOwner || family === 'owner' || document.documentElement.dataset.orbitShell !== 'portal' || !document.querySelector('.site-header') || document.querySelector('.aio-mobile-nav')) return;
     const nav=element('nav','aio-mobile-nav');
     nav.setAttribute('aria-label','Szybka nawigacja mobilna');
+    nav.hidden=true;nav.style.display='none';
     const items=[
       ['Start','/index.html',['index'],'M3 10l9-7 9 7v11h-7v-7h-4v7H3z'],
       ['Plan','/start-here.html#plan-tunera',['start-here','my-tuner'],'M5 4h14v16H5z M8 8h8m-8 4h8m-8 4h5'],
@@ -153,13 +154,21 @@
     for (const [label,href,keys,path] of items) {
       const link=element('a','',label);link.href=href;
       const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      for(const [key,val] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))icon.setAttribute(key,val);
+      for(const [key,val] of Object.entries({width:'24',height:'24',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))icon.setAttribute(key,val);
+      for(const name of ['width','height','min-width','min-height','max-width','max-height'])icon.style.setProperty(name,'24px','important');
+      icon.style.setProperty('flex','0 0 24px','important');
       const shape=document.createElementNS('http://www.w3.org/2000/svg','path');shape.setAttribute('d',path);icon.append(shape);
       link.replaceChildren(icon,element('span','',label));
       if(keys.includes(page)||(label==='Wiedza'&&/^(guide|help)-/.test(page||'')))link.setAttribute('aria-current','page');
       nav.append(link);
     }
-    document.body.append(nav);document.body.classList.add('aio-command-mobile');
+    document.body.append(nav);
+    const reveal=()=>{nav.hidden=false;nav.style.removeProperty('display');document.body.classList.add('aio-command-mobile');};
+    let sheet=document.querySelector('link[data-aio-command-css]');
+    if(!sheet){sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='/assets/css/aio-command-center-v1.css?v=20261213-svg-hotfix1';sheet.dataset.aioCommandCss='';}
+    if(sheet.sheet){reveal();}
+    else{sheet.addEventListener('load',reveal,{once:true});if(!sheet.isConnected)document.head.append(sheet);}
+    // On a stylesheet error leave the extra nav hidden. Existing header navigation still works.
     // Do not toggle a fixed overlay merely because focus moves between controls.
     // Hide it only when a genuinely reduced visual viewport indicates a keyboard.
     const viewport=window.visualViewport;
