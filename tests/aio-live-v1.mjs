@@ -10,7 +10,7 @@ test('Editorial navigation leads to existing pages; home order and single copies
  const nav=h.match(/<nav class="aio-live-intents"[\s\S]*?<\/nav>/)[0];
  assert.equal([...nav.matchAll(/<a href="([^"]+)"/g)].length,4);
  for(const [,url] of nav.matchAll(/<a href="([^"]+)"/g)){const [p,id]=url.split('#');assert(existsSync(new URL('../'+p,import.meta.url)),url);if(id)assert(read(p).includes('id="'+id+'"'),url);}
- for(const key of ['data-aio-community-latest','data-aio-latest-downloads','data-journey-summary','data-live-survey','data-live-gallery-draft','data-live-tip-next','data-live-projects'])assert.equal(h.split(key).length,2,key);
+ for(const key of ['data-aio-community-latest','data-aio-latest-downloads','data-journey-summary','<form data-live-survey>','data-live-gallery-draft','data-live-tip-next','data-live-projects'])assert.equal(h.split(key).length,2,key);
 });
 test('Daily tip links are real and deterministic',()=>{
  assert(TIPS.length>=7);
