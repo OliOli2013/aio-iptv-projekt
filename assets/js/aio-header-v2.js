@@ -64,7 +64,7 @@
       '<a href="systems.html">Systemy Enigma2</a><a href="plugins.html">Wtyczki</a><a href="channel-lists.html">Listy kanałów</a>' +
       '<a href="downloads.html?category=Skórki">Skórki</a><a href="android-apps.html">Android</a><a href="windows-apps.html">Windows</a><a href="pro.html">Aplikacje PRO</a>'],
     ['Pomoc i narzędzia',
-      '<a href="start-here.html">Zacznij tutaj</a><a href="start-here.html#plan-tunera">Mój plan tunera</a><a href="guides.html#systemy-enigma2">Poradniki według systemu</a>' + (d4public ? '<a href="smart-tuner.html">Smart Tuner</a>' : '') +
+      '<a href="start-here.html">Zacznij tutaj</a><a href="start-here.html#plan-tunera">Mój plan tunera</a><a href="connect.html">AIO Connect</a><a href="guides.html#systemy-enigma2">Poradniki według systemu</a>' + (d4public ? '<a href="smart-tuner.html">Smart Tuner</a>' : '') +
       '<a href="compatibility.html">Zgodność</a><a href="errors.html">Baza błędów</a><a href="one-liner.html">One-Liner / FTP</a><a href="ai-chat.html">AI Chat</a>'],
     ['Serwis i kontakt',
       '<a href="updates.html">Historia wydań</a><a href="project-status.html">Status projektów</a>' +

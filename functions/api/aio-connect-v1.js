@@ -11,7 +11,8 @@ const sql=[
  'CREATE UNIQUE INDEX IF NOT EXISTS aio_connect_one_poll_v1 ON aio_connect_polls_v1(active) WHERE active=1',
  'CREATE TABLE IF NOT EXISTS aio_connect_votes_v1 (poll_id TEXT NOT NULL,user_id TEXT NOT NULL,choice INTEGER NOT NULL CHECK(choice BETWEEN 0 AND 7),PRIMARY KEY(poll_id,user_id),FOREIGN KEY(poll_id) REFERENCES aio_connect_polls_v1(id) ON DELETE CASCADE,FOREIGN KEY(user_id) REFERENCES community_profiles(id) ON DELETE CASCADE)',
  'CREATE TABLE IF NOT EXISTS aio_connect_reports_v1 (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,project TEXT NOT NULL,model TEXT NOT NULL,system TEXT NOT NULL,image TEXT NOT NULL,release TEXT NOT NULL,result TEXT NOT NULL CHECK(result IN (\'works\',\'partial\',\'fails\')),status TEXT NOT NULL DEFAULT \'pending\' CHECK(status IN (\'pending\',\'approved\',\'rejected\')),created_at TEXT NOT NULL,UNIQUE(user_id,project,model,system,image,release),FOREIGN KEY(user_id) REFERENCES community_profiles(id) ON DELETE CASCADE)',
- 'CREATE INDEX IF NOT EXISTS aio_connect_reports_status_v1 ON aio_connect_reports_v1(status,created_at)'
+ 'CREATE INDEX IF NOT EXISTS aio_connect_reports_status_v1 ON aio_connect_reports_v1(status,created_at)',
+ `INSERT INTO aio_connect_polls_v1(id,question,options_json,active,created_at) SELECT 'aio-image-start-20261213','Jakiego image używasz na co dzień?','["OpenATV","OpenPLi","EGAMI","Inny image"]',1,'2026-12-13T00:00:00Z' WHERE NOT EXISTS(SELECT 1 FROM aio_connect_polls_v1) ON CONFLICT DO NOTHING`
 ];
 const initialized=new WeakMap();
 async function schema(db){let promise=initialized.get(db);if(!promise){promise=db.batch(sql.map(s=>db.prepare(s))).catch(e=>{initialized.delete(db);throw e;});initialized.set(db,promise);}await promise;}
