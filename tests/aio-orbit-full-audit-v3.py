@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Full local UI audit: actual HTML/CSS/JS with network isolated, no production auth or writes.
-Only deterministic infrastructure failures fail the job; findings are written per page and width.
+Verify layout invariants and editorial artwork. Record diagnostics per page and width.
 """
 from pathlib import Path, PurePosixPath
 from html.parser import HTMLParser
@@ -114,6 +114,22 @@ js=r'''()=>{
  }
  return {overflow_px:Math.max(0,doc.scrollWidth-W),overflow,legacy_blue:blue,possibly_unlabelled:unlabelled,duplicate_ids:[...ids].filter(([,n])=>n>1).map(([id,n])=>({id,n})),routebars:document.querySelectorAll('.ao-routebar').length,orbit:document.body?.classList.contains('aio-orbit-site'),owner_gate_visible:!!document.querySelector('#oh-app')&&visible(document.querySelector('#oh-app'))};
 }'''
+art_check=r'''() => {
+ const image=document.querySelector('img.aio-art-image');
+ if(!image || !image.complete || !image.naturalWidth) return 'Missing or broken page illustration';
+ const rect=image.getBoundingClientRect();
+ const heading=document.querySelector('h1')?.getBoundingClientRect();
+ const W=document.documentElement.clientWidth;
+ if(rect.width<48 || rect.height<32 || rect.left < -2 || rect.right > W+2 || getComputedStyle(image).visibility!=='visible')
+   return 'Hidden or clipped illustration '+JSON.stringify(rect);
+ if(heading && Math.min(heading.right,rect.right)-Math.max(heading.left,rect.left)>1 &&
+    Math.min(heading.bottom,rect.bottom)-Math.max(heading.top,rect.top)>1)
+   return 'Illustration overlaps heading';
+ const hero=image.closest('.aio-ia-projects-hero');
+ if(hero && (/orbit-bands/.test(getComputedStyle(hero).backgroundImage) ||
+    getComputedStyle(hero,'::after').backgroundImage!=='none')) return 'Additional stock cover behind illustration';
+ return '';
+}'''
 try:
     with sync_playwright() as pw:
         exe=os.environ.get('CHROMIUM_BIN')
@@ -134,6 +150,11 @@ try:
                     except Exception:pass
                     page.wait_for_timeout(120)
                     result=page.evaluate(js);row={'page':name,'width':w,'final_path':urlsplit(page.url).path,**result,'page_errors':list(dict.fromkeys(errors)),'asset_errors':assets};rows.append(row)
+                    if 'class="aio-art-image"' in all_html[name] and urlsplit(page.url).path in ('/'+name, '/'+name[:-5]):
+                        row['artwork_error']=page.evaluate(art_check)
+                        if row['artwork_error']:
+                            print('Artwork error',name,w,row['artwork_error'])
+                            fail.append({'page':name,'width':w,'reason':row['artwork_error']})
                     if not result['orbit'] or result['routebars']>1 or (name=='owner-hub.html' and result['owner_gate_visible']):fail.append({'page':name,'width':w,'reason':'Orbit marker, routebar or unauthenticated owner shell'})
                     if result['overflow_px']>8 or assets or errors or result['legacy_blue']:
                         # One viewport screenshot per flagged page; screenshots contain local fixtures only.
@@ -214,5 +235,6 @@ finally:
             lines.append(f"| {r['page']} | {r['width']} | {r['overflow_px']} | {len(r['legacy_blue'])} | {len(r['page_errors'])} | {len(r['asset_errors'])} |")
     lines+=['','* Kandydaci, nie automatycznie błędy: kolory statusów i grafiki mogą być celowe.', '', 'Pełna lista selektorów, statycznych odnośników, duplikatów i błędów: report.json.']
     (out/'REPORT.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+print('Artwork views checked:',sum('artwork_error' in row for row in rows))
 print(f'Full audit: {len(all_html)} templates, {len(rows)} rendered views, {len(static)} templates with static diagnostic findings, {len(fail)} fatal. Report: aio-orbit-audit-report/REPORT.md')
 if fail:sys.exit(1)

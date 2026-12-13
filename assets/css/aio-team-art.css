@@ -1,0 +1,97 @@
+/* AIO Team — render the artwork in its own space. No scripts or overlays on controls. */
+.aio-art-intro, .aio-art-side, .aio-art-copy { min-inline-size:0; max-inline-size:100%; }
+.aio-art-intro {
+  display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);
+  gap:clamp(1rem,2.4vw,2.5rem); align-items:center;
+}
+.aio-art-side {display:grid;align-content:center;gap:1rem;}
+.aio-art-side > * {min-width:0;}
+.aio-art-copy {overflow-wrap:anywhere;}
+.aio-art-copy p:last-child {margin-block-end:0;}
+.aio-art-copy h1 + p {line-height:1.55;max-inline-size:65ch;}
+.aio-art-copy h1 {margin-block:.18em .35em;}
+.aio-art-intro:not(:only-child) {margin-block-end:1.1rem;}
+.aio-art-intro[data-aio-art="tool"] {grid-template-columns:minmax(0,1fr) min(33%,20rem);}
+.aio-art-image {
+  display:block; min-width:0; width:100%; max-width:32rem; height:auto; aspect-ratio:3/2;
+  margin-inline:auto; object-fit:contain; border-radius:1rem; background:#100c1e;
+}
+.aio-art-side > .aio-art-image {max-width:19rem;}
+.download-v2-hero > .aio-art-image {max-width:15rem; margin-block:.35rem .7rem;}
+.aio-art-intro[data-aio-art="catalog"] .aio-art-image {max-width:24rem;}
+.aio-art-intro[data-aio-art="tool"] .aio-art-image {max-width:17rem;}
+.aio-art-side:only-child .aio-art-image {max-width:22rem;}
+.aio-art-image[src$="openatv-logo.png"] {padding:8%;box-sizing:border-box;}
+/* Orbit uses cascade layers for precedence over older themes loaded by the header. */
+@layer ao-theme-v2 {
+  html[data-orbit-family] body.aio-orbit-site main :is(.aio-ia-projects-hero,.latest-hero):has(.aio-art-intro) {
+    padding:clamp(1.25rem,3vw,2.6rem) clamp(1.25rem,3vw,2.6rem) clamp(1.25rem,3vw,2.6rem) clamp(1.25rem,4vw,3.35rem)!important;
+    background:radial-gradient(ellipse at 6% 0%,#42305680,transparent 58%),linear-gradient(110deg,#1d1829 18%,#110c20 75%)!important;
+    border-color:color-mix(in srgb,var(--ao-section) 42%,#352841)!important;
+  }
+  html[data-orbit-family] .aio-orbit-site main :is(.aio-ia-projects-hero,.latest-hero,.hero-compact):has(h1)::before,
+  html[data-orbit-family] .aio-orbit-site main :is(.aio-ia-projects-hero,.latest-hero):has(h1)::after,
+  html[data-orbit-family] .aio-orbit-site .aio-command-has-preview::after {
+    content:none!important; background:none!important;
+  }
+  html[data-orbit-family] .aio-orbit-site .aio-art-copy > p:first-child:not(:only-child) {
+    color:var(--ao-section)!important;letter-spacing:.085em!important;
+  }
+  html[data-orbit-family] .aio-orbit-site .aio-art-copy h1 + p {color:#e6e2ec!important;}
+  html[data-orbit-family] .aio-orbit-site main .aio-art-intro:is([data-aio-art="tool"],[data-aio-art="catalog"]) h1,
+  html[data-orbit-family] .aio-orbit-site main .hero-compact:has(.aio-art-figure) h1 {
+    font-size:clamp(2rem,3.35vw,3.6rem)!important; line-height:1.06!important; overflow-wrap:anywhere!important;
+  }
+  html[data-orbit-family] .aio-orbit-site main .hero-compact:has(.aio-art-figure) {
+    grid-template-columns:minmax(0,1fr) minmax(0,40%)!important;align-items:center!important;
+  }
+  html[data-orbit-family] .aio-orbit-site main .hero-compact .aio-art-figure {
+    display:block!important; min-width:0!important; max-width:100%!important;
+    margin:0!important; padding:0!important; background:transparent!important; border:0!important;
+  }
+  html[data-orbit-family] .aio-orbit-site main .aio-art-figure .aio-art-image {
+    width:100%!important; max-width:28rem!important; height:auto!important; max-height:none!important;
+    object-fit:contain!important; border-radius:1rem!important;
+  }
+  html[data-orbit-family] .aio-orbit-site main .aio-art-side > :is(aside,div) {max-inline-size:100%;box-sizing:border-box;}
+  html[data-orbit-page="guides"] body.aio-orbit-site main .choice-card > img.aio-guide-art {
+    display:block; box-sizing:border-box; inline-size:100%; block-size:clamp(7.5rem,10vw,10rem);
+    min-inline-size:0; object-fit:contain; margin:0 0 .9rem; border-radius:.6rem; background:#100c1f;
+  }
+  html[data-orbit-page="guides"] .aio-orbit-site main .choice-card > img.aio-guide-art[src$="openatv.webp"] {padding:1.25rem;}
+  html[data-orbit-page="plugins"] .aio-orbit-site .plugin-v2-thumb img,
+  html[data-orbit-page="news"] .aio-orbit-site img.aio-art-news,
+  html[data-orbit-family] .aio-orbit-site img.aio-topic-illustration {
+    object-fit:contain!important; background:#100c1e!important;
+  }
+  html[data-orbit-family] .aio-orbit-site .aio-teaser-photo:has(.aio-topic-illustration) {
+    max-width:24rem!important; margin:1rem auto!important;
+  }
+  html[data-orbit-family] .aio-orbit-site .aio-teaser-photo img.aio-topic-illustration {
+    width:100%!important; height:auto!important; cursor:default!important;
+  }
+}
+@media(min-width:46.01rem) {
+  .aio-art-intro[data-aio-art="feature"] {grid-template-columns:minmax(0,1fr) minmax(0,48%);}
+  .aio-art-intro[data-aio-art="feature"] .aio-art-image {
+    max-width:36rem;mask-image:linear-gradient(to right,transparent,#000 10%,#000 97%,transparent),linear-gradient(transparent,#000 6%,#000 92%,transparent);
+    mask-composite:intersect;
+  }
+}
+@media(max-width:46rem) {
+  .aio-art-intro, .aio-art-intro[data-aio-art="tool"] {grid-template-columns:minmax(0,1fr); gap:.85rem;}
+  .aio-art-side > img.aio-art-image, .download-v2-hero > img.aio-art-image,
+  .aio-art-intro[data-aio-art="tool"] > img.aio-art-image {max-width:12rem;}
+  .aio-art-intro[data-aio-art="catalog"] .aio-art-image {max-width:15rem;}
+  .aio-art-intro[data-aio-art="feature"] .aio-art-image {max-width:21rem;}
+  @layer ao-theme-v2 {
+    html[data-orbit-family] .aio-orbit-site main .hero-compact:has(.aio-art-figure) {grid-template-columns:minmax(0,1fr)!important;}
+    html[data-orbit-family] .aio-orbit-site main .aio-art-figure .aio-art-image {max-width:17rem!important;}
+    html[data-orbit-family] .aio-orbit-site main .aio-art-intro h1,
+    html[data-orbit-family] .aio-orbit-site main .hero-compact:has(.aio-art-figure) h1 {font-size:clamp(1.85rem,7.8vw,2.55rem)!important;}
+  }
+}
+@media print {
+  .aio-art-image, .aio-guide-art, .aio-art-figure {display:none!important;}
+  .aio-art-intro {display:block;}
+}

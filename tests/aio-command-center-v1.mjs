@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {projectPreview,packageSummary} from '../assets/js/aio-command-catalog.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Command Center follows editorial sections, original home controls and sections remain once',()=>{
@@ -13,7 +14,8 @@ test('Previews refer only to actual bundled assets; no arbitrary image URLs',()=
  const projects=JSON.parse(read('data/projects.json'));
  let count=0;
  for(const p of projects){const preview=projectPreview(p.page);if(preview){assert(existsSync(new URL('../'+preview[0],import.meta.url)),preview[0]);assert(preview[1]);count++;}}
- assert.equal(count,7);
+ assert.equal(count,projects.length);
+ assert.equal(new Set(projects.map(p=>projectPreview(p.page)[0])).size,projects.length);
  assert.deepEqual(projectPreview("plugin-opencamview.html"),["pliki/opencamview-2.0.2-screen.jpg","OpenCamView 2.0.2 — interfejs kamer"]);
  assert.equal(projectPreview('https://evil.example/x'),null);
  assert.equal(projectPreview('constructor'),null);
@@ -66,4 +68,20 @@ test('Floating share and mascot reserve the rendered mobile dock height',()=>{
  for(const path of ['assets/css/aio-orbit.css','assets/css/aio-command-center-v1.css']){
   const css=read(path);assert(css.includes(':is(.aio-share-fab,.aio-mascot-widget)'));assert(css.includes('bottom:var(--aio-mobile-dock-clearance'));assert(css.includes('@layer ao-repair {\n/* Mobile dock clearance'));
  }
+});
+test('Cards without a photo use bundled artwork for configured topics only',()=>{
+ const context={window:{}};
+ runInNewContext(read('assets/js/aio-topic-art.js'),context);
+ const {thumbnail}=context.window.AIOTopicArt;
+ const {categories,topicHierarchy}=JSON.parse(read('data/community_config.json'));
+ for(const {id:category} of categories){
+   for(const {id:subcategory} of [{},...(topicHierarchy.subcategories[category]||[])]){
+     const path=thumbnail({category,subcategory});
+     assert.match(path,/^\/assets\/img\/aio-team\/(thumb|preview)\/[a-z-]+\.webp$/);
+     assert(existsSync(new URL('..'+path,import.meta.url)),path);
+   }
+ }
+ assert.equal(thumbnail({category:'pomoc',subcategory:'sieci'}),'/assets/img/aio-team/thumb/terminal.webp');
+ assert.equal(thumbnail({category:'constructor'}),'/assets/img/aio-team/thumb/community.webp');
+ assert.equal(thumbnail({category:'https://example.com/image.jpg',kind:'official'}),'/assets/img/aio-team/thumb/news.webp');
 });

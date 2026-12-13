@@ -101,10 +101,11 @@
     const root=q('[data-community-post]');if(!root||!post)return;
     const topic=window.AIOTopicsV4?.badge(post,true)||'';
     if(post.teaser){
-      const image=post.attachments?.[0]?.url||'assets/branding/aio-iptv-share-20261010.png';
+      const original=post.attachments?.[0]?.url;
+      const image=original||window.AIOTopicArt?.thumbnail(post);
       root.innerHTML=`<article class="community-post-card aio-community-teaser"><div class="community-post-content">
         <span class="aio-teaser-eyebrow">PODGLĄD WPISU SPOŁECZNOŚCI AIO</span><div class="aio-topic-meta">${topic}</div><h1>${AIOCommunity.escape(post.title)}</h1>
-        ${image?`<div class="aio-teaser-photo"><img src="${AIOCommunity.escapeAttr(image)}" alt="Grafika wpisu" data-community-image></div>`:''}
+        ${image?`<div class="aio-teaser-photo"><img src="${AIOCommunity.escapeAttr(image)}" loading="lazy" decoding="async" ${original?'alt="Grafika wpisu" data-community-image':'alt="" class="aio-topic-illustration"'}></div>`:''}
         <div class="aio-teaser-gate"><strong>🔒 Dalsza treść wymaga konta</strong>
         <p>Zarejestruj się lub zaloguj, aby przeczytać cały wpis, zobaczyć pozostałe zdjęcia i komentarze.</p>
         <button class="button primary" type="button" data-community-login>Zarejestruj się / Zaloguj</button>

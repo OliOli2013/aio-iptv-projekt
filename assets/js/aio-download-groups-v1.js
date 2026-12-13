@@ -3,7 +3,7 @@
 import {downloadIdentity, safePage} from './aio-ia-core-v1.mjs';
 import {createComparison} from './aio-orbit-compare.mjs';
 import {readCardEdition,editionBadge} from './aio-catalog-edition.mjs';
-import {previewNode} from './aio-command-catalog.mjs?v=20261213-v1';
+import {previewNode} from './aio-command-catalog.mjs?v=20261213-art1';
 const catalog=document.getElementById('downloadCatalog');
 const container=document.getElementById('aio-grouped-downloads');
 const grid=document.getElementById('aio-grouped-grid');

@@ -92,9 +92,10 @@ async function latestCommunity(){
 
     box.innerHTML=d.rows.slice(0,4).map(p=>{
       const type=p.kind==='official'?'AKTUALIZACJA':'SPOŁECZNOŚĆ';
-      const image=p.attachments?.[0]?.url||(p.teaser?'assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11':'');
+      const original=p.attachments?.[0]?.url;
+      const image=original||window.AIOTopicArt?.thumbnail(p);
       const preview=image
-        ? `<div class="aio-v2-post-preview has-image"><img src="${esc(image)}" alt="" loading="lazy" decoding="async"></div>`
+        ? `<div class="aio-v2-post-preview has-image"><img src="${esc(image)}" class="${original?'':'aio-topic-illustration'}" alt="" loading="lazy" decoding="async"></div>`
         : `<div class="aio-v2-post-preview"><span>${esc(type)}</span></div>`;
       return `<a class="aio-v2-post" href="post.html?id=${encodeURIComponent(p.id)}">
         ${preview}
@@ -105,7 +106,7 @@ async function latestCommunity(){
       </a>`;
     }).join('');
   }catch(_){
-    box.innerHTML='<a class="aio-v2-post" href="community.html"><div class="aio-v2-post-preview"><span>SPOŁECZNOŚĆ AIO</span></div><h3>Zobacz najnowsze wpisy</h3><p>Pytania, rozwiązania i aktualizacje Społeczności AIO.</p><footer>Przejdź →</footer></a>';
+    box.innerHTML='<a class="aio-v2-post" href="community.html"><div class="aio-v2-post-preview has-image"><img src="/assets/img/aio-team/thumb/community.webp" class="aio-topic-illustration" alt="" loading="lazy" decoding="async"></div><h3>Zobacz najnowsze wpisy</h3><p>Pytania, rozwiązania i aktualizacje Społeczności AIO.</p><footer>Przejdź →</footer></a>';
     if(latestCommunityRetries<2){const attempt=++latestCommunityRetries;setTimeout(()=>{if(!document.hidden)void latestCommunity();},attempt*4500);}
   }
 }

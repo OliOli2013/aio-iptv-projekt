@@ -1,5 +1,5 @@
 /* AIO LIVE — editorial UI. Only read existing catalog/feed; explicit community draft handoff. */
-import {projectPreview} from './aio-command-catalog.mjs?v=20261213-live1';
+import {projectPreview} from './aio-command-catalog.mjs?v=20261213-art1';
 export const TIPS=Object.freeze([
 ['Kopia ustawień przed aktualizacją oszczędza czas','Zachowaj kopię bukietów i ustawień poza pamięcią tunera, zanim zmienisz image.','guide-kopie-i-serwis-enigma2.html#kopia-ustawien'],
 ['Pakiet IPK nie jest tym samym co DEB','Sprawdź system i menedżer pakietów przed instalacją.','guide-instalacja-pakietow-enigma2.html'],
