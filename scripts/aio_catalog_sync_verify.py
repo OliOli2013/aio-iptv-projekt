@@ -88,6 +88,18 @@ def run(root):
 
         catalog = json.loads(read(root, 'data/downloads.json'))
         check(isinstance(catalog, list), 'data/downloads.json nie jest listą')
+        file_cards = [html.unescape(card) for card in ARTICLE_DOWNLOAD.findall(download_html)]
+        for item in catalog:
+            if not item.get('sha256'):
+                continue
+            link = item['href']
+            matches = [card for card in file_cards if f'href="{link}"' in card]
+            check(len(matches) == 1, 'Wymagana dokładnie jedna karta dla pliku ' + link)
+            if len(matches) == 1:
+                check(f'data-copy="{item["sha256"]}"' in matches[0], 'Niespójna suma SHA-256 dla ' + link)
+                if item.get('size'):
+                    check(f'<b>Rozmiar</b>{item["size"]}</span>' in matches[0],
+                          'Niespójny rozmiar pliku ' + link)
         listed = [x for x in catalog if is_multiclick(x.get('href', ''))]
         found_json = {x['href']: x for x in listed}
         check(len(listed) == len(found_json), 'Powielone adresy Multi-Click w katalogu JSON')
