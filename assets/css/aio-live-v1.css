@@ -50,3 +50,90 @@ html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage .aio-v2-hero-copy{
 html[data-orbit-family="home"] .aio-orbit-site .aio-start-home .aio-task-icon{width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important}
 html[data-orbit-family="home"] .aio-orbit-site .aio-start-home .aio-task-top{display:flex;justify-content:space-between;align-items:center}
 @media(max-width:46rem){html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage{grid-template-areas:"sky" "intro"!important}html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage .aio-v2-hero-copy{min-height:0}html[data-orbit-family="home"] .aio-orbit-site .ao-sky{height:clamp(6.5rem,32vw,11rem)}html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage h1{font-size:clamp(2rem,9vw,3.8rem)!important}html[data-orbit-family="home"] .aio-orbit-site .ao-home-stage h1 em{font-size:clamp(1.25rem,5vw,2.1rem)!important}.aio-live-intents a{padding:9px;min-height:64px}}
+
+
+/* Home layout V2: one content axis, content-aware grids and readable desktop cards.
+   Scoped to home; preserve the shared navigation and access UI. */
+html[data-orbit-family="home"] .aio-orbit-site .aio-v2-main {
+  --home-panel-pad:clamp(16px,2.1vw,30px);
+  --home-card-gap:clamp(10px,1.15vw,16px);
+  grid-template-columns:minmax(0,1fr);
+  justify-items:stretch;
+  align-items:start;
+}
+html[data-orbit-family="home"] .aio-orbit-site .aio-v2-main > :is(.aio-command-center,.aio-start-home,.aio-academy-home,.aio-live-section,.aio-radio-domain) {
+  box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+  justify-self:stretch;margin:0;padding:var(--home-panel-pad);
+}
+html[data-orbit-family="home"] .aio-orbit-site .aio-v2-main > .aio-live-section {
+  border:1px solid var(--cmd-line,#56495f);border-radius:16px;
+  background:linear-gradient(135deg,var(--cmd-surface,#211d2e),var(--cmd-ink,#15121f));
+}
+html[data-orbit-family="home"] .aio-orbit-site .aio-v2-main :is(.aio-command-head h2,#aio-start-home-title,.aio-academy-home h2,.aio-live-head h2) {
+  font-size:clamp(1.45rem,2.15vw,2.1rem);line-height:1.2;letter-spacing:-.035em;
+}
+html[data-orbit-family="home"] .aio-orbit-site .aio-command-head p:not(.aio-command-kicker){max-width:85ch;font-size:.95rem}
+html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid{align-items:stretch;gap:var(--home-card-gap)}
+html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid>.aio-journey{
+  display:flex;flex-direction:column;justify-content:center;align-self:stretch;min-height:0;
+}
+html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid>.aio-start-home-context {
+  align-self:stretch;align-content:stretch;grid-auto-rows:minmax(min-content,1fr);
+  gap:var(--home-card-gap)!important;
+}
+html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid .aio-start-context-card:not([hidden]){
+  align-items:stretch;justify-content:space-between;align-self:stretch;gap:8px;
+}
+html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid .aio-start-context-card h2{font-size:1.05rem!important}
+html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid .aio-start-context-card p{font-size:.92rem!important;margin:4px 0}
+html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid .aio-start-context-card a.button{align-self:flex-start;min-height:44px}
+html[data-orbit-family="home"] .aio-orbit-site .aio-command-shortcuts{gap:var(--home-card-gap);margin-top:var(--home-card-gap)}
+html[data-orbit-family="home"] .aio-orbit-site .aio-command-shortcuts a{min-height:58px}
+html[data-orbit-family="home"] .aio-orbit-site .aio-start-home .aio-start-choices{gap:var(--home-card-gap)}
+html[data-orbit-family="home"] .aio-orbit-site .aio-start-home .aio-task-card{height:100%;min-height:104px}
+html[data-orbit-family="home"] .aio-orbit-site .aio-start-home .aio-task-card strong{font-size:1rem;line-height:1.35}
+html[data-orbit-family="home"] .aio-orbit-site .aio-start-home .aio-task-card>span:last-child{font-size:.88rem;line-height:1.4}
+html[data-orbit-family="home"] .aio-orbit-site .aio-academy-home .aio-academy-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--home-card-gap);margin:16px 0;
+}
+html[data-orbit-family="home"] .aio-orbit-site .aio-academy-home .aio-academy-grid a{min-height:70px}
+html[data-orbit-family="home"] .aio-orbit-site .aio-academy-home .aio-academy-grid strong{font-size:1.05rem}
+html[data-orbit-family="home"] .aio-orbit-site .aio-academy-home .aio-academy-grid small{font-size:.85rem}
+html[data-orbit-family="home"] .aio-orbit-site .aio-live-stories{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:var(--home-card-gap);align-items:stretch;
+}
+html[data-orbit-family="home"] .aio-orbit-site .aio-live-story{height:100%;min-width:0}
+html[data-orbit-family="home"] .aio-orbit-site .aio-live-story>img {
+  width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;flex:0 0 auto;
+}
+html[data-orbit-family="home"] .aio-orbit-site .aio-live-story>span{align-content:start;flex:1}
+html[data-orbit-family="home"] .aio-orbit-site .aio-live-story>span>span{font-size:.92rem}
+html[data-orbit-family="home"] .aio-orbit-site .aio-live-participate{gap:var(--home-card-gap);align-items:stretch}
+html[data-orbit-family="home"] .aio-orbit-site .aio-live-head{margin-bottom:var(--home-card-gap)}
+html[data-orbit-family="home"] .aio-orbit-site .aio-live-tip{margin-top:var(--home-card-gap)}
+@media(min-width:851px){
+  html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  /* Two default cards fill the right column vertically; three/four use two columns. */
+  html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid>.aio-start-home-context:not(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))){grid-template-columns:minmax(0,1fr)!important}
+  html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid>.aio-start-home-context:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid>.aio-start-home-context:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden])):not(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > :not([hidden]):not(:has(~ :not([hidden]))){grid-column:1/-1}
+  html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid>.aio-start-home-context:not(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) .aio-start-context-card:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid>.aio-start-home-context:not(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) .aio-start-context-card a.button{align-self:center}
+}
+@media(min-width:681px){
+  html[data-orbit-family="home"] .aio-orbit-site #laboratorium-aio [data-live-lab] > .aio-live-story:only-child{
+    display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;
+  }
+  html[data-orbit-family="home"] .aio-orbit-site #laboratorium-aio [data-live-lab] > .aio-live-story:only-child > span{padding:clamp(18px,3vw,36px);gap:10px}
+  html[data-orbit-family="home"] .aio-orbit-site #laboratorium-aio [data-live-lab] > .aio-live-story:only-child > span>strong{font-size:clamp(1.25rem,2vw,1.8rem)}
+  html[data-orbit-family="home"] .aio-orbit-site #laboratorium-aio [data-live-lab] > .aio-live-story:only-child > img{max-height:250px;object-fit:contain}
+}
+@media(max-width:850px){
+  html[data-orbit-family="home"] .aio-orbit-site .aio-command-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:680px){
+  html[data-orbit-family="home"] .aio-orbit-site .aio-v2-main{--home-panel-pad:14px}
+  html[data-orbit-family="home"] .aio-orbit-site .aio-academy-home .aio-academy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-orbit-family="home"] .aio-orbit-site .aio-live-stories{grid-template-columns:minmax(0,1fr)}
+  html[data-orbit-family="home"] .aio-orbit-site .aio-command-shortcuts a{min-height:54px}
+}

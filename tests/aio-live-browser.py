@@ -29,7 +29,7 @@ def route(r):
 with sync_playwright() as pw:
     executable=os.environ.get('CHROMIUM_BIN')
     browser=pw.chromium.launch(headless=True,**({'executable_path':executable} if executable else {}),args=['--no-sandbox'])
-    for width in [320,390,412,1366]:
+    for width in [320,390,412,768,1024,1366,1920]:
         ctx=browser.new_context(viewport={'width':width,'height':900},service_workers='block',reduced_motion='reduce')
         ctx.route('**/*',route);page=ctx.new_page()
         page.goto(base+'/index.html',wait_until='domcontentloaded')
@@ -50,6 +50,38 @@ with sync_playwright() as pw:
         assert tip.text_content()!=before
         expect(page.locator('[data-live-projects]')).to_contain_text('AIO Napisy PL')
         expect(page.locator('[data-live-lab]')).to_contain_text('AIO Napisy PL')
+        # Reproduce reported desktop geometry, not just absence of overflow.
+        main=page.locator('main.aio-v2-main').bounding_box()
+        for selector in ['#centrum-tunera','.aio-start-home','#magazyn-aio','.aio-academy-home','#laboratorium-aio','#radiokomunikacja','#spolecznosc-inspiracje']:
+            box=page.locator(selector).bounding_box()
+            assert box and abs(box['x']-main['x'])<=3 and abs(box['width']-main['width'])<=3,(width,selector,box,main)
+        magazine=page.locator('#magazyn-aio .aio-live-story')
+        expect(magazine).to_have_count(3)
+        expect(magazine.locator('img')).to_have_count(3)
+        for img in magazine.locator('img').all():
+            img.scroll_into_view_if_needed()
+            expect(img).to_have_js_property('complete',True)
+            assert img.evaluate('e=>e.naturalWidth>0'),img.get_attribute('src')
+        lab=page.locator('[data-live-lab]')
+        if lab.locator('.aio-live-story').count()==1:
+            card=lab.locator('.aio-live-story').bounding_box()
+            grid=lab.bounding_box()
+            assert abs(card['width']-grid['width'])<=3,(width,card,grid)
+        if width>=1024:
+            cards=[e.bounding_box() for e in magazine.all()]
+            assert max(x['y'] for x in cards)-min(x['y'] for x in cards)<=2,(width,cards)
+            assert max(x['height'] for x in cards)-min(x['height'] for x in cards)<=2,(width,cards)
+            journey=page.locator('.aio-command-grid>.aio-journey').bounding_box()
+            right=page.locator('.aio-command-grid>.aio-start-home-context').bounding_box()
+            assert abs(journey['height']-right['height'])<=3,(width,journey,right)
+            # Hidden optional cards must not leave an empty row; test 2, 3 and 4 visible cards.
+            page.evaluate("()=>document.querySelector('[data-start-resume]').hidden=false")
+            for extra in [False,True]:
+                if extra:page.evaluate("()=>document.querySelector('[data-start-list-home]').hidden=false")
+                cards=[e.bounding_box() for e in page.locator('.aio-command-grid .aio-start-context-card:not([hidden])').all()]
+                right=page.locator('.aio-command-grid>.aio-start-home-context').bounding_box()
+                assert abs(max(x['y']+x['height'] for x in cards)-(right['y']+right['height']))<=3,(width,cards,right)
+            page.evaluate("()=>{document.querySelector('[data-start-resume]').hidden=true;document.querySelector('[data-start-list-home]').hidden=true;}")
         page.locator('[data-live-gallery]').scroll_into_view_if_needed()
         expect(page.locator('[data-live-gallery]')).to_contain_text('tuner testowy')
         expect(page.locator('[data-live-gallery]')).not_to_contain_text('ukryty')

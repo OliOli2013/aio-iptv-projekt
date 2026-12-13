@@ -13,7 +13,8 @@ test('Previews refer only to actual bundled assets; no arbitrary image URLs',()=
  const projects=JSON.parse(read('data/projects.json'));
  let count=0;
  for(const p of projects){const preview=projectPreview(p.page);if(preview){assert(existsSync(new URL('../'+preview[0],import.meta.url)),preview[0]);assert(preview[1]);count++;}}
- assert.equal(count,6);
+ assert.equal(count,7);
+ assert.deepEqual(projectPreview("plugin-opencamview.html"),["pliki/opencamview-2.0.2-screen.jpg","OpenCamView 2.0.2 — interfejs kamer"]);
  assert.equal(projectPreview('https://evil.example/x'),null);
  assert.equal(projectPreview('constructor'),null);
 });
