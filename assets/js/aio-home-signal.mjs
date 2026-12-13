@@ -119,7 +119,7 @@ function init(root) {
         patch(root,'guide',guide);
       })
     ];
-    try{await Promise.allSettled(jobs);}finally{clearTimeout(timeout);}
+    try{await Promise.allSettled(jobs);const list=root.querySelector('.aio-home-signal__items');if(list){const rows=[...list.children];rows.sort((a,b)=>(b.querySelector('time')?.dateTime||'').localeCompare(a.querySelector('time')?.dateTime||''));list.append(...rows);}}finally{clearTimeout(timeout);}
   }
   if('IntersectionObserver' in window){
     const ob=new IntersectionObserver(([entry])=>{

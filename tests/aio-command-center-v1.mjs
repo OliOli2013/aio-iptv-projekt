@@ -5,7 +5,7 @@ import {projectPreview,packageSummary} from '../assets/js/aio-command-catalog.mj
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Command Center follows editorial sections, original home controls and sections remain once',()=>{
  const h=read('index.html');
- assert(h.indexOf('id="centrum-tunera"')>h.indexOf('id="magazyn-aio"'));
+ assert(h.indexOf('id="centrum-tunera"')>h.indexOf('id="najnowsze-wydania"'));
  for(const marker of ['data-journey-summary','data-start-profile','data-start-resume hidden','data-start-list-home hidden','data-my-updates-home','id="najnowsze-wydania"','class="aio-v2-community-section"','id="aio-home-legal-title"'])assert.equal(h.split(marker).length,2,marker);
  assert(h.includes('aria-label="Najważniejsze funkcje AIO"'));
 });
@@ -49,7 +49,7 @@ test('Mobile shell excludes owner and embedded frames; genuine modal states, not
 });
 
 test('Seven home SVGs have intrinsic and independent hard size limits; hotfix has a new cache key',()=>{
- const h=read('index.html'),region=h.slice(h.indexOf('id="centrum-tunera"'),h.indexOf('id="najnowsze-wydania"'));
+ const h=read('index.html'),region=h.slice(h.indexOf('id="centrum-tunera"'),h.indexOf('id="magazyn-aio"'));
  const icons=[...region.matchAll(/<svg\b[^>]*>/g)].map(m=>m[0]);
  assert.equal(icons.length,7);
  for(const icon of icons){assert.match(icon,/width="24" height="24"/);assert.match(icon,/max-width:24px!important/);assert.match(icon,/max-height:24px!important/);}

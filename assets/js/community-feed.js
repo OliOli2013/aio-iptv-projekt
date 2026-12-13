@@ -115,7 +115,7 @@
       category.dispatchEvent(new Event('change',{bubbles:true}));
     }
     const type=q('[data-compose-post-type]',wrap);
-    if(type){const requested=draft.postType;type.value=['discussion','tip','review','showcase'].includes(requested)&&[...type.options].some(o=>o.value===requested)?requested:'problem';}
+    if(type){const requested=draft.postType;type.value=requested==='discussion'&&[...type.options].some(o=>o.value===requested)?requested:'problem';}
     content.dispatchEvent(new Event('input',{bubbles:true}));
     note.textContent='Uzupełnij szkic i opublikuj go, gdy będzie gotowy.';
     try { sessionStorage.removeItem(key); } catch { /* The compose form already holds the draft. */ }
