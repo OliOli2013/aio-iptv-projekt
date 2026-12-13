@@ -113,6 +113,42 @@ with sync_playwright() as pw:
         expect(page.locator('.aio-mobile-nav')).to_be_hidden()
         ctx.close()
         print(f'Cached CSS and unavailable hotfix {width}px: bounded SVG and fail-safe navigation PASS')
+    # Real floating widgets, not a synthetic overlay: test actual hit targets.
+    allowed.update({'aio-share.js','aio-mascot-widget.js'})
+    for width,height in [(320,640),(360,740),(390,844),(412,915),(760,600),(1366,900)]:
+        ctx=browser.new_context(viewport={'width':width,'height':height},service_workers='block',reduced_motion='reduce')
+        ctx.route('**/*',route);page=ctx.new_page()
+        page.add_init_script("Object.defineProperty(navigator,'share',{value:undefined,configurable:true});")
+        for path in ['/guides.html','/index.html','/connect.html']:
+            open_page(page,path)
+            nav=page.locator('.aio-mobile-nav')
+            share=page.locator('.aio-share-fab')
+            mascot=page.locator('.aio-mascot-avatar')
+            expect(share).to_be_visible()
+            expect(mascot).to_be_visible()
+            if width<=760:
+                expect(nav).to_be_visible()
+                expect(nav.locator('a')).to_have_count(5)
+                try:
+                    page.wait_for_function("""()=>{const nav=document.querySelector('.aio-mobile-nav');const share=document.querySelector('.aio-share-fab');const bot=document.querySelector('.aio-mascot-avatar');return nav&&share&&bot&&[share,bot].every(x=>x.getBoundingClientRect().bottom+8<=nav.getBoundingClientRect().top);}""")
+                except Exception:
+                    print('Dock diagnostics',width,height,path,page.evaluate("""()=>Object.fromEntries(['.aio-mobile-nav','.aio-share-fab','.aio-mascot-widget','.aio-mascot-avatar'].map(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),c=getComputedStyle(e);return [s,{top:r.top,bottom:r.bottom,height:r.height,position:c.position,cssBottom:c.bottom,clearance:getComputedStyle(document.body).getPropertyValue('--aio-mobile-dock-clearance')}]}))"""),flush=True)
+                    raise
+                for target in nav.locator('a').all():
+                    target.click(trial=True)
+                    assert target.evaluate("""e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}"""),(width,path,target.inner_text())
+                share.click(trial=True);mascot.click(trial=True)
+            else:expect(nav).to_be_hidden()
+            if path=='/guides.html':
+                share.click()
+                expect(page.locator('.aio-share-modal')).to_be_visible()
+                page.locator('.aio-share-close').click()
+                expect(page.locator('.aio-share-modal')).to_be_hidden()
+                if width<=760:
+                    nav.get_by_role('link',name='Konto',exact=True).click()
+                    page.wait_for_url('**/konto.html')
+        ctx.close()
+        print(f'Mobile dock {width}x{height}: share, mascot, all five actual hit targets PASS')
     for owner,fail in [(False,False),(True,False),(True,True)]:
         ctx=browser.new_context(viewport={'width':412,'height':915},service_workers='block')
         ctx.route('**/*',lambda r:route(r,owner,fail));page=ctx.new_page()

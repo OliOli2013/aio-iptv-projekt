@@ -163,9 +163,13 @@
       nav.append(link);
     }
     document.body.append(nav);
-    const reveal=()=>{if(getComputedStyle(document.documentElement).getPropertyValue('--aio-command-css-ready').trim()!=='1')return;nav.hidden=false;nav.style.removeProperty('display');document.body.classList.add('aio-command-mobile');};
+    // Reserve the actual rendered dock height, including safe area and enlarged text.
+    const measureDock=()=>{const h=nav.getBoundingClientRect().height;if(h>0&&matchMedia('(max-width:760px)').matches)document.body.style.setProperty('--aio-mobile-dock-clearance',Math.ceil(h+12)+'px');else document.body.style.removeProperty('--aio-mobile-dock-clearance');};
+    const reveal=()=>{if(getComputedStyle(document.documentElement).getPropertyValue('--aio-command-css-ready').trim()!=='1')return;nav.hidden=false;nav.style.removeProperty('display');document.body.classList.add('aio-command-mobile');measureDock();};
+    if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(measureDock);observer.observe(nav);}
+    window.addEventListener('resize',measureDock,{passive:true});
     let sheet=document.querySelector('link[data-aio-command-css]');
-    if(!sheet){sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='/assets/css/aio-command-center-v1.css?v=20261213-svg-hotfix1';sheet.dataset.aioCommandCss='';}
+    if(!sheet){sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='/assets/css/aio-command-center-v1.css?v=20261213-dock-hotfix2';sheet.dataset.aioCommandCss='';}
     if(sheet.sheet){reveal();}
     else{sheet.addEventListener('load',reveal,{once:true});if(!sheet.isConnected)document.head.append(sheet);}
     // On a stylesheet error leave the extra nav hidden. Existing header navigation still works.
