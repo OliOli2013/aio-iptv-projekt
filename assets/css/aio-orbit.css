@@ -509,3 +509,17 @@ html[data-orbit-family] .aio-orbit-site {
 .aio-command-project-tests p{margin:8px 0 0;line-height:1.55}
 .aio-command-access-note{font-size:.82rem;color:var(--cmd-muted);line-height:1.35;margin:5px 0}
 .aio-ia-group-card>.aio-command-project-preview{margin:6px 0}
+
+.aio-command-owner-downloads{box-sizing:border-box;min-width:0;margin:12px 0;padding:clamp(14px,2.4vw,25px);border:1px solid var(--cmd-line);border-radius:14px;background:var(--cmd-surface);color:var(--cmd-text);overflow-wrap:anywhere}
+.aio-command-owner-downloads h2{margin:0 0 6px;font-size:clamp(1.15rem,2vw,1.55rem)}
+.aio-command-owner-downloads p{font-size:.86rem;color:var(--cmd-muted);line-height:1.5;margin:8px 0}
+.aio-command-owner-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.aio-command-owner-metrics>div{min-width:0;background:var(--cmd-ink);border:1px solid var(--cmd-line);border-radius:10px;padding:12px;display:grid;gap:5px}
+.aio-command-owner-metrics strong{font-variant-numeric:tabular-nums;font-size:clamp(1.2rem,2.6vw,1.85rem);color:var(--cmd-text)}
+.aio-command-owner-metrics span{font-size:.79rem;line-height:1.35;color:var(--cmd-muted)}
+.aio-command-owner-downloads meter{width:100%;height:13px;margin:10px 0 3px;display:block}
+.aio-command-owner-downloads meter[hidden]{display:none}
+.aio-command-owner-downloads meter::-webkit-meter-optimum-value{background:var(--cmd-cool)}
+.aio-command-owner-downloads meter::-webkit-meter-bar{background:var(--cmd-raised);border:1px solid var(--cmd-line)}
+.aio-command-owner-downloads meter::-moz-meter-bar{background:var(--cmd-cool)}
+@media(max-width:500px){.aio-command-owner-metrics{grid-template-columns:minmax(0,1fr)}}

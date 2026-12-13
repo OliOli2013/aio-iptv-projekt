@@ -59,7 +59,9 @@
     const out={};for(const [,key] of COUNTERS){
       out[key]=$(`[data-aop-count="${key}"]`,source)?.textContent
         ||$(`[data-aop-count="${key}"]`,root)?.textContent||'—';
-    }return out;
+    }
+    for(const key of ['downloads','downloadDirect','downloadHandoffs'])out[key]=root.querySelector(`[data-aop-count="${key}"]`)?.textContent||'—';
+    return out;
   }
   function markup(count){
     const tasks=COUNTERS.map(([id,key,name,icon])=>`<button type="button" class="aop4-task aop5-case" data-aop-go="${id}"><span class="aop5-case-icon" aria-hidden="true">${icon}</span><span class="aop5-case-name">${name}</span><b class="aop4-count" data-aop-count="${key}">${escape(count[key])}</b></button>`).join('');
@@ -69,6 +71,7 @@
       <section class="aop5-intro"><div><span class="aop5-kicker">AIO TUNERHUB · PANEL WŁAŚCICIELA</span><h1>Co chcesz zrobić?</h1><p>Wpisz nazwę czynności albo wybierz skrót. Blokady i decyzje o kontach znajdziesz w jednym miejscu.</p></div><div class="aop4-hero-actions"><a class="aop5-account-link" href="/owner-safety">Bezpieczeństwo i dostęp</a> <a class="aop5-account-link" href="/konto.html?widok=konto">Ustawienia mojego konta</a></div></section>
       <div class="aop5-searchbox"><label for="aop5-quick-search">Znajdź funkcję</label><div class="aop5-searchbar"><span aria-hidden="true">⌕</span><input id="aop5-quick-search" type="search" autocomplete="off" placeholder="np. konto Tomek, odwołania, reset hasła, VPN, eksport…"><span class="aop5-key">Ctrl K</span></div><div id="aop5-results" class="aop5-results" hidden aria-live="polite"></div></div>
       <section class="aop4-section aop5-priority" aria-labelledby="aop4-important"><div class="aop4-section-heading"><div><h2 id="aop4-important">Do załatwienia</h2><p>Wskaźniki pokazują tylko sprawy wymagające uwagi.</p></div><span class="aop5-live">● Na bieżąco</span></div><div class="aop4-task-grid aop5-task-grid">${tasks}</div><p class="aop5-hint">„—” oznacza brak aktualnego odczytu, a nie zero spraw.</p></section>
+      <section class="aio-command-owner-downloads" aria-label="Pobrania w ostatnich 24 godzinach"><h2>Pobrania / 24 h</h2><p>Odczyt z dziennika zdarzeń pobierania.</p><div class="aio-command-owner-metrics"><div><span>Wszystkie zdarzenia</span><strong data-aop-count="downloads">${escape(count.downloads)}</strong></div><div><span>Wydania pliku lub części</span><strong data-aop-count="downloadDirect">${escape(count.downloadDirect)}</strong></div><div><span>Przekierowania do pakietu</span><strong data-aop-count="downloadHandoffs">${escape(count.downloadHandoffs)}</strong></div></div><meter data-command-download-meter min="0" max="1" value="0" aria-label="Udział bezpośrednich wydań w zdarzeniach pobierania" hidden></meter><p>200/206 = wydanie pliku lub części; 302 = przekierowanie, nie potwierdzenie ukończenia pobrania. Linki z postów mają osobną historię.</p><button type="button" class="aop-textbtn" data-aop-go="downloads">Otwórz historię pobrań</button></section>
       <section class="aop5-favorites" aria-labelledby="aop5-favorites-title"><div class="aop5-heading"><h2 id="aop5-favorites-title">Najczęściej używane</h2><span>Otwórz jednym kliknięciem</span></div><div class="aop5-favorite-grid">${PICKS.map(x=>toolButton(x)).join('')}</div></section>
       <section class="aop4-section aop5-security" aria-labelledby="aop4-security"><div class="aop4-section-heading"><div><h2 id="aop4-security"><a href="/owner-safety">Bezpieczeństwo i dostęp</a></h2><p>Blokady, skan istniejących kont, decyzje i VPN w jednym miejscu.</p></div></div><details><summary>Starsze widoki specjalistyczne</summary><div class="aop5-sec-grid">${security}</div></details></section>
       <section class="aop5-all" aria-labelledby="aop5-all-title"><div class="aop5-heading"><h2 id="aop5-all-title">Wszystkie funkcje — według działów</h2><span>Rozwiń tylko potrzebny dział</span></div>${categories}</section>
@@ -94,6 +97,8 @@
     const dash=$('#aop4-dashboard');if(!dash||dash.dataset.aop5==='ready')return Boolean(dash);
     const counts=currentCounters($('#aop-dashboard'));
     dash.innerHTML=markup(counts);dash.dataset.aop5='ready';
+    const meter=$('[data-command-download-meter]',dash),num=s=>/^\d+$/.test(String(s).replace(/[\s\u00a0\u202f]/g,''))?Number(String(s).replace(/[\s\u00a0\u202f]/g,'')):null;
+    const total=num(counts.downloads),direct=num(counts.downloadDirect);if(meter&&total>0&&direct!==null&&direct<=total){meter.max=total;meter.value=direct;meter.hidden=false;}
     const search=$('#aop5-quick-search',dash);
     search?.addEventListener('input',()=>renderResults(dash,search.value));
     $('#aop5-results',dash)?.addEventListener('click',event=>{
