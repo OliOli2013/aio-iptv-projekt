@@ -23,7 +23,7 @@ http=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str
 threading.Thread(target=http.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{http.server_port}'
 allowed={'aio-orbit.js','aio-orbit-atlas.js','aio-my-updates.mjs','aio-ia-core-v1.mjs'}
-guided={'aio-orbit-reader.js','aio-guided-start.mjs','aio-guide-solutions.mjs','aio-list-manifest.mjs',
+guided={'aio-orbit-reader.js','aio-guided-start.mjs','aio-guide-solutions.mjs','aio-list-manifest.mjs','aio-tuner-journey-core.mjs',
         'channel-lists-v2.js','aio-home-v2.js','community-core.js','community-feed.js'}
 def route(r):
     url=r.request.url

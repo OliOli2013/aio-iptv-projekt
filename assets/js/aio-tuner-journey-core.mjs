@@ -113,3 +113,36 @@ export function packageCommand(profile,filename,managerConfirmed){
  if(name.length>160||!new RegExp('^[A-Za-z0-9][A-Za-z0-9._+~-]*\\.'+manager+'$').test(name)||name.includes('..'))return {ok:false,reason:'Podaj samą nazwę pliku z rozszerzeniem .'+manager+' (bez ścieżki, spacji ani znaków specjalnych).'};
  return {ok:true,manager,command:manager==='ipk'?'opkg install /tmp/'+name:'dpkg -i /tmp/'+name};
 }
+
+/* One diagnostic branch per symptom. Results are suggestions, never automatic repairs. */
+const diagnostic={
+ package:{question:'Czy komunikat instalatora wskazuje brak miejsca, niezgodną architekturę lub brak zależności?',
+  yes:['Nie wymuszaj instalacji. Zapisz komunikat; sprawdź df -h /, format pakietu i zgodność Pythona.','guide-instalacja-pakietow-enigma2.html#bledy-pakietow','Błędy pakietów'],
+  no:['Sprawdź, czy plik jest kompletny i znajduje się w /tmp. Użyj menedżera właściwego dla image.','start-here.html#generator-pakietu','Generator polecenia']},
+ channels:{question:'Czy działa przynajmniej jeden niekodowany kanał z tej samej instalacji?',
+  yes:['Odbiór jest możliwy na sprawdzonym kanale; porównaj bukiety i ServiceRef. Przywracaj listę dopiero po wykonaniu kopii.','guide-kopie-i-serwis-enigma2.html#bukiety','Kopia i import bukietów'],
+  no:['Sprawdź źródło sygnału, ustawienia głowicy, satelitę i DiSEqC. Sama reinstalacja listy może nie pomóc.','guide-enigma2-pierwsze-kroki.html','Podstawowa konfiguracja']},
+ epg:{question:'Czy tuner pokazuje aktualny program na innych kanałach?',
+  yes:['Sprawdź mapowanie brakujących kanałów i źródło EPG. Picony mają osobne ustawienia.','guide-kopie-i-serwis-enigma2.html#epg-picony','Mapowanie EPG i piconów'],
+  no:['Sprawdź zegar, źródło programu, miejsce zapisu i ostatni wynik importu. Nie instaluj kilku importerów bez rozpoznania przyczyny.','guide-kopie-i-serwis-enigma2.html#epg-picony','Źródła i ustawienia EPG']},
+ network:{question:'Czy odbiornik ma adres IP i jest w tej samej zaufanej sieci co komputer lub telefon?',
+  yes:['Sprawdź dostęp do OpenWebif w sieci lokalnej i czy usługa jest włączona. Nie przekierowuj portów do internetu.','guide-enigma2-pierwsze-kroki.html#siec-i-openwebif','OpenWebif i sieć'],
+  no:['Sprawdź przewód LAN lub Wi-Fi, DHCP i adres w menu odbiornika. Dopiero potem testuj dostęp do usług.','guide-enigma2-pierwsze-kroki.html#siec-i-openwebif','Konfiguracja sieci']},
+ recording:{question:'Czy dysk jest widoczny i ma wolne miejsce?',
+  yes:['Sprawdź ścieżkę nagrań, uprawnienia i wykonaj krótką próbę. Nie formatuj działającego dysku w ramach diagnozy.','guide-kopie-i-serwis-enigma2.html#nagrania-timeshift','Nagrania i timeshift'],
+  no:['Sprawdź podłączenie i montowanie nośnika; zachowaj dane przed jakimikolwiek zmianami partycji.','guide-kopie-i-serwis-enigma2.html#nagrania-timeshift','Sprawdzenie dysku']},
+ crash:{question:'Czy po restarcie można wejść do menu i odczytać najnowszy crashlog?',
+  yes:['Zachowaj log, zapisz ostatnią zmianę i przeanalizuj błąd przed usuwaniem wtyczek. Zanonimizuj prywatne dane.','log-analyzer.html','Analizator logów'],
+  no:['Nie wykonuj serii wymuszonych restartów. Sprawdź instrukcję recovery dokładnego modelu i dostęp do działającego slotu lub kopii.','guide-instalacja-image.html','Recovery i image']},
+ other:{question:'Czy potrafisz powtórzyć problem i podać dokładny komunikat?',
+  yes:['Zapisz czynności odtworzenia, model, image i komunikat.','report-error.html','Przygotuj zgłoszenie'],
+  no:['Zapisz okoliczności i częstotliwość problemu, nie zmieniaj wielu ustawień naraz.','errors.html','Baza błędów']}
+};
+export function diagnosticQuestion(symptom){
+ return Object.hasOwn(diagnostic,symptom)?diagnostic[symptom].question:'';
+}
+export function diagnosticAdvice(symptom,answer){
+ if(!Object.hasOwn(diagnostic,symptom)||!['yes','no','unknown'].includes(answer))return null;
+ const [text,href,label]=answer==='unknown'?['Nie zgaduj wyniku. Najpierw zbierz informacje o modelu, image i objawie; nie wykonuj automatycznych napraw.','guide-diagnostyka-enigma2.html','Zbierz dane diagnostyczne']:diagnostic[symptom][answer];
+ return {text,href,label};
+}

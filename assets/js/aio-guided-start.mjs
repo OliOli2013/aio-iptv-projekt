@@ -1,6 +1,6 @@
 import { fetchListManifest } from './aio-list-manifest.mjs?v=20261208-download-access-v2';
 import { wireSolutions } from './aio-guide-solutions.mjs';
-import {systemId,guideLink} from './aio-tuner-journey-core.mjs?v=20261213-v1';
+import {systemId,guideLink,diagnosticQuestion,diagnosticAdvice} from './aio-tuner-journey-core.mjs?v=20261213-v1';
 
 const profileKey = 'aio_tuner_profile_v1';
 const listKey = 'aio:chosen-list:v1';
@@ -212,11 +212,23 @@ function mountStart(root) {
   model.value = typeof profile.model === 'string' ? profile.model : '';
   helpSystem.value = [profile.system, profile.systemVersion].filter(x => typeof x === 'string' && x).join(' ');
 
+  const diagnosticAnswer=find('#start-diagnostic-answer');
+  const diagnosticResult=find('[data-start-diagnostic-result]');
+  function showDiagnostic(){
+    const advice=diagnosticAdvice(symptom.value,diagnosticAnswer.value);
+    diagnosticResult.hidden=!advice;
+    if(!advice)return;
+    find('[data-start-diagnostic-copy]').textContent=advice.text;
+    const link=find('[data-start-diagnostic-link]');link.href=advice.href;link.textContent=advice.label;
+  }
+  diagnosticAnswer.addEventListener('change',showDiagnostic);
   function showHelp() {
     const problem = symptoms[symptom.value];
     find('[data-start-help]').hidden = !problem;
     draftStatus.hidden = true;
+    diagnosticAnswer.value='';showDiagnostic();
     if (!problem) return;
+    find('[data-start-diagnostic-question]').textContent=diagnosticQuestion(symptom.value);
     find('[data-start-help-title]').textContent = problem.title;
     find('[data-start-help-copy]').textContent = problem.copy;
     const primary = find('[data-start-help-link]');

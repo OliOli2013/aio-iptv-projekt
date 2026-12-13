@@ -59,7 +59,9 @@
       const okQ=words.every(word=>card.dataset.guidesV2Search.includes(word));
       const okC=category==='all' || card.dataset.guidesV2Category.split(/\s+/).includes(category);
       const okS=system==='all'||card.dataset.guideSystem==='common'||card.dataset.guideSystem===system;
-      const ok=okQ && okC && okS;
+      const manager=card.dataset.guideManager;
+      const okM=!manager||system==='all'||system==='common'||(system==='dreamos'?manager==='deb':manager==='ipk');
+      const ok=okQ && okC && okS && okM;
       card.hidden=!ok;
       if(ok) visible++;
     });

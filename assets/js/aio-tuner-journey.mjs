@@ -32,6 +32,7 @@ function renderPlan(){
  const same=lastScope===scope&&list.childElementCount>0;lastScope=scope;
  root.querySelector('[data-journey-profile]').textContent=profileLabel(profile);
  const bar=root.querySelector('progress');bar.max=p.total;bar.value=p.completed;
+ root.querySelector('[data-journey-open-next]').disabled=!p.nextStage;
  root.querySelector('[data-journey-count]').textContent=p.completed+' / '+p.total+' zadań · '+p.stageCount+' / 8 etapów';
  const next=root.querySelector('[data-journey-next]');
  next.replaceChildren(el('strong','',p.next?'Następny krok: '+p.next.title:'Plan ukończony. Przy kolejnych zmianach wróć do odpowiedniego etapu.'));
