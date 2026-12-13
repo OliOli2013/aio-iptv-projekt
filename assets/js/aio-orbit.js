@@ -163,7 +163,7 @@
       nav.append(link);
     }
     document.body.append(nav);
-    const reveal=()=>{nav.hidden=false;nav.style.removeProperty('display');document.body.classList.add('aio-command-mobile');};
+    const reveal=()=>{if(getComputedStyle(document.documentElement).getPropertyValue('--aio-command-css-ready').trim()!=='1')return;nav.hidden=false;nav.style.removeProperty('display');document.body.classList.add('aio-command-mobile');};
     let sheet=document.querySelector('link[data-aio-command-css]');
     if(!sheet){sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='/assets/css/aio-command-center-v1.css?v=20261213-svg-hotfix1';sheet.dataset.aioCommandCss='';}
     if(sheet.sheet){reveal();}

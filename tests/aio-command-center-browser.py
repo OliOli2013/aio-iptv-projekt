@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     for width in [320,390,412,1366]:
         ctx=browser.new_context(viewport={'width':width,'height':900},service_workers='block')
         ctx.route('**/*',route)
-        ctx.route('**/assets/css/aio-orbit.css?*',lambda r:r.fulfill(content_type='text/css',body=old_css))
+        ctx.route(lambda url: '/assets/css/aio-orbit.css?' in url,lambda r:r.fulfill(content_type='text/css',body=old_css))
         page=ctx.new_page()
         open_page(page,'/index.html')
         command=page.locator('#centrum-tunera')
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
                 box=icon.bounding_box()
                 assert box and box['width']<=26 and box['height']<=26,(width,box)
         # Even if the independently versioned sheet fails to load, icons cannot inflate.
-        ctx.route('**/assets/css/aio-command-center-v1.css?*',lambda r:r.abort())
+        ctx.route(lambda url: '/assets/css/aio-command-center-v1.css?' in url,lambda r:r.abort())
         open_page(page,'/index.html')
         for icon in page.locator('#centrum-tunera svg').all():
             box=icon.bounding_box()

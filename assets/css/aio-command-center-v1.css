@@ -88,3 +88,6 @@ html[data-orbit-family] .aio-orbit-site :is(.aio-command-profile-link,.aio-comma
 .aio-command-shortcuts a>span{display:grid!important;gap:4px;min-width:0}
 .aio-command-shortcuts a>span>strong,.aio-command-shortcuts a>span>small{display:block}
 .aio-mobile-nav[hidden]{display:none!important}
+
+/* Independent stylesheet sentinel. */
+html[data-orbit-family]{--aio-command-css-ready:1}

@@ -57,3 +57,5 @@ test('Seven home SVGs have intrinsic and independent hard size limits; hotfix ha
  for(const file of ['index.html','projects-aio.html','downloads.html','my-tuner.html','smart-tuner.html','functions/_owner_hub_markup.js'])assert(read(file).includes(asset),file);
  const js=read('assets/js/aio-orbit.js');assert(js.includes(asset));assert(js.includes("nav.hidden=true;nav.style.display='none'"));assert(js.includes("sheet.addEventListener('load',reveal"));
 });
+
+test('Mobile navigation opens only after actual hotfix CSS is applied',()=>{assert(read('assets/js/aio-orbit.js').includes("getPropertyValue('--aio-command-css-ready')"));assert(read('assets/css/aio-command-center-v1.css').includes('--aio-command-css-ready:1'));assert(!read('assets/css/aio-orbit.css').includes('--aio-command-css-ready:1'));});
