@@ -27,3 +27,5 @@
 .aio-connect-gallery a{min-width:0;display:grid;gap:6px}
 .aio-connect-gallery img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block}
 @media(max-width:600px){.aio-connect-fields,.aio-connect-gallery{grid-template-columns:minmax(0,1fr)}.aio-connect-panel .aio-connect-actions>*{flex:1 1 140px}.aio-connect-tuner{align-items:flex-start}}
+
+@media(prefers-reduced-motion:reduce){.aio-connect-panel *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

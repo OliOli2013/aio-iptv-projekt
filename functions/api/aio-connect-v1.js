@@ -31,7 +31,7 @@ export async function onRequestGet({request,env}){try{
  const action=new URL(request.url).searchParams.get('action')||'state';
  if(!['state','community','owner'].includes(action))fail(400,'Nieznana operacja.');
  const s=action==='owner'?await owner(request,env):await requireUser(request,env),uid=s.user.id,db=env.COMMUNITY_DB;await schema(db);
- if(action==='state'){const row=await db.prepare('SELECT revision,payload,updated_at FROM aio_connect_state_v1 WHERE user_id=?').bind(uid).first();return out({ok:true,revision:row?.revision||0,state:row?.payload?snapshot(safeParse(row.payload,{})):null,updated_at:row?.updated_at||null,owner:s.user.is_owner===true});}
+ if(action==='state'){const row=await db.prepare('SELECT revision,payload,updated_at FROM aio_connect_state_v1 WHERE user_id=?').bind(uid).first();return out({ok:true,revision:row?.revision||0,state:row?.payload?snapshot(safeParse(row.payload,{})):null,updated_at:row?.updated_at||null,account:uid,owner:s.user.is_owner===true});}
  if(action==='owner'){return out({ok:true,poll:await poll(db,uid),pending:await all(db.prepare("SELECT id,project,model,system,image,release,result,created_at FROM aio_connect_reports_v1 WHERE status='pending' ORDER BY created_at LIMIT 100"))});}
  return out({ok:true,poll:await poll(db,uid),reports:await all(db.prepare("SELECT project,model,system,image,release,result,COUNT(*) n FROM aio_connect_reports_v1 WHERE status='approved' GROUP BY project,model,system,image,release,result ORDER BY project,model,system,image,release,result LIMIT 500")),mine:await all(db.prepare('SELECT id,project,model,system,image,release,result,status FROM aio_connect_reports_v1 WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(uid))});
 }catch(e){return error(e);}}
@@ -46,6 +46,7 @@ export async function onRequestPost({request,env}){try{
  const s=['poll_create','poll_close','review'].includes(action)?await owner(request,env):await requireUser(request,env),uid=s.user.id,db=env.COMMUNITY_DB;await schema(db);
  const now=new Date().toISOString();
  if(action==='save'||action==='clear'){
+  if(b.account!==uid)fail(409,'Sesja konta zmieniła się. Sprawdź stan ponownie.');
   const rev=b.revision;if(!Number.isSafeInteger(rev)||rev<0||rev>=Number.MAX_SAFE_INTEGER-1)fail(400,'Nieprawidłowa wersja zapisu.');
   if(action==='save'&&(!b.state||!Array.isArray(b.state.tuners)))fail(400,'Brak profilu.');
   const payload=action==='clear'?null:JSON.stringify(snapshot(b.state));

@@ -1,6 +1,6 @@
 /* AIO Connect UI. Explicit server actions, private snapshots, no automatic upload. */
 import {LOCAL,PROFILE,JOURNEY,WATCH,PROJECTS,FAVORITES,snapshot,report} from './aio-connect-core.mjs?v=20261213-connect1';
-import {catalogProjects,watchStatus} from './aio-my-updates.mjs?v=1';
+import {catalogProjects,watchStatus} from './aio-my-updates.mjs?v=20261213-connect1';
 const q=(s,r=document)=>r.querySelector(s),el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
 const a=(href,txt)=>{const n=el('a',txt);n.href=href;return n;};
 const button=(txt,fn)=>{const n=el('button',txt);n.type='button';n.addEventListener('click',fn);return n;};
@@ -73,17 +73,17 @@ async function refresh(){
 q('[data-connect-refresh]')?.addEventListener('click',()=>void refresh());
 async function syncAction(action){
  if(!cloud||busy)return;
- if(action==='restore'){if(!cloud.state||!confirm('Zastąpić lokalne profile, plany, obserwowane wersje i ulubione kopią z konta?'))return;localAction(()=>apply(cloud.state));return;}
+ if(action==='restore'){if(!cloud.state||!confirm('Zastąpić lokalne profile, plany, obserwowane wersje i ulubione kopią z konta?'))return;busy=true;syncControls();try{const latest=await request('state');if(latest.account!==cloud.account||latest.revision!==cloud.revision||!latest.state)throw Error('Konto lub zapis zmieniły się. Sprawdź stan ponownie.');localAction(()=>apply(latest.state));}catch(e){cloud=null;status('[data-connect-sync-status]',e.message);}finally{busy=false;syncControls();}return;}
  if(!confirm(action==='clear'?'Usunąć kopię z konta? Lokalne ustawienia pozostaną.':'Zapisać aktualne lokalne profile, plany i obserwowane wersje na tym koncie? Zastąpi to poprzednią kopię.'))return;
  busy=true;syncControls();
- try{const r=await request('state',{action,revision:cloud.revision,...(action==='save'?{state:capture()}:{})});cloud.revision=r.revision;status('[data-connect-sync-status]',action==='save'?'Kopia zapisana.':'Kopia usunięta.');busy=false;await refresh();}
+ try{const r=await request('state',{action,account:cloud.account,revision:cloud.revision,...(action==='save'?{state:capture()}:{})});cloud.revision=r.revision;status('[data-connect-sync-status]',action==='save'?'Kopia zapisana.':'Kopia usunięta.');busy=false;await refresh();}
  catch(e){if(e.status===409)cloud=null;status('[data-connect-sync-status]',e.message);}
  finally{busy=false;syncControls();}
 }
 for(const [s,act] of [['[data-connect-save]','save'],['[data-connect-clear]','clear'],['[data-connect-restore]','restore']])q(s)?.addEventListener('click',()=>void syncAction(act));
 function renderUpdates(){
  const root=q('[data-connect-updates]');if(!root)return;root.replaceChildren();
- let w;try{w=capture().tuners.find(t=>t.id===capture().active)?.watch||{};}catch{w={};}
+ let w;try{const s=capture();w=s.tuners.find(t=>t.id===s.active)?.watch||{};}catch{w={};}
  if(!projects.length){root.append(el('p','Katalog jest niedostępny lub jeszcze się ładuje.'));return;}
  const rows=projects.filter(p=>w[p.id]&&['newer','changed'].includes(watchStatus(w[p.id],p.version)));
  if(!rows.length){root.append(el('p','Brak nowych wersji w obserwowanych projektach aktywnego tunera.'));return;}
@@ -138,6 +138,8 @@ async function gallery(page){
 }
 q('[data-connect-gallery-prev]')?.addEventListener('click',()=>void gallery(Math.max(0,galleryPage-1)));q('[data-connect-gallery-next]')?.addEventListener('click',()=>void gallery(galleryPage+1));
 q('[data-connect-gallery-add]')?.addEventListener('click',()=>{try{sessionStorage.setItem('aio:community-problem-draft:v1',JSON.stringify({title:'AIO GALERIA — mój tuner',content:'Model odbiornika: \nImage i wersja: \nSkin i ciekawe funkcje: \nDodaj zdjęcia bez danych prywatnych.',category:'skorki',postType:'discussion'}));}catch{}});
+try{state=capture();if(state.active)localStorage.setItem(LOCAL,JSON.stringify(state));}catch{storageOK=false;}
 renderLocal();syncControls();
+window.addEventListener('storage',e=>{if(e.key===null||e.key===LOCAL){try{state=snapshot(read(LOCAL,{}));renderLocal();renderUpdates();}catch{storageOK=false;}}});
 fetch('/data/aio-catalog-v1.json',{cache:'default'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{projects=catalogProjects(data);const select=q('[data-connect-report] select[name="project"]');for(const p of data.projects||[])if(PROJECTS.includes(p.id))select.append(new Option(p.name,p.id));renderUpdates();}).catch(()=>status('[data-connect-updates]','Katalog chwilowo niedostępny.'));
 void refresh();const gr=q('[data-connect-gallery]');if('IntersectionObserver'in window){const obs=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){obs.disconnect();void gallery(0);}},{rootMargin:'150px'});obs.observe(gr);}else void gallery(0);

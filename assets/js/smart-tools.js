@@ -154,6 +154,9 @@
     const form = $('#tunerProfileForm');
     if (!form) return;
     const profile = readProfile();
+    const activeSlot=()=>{try{return JSON.parse(localStorage.getItem('aio:connect:v1')||'{}').active||'';}catch{return '';}};
+    const slotAtOpen=activeSlot();
+    const unchanged=()=>{if(slotAtOpen===activeSlot())return true;const status=$('#profileSaveStatus');if(status)status.textContent='Aktywny odbiornik zmienił się w innej karcie. Odśwież stronę przed zapisem.';return false;};
     const select = form.elements.namedItem('model');
     await populateTunerSelect(select, profile.model);
     fillProfileForm(form, profile);
@@ -174,6 +177,7 @@
 
     form.addEventListener('submit', event => {
       event.preventDefault();
+      if(!unchanged())return;
       const updated = profileFromForm(form);
       saveProfile(updated);
       renderProfileSummary($('#profileSummary'), updated);
@@ -185,6 +189,7 @@
     });
 
     $('#profileReset')?.addEventListener('click', () => {
+      if(!unchanged())return;
       try { localStorage.removeItem(PROFILE_KEY); } catch (error) {}
       form.reset();
       renderProfileSummary($('#profileSummary'), {});
