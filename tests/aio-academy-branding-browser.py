@@ -70,7 +70,7 @@ with sync_playwright() as pw:
         ctx.close();print(f'Academy branding {width}px: 8 heroes + 2 pickers, artwork, geometry and filter PASS',flush=True)
     # Force one real local asset to fail; preserve the name and navigation.
     ctx=browser.new_context(viewport={'width':390,'height':844},service_workers='block')
-    ctx.route('**/*',route);ctx.route('**/assets/img/academy/systems/openpli-logo.png',lambda r:r.abort())
+    ctx.route('**/*',route);ctx.route('**/assets/img/academy/systems/openpli-bootlogo.webp',lambda r:r.abort())
     page=ctx.new_page();page.goto(base+'/guide-system-openpli.html',wait_until='domcontentloaded')
     expect(page.locator('.aio-system-art-hero img')).to_be_hidden()
     expect(page.locator('.aio-system-art-hero .aio-system-art-fallback')).to_have_text('OpenPLi')

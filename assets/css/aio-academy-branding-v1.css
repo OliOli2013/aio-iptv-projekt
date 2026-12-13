@@ -48,3 +48,7 @@
  @media(max-width:540px){html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero h1{font-size:clamp(1.8rem,7vw,2.5rem)!important}html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero .aio-system-art-hero{max-height:190px}}
 }
 @media(max-width:540px){.aio-system-art-mini{height:54px;padding:5px}#systemy-enigma2 .aio-system-art-mini{height:68px}}
+
+/* Full boot screens: preserve aspect ratio and use available frame. */
+.aio-system-art[data-system-art="openpli"],.aio-system-art[data-system-art="openvix"],.aio-system-art[data-system-art="openbh"],.aio-system-art[data-system-art="dreamos"]{padding:0}
+@layer ao-repair {html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero .aio-system-art-hero[data-system-art="dreamos"] img{width:100%!important;height:100%!important;object-fit:contain!important}}

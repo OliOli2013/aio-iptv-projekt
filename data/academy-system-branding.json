@@ -13,13 +13,16 @@
   },
   "openpli": {
     "name": "OpenPLi",
-    "hero": "/assets/img/academy/systems/openpli-logo.png",
-    "thumbnail": "/assets/img/academy/systems/openpli-logo.png",
-    "kind": "Logo OpenPLi z pakietu bootlogo",
-    "source": "https://github.com/OpenPLi/openpli-oe-core/blob/wrynose/meta-openpli/recipes-openpli/bootlogo/openpli-bootlogo/logo-white.png",
-    "git_blob_sha": "d4eefa2506826d6265e0a6543692d08cb7a1d56f",
+    "hero": "/assets/img/academy/systems/openpli-bootlogo.webp",
+    "thumbnail": "/assets/img/academy/systems/openpli-bootlogo.webp",
+    "kind": "Bootlogo OpenPLi 9.2 z Wiki",
+    "source": "https://mediawiki.openpli.org/File:OpenPLi_9.2.jpg",
+    "git_blob_sha": "190086dd49b375ba9e45701d74ee0341cbeeda9e",
     "package_manager": "IPK / opkg",
-    "local": true
+    "local": true,
+    "thumbnail_git_blob_sha": "190086dd49b375ba9e45701d74ee0341cbeeda9e",
+    "source_git_blob_sha": "49a72cb3611849655003d8b61e3e0d7e2e19fc40",
+    "derivation": "Original publisher artwork converted to WebP; aspect ratio preserved. No generated artwork."
   },
   "egami": {
     "name": "EGAMI",
@@ -33,23 +36,29 @@
   },
   "openvix": {
     "name": "OpenViX",
-    "hero": "/assets/img/academy/systems/openvix-logo.png",
-    "thumbnail": "/assets/img/academy/systems/openvix-logo.png",
-    "kind": "Logo dystrybucji OpenViX",
-    "source": "https://github.com/OpenViX/enigma2/blob/Developer/data/distro-logo.png",
-    "git_blob_sha": "00ec7238109106580ae95200723eb93e4791ac62",
+    "hero": "/assets/img/academy/systems/openvix-bootlogo.webp",
+    "thumbnail": "/assets/img/academy/systems/openvix-bootlogo.webp",
+    "kind": "Bootlogo OpenViX z OE-Alliance",
+    "source": "https://github.com/oe-alliance/oe-alliance-core/blob/6.0/meta-oe/recipes-distros/openvix/image/openvix-bootlogo/bootlogo.mvi",
+    "git_blob_sha": "1ea8dfdc9009ec085cb63015d560ca89264245f7",
     "package_manager": "IPK / opkg",
-    "local": true
+    "local": true,
+    "thumbnail_git_blob_sha": "1ea8dfdc9009ec085cb63015d560ca89264245f7",
+    "source_git_blob_sha": "acc9fe888a139deb2b2cd82a2f829cf028ce3ada",
+    "derivation": "Original publisher artwork converted to WebP; aspect ratio preserved. No generated artwork."
   },
   "openbh": {
     "name": "OpenBH",
-    "hero": "/assets/img/academy/systems/openbh-logo.png",
-    "thumbnail": "/assets/img/academy/systems/openbh-logo.png",
-    "kind": "Logo dystrybucji OpenBH",
-    "source": "https://github.com/BlackHole/enigma2/blob/Python3.14/data/distro-logo.png",
-    "git_blob_sha": "36773e615f7bc7589887e006173a9db190db779b",
+    "hero": "/assets/img/academy/systems/openbh-bootlogo.webp",
+    "thumbnail": "/assets/img/academy/systems/openbh-bootlogo.webp",
+    "kind": "Bootlogo OpenBH z OE-Alliance",
+    "source": "https://github.com/oe-alliance/oe-alliance-core/blob/6.0/meta-oe/recipes-distros/openbh/bootlogo/files/bootlogo.mvi",
+    "git_blob_sha": "b1e09e92c0c704d89078c58b2ebcb05eff919799",
     "package_manager": "IPK / opkg",
-    "local": true
+    "local": true,
+    "thumbnail_git_blob_sha": "b1e09e92c0c704d89078c58b2ebcb05eff919799",
+    "source_git_blob_sha": "9ac84e4084b8a7bfac5a1052ed4df75bae34f7f3",
+    "derivation": "Original publisher artwork converted to WebP; aspect ratio preserved. No generated artwork."
   },
   "vti": {
     "name": "VTi",
@@ -75,12 +84,15 @@
   },
   "dreamos": {
     "name": "DreamOS",
-    "hero": "/assets/img/academy/systems/dreamos-dmm-logo.svg",
-    "thumbnail": "/assets/img/academy/systems/dreamos-dmm-logo.svg",
-    "kind": "Logo Dream Multimedia z oryginalnej skórki Dreambox",
-    "source": "https://github.com/opendreambox/enigma2/blob/master/usr/share/enigma2/Default-FHD/skin_default/icons/dmm_logo.svg",
-    "git_blob_sha": "43c1bac35bec4b816299ab80a4e7938750709345",
+    "hero": "/assets/img/academy/systems/dreamos-bootlogo.webp",
+    "thumbnail": "/assets/img/academy/systems/dreamos-bootlogo.webp",
+    "kind": "Oryginalne bootlogo Dreambox z repozytorium OpenDreambox",
+    "source": "https://github.com/opendreambox/bootlogo/blob/master/bootlogo.bmp",
+    "git_blob_sha": "fcfbd5cc0e0bf93d44d84272a2f88df221acae87",
     "package_manager": "DEB / dpkg",
-    "local": true
+    "local": true,
+    "thumbnail_git_blob_sha": "fcfbd5cc0e0bf93d44d84272a2f88df221acae87",
+    "source_git_blob_sha": "20b8e8d5868beed7d7141116a6da8b5434d1e119",
+    "derivation": "Original publisher artwork converted to WebP; aspect ratio preserved. No generated artwork."
   }
 }
