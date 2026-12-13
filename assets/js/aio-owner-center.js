@@ -53,6 +53,15 @@
     txt('aoc-summary','Zdarzenia pobierania ('+(d.day?'dzień UTC: '+d.day:d.all?'cała zachowana historia — 90 dni':'ostatnie '+d.days+' dni')+'): '+fmt(d.totals.issued)+
       '. Wydane pliki lub części: '+fmt(d.totals.direct)+'. Przekierowania do paczek: '+fmt(d.totals.handoffs)+
       '. Przekierowanie nie oznacza ukończonego pobrania.');
+    const block=$('aoc-project-block'),views=d.project_views;
+    if(block){
+      block.hidden=!d.project_views_enabled;
+      txt('aoc-project-period',views?views.since+' – '+views.until:'');
+      renderRows($('aoc-project-views'),views?.rows||[],[
+        {title:'Projekt',view:x=>x.name},
+        {title:'Odsłony',view:x=>fmt(x.views)}
+      ],views?'Brak odsłon projektów w tym okresie.':'Statystyki odwiedzin są chwilowo niedostępne.');
+    }
     renderRows($('aoc-top-files'),d.files,[
       {title:'Plik',view:x=>x.file_name},
       {title:'Wydane pliki',view:x=>fmt(x.direct)},

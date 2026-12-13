@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import vm from 'node:vm';
+import {publicPluginKey} from '../functions/_aio_free_plugins_v1.js';
+import {isAioPanelIpkAlias,PUBLIC_IPK_PATH,PUBLIC_DEB_PATH} from '../functions/_aio_panel_public_v1.js';
 import {OWNER_STATIC_PAGES,aioDocumentName,ownerDocumentHeaders,serveOwnerDocument} from '../functions/_aio_owner_pages.js';
 import {OWNER_LIST_HINT,OWNER_LIST_PANEL} from '../functions/_aio_list_owner_markup.js';
 const source=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
@@ -12,7 +14,7 @@ const fakeOwner=async (req)=>{
 };
 const getSession=async req=>({user:{is_owner:req.headers.get('Cookie').includes('=owner')}});
 const worker=source('functions/_middleware.js').replace(/^import .*$/gm,'').replace('export async function onRequest','async function onRequest');
-const scope=vm.createContext({OWNER_STATIC_PAGES,aioDocumentName,ownerDocumentHeaders,serveOwnerDocument,OWNER_LIST_HINT,OWNER_LIST_PANEL,requireAdmin:fakeOwner,getSession,checkProtectedSessionNetwork:async()=>({allowed:true}),Request,Response,Headers,URL,ACCOUNT_RESTRICTED:'Restricted',isAioPanelIpkAlias:()=>false,PUBLIC_IPK_PATH:'/public.ipk'});
+const scope=vm.createContext({OWNER_STATIC_PAGES,aioDocumentName,ownerDocumentHeaders,serveOwnerDocument,OWNER_LIST_HINT,OWNER_LIST_PANEL,requireAdmin:fakeOwner,getSession,checkProtectedSessionNetwork:async()=>({allowed:true}),Request,Response,Headers,URL,ACCOUNT_RESTRICTED:'Restricted',publicPluginKey,isAioPanelIpkAlias,PUBLIC_IPK_PATH,PUBLIC_DEB_PATH});
 vm.runInContext(worker,scope);
 async function run(path,{role,method='GET',html='Owner test: private content',status=200}={}){
  let calls=0;

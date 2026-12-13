@@ -44,8 +44,9 @@ check('Watermark quieter but still present',()=>{
 });
 check('Homepage structure preserved',()=>{
  const s=read('index.html');
- assert(s.indexOf('Najnowsze Posty</h2>')>=0);
- assert(s.indexOf('Najnowsze Posty</h2>')<s.indexOf('Najnowsze pliki i aktualizacje'));
+ const feed=s.indexOf('data-aio-community-latest');
+ assert(feed>=0 && feed<s.indexOf('Najnowsze pliki i aktualizacje'));
+ assert.match(s.slice(0,feed),/<h2>Życie społeczności<\/h2>[\s\S]*href="latest-posts\.html"/);
  assert(s.includes('href="systems-multiclick.html"'));
 });
 check('No unauthorized changes to download routes',()=>{

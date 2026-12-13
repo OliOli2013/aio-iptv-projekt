@@ -146,7 +146,7 @@ void refresh();const gr=q('[data-connect-gallery]');if('IntersectionObserver'in 
 
 q('[data-connect-scan]')?.addEventListener('click',async()=>{
  if(!owner)return;const b=q('[data-connect-scan]'),root=q('[data-connect-candidates]');b.disabled=true;root.textContent='Sprawdzanie publicznych repozytoriów…';
- const normal=v=>String(v||'').trim().toLowerCase().replace(/^v/,'').replace(/\s+/g,'');
+ const normal=v=>String(v||'').trim().toLowerCase().replace(/^v/,'').replace(/ stable$/,'').replace(/\s+/g,'');
  try{const d=await request('release_candidates');root.replaceChildren();
  for(const source of d.sources||[]){const block=el('article',undefined,'aio-connect-row');block.append(el('strong',source.repo));if(source.error){block.append(el('p',source.error));root.append(block);continue;}
  const known=new Set(allReleases.filter(r=>r.project_id===source.project).map(r=>normal(r.version)));const latest=projects.find(p=>p.id===source.project);if(latest)known.add(normal(latest.version));

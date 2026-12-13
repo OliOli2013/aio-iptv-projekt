@@ -3,7 +3,7 @@
 import argparse, json, os, re, urllib.request, urllib.error, urllib.parse
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-def normal(v): return str(v or '').strip().lower().lstrip('v').replace(' ','')
+def normal(v): return str(v or '').strip().lower().lstrip('v').removesuffix(' stable').replace(' ','')
 def candidate_rows(project,repo,releases,known):
     result=[]
     if not isinstance(releases,list): raise ValueError('Nieprawidłowa odpowiedź GitHub')

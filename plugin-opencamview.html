@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Caveat:wght@700&amp;display=swap" rel="stylesheet"/>
 <link href="assets/css/user-premium.css?v=20260724-v14" rel="stylesheet"/>
 <link href="assets/css/pro-suite.css?v=20260724-pro3" rel="stylesheet"/><meta content="dark" name="color-scheme"/>
-<meta content="OpenCamView 2.0.3 | AIO TunerHub" property="og:title"/><meta content="Nowa wtyczka OpenCamView 2.0.2: monitoring IP i ONVIF na ekranie Enigma2 (Python 3)." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-opencamview"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
+<meta content="OpenCamView 2.0.3 | AIO TunerHub" property="og:title"/><meta content="OpenCamView 2.0.3: monitoring IP i ONVIF na ekranie Enigma2 (Python 3)." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-opencamview"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
 <link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
 <link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
 <link rel="canonical" href="https://aio-iptv-projekt.pages.dev/plugin-opencamview">
@@ -77,6 +77,13 @@
   <p>Podgląd kamer IP dla Enigma2. Oficjalne wydanie 2.0.3 zawiera pakiety IPK i DEB. Poniżej zachowaliśmy opis i pakiety wersji 2.0.2 jako archiwum.</p>
   <div class="action-row"><a class="button " href="pliki/enigma2-plugin-extensions-opencamview_2.0.3_all.deb" data-aio-public-plugin="1">Pobierz DEB 2.0.3</a><a class="button primary" href="pliki/enigma2-plugin-extensions-opencamview_2.0.3_all.ipk" data-aio-public-plugin="1">Pobierz IPK 2.0.3</a><a class="button" href="https://github.com/OliOli2013/OpenCamView-Plugin/releases/tag/v2.0.3" target="_blank" rel="noopener noreferrer">Wydanie na GitHubie</a></div></section>
 
+<section class="module" id="instalacja"><h2>Instalacja OpenCamView 2.0.3</h2><p>Wymagany jest <strong>Python 3</strong>. Możesz zainstalować wtyczkę w AIO Panel → Wtyczki Online, przez terminal tunera albo z pobranego pakietu IPK/DEB.</p>
+<div class="command"><div><strong>Instalacja z GitHuba</strong><button type="button" data-copy="wget -q -O - https://raw.githubusercontent.com/OliOli2013/OpenCamView-Plugin/main/installer.sh | /bin/sh">Kopiuj</button></div><pre><code>wget -q -O - https://raw.githubusercontent.com/OliOli2013/OpenCamView-Plugin/main/installer.sh | /bin/sh</code></pre></div>
+<div class="command"><div><strong>Z pliku IPK umieszczonego w /tmp</strong><button type="button" data-copy="opkg install /tmp/enigma2-plugin-extensions-opencamview_2.0.3_all.ipk">Kopiuj</button></div><pre><code>opkg install /tmp/enigma2-plugin-extensions-opencamview_2.0.3_all.ipk</code></pre></div>
+<div class="command"><div><strong>Z pliku DEB umieszczonego w /tmp (obrazy z dpkg)</strong><button type="button" data-copy="dpkg -i /tmp/enigma2-plugin-extensions-opencamview_2.0.3_all.deb">Kopiuj</button></div><pre><code>dpkg -i /tmp/enigma2-plugin-extensions-opencamview_2.0.3_all.deb</code></pre></div><p>Po instalacji wykonaj <strong>restart GUI Enigma2</strong>.</p></section>
+<section class="module"><h2>Kontrola integralności pobierania</h2>
+<p>IPK SHA-256: <code>49915df871ffd828f282ae45b0b661d1a73c2d57078f2370de35c2142b0bc0d1</code></p>
+<p>DEB SHA-256: <code>679a91d3990ae3b968cd9f719cb3f5c2e1adf4f0e8093ef0382e2db1833b3407</code></p><p>Data wydania: 01.11.2026 • Autor: Paweł Pawełek</p></section>
 <section class="hero-compact ocv201-hero"><div><p class="eyebrow">ARCHIWUM • 27.10.2026 • ENIGMA2</p><h2>Archiwum: OpenCamView 2.0.2</h2><p class="lead">Twoje kamery IP na ekranie telewizora. Wtyczka dla Enigma2 z Pythonem 3, teraz z obsługą PL/EN i kontrolą aktualizacji — monitoring własnej sieci domowej i podgląd strumieni RTSP/ONVIF.</p>
 <div class="ocv201-tags"><span>Python 3</span><span>RTSP / ONVIF</span><span>IPK + DEB</span><span>AIO Panel</span></div>
 <div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-opencamview_2.0.2_all.ipk" download data-aio-public-plugin="1">Pobierz IPK 2.0.2</a><a class="button" href="pliki/enigma2-plugin-extensions-opencamview_2.0.2_all.deb" download data-aio-public-plugin="1">Pobierz DEB 2.0.2</a><a class="button" href="#instalacja">Jak zainstalować</a></div>
@@ -93,13 +100,6 @@
 <article><strong>≡ Bukiety / M3U</strong><p>Eksport źródeł do bukietów Enigma2 i list M3U.</p></article>
 <article><strong>⛨ Ustawienia</strong><p>Kopie zapasowe i zabezpieczenie konfiguracji.</p></article>
 </div><p class="ocv201-note">Możliwości PiP, PTZ i dekodowania strumienia zależą od modelu tunera, obrazu Enigma2 i funkcji kamery.</p></section>
-<section class="module" id="instalacja"><h2>Instalacja OpenCamView 2.0.2</h2><p>Wymagany jest <strong>Python 3</strong>. Możesz zainstalować wtyczkę w AIO Panel → Wtyczki Online, przez terminal tunera albo z pobranego pakietu IPK/DEB.</p>
-<div class="command"><div><strong>Instalacja z GitHuba</strong><button type="button" data-copy="wget -q -O - https://raw.githubusercontent.com/OliOli2013/OpenCamView-Plugin/main/installer.sh | /bin/sh">Kopiuj</button></div><pre><code>wget -q -O - https://raw.githubusercontent.com/OliOli2013/OpenCamView-Plugin/main/installer.sh | /bin/sh</code></pre></div>
-<div class="command"><div><strong>Z pliku IPK umieszczonego w /tmp</strong><button type="button" data-copy="opkg install /tmp/enigma2-plugin-extensions-opencamview_2.0.2_all.ipk">Kopiuj</button></div><pre><code>opkg install /tmp/enigma2-plugin-extensions-opencamview_2.0.2_all.ipk</code></pre></div>
-<div class="command"><div><strong>Z pliku DEB umieszczonego w /tmp (obrazy z dpkg)</strong><button type="button" data-copy="dpkg -i /tmp/enigma2-plugin-extensions-opencamview_2.0.2_all.deb">Kopiuj</button></div><pre><code>dpkg -i /tmp/enigma2-plugin-extensions-opencamview_2.0.2_all.deb</code></pre></div><p>Po instalacji wykonaj <strong>restart GUI Enigma2</strong>.</p></section>
-<section class="module"><h2>Kontrola integralności pobierania</h2>
-<p>IPK SHA-256: <code>8d47f56e90bafaa7e54a72ed9b5d8df3c7d262a70fccdeacb8f69e7a4c1aa407</code></p>
-<p>DEB SHA-256: <code>d4cdcfeb34128d678924de7ffff8b80fde2f69fac4edd79c00cc03a704b07d01</code></p><p>Data wydania: 27.10.2026 • Autor: Paweł Pawełek</p></section>
 </main>
 </div>
 <footer class="site-footer">
@@ -111,7 +111,7 @@
 <script defer="" src="assets/js/user-premium.js?v=20261208-download-access-v2"></script>
 <script defer="True" src="assets/js/pro-suite.js?v=20260724-pro3"></script><script defer src="assets/js/aio-experience.js?v=20261008-cloudflare-clean1"></script>
 <script defer src="assets/js/content-protection.js?v=20261009-protect1"></script>
-<script defer src="assets/js/aio-header-v2.js?v=20261204-orbit-complete-v3"></script>
+<script defer src="assets/js/aio-header-v2.js?v=20261213-academy"></script>
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>
 <script defer src="assets/js/aio-mascot-widget.js?v=20261014-mascot-v21-fix1"></script>
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>

@@ -223,13 +223,13 @@
     ]
   },
   {
-    "title": "PP Channel Sync 2.1.1",
-    "desc": "Aktualizacja zgodności dla Enigma2 Python 2/3: obsługa niestandardowych wpisów #SERVICE, poprawki Egami i OpenATV, czyszczenie pyc/pyo/__pycache__, wiele satelitów, lamedb/lamedb5, kopia i rollback.",
+    "title": "PP Channel Sync 2.1.2",
+    "desc": "Synchronizacja list kanałów z zachowaniem kolejności bukietów. Aktualizator dobiera pakiet IPK dla opkg lub DEB dla dpkg. Sprawdza certyfikat HTTPS i sumę SHA-256 przed instalacją.",
     "url": "plugin-pp-channel-sync.html",
     "tags": [
       "PP Channel Sync",
       "ppchannelsync",
-      "2.1.1",
+      "2.1.2",
       "channel sync",
       "listy kanałów",
       "lamedb",
@@ -258,7 +258,10 @@
       "rollback",
       "raport",
       "diagnostyka",
-      "AIO Panel"
+      "AIO Panel",
+      "IPK",
+      "DEB",
+      "SHA-256"
     ]
   },
   {
@@ -1228,7 +1231,7 @@
     ]
   },
   {
-    "title": "DreamosatX Signal PL 2.0",
+    "title": "DreamosatX Signal PL 2.0+pl1",
     "desc": "Polskie wydanie narzędzia do monitorowania sygnału satelitarnego.",
     "url": "plugin-dreamosatx-signal.html",
     "tags": [

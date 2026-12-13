@@ -5,8 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0d2633" name="theme-color"/>
-<title>PP Channel Sync 2.1.1 | AIO TunerHub</title>
-<meta content="PP Channel Sync 2.1.1 dla Enigma2 Python 2/3 — poprawiona obsługa niestandardowych wpisów #SERVICE, zgodność z Egami i OpenATV, czyszczenie starego kodu Python oraz wszystkie funkcje bezpiecznej synchronizacji list." name="description"/>
+<title>PP Channel Sync 2.1.2 | AIO TunerHub</title>
+<meta content="PP Channel Sync 2.1.2. Aktualizator dobiera pakiet IPK dla opkg lub DEB dla dpkg. Sprawdza certyfikat HTTPS i sumę SHA-256 przed instalacją." name="description"/>
 <link href="pliki/logo.png?v=20261024-tunerhub-v11" rel="icon"/>
 <link href="manifest.json" rel="manifest"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Caveat:wght@700&amp;display=swap" rel="stylesheet"/>
 <link href="assets/css/user-premium.css?v=20260724-v14" rel="stylesheet"/>
 <link href="assets/css/pro-suite.css?v=20260724-pro3" rel="stylesheet"/><meta content="dark" name="color-scheme"/>
-<meta content="PP Channel Sync 2.1.1 | AIO TunerHub" property="og:title"/><meta content="PP Channel Sync 2.1.1 dla Enigma2 Python 2/3 — poprawiona obsługa niestandardowych wpisów #SERVICE, zgodność z Egami i OpenATV, czyszczenie starego kodu Python oraz wszystkie funkcje bezpiecznej synchronizacji list." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-pp-channel-sync"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
+<meta content="PP Channel Sync 2.1.2 | AIO TunerHub" property="og:title"/><meta content="PP Channel Sync 2.1.2. Aktualizator dobiera pakiet IPK dla opkg lub DEB dla dpkg. Sprawdza certyfikat HTTPS i sumę SHA-256 przed instalacją." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-pp-channel-sync"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
 <link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
 <link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
 <link rel="canonical" href="https://aio-iptv-projekt.pages.dev/plugin-pp-channel-sync">
@@ -73,15 +73,18 @@
 <section class="hero-compact">
 <div>
 <p class="script-line">Witam na mojej stronie <span>Paweł Pawełek</span></p>
-<p class="eyebrow">Aktualizacja na podstawie raportów użytkowników • Egami i OpenATV</p>
-<h1>PP Channel Sync 2.1.1</h1>
-<p class="lead">Wersja 2.1.1 poprawia zgodność z listami zawierającymi niestandardowe wpisy techniczne <code>#SERVICE</code>. Zastane wpisy nie blokują już całej synchronizacji, a ochrona nadal zatrzymuje zapis rzeczywiście uszkodzonego odwołania utworzonego lub zmienionego przez wtyczkę.</p>
-<div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-ppchannelsync_2.1.1_all.ipk" data-aio-public-plugin="1">Pobierz IPK 2.1.1</a><a class="button" href="#instalacja">Instalacja z GitHub</a><a class="button" href="plugins.html">Wróć do wtyczek</a></div>
+<p class="eyebrow">Enigma2 • IPK i DEB • 13.12.2026</p>
+<h1>PP Channel Sync 2.1.2</h1>
+<p class="lead">Synchronizacja list kanałów z zachowaniem kolejności bukietów. Aktualizator dobiera pakiet IPK dla opkg lub DEB dla dpkg. Sprawdza certyfikat HTTPS i sumę SHA-256 przed instalacją.</p>
+<div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk" data-aio-public-plugin="1">Pobierz IPK 2.1.2</a><a class="button" href="pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb" data-aio-public-plugin="1">Pobierz DEB 2.1.2</a><a class="button" href="#instalacja">Instalacja z GitHub</a><a class="button" href="plugins.html">Wróć do wtyczek</a></div>
 </div>
 <figure><img alt="PP Channel Sync 2.1.1" src="pliki/pp-channel-sync-2.1.1-screen.png"/><figcaption>PP Channel Sync 2.1.1</figcaption></figure>
 </section>
 <section class="module">
-<h2>🚀 Co poprawiono w wersji 2.1.1?</h2>
+<h2>Co się zmieniło w wersji 2.1.2?</h2>
+<p>Aktualizator dobiera pakiet IPK dla opkg lub DEB dla dpkg. Sprawdza certyfikat HTTPS i sumę SHA-256 przed instalacją. Jeśli plik jest uszkodzony lub nie można potwierdzić jego sumy, instalacja zostaje przerwana.</p>
+<p>SHA-256 dla obu pakietów 2.1.2</p><div class="command"><pre><code>c935dc48957d060b5cbc2c7bc4a4d7a7e07821d94464ffb6e84ed27621443ef0</code></pre></div>
+<h3>Poprawki z wersji 2.1.1</h3>
 <div class="info-box"><strong>Aktualizacja powstała po analizie raportów z Egami, OpenATV 8.0 beta i innych obrazów Enigma2.</strong> W wybranych listach występowały niestandardowe wpisy techniczne, które wcześniej mogły przerwać operację i uruchomić automatyczne przywracanie kopii.</div>
 <div class="detail-grid">
 <div>
@@ -155,7 +158,8 @@
 <h2>Instalacja lub aktualizacja</h2>
 <p>Instalację można wykonać z poziomu <strong>AIO Panel</strong>, z pozycji samej wtyczki PP Channel Sync albo przez terminal. Po instalacji wykonaj restart interfejsu Enigma2.</p>
 <div class="command"><div><strong>Instalacja bezpośrednio z GitHub — bez użycia starego cache</strong><button data-copy='wget -q -O - "https://raw.githubusercontent.com/OliOli2013/PPChannelSync-Plugin/main/installer.sh?$(date +%s)" | /bin/sh' type="button">Kopiuj</button></div><pre><code>wget -q -O - "https://raw.githubusercontent.com/OliOli2013/PPChannelSync-Plugin/main/installer.sh?$(date +%s)" | /bin/sh</code></pre><p class="command-note">Parametr z bieżącym czasem ogranicza ryzyko pobrania starej wersji instalatora z pamięci podręcznej.</p></div>
-<div class="command"><div><strong>Instalacja pobranego IPK z katalogu /tmp</strong><button data-copy="opkg install --force-reinstall /tmp/enigma2-plugin-extensions-ppchannelsync_2.1.1_all.ipk" type="button">Kopiuj</button></div><pre><code>opkg install --force-reinstall /tmp/enigma2-plugin-extensions-ppchannelsync_2.1.1_all.ipk</code></pre></div>
+<div class="command"><div><strong>Instalacja pobranego IPK z katalogu /tmp</strong><button data-copy="opkg install --force-reinstall /tmp/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk" type="button">Kopiuj</button></div><pre><code>opkg install --force-reinstall /tmp/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk</code></pre></div>
+<div class="command"><div><strong>Instalacja pobranego DEB z katalogu /tmp</strong><button data-copy="dpkg -i /tmp/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb" type="button">Kopiuj</button></div><pre><code>dpkg -i /tmp/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb</code></pre></div>
 </section>
 <section class="module">
 <h2>Raport błędów</h2>
@@ -164,7 +168,7 @@
 </section>
 <section class="module">
 <h2>Informacje</h2>
-<p><strong>Wersja:</strong> 2.1.1<br/><strong>System:</strong> Enigma2 Python 2/3<br/><strong>Autor:</strong> by Paweł Pawełek<br/><strong>Kontakt:</strong> <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a></p>
+<p><strong>Wersja:</strong> 2.1.2<br/><strong>System:</strong> Enigma2 Python 2/3<br/><strong>Autor:</strong> by Paweł Pawełek<br/><strong>Kontakt:</strong> <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a></p>
 </section>
 </main>
 </div>
@@ -177,7 +181,7 @@
 <script defer="" src="assets/js/user-premium.js?v=20261208-download-access-v2"></script>
 <script defer="True" src="assets/js/pro-suite.js?v=20261205-recommendations"></script><script defer src="assets/js/aio-experience.js?v=20261008-cloudflare-clean1"></script>
 <script defer src="assets/js/content-protection.js?v=20261009-protect1"></script>
-<script defer src="assets/js/aio-header-v2.js?v=20261204-orbit-complete-v3"></script>
+<script defer src="assets/js/aio-header-v2.js?v=20261213-academy"></script>
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>
 <script defer src="assets/js/aio-mascot-widget.js?v=20261014-mascot-v21-fix1"></script>
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
