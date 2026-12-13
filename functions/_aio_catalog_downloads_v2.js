@@ -26,7 +26,6 @@ export function normalizeListUrl(value){
       (u.hostname==='raw.githubusercontent.com'&&/^\/OliOli2013\/PanelAIO-Lists\/(?:refs\/heads\/)?main\/archives\/[^/]+$/.test(u.pathname))||
       (u.hostname==='github.com'&&/^\/OliOli2013\/PanelAIO-Lists\/raw\/(?:refs\/heads\/)?main\/archives\/[^/]+$/.test(u.pathname))
     ))return {href:'https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/main/archives/'+encodeURIComponent(filename),filename};
-    if(u.hostname==='raw.githubusercontent.com'&&/^\/azman26\/azmanIPTVsettings\/main\/[^/]+$/.test(u.pathname)&&/^userbouquet\.[\w.-]+\.tv$/.test(filename))return {href:u.href,filename};
   }catch{}
   return null;
 }
@@ -59,6 +58,8 @@ export async function listRows(fetcher=fetch){
   const seen=new Set(),rows=[];
   for(const entry of data){
     if(!entry||typeof entry!=='object')continue;
+    // Retired website provider; shared tuner manifest remains independent.
+    if(String(entry.author??'').trim().toLowerCase()==='azman'||/^bukiet\s+azman\b/i.test(String(entry.name??'').trim()))continue;
     const item=normalizeListUrl(entry.url);if(!item||seen.has(item.href))continue;
     seen.add(item.href);
     const safeText=(value,n)=>String(value??'').replace(/https?:\/\/[^\s<>]+/gi,'').slice(0,n);
