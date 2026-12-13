@@ -1,0 +1,60 @@
+name: AIO Connect V1
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'connect.html'
+      - 'assets/js/aio-connect*.mjs'
+      - 'assets/css/aio-connect-v1.css'
+      - 'functions/api/aio-connect-v1.js'
+      - 'functions/_aio_delete_account_v1.js'
+      - 'assets/js/smart-tools.js'
+      - 'assets/js/aio-my-updates.mjs'
+      - 'scripts/aio_release_discovery.py'
+      - 'data/aio-release-sources-v1.json'
+      - 'tests/aio-connect*'
+      - '.github/workflows/aio-connect-v1.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'connect.html'
+      - 'assets/js/aio-connect*.mjs'
+      - 'assets/css/aio-connect-v1.css'
+      - 'functions/api/aio-connect-v1.js'
+      - 'functions/_aio_delete_account_v1.js'
+      - 'assets/js/smart-tools.js'
+      - 'assets/js/aio-my-updates.mjs'
+      - 'scripts/aio_release_discovery.py'
+      - 'data/aio-release-sources-v1.json'
+      - 'tests/aio-connect*'
+      - '.github/workflows/aio-connect-v1.yml'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/aio-connect-v1.mjs
+      - run: node --check assets/js/aio-connect-v1.mjs && node --check functions/api/aio-connect-v1.js && node --check assets/js/smart-tools.js && node --check assets/js/aio-my-updates.mjs
+      - run: python3 tests/aio-connect-release.py
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - run: python3 tests/aio-connect-browser.py
