@@ -1,0 +1,19 @@
+name: AIO Connect — public deployment verification
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 6 * * *'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/aio_connect_deployment_check.py

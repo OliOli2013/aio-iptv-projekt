@@ -1518,5 +1518,18 @@
       "SSH",
       "terminal"
     ]
+  },
+  {
+    "title": "AIO Connect — odbiorniki i społeczność",
+    "desc": "Wiele tunerów, synchronizacja profilu, powiadomienia, ankiety, zgłoszenia zgodności i galeria.",
+    "url": "connect.html",
+    "tags": [
+      "tuner",
+      "konto",
+      "synchronizacja",
+      "ankieta",
+      "galeria",
+      "powiadomienia"
+    ]
   }
 ]

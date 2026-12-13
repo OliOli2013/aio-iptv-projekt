@@ -100,7 +100,10 @@ function watchedProjects() {
   return entries;
 }
 
+const activeSlot=()=>{try{return JSON.parse(window.localStorage.getItem('aio:connect:v1')||'{}').active||'';}catch{return '';}};
+const initialSlot=typeof window!=='undefined'?activeSlot():'';
 function setWatchedProject(id, entry) {
+  if(initialSlot!==activeSlot())return false;
   try {
     if (entry) window.localStorage.setItem(storagePrefix + id, JSON.stringify(entry));
     else window.localStorage.removeItem(storagePrefix + id);

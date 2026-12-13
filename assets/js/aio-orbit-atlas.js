@@ -61,6 +61,7 @@
         ['start-here#plan-tunera', 'Mój plan tunera', 'konfiguracja postęp instalacja serwis'],
         ['start-here#generator-pakietu', 'Generator polecenia IPK / DEB', 'opkg dpkg SSH instalacja'],
         ['my-tuner', 'Mój tuner', 'profil model system aktualizacje'],
+        ['connect', 'AIO Connect', 'moje tunery powiadomienia ankiety synchronizacja galeria zgodność'],
         ['errors', 'Baza błędów', 'przyczyna diagnoza pomoc komunikaty'],
         ['guide-diagnostyka-enigma2', 'Diagnostyka Enigma2', 'komendy objawy'],
         ['log-analyzer', 'Analizator logów', 'crashlog diagnoza błędów'],

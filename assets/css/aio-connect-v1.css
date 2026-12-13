@@ -1,0 +1,31 @@
+/* AIO Connect — scoped, responsive and readable without icon dependency. */
+.aio-connect-page main{display:grid;gap:14px;min-width:0}
+.aio-connect-panel{box-sizing:border-box;min-width:0;max-width:100%;margin:0;padding:clamp(16px,2.4vw,28px);border:1px solid var(--ao-line,#56495f);border-radius:14px;background:var(--ao-panel,#211d2e);color:var(--ao-text,#f6f1e9);overflow-wrap:anywhere;scroll-margin-top:100px}
+.aio-connect-panel[hidden],.aio-connect-panel [hidden]{display:none!important}
+.aio-connect-panel h1,.aio-connect-panel h2,.aio-connect-panel h3{line-height:1.2;margin:8px 0}
+.aio-connect-panel h1{font-size:clamp(1.7rem,3vw,2.6rem)}
+.aio-connect-panel p{line-height:1.55;margin:7px 0;color:var(--ao-muted,#c7bfd1)}
+.aio-connect-panel .aio-connect-kicker{font-size:.73rem;font-weight:800;letter-spacing:.1em;color:var(--ao-accent,#ffb888)}
+.aio-connect-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.aio-connect-panel :is(button,.aio-connect-actions a){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:8px 12px;border:1px solid var(--ao-line,#56495f);border-radius:8px;background:var(--ao-ink,#15121f);color:var(--ao-text,#f6f1e9)!important;font:inherit;font-weight:650;text-decoration:none;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.aio-connect-panel button:disabled{opacity:.55;cursor:not-allowed}
+.aio-connect-panel a{color:var(--ao-accent,#ffb888);text-decoration:underline;text-underline-offset:3px}
+.aio-connect-panel :focus-visible{outline:2px solid #a9e3f2;outline-offset:3px}
+.aio-connect-tuner,.aio-connect-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;min-width:0;padding:12px 0;border-bottom:1px solid var(--ao-line,#56495f)}
+.aio-connect-tuner>div:first-child,.aio-connect-row>strong{flex:1 1 200px;min-width:0}
+.aio-connect-tuner .aio-connect-actions{margin:0}
+.aio-connect-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.aio-connect-panel form label{display:grid;gap:5px;margin:8px 0;min-width:0}
+.aio-connect-panel :is(input:not([type=checkbox]),textarea,select){box-sizing:border-box;width:100%;max-width:100%;min-height:44px;padding:8px;border:1px solid var(--ao-line,#56495f);border-radius:8px;background:var(--ao-ink,#15121f);color:inherit;font:inherit}
+.aio-connect-check{display:inline-flex;align-items:center;gap:7px;margin:3px 12px 3px 0;min-height:44px}
+.aio-connect-check input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--ao-accent,#ffb888)}
+[data-connect-favorite-links]{display:flex;gap:12px;flex-wrap:wrap}
+.aio-connect-poll-row{padding:9px 0;border-bottom:1px solid var(--ao-line,#56495f)}
+.aio-connect-poll-row>div{display:flex;justify-content:space-between;gap:10px}
+.aio-connect-poll-row progress{display:block;width:100%;height:10px;accent-color:var(--ao-accent,#ffb888);margin:7px 0}
+.aio-connect-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.aio-connect-gallery a{min-width:0;display:grid;gap:6px}
+.aio-connect-gallery img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block}
+@media(max-width:600px){.aio-connect-fields,.aio-connect-gallery{grid-template-columns:minmax(0,1fr)}.aio-connect-panel .aio-connect-actions>*{flex:1 1 140px}.aio-connect-tuner{align-items:flex-start}}
+
+@media(prefers-reduced-motion:reduce){.aio-connect-panel *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

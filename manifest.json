@@ -26,6 +26,18 @@
   ],
   "shortcuts": [
     {
+      "name": "Moje odbiorniki AIO",
+      "short_name": "Moje tunery",
+      "url": "./connect#tunery",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Społeczność AIO",
       "short_name": "Społeczność",
       "url": "./community",
@@ -77,18 +89,6 @@
       "name": "Status usług",
       "short_name": "Status",
       "url": "./status",
-      "icons": [
-        {
-          "src": "assets/icons/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Analizator logów",
-      "short_name": "Logi",
-      "url": "./log-analyzer",
       "icons": [
         {
           "src": "assets/icons/icon-192.png",
