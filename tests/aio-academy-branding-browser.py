@@ -44,7 +44,11 @@ with sync_playwright() as pw:
             hero=page.locator('.aio-system-branded-hero')
             expect(hero.locator('h1')).to_contain_text(brand['name'])
             frame=hero.locator('.aio-system-art-hero')
-            image_ok(page,frame,brand);within(frame,hero);within(hero.locator('h1'),hero)
+            try:
+                image_ok(page,frame,brand);within(frame,hero);within(hero.locator('h1'),hero)
+            except Exception:
+                print('Brand layout diagnostics',id,width,page.evaluate("""()=>Object.fromEntries(['.aio-system-branded-hero','.aio-system-brand-figure','.aio-system-art-hero','.aio-system-art-hero img'].map(s=>{let e=document.querySelector(s),c=getComputedStyle(e),b=e.getBoundingClientRect();return [s,{display:c.display,visibility:c.visibility,width:b.width,height:b.height,hidden:e.hidden,naturalWidth:e.naturalWidth}]}))"""),flush=True)
+                raise
             assert 'orbit-bands' not in hero.evaluate('e=>getComputedStyle(e).backgroundImage'),(id,width)
             b=box(hero);assert b['x']>=-2 and b['x']+b['width']<=width+2,(id,width,b)
             fig=box(hero.locator('figure'));copy=box(hero.locator('h1'))

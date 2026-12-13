@@ -53,13 +53,15 @@
   },
   "vti": {
     "name": "VTi",
-    "hero": "https://wiki.vuplus-support.org/images/archive/a/ae/20150725134655%21VTi_Panel.png",
-    "thumbnail": "https://wiki.vuplus-support.org/images/archive/a/ae/20150725134655%21VTi_Panel.png",
-    "kind": "Archiwalny ekran VTi Panel (nie bootlogo)",
+    "hero": "/assets/img/academy/systems/vti-logo-from-panel.webp",
+    "thumbnail": "/assets/img/academy/systems/vti-logo-from-panel.webp",
+    "kind": "Logo VTi z archiwalnego VTi Panel (wycinek z Vu+ Wiki)",
     "source": "https://wiki.vuplus-support.org/index.php?title=Datei%3AVTi_Panel.png",
-    "git_blob_sha": null,
+    "git_blob_sha": "49781e98ba09483801edf12f0d377162ca245bc5",
     "package_manager": "IPK / opkg",
-    "local": false
+    "local": true,
+    "source_image": "https://wiki.vuplus-support.org/images/archive/a/ae/20150725134655%21VTi_Panel.png",
+    "derivation": "Cropped (880,345,1145,580) from 1280×720 PNG, encoded as WebP quality 92; no redrawing or brand alteration."
   },
   "pure2": {
     "name": "PurE2",

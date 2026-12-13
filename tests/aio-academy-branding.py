@@ -7,6 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 BRANDS=json.loads((ROOT/'data/academy-system-branding.json').read_text())
 SYSTEMS=['openatv','openpli','egami','openvix','openbh','vti','pure2','dreamos']
 assert list(BRANDS)==SYSTEMS
+assert all(b['local'] for b in BRANDS.values()),'All system artwork must be self-hosted'
 def sha(data):return hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()
 for id,b in BRANDS.items():
     page=(ROOT/f'guide-system-{id}.html').read_text()
@@ -32,4 +33,6 @@ for name in ['index.html','guides.html']:
     assert 'aio-academy-branding-v1.js?v=20261213-brand1' in text,name
 css=(ROOT/'assets/css/aio-academy-branding-v1.css').read_text()
 assert '@layer ao-repair' in css and '--ao-cover:none' in css and 'object-fit:contain' in css
+assert BRANDS['vti']['source_image'].startswith('https://wiki.vuplus-support.org/images/')
+assert 'wycinek' in BRANDS['vti']['kind']
 print('Academy branding: eight guides, two system pickers, provenance, asset integrity, correct package managers PASS')
