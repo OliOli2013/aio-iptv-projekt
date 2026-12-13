@@ -7,6 +7,15 @@ on:
       - 'functions/api/community.js'
       - 'assets/js/community-core.js'
       - 'assets/js/community-feed.js'
+      - 'assets/js/community-post.js'
+      - 'assets/js/aio-latest-posts-v11.js'
+      - 'assets/js/aio-community-topics-v4.js'
+      - 'assets/js/aio-experience.js'
+      - 'assets/css/**'
+      - 'community.html'
+      - 'post.html'
+      - 'latest-posts.html'
+      - 'tests/aio-community-scroll-browser.py'
       - 'assets/js/aio-catalog-downloads-v1.js'
       - 'assets/js/aio-downloads-v2.js'
       - 'assets/js/pro-suite.js'
@@ -18,6 +27,15 @@ on:
       - 'functions/api/community.js'
       - 'assets/js/community-core.js'
       - 'assets/js/community-feed.js'
+      - 'assets/js/community-post.js'
+      - 'assets/js/aio-latest-posts-v11.js'
+      - 'assets/js/aio-community-topics-v4.js'
+      - 'assets/js/aio-experience.js'
+      - 'assets/css/**'
+      - 'community.html'
+      - 'post.html'
+      - 'latest-posts.html'
+      - 'tests/aio-community-scroll-browser.py'
       - 'assets/js/aio-catalog-downloads-v1.js'
       - 'assets/js/aio-downloads-v2.js'
       - 'assets/js/pro-suite.js'
@@ -32,6 +50,8 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -40,10 +60,36 @@ jobs:
           node-version: '22'
       - name: Audit Fix V1 - kontrola kodu
         run: python3 scripts/aio_audit_fix_v1_verify.py
-      - name: Test wyszukiwania i filtra oficjalnych
-        run: node scripts/aio_audit_fix_v1_test.cjs
       - name: Kontrola skladni JS
         run: |
           for f in functions/api/community.js assets/js/community-core.js assets/js/community-feed.js assets/js/aio-catalog-downloads-v1.js assets/js/aio-downloads-v2.js assets/js/pro-suite.js; do
             node --input-type=module --check < "$f"
           done
+  feed-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test wyszukiwania, filtrów, stronicowania i ponawiania
+        run: node scripts/aio_audit_fix_v1_test.cjs
+  browser-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium test dependencies
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Desktop and mobile community regression (offline fixture)
+        run: python3 tests/aio-community-scroll-browser.py

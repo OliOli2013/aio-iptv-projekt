@@ -133,7 +133,15 @@ def check_photo_dialog(browser,width,height):
     p.close()
 
 def check_post(p):
-    p.goto(base+'/post.html?id=post-id-0', wait_until='domcontentloaded')
+    notices=[]
+    notice_pattern='**/api/aio-owner-messages'
+    def read_notice(route):
+        notices.append((route.request.method, route.request.post_data_json))
+        return route.fulfill(json={'ok':True})
+    p.route(notice_pattern,read_notice)
+    with p.expect_response(lambda response: response.url == base+'/api/aio-owner-messages' and response.ok):
+        p.goto(base+'/post.html?id=post-id-0', wait_until='domcontentloaded')
+    assert notices == [('POST',{'action':'open','id':'p_post-id-0'})]
     composer = p.locator('[data-comment-content]')
     expect(composer).to_be_visible()
     assert composer.evaluate("n=>getComputedStyle(n.closest('.community-panel')).transform")== 'none'
@@ -153,6 +161,8 @@ def check_post(p):
     assert abs(composer.evaluate("(n)=>n.getBoundingClientRect().top")-comment_top) < 3
     assert img.evaluate("(n)=>n===window.originalPhoto")
     assert composer.evaluate("(n)=>n===document.activeElement")
+    assert notices == [('POST',{'action':'open','id':'p_post-id-0'})], 'Repeated render must not duplicate read notices'
+    p.unroute(notice_pattern,read_notice)
 
 def check_feed(p):
     p.goto(base+'/community.html', wait_until='domcontentloaded')

@@ -50,7 +50,20 @@ async function testLatestResponseWins(){
   assert.ok(match,'Community load function should be found');
   const source=match[0].replace(/\n  function render\(\)\{$/,'');
   const state={page:0,search:'',category:'',subcategory:'',brand:'',model:'',listingStatus:'',mode:'latest',loading:false,rows:[],pageSize:12,requestSeq:0,activeController:null};
-  const feed={innerHTML:''},more={hidden:false};
+  const appended=[];
+  let pageError=false;
+  const feed={
+    innerHTML:'',
+    querySelector(selector){
+      assert.equal(selector,'[data-community-page-error]');
+      return pageError?{remove(){pageError=false;}}:null;
+    },
+    insertAdjacentHTML(position,html){
+      assert.equal(position,'beforeend');
+      if(html.includes('data-community-page-error'))pageError=true;
+      else appended.push(html);
+    }
+  },more={hidden:false,disabled:false};
   const q=key=>key==='[data-community-feed]'?feed:key==='[data-community-more]'?more:null;
   const pending=[];
   const AIOCommunity={apiGet:(type,params,options)=>new Promise((resolve,reject)=>pending.push({type,params,options,resolve,reject})),escape:x=>x,friendlyError:x=>String(x)};
@@ -58,8 +71,9 @@ async function testLatestResponseWins(){
   const fired=[];
   const document={dispatchEvent:event=>fired.push(event)};
   class CustomEvent {constructor(type,options={}){this.type=type;this.detail=options.detail;}}
-  const load=new Function('state','q','AIOCommunity','render','AbortController','document','CustomEvent',
-    `return (${source});`)(state,q,AIOCommunity,()=>renders++,AbortController,document,CustomEvent);
+  const card=post=>'<article data-post-id="'+post.id+'"></article>';
+  const load=new Function('state','q','AIOCommunity','render','AbortController','document','CustomEvent','card',
+    `return (${source});`)(state,q,AIOCommunity,()=>renders++,AbortController,document,CustomEvent,card);
 
   // The user switches category while the previous backend request is still running.
   const first=load(true);
@@ -77,6 +91,7 @@ async function testLatestResponseWins(){
   assert.equal(state.page,0);
   assert.equal(renders,1,'only the latest result may render');
   assert.equal(more.hidden,true);
+  assert.equal(more.disabled,false);
 
   // Paging must not duplicate the same page when users click "more" twice.
   const third=load(true);
@@ -86,14 +101,26 @@ async function testLatestResponseWins(){
   const fourth=load(false);
   await load(false); // same page is in flight => ignored
   assert.equal(pending.length,4);
-  pending[3].resolve({rows:[{id:'two',category:'wtyczki'}],hasMore:false});
+  pending[3].reject(new Error('temporary error'));
   await fourth;
+  assert.equal(state.page,1,'failed page must remain retryable');
+  assert.equal(pageError,true);
+  assert.equal(more.disabled,false);
+  assert.deepEqual(state.rows.map(x=>x.id),['one']);
+  const retry=load(false);
+  assert.equal(pending.length,5);
+  assert.equal(pending[4].params.page,1);
+  pending[4].resolve({rows:[{id:'one',category:'wtyczki'},{id:'two',category:'wtyczki'},{id:'two',category:'wtyczki'}],hasMore:false});
+  await retry;
   assert.deepEqual(state.rows.map(x=>x.id),['one','two']);
+  assert.deepEqual(appended,['<article data-post-id="two"></article>']);
+  assert.equal(pageError,false);
+  assert.equal(more.disabled,false);
 
   // V4.2 security guard: a category mismatch must never leak into the results.
   const guarded=load(true);
-  assert.equal(pending.length,5);
-  pending[4].resolve({rows:[
+  assert.equal(pending.length,6);
+  pending[5].resolve({rows:[
     {id:'wrong-category',category:'porady'},
     {id:'right-category',category:'wtyczki'}
   ],hasMore:true});
