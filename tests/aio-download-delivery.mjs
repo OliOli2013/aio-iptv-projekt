@@ -186,3 +186,24 @@ test('Retired Azman bouquets never enter website catalog or resolve old GET link
   assert.equal(remaining.headers.get('location'),zip+'Polska_13E_AIO_Panel.zip');
  }finally{globalThis.fetch=original;}
 });
+
+test('post-audit publisher packages use only exact public release handoffs',async()=>{
+ const entries=[
+  ['PiconUpdater','v2.0.2','enigma2-plugin-extensions-piconupdater_2.0.2_all',['ipk','deb']],
+  ['MyUpdater-Plugin','v5.2','enigma2-plugin-extensions-myupdater_5.2_all',['ipk','deb']],
+  ['SimpleIPTV_EPG','4.0.1','enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all',['ipk','deb']],
+  ['OpenCamView-Plugin','v2.0.3','enigma2-plugin-extensions-opencamview_2.0.3_all',['ipk','deb']],
+  ['AIOHD-NEXT-Skin','5.1.0-r0','enigma2-plugin-skins-aiohd-next_5.1.0-r0_all',['ipk']],
+ ];
+ const env={...base(),user:null};
+ for(const [repo,tag,stem,formats] of entries)for(const ext of formats){
+  const filename=stem+'.'+ext;const path='/pliki/'+filename;
+  assert.equal(publicPluginKey(path),path.slice(1));
+  assert.equal(publicPluginKey(path+'.zip'),null);
+  const response=await run(env,'GET',path);
+  assert.equal(response.status,302);
+  assert.equal(response.headers.get('location'),'https://github.com/OliOli2013/'+repo+'/releases/download/'+tag+'/'+filename);
+ }
+ assert.equal(publicPluginKey('/pliki/enigma2-plugin-skins-aiohd-next_5.1.0-r0_all.deb'),null);
+ assert.equal(env.auth,0);
+});

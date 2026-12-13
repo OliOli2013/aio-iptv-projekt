@@ -15,14 +15,16 @@ const ARCHIVE_IPK=Object.freeze({
   url:'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.0.0/enigma2-plugin-extensions-panelaio_18.0.0_all.ipk',
   published_at:'',size:null
 });
-const STABLE_VERSION='18.2.3';
+const STABLE_VERSION='18.2.4';
 const PUBLIC_PANEL_DIR='/assets/releases/panelaio-18.2.3-aiohd/';
-function stableAsset(format,requestUrl){
-  const filename='enigma2-plugin-extensions-panelaio_'+STABLE_VERSION+'_all.'+format;
+function legacyAsset(format,requestUrl){
+  const version='18.2.3';
+  const filename='enigma2-plugin-extensions-panelaio_'+version+'_all.'+format;
   const url=new URL(PUBLIC_PANEL_DIR+filename,requestUrl).href;
-  return {version:STABLE_VERSION,filename,url,published_at:'2026-12-08T19:56:20Z',
+  return {version,filename,url,published_at:'2026-12-08T19:56:20Z',
     size:format==='deb'?9820044:9820062};
 }
+const STABLE_ASSETS=Object.freeze({"deb":{"version":"18.2.4","filename":"enigma2-plugin-extensions-panelaio_18.2.4_all.deb","url":"https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.2.4/enigma2-plugin-extensions-panelaio_18.2.4_all.deb","published_at":"2026-12-13T14:16:17Z","size":9807744},"ipk":{"version":"18.2.4","filename":"enigma2-plugin-extensions-panelaio_18.2.4_all.ipk","url":"https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/18.2.4/enigma2-plugin-extensions-panelaio_18.2.4_all.ipk","published_at":"2026-12-13T14:16:17Z","size":9806162}});
 function newerStable(version){
   if(!/^\d+\.\d+\.\d+$/.test(version||''))return false;
   const v=version.split('.').map(Number), base=STABLE_VERSION.split('.').map(Number);
@@ -37,10 +39,11 @@ export async function servePublicPanel(context,format='ipk'){
     const params=new URL(request.url).searchParams;
     const version=params.get('version');
     if(format!=='ipk'&&format!=='deb')return json({ok:false},404);
-    const archived=format==='ipk'?[PREVIOUS_IPK,ARCHIVE_IPK].find(x=>x.version===version):null;
+    const archived=version==='18.2.3'?legacyAsset(format,request.url):
+      format==='ipk'?[PREVIOUS_IPK,ARCHIVE_IPK].find(x=>x.version===version):null;
     if(version!==null && version!==STABLE_VERSION && !archived)
       return json({ok:false,error:'Nieobsługiwana wersja pakietu AIO Panel.'},404);
-    let latest=archived||stableAsset(format,request.url);
+    let latest=archived||STABLE_ASSETS[format];
     if(version===null&&format==='ipk'){
       const candidate=await latestPanelIpk(context).catch(()=>null);
       if(candidate&&newerStable(candidate.version))latest=candidate;

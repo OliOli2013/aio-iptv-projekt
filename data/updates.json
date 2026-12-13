@@ -1,5 +1,75 @@
 [
   {
+    "date": "2026-12-13",
+    "ts": 1797171377000,
+    "type": "release",
+    "title": "AIO Panel 18.2.4",
+    "desc": "Spójne pakiety IPK i DEB dla obu źródeł aktualizacji. AIO Napisy PL w „Moich projektach”, wybór AIOHD NEXT 5.0.0 lub testowej 5.1.0 i poprawione wykrywanie zgodności E2 Doctor z DPKG.",
+    "details": "Spójne pakiety IPK i DEB dla obu źródeł aktualizacji. AIO Napisy PL w „Moich projektach”, wybór AIOHD NEXT 5.0.0 lub testowej 5.1.0 i poprawione wykrywanie zgodności E2 Doctor z DPKG. IPK i DEB dostępne bez logowania.",
+    "url": "plugin-aio-panel.html",
+    "tags": [
+      "AIO Panel",
+      "18.2.4",
+      "Enigma2"
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "ts": 1797171427000,
+    "type": "release",
+    "title": "Simple IPTV EPG 4.0.1",
+    "desc": "Spójne rozpoznawanie oznaczeń UK i GB bez mieszania regionalnych wersji kanałów ani usług SAT. Poprawiono porównywanie rewizji, obsługę wersji testowych i udostępniono IPK oraz DEB.",
+    "details": "Spójne rozpoznawanie oznaczeń UK i GB bez mieszania regionalnych wersji kanałów ani usług SAT. Poprawiono porównywanie rewizji, obsługę wersji testowych i udostępniono IPK oraz DEB. IPK i DEB dostępne bez logowania.",
+    "url": "plugin-simple-iptv-epg.html",
+    "tags": [
+      "Simple IPTV EPG",
+      "4.0.1-r1",
+      "Enigma2"
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "ts": 1797170865000,
+    "type": "release",
+    "title": "MyUpdater 5.2",
+    "desc": "Poprawiono import i przeładowywanie bukietów M3U, obsługę adresów z numerem portu, diagnostykę i wykrywanie aktualizacji. Aktualizator przygotowuje pliki przed podmianą i korzysta z HTTPS.",
+    "details": "Poprawiono import i przeładowywanie bukietów M3U, obsługę adresów z numerem portu, diagnostykę i wykrywanie aktualizacji. Aktualizator przygotowuje pliki przed podmianą i korzysta z HTTPS. IPK i DEB dostępne bez logowania.",
+    "url": "plugin-myupdater.html",
+    "tags": [
+      "MyUpdater",
+      "5.2",
+      "Enigma2"
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "ts": 1797170698000,
+    "type": "release",
+    "title": "Picon Updater 2.0.2",
+    "desc": "Dotychczasowe picony pozostają na miejscu do sprawdzenia nowego zestawu. Poprawiono obsługę braku miejsca, błędów zapisu i weryfikację certyfikatów HTTPS. Wymaga Pythona 3.",
+    "details": "Dotychczasowe picony pozostają na miejscu do sprawdzenia nowego zestawu. Poprawiono obsługę braku miejsca, błędów zapisu i weryfikację certyfikatów HTTPS. Wymaga Pythona 3. IPK i DEB dostępne bez logowania.",
+    "url": "plugin-picon-updater.html",
+    "tags": [
+      "Picon Updater",
+      "2.0.2",
+      "Enigma2"
+    ]
+  },
+  {
+    "date": "2026-12-12",
+    "ts": 1797038340000,
+    "type": "release",
+    "title": "AIOHD NEXT Meridian Pulse 5.1.0-r0 · wersja do testów",
+    "desc": "Pulse: 7 kanałów z podglądem TV. Orbit: 9 kafli i kolejne audycje. Live Center pokazuje sygnał DVB, obciążenie i ruch sieciowy. Wydanie testowe dla OpenATV; stabilna 5.0.0 pozostaje dostępna.",
+    "details": "Pulse: 7 kanałów z podglądem TV. Orbit: 9 kafli i kolejne audycje. Live Center pokazuje sygnał DVB, obciążenie i ruch sieciowy. Wydanie testowe dla OpenATV; stabilna 5.0.0 pozostaje dostępna. Dostępny oficjalny IPK.",
+    "url": "skin-aiohd-next.html#meridian-pulse-51",
+    "tags": [
+      "AIOHD NEXT Meridian Pulse",
+      "5.1.0-r0",
+      "Enigma2"
+    ]
+  },
+  {
     "date": "2026-12-12",
     "ts": 1797102720000,
     "type": "release",

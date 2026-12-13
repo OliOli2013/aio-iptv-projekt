@@ -44,6 +44,15 @@ def declared_function_route(path):
 # Exact backed routes for public packages hosted in the author's repositories.
 _SIMPLE_EPG_IPK='pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk'
 _PUBLIC_MIRRORS={
+ 'pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.deb':'https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.1/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.deb',
+ 'pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.ipk':'https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.1/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.ipk',
+ 'pliki/enigma2-plugin-extensions-myupdater_5.2_all.deb':'https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.2/enigma2-plugin-extensions-myupdater_5.2_all.deb',
+ 'pliki/enigma2-plugin-extensions-myupdater_5.2_all.ipk':'https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.2/enigma2-plugin-extensions-myupdater_5.2_all.ipk',
+ 'pliki/enigma2-plugin-extensions-piconupdater_2.0.2_all.deb':'https://github.com/OliOli2013/PiconUpdater/releases/download/v2.0.2/enigma2-plugin-extensions-piconupdater_2.0.2_all.deb',
+ 'pliki/enigma2-plugin-extensions-piconupdater_2.0.2_all.ipk':'https://github.com/OliOli2013/PiconUpdater/releases/download/v2.0.2/enigma2-plugin-extensions-piconupdater_2.0.2_all.ipk',
+ 'pliki/enigma2-plugin-extensions-opencamview_2.0.3_all.deb':'https://github.com/OliOli2013/OpenCamView-Plugin/releases/download/v2.0.3/enigma2-plugin-extensions-opencamview_2.0.3_all.deb',
+ 'pliki/enigma2-plugin-extensions-opencamview_2.0.3_all.ipk':'https://github.com/OliOli2013/OpenCamView-Plugin/releases/download/v2.0.3/enigma2-plugin-extensions-opencamview_2.0.3_all.ipk',
+ 'pliki/enigma2-plugin-skins-aiohd-next_5.1.0-r0_all.ipk':'https://github.com/OliOli2013/AIOHD-NEXT-Skin/releases/download/5.1.0-r0/enigma2-plugin-skins-aiohd-next_5.1.0-r0_all.ipk',
  _SIMPLE_EPG_IPK:'https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.0/'+Path(_SIMPLE_EPG_IPK).name,
  'pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb':'https://raw.githubusercontent.com/OliOli2013/AIO-Napisy-PL/e59ea7290102c47a8960cc710a8e96a815005829/packages/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb',
  'pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk':'https://raw.githubusercontent.com/OliOli2013/AIO-Napisy-PL/e59ea7290102c47a8960cc710a8e96a815005829/packages/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk',

@@ -52,7 +52,7 @@
     ]
   },
   {
-    "title": "AIO Panel 18.2.3 Stable — pobieranie dla Enigma2",
+    "title": "AIO Panel 18.2.4 Stable — pobieranie dla Enigma2",
     "desc": "Animowane intro z postępem, płynne przejście do menu, szybsze sprawdzanie list kanałów, rozszerzone INFO, OSCam Master Zeroconf i numery wersji Softcam.",
     "url": "plugin-aio-panel.html",
     "tags": [
@@ -372,7 +372,7 @@
     ]
   },
   {
-    "title": "Simple IPTV EPG 4.0.0 Stable | EPG i picony",
+    "title": "Simple IPTV EPG 4.0.1 Stable | EPG i picony",
     "desc": "Gruntowna przebudowa importu EPG. Program TV i picony dla list AIO Team i pozostałych bukietów IPTV na tunerze; pokrycie zależy od źródła i referencji kanałów.",
     "url": "plugin-simple-iptv-epg.html",
     "tags": [
@@ -1239,7 +1239,7 @@
     ]
   },
   {
-    "title": "MyUpdater 5.1",
+    "title": "MyUpdater 5.2",
     "desc": "Narzędzie aktualizacyjne dla list, piconów i dodatków.",
     "url": "plugin-myupdater.html",
     "tags": [
@@ -1248,8 +1248,8 @@
     ]
   },
   {
-    "title": "Picon Updater 2.0.1",
-    "desc": "Aktualna wersja w repozytorium: 2.0.1. Katalog piconów jest budowany dynamicznie, z filtrami m.in. dla satelity i formatu piconów.",
+    "title": "Picon Updater 2.0.2",
+    "desc": "Aktualna wersja w repozytorium: 2.0.2. Katalog piconów jest budowany dynamicznie, z filtrami m.in. dla satelity i formatu piconów.",
     "url": "plugin-picon-updater.html",
     "tags": [
       "plugin",
