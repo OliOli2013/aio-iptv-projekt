@@ -486,7 +486,7 @@ html[data-orbit-family] .aio-orbit-site {
  .aio-mobile-nav a{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--cmd-muted);font-size:.66rem;font-weight:700;line-height:1.15;text-align:center;text-decoration:none;border:1px solid transparent;border-radius:9px}
  .aio-mobile-nav a svg{width:21px;height:21px;color:inherit}
  .aio-mobile-nav a[aria-current="page"]{color:var(--cmd-accent);background:var(--cmd-raised);border-color:var(--cmd-line)}
- .aio-command-mobile:has(.site-header.nav-open,.ao-atlas-dialog[open],dialog[open],[aria-modal="true"]:not([hidden]),input:focus,textarea:focus,select:focus) .aio-mobile-nav{visibility:hidden;pointer-events:none}
+ .aio-command-mobile:has(.site-header.nav-open,.ao-atlas-dialog[open],dialog[open],.site-search-modal.open,.support-gate-modal.is-open,[data-aio-search-modal]:not([hidden]),input:focus,textarea:focus,select:focus) .aio-mobile-nav{visibility:hidden;pointer-events:none}
 }
 @media print{.aio-mobile-nav,.aio-command-shortcuts{display:none!important}}
 /* Consistent geometry of existing visible collections; do not override badges or role=alert. */
@@ -497,3 +497,15 @@ html[data-orbit-family] .aio-orbit-site {
  html[data-orbit-family] .aio-orbit-site main :where(.aio-ia-actions,.download-actions,.action-row){flex-wrap:wrap;min-width:0}
 }
 .aio-command-progress-line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.aio-command-percent{color:var(--cmd-cool,#a9e3f2);font-size:1.75rem;font-variant-numeric:tabular-nums;line-height:1.1}
+
+/* Screenshots and facts are presentation; original download anchors remain untouched. */
+.aio-command-project-preview{box-sizing:border-box;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:var(--cmd-ink);border:1px solid var(--cmd-line);border-radius:9px}
+.aio-orbit-site .aio-v2-project-art.aio-command-has-preview{display:block!important;aspect-ratio:auto!important;height:auto!important;min-height:0!important;padding:0!important;background:none!important;border:none!important}
+.aio-command-has-preview .aio-command-project-preview{border-radius:10px}
+.aio-command-package-facts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.aio-command-package-facts span{border:1px solid var(--cmd-line);border-radius:7px;padding:5px 8px;font-size:.78rem;color:var(--cmd-muted);background:var(--cmd-surface)}
+.aio-command-project-tests{margin:8px 0;padding:9px;border:1px solid var(--cmd-line);border-radius:8px;color:var(--cmd-muted);font-size:.85rem}
+.aio-command-project-tests summary{cursor:pointer;color:var(--cmd-text);font-weight:650}
+.aio-command-project-tests p{margin:8px 0 0;line-height:1.55}
+.aio-command-access-note{font-size:.82rem;color:var(--cmd-muted);line-height:1.35;margin:5px 0}
+.aio-ia-group-card>.aio-command-project-preview{margin:6px 0}

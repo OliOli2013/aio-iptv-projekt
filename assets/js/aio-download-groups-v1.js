@@ -3,6 +3,7 @@
 import {downloadIdentity, safePage} from './aio-ia-core-v1.mjs';
 import {createComparison} from './aio-orbit-compare.mjs';
 import {readCardEdition,editionBadge} from './aio-catalog-edition.mjs';
+import {previewNode} from './aio-command-catalog.mjs?v=20261213-v1';
 const catalog=document.getElementById('downloadCatalog');
 const container=document.getElementById('aio-grouped-downloads');
 const grid=document.getElementById('aio-grouped-grid');
@@ -57,7 +58,12 @@ if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
         const badge=el('span',external?'external':'aio',external?'System zewnętrzny · Multi-Click':'Autorski projekt AIO Team');
         info.append(badge);article.append(info);
       }
+      const preview=previewNode(group.page);if(preview)article.append(preview);
       article.append(el('h3','aio-ia-card-title',group.label));
+      const publicCount=group.items.filter(item=>item.card.querySelector('.download-actions a[data-aio-public-plugin="1"]')).length;
+      if(publicCount===group.items.length)article.append(el('p','aio-command-access-note','Publiczne pakiety · bez logowania'));
+      else if(publicCount)article.append(el('p','aio-command-access-note','Dostęp zależny od wybranego pliku'));
+      else article.append(el('p','aio-command-access-note','Sprawdź oznaczenie dostępu przy pliku'));
       const kinds=new Set(group.items.map(item=>readCardEdition(item.card)));
       const statuses=el('div','aio-edition-list');
       for(const kind of ['stable','current','test','archive'])if(kinds.has(kind))statuses.append(editionBadge(kind));

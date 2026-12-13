@@ -156,7 +156,7 @@
       for(const [key,val] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))icon.setAttribute(key,val);
       const shape=document.createElementNS('http://www.w3.org/2000/svg','path');shape.setAttribute('d',path);icon.append(shape);
       link.replaceChildren(icon,element('span','',label));
-      if(keys.includes(page)||(label==='Wiedza'&&family==='guides'&&!keys.includes(page)))link.setAttribute('aria-current','page');
+      if(keys.includes(page)||(label==='Wiedza'&&/^(guide|help)-/.test(page||'')))link.setAttribute('aria-current','page');
       nav.append(link);
     }
     document.body.append(nav);document.body.classList.add('aio-command-mobile');
