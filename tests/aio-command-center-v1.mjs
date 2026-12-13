@@ -63,6 +63,6 @@ test('Mobile navigation opens only after actual hotfix CSS is applied',()=>{asse
 test('Floating share and mascot reserve the rendered mobile dock height',()=>{
  const js=read('assets/js/aio-orbit.js');assert(js.includes('ResizeObserver(measureDock)'));assert(js.includes('Math.ceil(h+12)'));
  for(const path of ['assets/css/aio-orbit.css','assets/css/aio-command-center-v1.css']){
-  const css=read(path);assert(css.includes(':is(.aio-share-fab,.aio-mascot-widget)'));assert(css.includes('bottom:var(--aio-mobile-dock-clearance'));
+  const css=read(path);assert(css.includes(':is(.aio-share-fab,.aio-mascot-widget)'));assert(css.includes('bottom:var(--aio-mobile-dock-clearance'));assert(css.includes('@layer ao-repair {\n/* Mobile dock clearance'));
  }
 });

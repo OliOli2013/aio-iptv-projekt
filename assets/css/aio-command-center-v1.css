@@ -92,6 +92,8 @@ html[data-orbit-family] .aio-orbit-site :is(.aio-command-profile-link,.aio-comma
 /* Independent stylesheet sentinel. */
 html[data-orbit-family]{--aio-command-css-ready:1}
 
+/* Important declarations reverse layer order: match the original ao-repair layer. */
+@layer ao-repair {
 /* Mobile dock clearance: all five shortcuts remain clickable. Keep the desktop layout unchanged. */
 @media(max-width:760px){
  html[data-orbit-family] body.aio-orbit-site.aio-command-mobile :is(.aio-share-fab,.aio-mascot-widget){
@@ -109,4 +111,6 @@ html[data-orbit-family]{--aio-command-css-ready:1}
    bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
  }
  html[data-orbit-family] body.aio-orbit-site.aio-command-mobile.aio-command-keyboard .aio-mascot-widget:not(.is-open){visibility:hidden!important}
+}
+
 }

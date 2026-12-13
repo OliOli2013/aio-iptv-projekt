@@ -129,7 +129,11 @@ with sync_playwright() as pw:
             if width<=760:
                 expect(nav).to_be_visible()
                 expect(nav.locator('a')).to_have_count(5)
-                page.wait_for_function("""()=>{const nav=document.querySelector('.aio-mobile-nav');const share=document.querySelector('.aio-share-fab');const bot=document.querySelector('.aio-mascot-avatar');return nav&&share&&bot&&[share,bot].every(x=>x.getBoundingClientRect().bottom+8<=nav.getBoundingClientRect().top);}""")
+                try:
+                    page.wait_for_function("""()=>{const nav=document.querySelector('.aio-mobile-nav');const share=document.querySelector('.aio-share-fab');const bot=document.querySelector('.aio-mascot-avatar');return nav&&share&&bot&&[share,bot].every(x=>x.getBoundingClientRect().bottom+8<=nav.getBoundingClientRect().top);}""")
+                except Exception:
+                    print('Dock diagnostics',width,height,path,page.evaluate("""()=>Object.fromEntries(['.aio-mobile-nav','.aio-share-fab','.aio-mascot-widget','.aio-mascot-avatar'].map(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),c=getComputedStyle(e);return [s,{top:r.top,bottom:r.bottom,height:r.height,position:c.position,cssBottom:c.bottom,clearance:getComputedStyle(document.body).getPropertyValue('--aio-mobile-dock-clearance')}]}))"""),flush=True)
+                    raise
                 for target in nav.locator('a').all():
                     target.click(trial=True)
                     assert target.evaluate("""e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}"""),(width,path,target.inner_text())
