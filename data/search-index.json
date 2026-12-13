@@ -1381,5 +1381,117 @@
       "Windows",
       "instalator"
     ]
+  },
+  {
+    "title": "OpenATV — instalacja i konfiguracja",
+    "desc": "Poradnik OpenATV: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "url": "guide-system-openatv.html",
+    "tags": [
+      "OpenATV",
+      "Enigma2",
+      "image",
+      "instalacja",
+      "backup",
+      "EPG",
+      "diagnostyka"
+    ]
+  },
+  {
+    "title": "OpenPLi — instalacja i konfiguracja",
+    "desc": "Poradnik OpenPLi: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "url": "guide-system-openpli.html",
+    "tags": [
+      "OpenPLi",
+      "Enigma2",
+      "image",
+      "instalacja",
+      "backup",
+      "EPG",
+      "diagnostyka"
+    ]
+  },
+  {
+    "title": "EGAMI — instalacja i konfiguracja",
+    "desc": "Poradnik EGAMI: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "url": "guide-system-egami.html",
+    "tags": [
+      "EGAMI",
+      "Enigma2",
+      "image",
+      "instalacja",
+      "backup",
+      "EPG",
+      "diagnostyka"
+    ]
+  },
+  {
+    "title": "OpenViX — instalacja i konfiguracja",
+    "desc": "Poradnik OpenViX: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "url": "guide-system-openvix.html",
+    "tags": [
+      "OpenViX",
+      "Enigma2",
+      "image",
+      "instalacja",
+      "backup",
+      "EPG",
+      "diagnostyka"
+    ]
+  },
+  {
+    "title": "OpenBH — instalacja i konfiguracja",
+    "desc": "Poradnik OpenBH: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "url": "guide-system-openbh.html",
+    "tags": [
+      "OpenBH",
+      "Enigma2",
+      "image",
+      "instalacja",
+      "backup",
+      "EPG",
+      "diagnostyka"
+    ]
+  },
+  {
+    "title": "VTi — instalacja i konfiguracja",
+    "desc": "Poradnik VTi: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "url": "guide-system-vti.html",
+    "tags": [
+      "VTi",
+      "Enigma2",
+      "image",
+      "instalacja",
+      "backup",
+      "EPG",
+      "diagnostyka"
+    ]
+  },
+  {
+    "title": "PurE2 — instalacja i konfiguracja",
+    "desc": "Poradnik PurE2: image, IPK / opkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "url": "guide-system-pure2.html",
+    "tags": [
+      "PurE2",
+      "Enigma2",
+      "image",
+      "instalacja",
+      "backup",
+      "EPG",
+      "diagnostyka"
+    ]
+  },
+  {
+    "title": "DreamOS — instalacja i konfiguracja",
+    "desc": "Poradnik DreamOS: image, DEB / dpkg, sieć, kopia, EPG, picony i diagnostyka.",
+    "url": "guide-system-dreamos.html",
+    "tags": [
+      "DreamOS",
+      "Enigma2",
+      "image",
+      "instalacja",
+      "backup",
+      "EPG",
+      "diagnostyka"
+    ]
   }
 ]

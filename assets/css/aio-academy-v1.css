@@ -1,0 +1,17 @@
+/* AIO Academy V1 – scoped, responsive, Orbit palette. */
+.aio-academy-panel{box-sizing:border-box;min-width:0;margin:20px auto;padding:clamp(16px,3vw,28px);border:1px solid rgb(var(--orbit-p4-line,43 89 109));border-radius:16px;background:rgb(var(--orbit-p4-panel,11 42 59));color:rgb(var(--orbit-p4-text,223 247 255));overflow-wrap:anywhere}
+.aio-academy-panel h2{margin:5px 0 8px;font-size:clamp(1.3rem,2.4vw,2rem);line-height:1.2}
+.aio-academy-panel p{margin:0 0 14px;max-width:85ch;line-height:1.55}
+.aio-academy-kicker{font-size:.76rem;letter-spacing:.08em;font-weight:800;color:rgb(var(--orbit-p4-accent,100 217 255))}
+.aio-academy-actions,.aio-academy-grid{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.aio-academy-actions a,.aio-academy-grid a{box-sizing:border-box;display:flex;min-width:0;min-height:44px;align-items:center;padding:10px 14px;border:1px solid rgb(var(--orbit-p4-line,43 89 109));border-radius:10px;background:rgb(var(--orbit-p4-raised,10 52 70));color:inherit;text-decoration:none}
+.aio-academy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:12px 0}
+.aio-academy-grid a{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+.aio-academy-grid small,.aio-academy-select small{font-size:.78rem;color:rgb(var(--orbit-p4-muted,167 205 220))}
+.aio-academy-actions a:hover,.aio-academy-grid a:hover{border-color:rgb(var(--orbit-p4-accent,100 217 255))}
+.aio-academy-actions a:focus-visible,.aio-academy-grid a:focus-visible,.aio-academy-select select:focus-visible{outline:2px solid rgb(var(--orbit-p4-accent,100 217 255));outline-offset:3px}
+.aio-academy-select{display:grid;gap:6px;max-width:600px;margin-top:16px}
+.aio-academy-select label{font-weight:750}
+.aio-academy-select select{max-width:100%;min-height:44px;padding:8px 12px;border:1px solid rgb(var(--orbit-p4-line,43 89 109));border-radius:9px;background:rgb(var(--orbit-p4-ink,6 26 44));color:rgb(var(--orbit-p4-text,223 247 255))}
+.aio-academy-tag{display:block;width:fit-content;max-width:100%;font-size:.75rem;font-weight:700;color:rgb(var(--orbit-p4-muted,167 205 220));margin:4px 0;overflow-wrap:anywhere}
+@media(max-width:500px){.aio-academy-actions a{width:100%}.aio-academy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
