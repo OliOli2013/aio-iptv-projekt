@@ -1,0 +1,49 @@
+/* AIO Academy: dedicated system identity. Shared Orbit palette is unchanged. */
+[data-academy-brand="openatv"],[data-system-art="openatv"]{--academy-brand:#5bb6e8}
+[data-academy-brand="openpli"],[data-system-art="openpli"]{--academy-brand:#a8d7b5}
+[data-academy-brand="egami"],[data-system-art="egami"]{--academy-brand:#e7cb6b}
+[data-academy-brand="openvix"],[data-system-art="openvix"]{--academy-brand:#c1d6e8}
+[data-academy-brand="openbh"],[data-system-art="openbh"]{--academy-brand:#ddd190}
+[data-academy-brand="vti"],[data-system-art="vti"]{--academy-brand:#a8c9ec}
+[data-academy-brand="pure2"],[data-system-art="pure2"]{--academy-brand:#63c8f2}
+[data-academy-brand="dreamos"],[data-system-art="dreamos"]{--academy-brand:#c5c7e9}
+.aio-system-art{box-sizing:border-box;position:relative;display:grid;place-items:center;min-width:0;width:100%;overflow:hidden;border:1px solid #55495d;border-radius:10px;background:radial-gradient(ellipse at 50% 12%,#303044,#15131e 70%);isolation:isolate}
+.aio-system-art img{display:block;width:100%;height:100%;min-width:0;max-width:100%;object-fit:contain;object-position:center}
+.aio-system-art img[hidden],.aio-system-art-fallback[hidden]{display:none!important}
+.aio-system-art-fallback{font-weight:800;font-size:clamp(1rem,3vw,2rem);color:var(--academy-brand,#ddd);letter-spacing:.04em;text-align:center;padding:8px;overflow-wrap:anywhere}
+.aio-system-art-mini{height:clamp(48px,5vw,76px);padding:8px;margin-bottom:3px}
+.aio-system-art-mini .aio-system-art-fallback{font-size:.9rem}
+.aio-system-art-mini[data-system-art="egami"],.aio-system-art-mini[data-system-art="vti"]{padding:0}
+.aio-system-brand-tile{min-width:0;border-top:2px solid var(--academy-brand,#807586)!important}
+.aio-academy-grid .aio-system-brand-tile{justify-content:flex-start!important;align-items:stretch!important;text-align:start}
+.aio-academy-grid .aio-system-brand-tile strong,.aio-academy-grid .aio-system-brand-tile small{align-self:flex-start}
+#systemy-enigma2 .aio-system-brand-tile{align-content:start}
+#systemy-enigma2 .aio-system-art-mini{height:88px;margin-bottom:8px}
+.aio-system-brand-figure{box-sizing:border-box;min-width:0;margin:0;padding:0;display:grid;align-content:center;gap:8px}
+.aio-system-brand-figure figcaption{font-size:.78rem;line-height:1.45;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;color:#c7bfd1;text-align:start}
+.aio-system-brand-figure figcaption a{color:var(--academy-brand,#f2b58c);text-decoration:underline;text-underline-offset:3px}
+.aio-system-art-hero{aspect-ratio:16/9;padding:clamp(16px,2.4vw,36px);max-height:360px;min-height:0;border-color:var(--academy-brand,#55495d)}
+.aio-system-art-hero[data-system-art="openatv"],.aio-system-art-hero[data-system-art="egami"],.aio-system-art-hero[data-system-art="vti"]{padding:0}
+.aio-system-art-hero[data-system-art="openvix"],.aio-system-art-hero[data-system-art="openbh"]{padding:8px}
+.aio-system-art-hero[data-system-art="dreamos"] img{width:90%;height:auto;max-height:100%}
+/* Important rules share Orbit's earliest layer: the former generic photo cannot override this. */
+@layer ao-repair {
+ html[data-orbit-family="guides"] body.aio-orbit-site main section.aio-system-branded-hero:has(h1){
+  --ao-cover:none;display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important;align-items:center!important;gap:clamp(18px,2.5vw,36px)!important;
+  padding:clamp(18px,2.6vw,36px)!important;min-height:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;
+  background-image:linear-gradient(125deg,#211c2b,#16131f)!important;background-position:center!important;background-size:cover!important;overflow:hidden!important;
+  border-top:3px solid var(--academy-brand,#a9e3f2)!important;
+ }
+ html[data-orbit-family="guides"] body.aio-orbit-site main section.aio-system-branded-hero:has(h1)::before,
+ html[data-orbit-family="guides"] body.aio-orbit-site main section.aio-system-branded-hero:has(h1)::after{content:none!important;background:none!important}
+ html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero>div{min-width:0!important;max-width:100%!important}
+ html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero h1{font-size:clamp(1.95rem,3.15vw,3.4rem)!important;line-height:1.08!important;letter-spacing:-.04em!important;overflow-wrap:anywhere!important;text-wrap:balance!important}
+ html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero .action-row{flex-wrap:wrap!important}
+ html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero .aio-system-brand-figure{width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;align-self:center!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+ html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero .aio-system-brand-figure img{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;border:0!important;border-radius:0!important;background:none!important}
+ html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero .aio-system-art-hero[data-system-art="dreamos"] img{height:auto!important;width:90%!important}
+ @media(max-width:1050px){html[data-orbit-family="guides"] body.aio-orbit-site main section.aio-system-branded-hero:has(h1){grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
+ html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero .aio-system-art-hero{max-width:640px;margin-inline:auto;max-height:260px}}
+ @media(max-width:540px){html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero h1{font-size:clamp(1.8rem,7vw,2.5rem)!important}html[data-orbit-family="guides"] body.aio-orbit-site main .aio-system-branded-hero .aio-system-art-hero{max-height:190px}}
+}
+@media(max-width:540px){.aio-system-art-mini{height:54px;padding:5px}#systemy-enigma2 .aio-system-art-mini{height:68px}}

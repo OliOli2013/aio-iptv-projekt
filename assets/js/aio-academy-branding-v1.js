@@ -1,0 +1,2 @@
+/* AIO Academy branding: keep system identification if an image cannot load. */
+(()=>{'use strict';for(const frame of document.querySelectorAll('[data-system-art]')){const img=frame.querySelector('img'),fallback=frame.querySelector('.aio-system-art-fallback');if(!img||!fallback)continue;const fail=()=>{img.hidden=true;fallback.hidden=false;};const load=()=>{if(img.naturalWidth>0){img.hidden=false;fallback.hidden=true;}else fail();};img.addEventListener('error',fail);img.addEventListener('load',load);if(img.complete)load();}})();
