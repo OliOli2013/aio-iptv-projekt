@@ -127,6 +127,8 @@ async function handle(context){
     if(!permit.range_chunk){
       issued=queueIssuedFileAudit(context,user.id,'account_7d',issued,permit.reason)||issued;
       await logSecurity(env,request,"download_issued",user.id,permit.reason);
+    }else{
+      issued=queueIssuedFileAudit(context,user.id,'account_7d',issued,current.reason,true)||issued;
     }
     handedOff=true;
     return issued;

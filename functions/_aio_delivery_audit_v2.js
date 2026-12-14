@@ -33,23 +33,23 @@ export function recordDelivery(context,item){
   try{if(typeof context.waitUntil==='function')context.waitUntil(task);}catch{}
   return task;
 }
-export function trackDelivery(context,response,{file,access}){
+export function trackDelivery(context,response,{file,access,rangeChunk=false}){
   if(context.request.method!=='GET'||![200,206].includes(response.status)||!response.body)return response;
   const source=deliverySource(context.request),isPublic=access==='free',status=response.status;
   const meta={file,access,source,status};
-  recordDelivery(context,{...meta,event:isPublic?'public_download_requested':'protected_download_issued'});
+  recordDelivery(context,{...meta,event:rangeChunk?'download_range_requested':isPublic?'public_download_requested':'protected_download_issued'});
   if(isPublic&&source==='tuner_client')recordDelivery(context,{...meta,event:'plugin_update_download'});
   const reader=response.body.getReader();let bytes=0,ended=false;
   const finish=(complete)=>{
-    if(ended)return;ended=true;
-    recordDelivery(context,{...meta,bytes,event:complete?(status===206?'download_range_completed':isPublic?'public_download_completed':'protected_download_completed'):'download_interrupted'});
+    if(ended)return Promise.resolve();ended=true;
+    return recordDelivery(context,{...meta,bytes,event:complete?(status===206?'download_range_completed':isPublic?'public_download_completed':'protected_download_completed'):'download_interrupted'});
   };
   const stream=new ReadableStream({
     async pull(controller){try{const {done,value}=await reader.read();if(done){
       const declared=response.headers.get('content-length');
-      finish(declared===null||Number(declared)===bytes);controller.close();
-    }else{bytes+=value.byteLength;controller.enqueue(value);}}catch(e){finish(false);controller.error(e);}},
-    async cancel(reason){finish(false);await reader.cancel(reason);}
+      await finish(declared===null||Number(declared)===bytes);controller.close();
+    }else{bytes+=value.byteLength;controller.enqueue(value);}}catch(e){await finish(false);controller.error(e);}},
+    async cancel(reason){try{await reader.cancel(reason);}finally{await finish(false);}}
   });
   return new Response(stream,{status:response.status,statusText:response.statusText,headers:response.headers});
 }
