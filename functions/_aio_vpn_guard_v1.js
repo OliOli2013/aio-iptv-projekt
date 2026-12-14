@@ -21,7 +21,7 @@ export function vpnGuardConfig(env){
   const key=String(env?.AIO_VPN_GUARD_API_KEY||'').trim();
   const secret=String(env?.AIO_VPN_GUARD_HMAC_SECRET||env?.AIO_MULTIKONTA_HMAC_SECRET||'').trim();
   const loginSetting=String(env?.AIO_VPN_LOGIN_MODE||'').trim().toLowerCase();
-  const login_mode=['enforce','monitor'].includes(loginSetting)?loginSetting:mode;
+  const login_mode=['enforce','monitor'].includes(loginSetting)?loginSetting:'enforce';
   return {mode,login_mode,provider_ready:key.length>=12,hash_ready:secret.length>=32,
     ready:key.length>=12&&secret.length>=32,
     daily_budget:Math.max(20,Math.min(900,Math.floor(number(env?.AIO_VPN_GUARD_DAILY_BUDGET,400))))};
@@ -189,7 +189,7 @@ export function vpnReply(result,phase){
   if(!result?.deny&&!result?.retry)return null;
   const operation=phase==='register'?'utworzyć konto':'zalogować się';
   return result.retry?{status:503,body:{ok:false,code:'AIO_NETWORK_RETRY',error:'Nie można teraz sprawdzić połączenia. Spróbuj ponownie później. Nie zablokowano konta.'}}:
-    {status:403,body:{ok:false,code:'AIO_VPN_CONNECTION',error:'Połączenie rozpoznano jako VPN, proxy lub Tor. Aby '+operation+', wyłącz tę usługę i spróbuj ponownie. Jeśli to pomyłka, skontaktuj się z administracją.'}};
+    {status:403,body:{ok:false,code:'AIO_VPN_CONNECTION',error:'Połączenie rozpoznano jako VPN, proxy, Tor lub prywatny przekaźnik. Aby '+operation+', wyłącz tę usługę i spróbuj ponownie. Jeśli to pomyłka, skontaktuj się z administracją.'}};
 }
 async function checkAuthNetwork(env,request,phase){
   const config=vpnGuardConfig(env),ip=publicNetworkIp(request?.headers?.get('CF-Connecting-IP'));
@@ -201,10 +201,10 @@ async function checkAuthNetwork(env,request,phase){
   }catch{reason='internal_error';}}
   // A positive explicit provider flag is always refused for authentication.
   // Enforce mode is still stricter on provider failures / unknown addresses.
-  const deny=highRisk(kind);
+  const deny=highRisk(kind)||kind==='relay';
   const retry=mode==='enforce'&&kind==='unknown';
   const warning=null;
-  if(phase==='register'&&highRisk(kind))await logSignupFlag(env,kind,deny?'deny':'monitor');
+  if(phase==='register'&&deny)await logSignupFlag(env,kind,deny?'deny':'monitor');
   await countResult(env,phase,deny?'vpn_denied':retry?'unverified_retry':warning?'vpn_observed':kind==='unknown'?'unverified_allowed':'allowed',reason);
   return {kind,reason,deny,retry,warning};
 }

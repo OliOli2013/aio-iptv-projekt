@@ -67,6 +67,28 @@ async function failAttempt(env, key) {
         THEN NULL WHEN community_login_attempts.attempts+1>=8 THEN ? ELSE NULL END
   `).bind(key,now,now,cutoff,now,cutoff,now,cutoff,now,until).run();
 }
+// Independent hashed buckets also detect attempts rotating email addresses.
+async function progressiveKeys(request,email){
+  const keys=[{key:'login:v2:identifier:'+await sha256('aio-login-id:'+email),levels:[10,15,20]}];
+  const trusted=request.headers.get('CF-Connecting-IP');
+  if(trusted)keys.push({key:'login:v2:network:'+await sha256('aio-login-network:'+trusted),levels:[5,8,12]});
+  return keys;
+}
+async function failProgressive(env,keys){
+  if(!keys.length)return;
+  const db=env.COMMUNITY_DB,now=isoNow(),cutoff=new Date(Date.now()-15*60000).toISOString();
+  const deadlines=[30000,120000,600000].map(ms=>new Date(Date.now()+ms).toISOString());
+  await db.batch(keys.map(({key,levels})=>db.prepare(`
+    INSERT INTO community_login_attempts(key,attempts,first_at,last_at,blocked_until)
+    VALUES(?,1,?,?,NULL)
+    ON CONFLICT(key) DO UPDATE SET
+      attempts=CASE WHEN first_at<=? THEN 1 ELSE attempts+1 END,
+      first_at=CASE WHEN first_at<=? THEN excluded.first_at ELSE first_at END,
+      last_at=excluded.last_at,
+      blocked_until=CASE WHEN first_at<=? THEN NULL WHEN attempts+1>=? THEN ?
+        WHEN attempts+1>=? THEN ? WHEN attempts+1>=? THEN ? ELSE NULL END
+    `).bind(key,now,now,cutoff,cutoff,cutoff,levels[2],deadlines[2],levels[1],deadlines[1],levels[0],deadlines[0])));
+}
 async function clearAttempt(env, key) {
   await env.COMMUNITY_DB.prepare(`DELETE FROM community_login_attempts WHERE key=?`).bind(key).run();
 }
@@ -213,6 +235,8 @@ export async function onRequestPost({request, env}) {
 
     const throttleKey = `${ip || "noip"}:${email}`;
     await throttle(env, throttleKey, request);
+    const progressive=action==='login'?await progressiveKeys(request,email):[];
+    for(const bucket of progressive)await throttle(env,bucket.key,request);
     // AIO_BLOCKED_APPEAL_V2: blocked email still requires valid credentials for an appeal.
     const emailBlocked=await emailIsBlocked(env,email);
     if(emailBlocked && action==='register'){
@@ -307,12 +331,14 @@ export async function onRequestPost({request, env}) {
 
     if (!auth) {
       await failAttempt(env, throttleKey);
+      await failProgressive(env,progressive);
       await logSecurity(env,request,"login_failed",null,"Nieznane konto lub błędny adres e-mail");
       return json({ok:false,error:"Nieprawidłowy e-mail lub hasło."}, 401);
     }
     const calc = await hashPassword(password, auth.password_salt, Number(auth.password_iterations || 100000));
     if (!safeEqual(calc.hash, auth.password_hash)) {
       await failAttempt(env, throttleKey);
+      await failProgressive(env,progressive);
       await logSecurity(env,request,"login_failed",auth.user_id,"Błędne hasło");
       return json({ok:false,error:"Nieprawidłowy e-mail lub hasło."}, 401);
     }
@@ -364,7 +390,7 @@ export async function onRequestPost({request, env}) {
       db.prepare(`DELETE FROM community_sessions WHERE datetime(expires_at) <= datetime('now')`)
     ]);
     await recordIp(env,auth.user_id,ip,"access");
-    await logSecurity(env,request,"login_ok",auth.user_id);
+    await logSecurity(env,request,"login_ok",auth.user_id,vpnLogin?'network:'+vpnLogin.kind:'network:owner_exception');
     const securityHold=null; // Replaced by indefinite V7 hold and owner review.
     // Premium/VIP: distinct live sessions on different networks and device classes.
     const paidHold=renameReview?null:await (async()=>{

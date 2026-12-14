@@ -179,7 +179,12 @@ export const SOURCES={
    title:'Dziennik zdarzeń bezpieczeństwa',group:'Monitorowanie',
    columns:['id','created_at','event','user_id','account','device','network_short','detail'],
    sql:`SELECT j.id,j.created_at,j.event,j.user_id,
-     COALESCE(p.display_name,'Nieznane/usunięte konto') account,j.device,
+     CASE WHEN p.id IS NOT NULL THEN p.display_name
+       WHEN instr(COALESCE(j.detail,''),'[AIO:deleted]')>0 THEN 'Konto usunięte'
+       WHEN j.user_id IS NOT NULL THEN 'Brak powiązania'
+       WHEN j.event='login_failed' AND lower(j.detail) LIKE '%nieznane konto%' THEN 'Nieznany e-mail'
+       WHEN j.event IN ('register_ok','login_ok','logout','password_reset_ok','login_review_blocked') THEN 'Brak powiązania (historia)'
+       ELSE 'Gość anonimowy' END account,j.device,
      substr(j.ip_fingerprint,1,10) network_short,substr(j.detail,1,500) detail
      FROM aio_security_journal j LEFT JOIN community_profiles p ON p.id=j.user_id
      WHERE j.created_at<=? ORDER BY j.created_at DESC,j.id DESC`,params:now=>[now]}
