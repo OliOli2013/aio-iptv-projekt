@@ -179,7 +179,7 @@ html[data-orbit-family] .aio-orbit-site .aio-ia-group-card .aio-ia-actions { wid
   html[data-orbit-family] .aio-orbit-site .download-v2-hero > * { grid-column: 1; }
   html[data-orbit-family] .aio-orbit-site .download-v2-hero > .download-v2-routes {
     grid-column: 2;
-    grid-row: 1 / span 5;
+    grid-row: 1 / span 6;
     align-self: stretch;
     border-inline-start: 1px solid var(--ao-edge);
     padding-inline-start: clamp(1.25rem,2.5vw,2.5rem);
@@ -405,17 +405,14 @@ html[data-orbit-family="community"] .aio-orbit-site .latest-open { margin-block-
   html[data-orbit-family="community"] .aio-orbit-site .latest-card .latest-thumb {height: 100%; min-height: 10rem;}
 }
 
-/* Per-destination covers keep the existing product illustrations and application controls. */
-html[data-orbit-family] .aio-orbit-site {--ao-cover:url('../branding/orbit-bands-circuit.webp');}
-html[data-orbit-family=projects] .aio-orbit-site, html[data-orbit-family=account] .aio-orbit-site {--ao-cover:url('../branding/orbit-bands-optic.webp');}
-html:is([data-orbit-family=community],[data-orbit-family=guides],[data-orbit-family=service]) .aio-orbit-site {--ao-cover:url('../branding/orbit-bands-array.webp');}
+/* Artwork belongs to its subject. Do not layer stock photos under product screenshots. */
 @layer ao-overrides {
   html[data-orbit-family] .aio-orbit-site main :is(section[class*="-hero"],section.hero-compact,section.pro-hero,.a2-heading,.le-hero,.alu-hero) {
     background-color:var(--ao-paper)!important;border-color:var(--ao-edge)!important;color:var(--ao-fg)!important;
   }
   html[data-orbit-family] .aio-orbit-site main :is(section[class*="-hero"],section.hero-compact,section.pro-hero,.a2-heading,.le-hero,.alu-hero):has(h1) {
-    background-image:linear-gradient(95deg,#1d1929 14%,#211c2bf0 41%,#211c2b9c 75%,#211c2b66),var(--ao-cover)!important;
-    background-repeat:no-repeat!important;background-size:cover,clamp(17rem,48%,45rem) auto!important;background-position:center,right center!important;
+    background-image:radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--ao-section) 9%,transparent),transparent 52%),
+      linear-gradient(110deg,#201b2d,#120f20 85%)!important;
     box-shadow:none!important;border-radius:1.05rem!important;}
   html[data-orbit-family] .aio-orbit-site main :is(.aio-ia-projects-hero,.latest-hero,.a2-heading,.community-hero,.hero-compact,.st-hero,.le-hero,.alu-hero):has(h1)::before {
     background:none!important;box-shadow:none!important;pointer-events:none!important;}
@@ -459,9 +456,6 @@ html:is([data-orbit-family=community],[data-orbit-family=guides],[data-orbit-fam
 }
 @media(max-width:46rem) {
   @layer ao-overrides {
-    html[data-orbit-family] .aio-orbit-site main :is(section[class*="-hero"],section.hero-compact,section.pro-hero,.a2-heading,.le-hero,.alu-hero):has(h1) {
-      background-image:linear-gradient(95deg,#1d1929f5 15%,#211c2be8 65%,#211c2bab),var(--ao-cover)!important;
-      background-size:cover,auto 100%!important;}
     html[data-orbit-family] .aio-orbit-site main :is(section[class*="-hero"],.hero-compact,.pro-hero,.a2-heading) h1 {
       font-size:clamp(1.9rem,7.9vw,2.9rem)!important;}
   }

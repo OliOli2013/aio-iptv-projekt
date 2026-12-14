@@ -37,7 +37,7 @@ body.aio-home-v3 .aio-v2-community-section [data-aio-community-latest]>article{b
 .aio-v2-mc-spotlight a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 15px;color:rgb(var(--orbit-p4-on-accent, 8 25 42))!important;text-decoration:none;font-weight:850;border-radius:10px;border:1px solid #ffe7a7;background:linear-gradient(115deg,#ffba68,#ffdd85);box-shadow:0 7px 24px #faab4c33;z-index:1}
 /* Color-code the existing project cards and grouped download cards without replacing their original anchors. */
 .aio-ia-projects-page .aio-ia-projects-hero{position:relative;overflow:hidden;min-height:270px;padding-right:min(41%,410px);background:radial-gradient(circle at 83% 25%,#7545bf47,transparent 37%),linear-gradient(115deg,rgb(var(--orbit-p4-raised, 11 54 79)),rgb(var(--orbit-p4-panel, 17 38 90)) 65%,#362553);border-color:#916be266}
-.aio-ia-projects-page .aio-ia-projects-hero::after{content:"";position:absolute;right:0;top:0;width:44%;height:100%;background:url('/assets/branding/aio-projects-art-v2.svg') center/contain no-repeat;pointer-events:none}
+html:not([data-orbit-family]) .aio-ia-projects-page .aio-ia-projects-hero::after{content:"";position:absolute;right:0;top:0;width:44%;height:100%;background:url('/assets/branding/aio-projects-art-v2.svg') center/contain no-repeat;pointer-events:none}
 .aio-ia-projects-page .aio-ia-projects-hero h1{color:#fcfcff}
 .aio-ia-project-card,.aio-ia-group-card{position:relative;overflow:hidden;transition:transform .17s,box-shadow .17s,border-color .17s}
 .aio-ia-project-card:hover,.aio-ia-group-card:hover{transform:translateY(-3px);box-shadow:0 15px 32px rgb(var(--orbit-p4-ink, 1 12 30) / 0.549019608);border-color:rgb(var(--orbit-p4-line-strong, 101 204 238))}

@@ -133,7 +133,7 @@
     background:#231e2f!important;border-color:#514456!important;box-shadow:none!important;color:var(--ao-text)!important;}
   .aio-orbit-site .aio-v2-main :is(.aio-v2-projects > a > span,.aio-v2-destinations > a > span) {background:#392a38!important;color:#ffbb98!important;border-color:#6e5262!important;}
   .aio-orbit-site .aio-v2-mc-spotlight {padding:clamp(1.2rem,3.2vw,3.1rem)!important;border:1px solid #634a48!important;
-    background:linear-gradient(95deg,#211b2a 12%,#291d29eb 52%,#291d2966),url('../branding/orbit-bands-circuit.webp') center right/cover!important;}
+    background:linear-gradient(110deg,#241a2d,#191528 60%,#171d32)!important;}
   .aio-orbit-site .aio-v2-mc-spotlight p {color:#f2e7e9!important;}
   .aio-orbit-site .aio-v2-help-grid .accent {border-block-start:3px solid #dca2ba!important;}
   .aio-orbit-site .aio-v2-help-grid .aio-v2-help:first-child {border-block-start:3px solid #a6d9e3!important;}
@@ -166,3 +166,20 @@
   .ao-launch {display:grid;grid-template-columns:1fr;}
   .ao-launch-atlas {justify-content:flex-start;}
 }
+
+/* Home shortcuts use the same local visuals as their destinations. */
+@layer ao-theme-v2 {
+  html[data-orbit-family="home"] .aio-orbit-site .aio-home-category-grid .aio-v3-category:has(.aio-art-category) {
+    align-items:center!important;text-align:center;min-width:0;gap:.55rem!important;
+    padding:.5rem .5rem .85rem!important;overflow-wrap:anywhere;
+  }
+  html[data-orbit-family="home"] .aio-orbit-site .aio-v3-category:has(.aio-art-category)::before,
+  html[data-orbit-family="home"] .aio-orbit-site .aio-v2-community-section::before,
+  html[data-orbit-family="home"] .aio-orbit-site .aio-v2-mc-spotlight::before {content:none!important;}
+  html[data-orbit-family="home"] .aio-orbit-site .aio-art-category {
+    display:block;width:100%;min-width:0;height:clamp(4.5rem,7.5vw,7.5rem);object-fit:contain;border-radius:.5rem;background:#100c1f;
+  }
+  html[data-orbit-family="home"] .aio-orbit-site .aio-v2-post-preview img.aio-topic-illustration {object-fit:contain!important;background:#100c1e;}
+}
+.aio-art-multiclick {display:grid;gap:.75rem;justify-items:center;min-width:0;}
+.aio-art-multiclick .aio-art-receiver {display:block;max-width:100%;width:14rem;height:auto;object-fit:contain;border-radius:.75rem;}

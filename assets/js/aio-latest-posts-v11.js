@@ -46,15 +46,30 @@
     const official = p.kind === 'official';
     const id = String(p.id || '');
     const href = 'post.html?id=' + encodeURIComponent(id);
-    const img = safeImage(p.attachments?.[0]?.url);
-    if (img) {
-      const thumb = el('a','latest-thumb'); thumb.href = href;
-      const photo = document.createElement('img'); photo.src = img; photo.alt = 'Grafika wpisu';
-      photo.loading = 'lazy'; photo.decoding = 'async'; thumb.append(photo); article.append(thumb);
-    } else {
-      const fallback = el('a','latest-thumb latest-thumb-fallback',official?'AIO':'POST');
-      fallback.href = href; fallback.setAttribute('aria-label','Otwórz '+String(p.title||'wpis')); article.append(fallback);
-    }
+    const original = safeImage(p.attachments?.[0]?.url);
+    const cover = window.AIOTopicArt?.thumbnail(p);
+    const thumb = el('a','latest-thumb');
+    thumb.href = href;
+    thumb.setAttribute('aria-label','Otwórz '+String(p.title||'wpis'));
+    const fallback = () => {
+      thumb.classList.add('latest-thumb-fallback');
+      thumb.textContent = official ? 'AIO' : 'POST';
+    };
+    if (original || cover) {
+      const photo = document.createElement('img');
+      photo.alt = '';
+      photo.loading = 'lazy';
+      photo.decoding = 'async';
+      if (!original) photo.className = 'aio-topic-illustration';
+      photo.addEventListener('error', () => {
+        if (!cover || photo.classList.contains('aio-topic-illustration')) return fallback();
+        photo.className = 'aio-topic-illustration';
+        photo.src = cover;
+      });
+      photo.src = original || cover;
+      thumb.append(photo);
+    } else fallback();
+    article.append(thumb);
     const wrap = el('div','latest-card-main');
     const badge = el('span','latest-badge '+(official?'official':'community'),official?'✓ OFICJALNY':'◉ SPOŁECZNOŚĆ');
     wrap.append(badge);

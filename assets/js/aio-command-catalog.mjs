@@ -24,7 +24,20 @@ const previews=Object.freeze({
   "plugin-simple-iptv-epg.html": [
     "pliki/simple-iptv-epg-4.0.0-menu.png",
     "Simple IPTV EPG — wybór źródła"
-  ]
+  ],
+  "plugin-e2-security.html": ["assets/img/aio-team/preview/security.webp", "E2 Security — ustawienia ochrony"],
+  "plugin-iptv-dream.html": ["assets/img/aio-team/preview/iptv.webp", "Menu IPTV Dream"],
+  "plugin-pp-channel-sync.html": ["assets/img/aio-team/preview/sync.webp", "PP Channel Sync — synchronizacja list"],
+  "app-aio-panel-remote.html": ["assets/img/aio-team/preview/remote.webp", "Pilot na ekranie AIO Panel Remote"],
+  "app-cambridge-android.html": ["assets/img/aio-team/preview/cambridge-android.webp", "CamBridge PL na Androidzie"],
+  "windows-apps.html": ["assets/img/aio-team/preview/cambridge-windows.webp", "CamBridge PL w systemie Windows"],
+  "plugin-myupdater.html": ["assets/img/aio-team/thumb/updates.webp", "Ilustracja aktualizacji oprogramowania tunera"],
+  "plugin-picon-updater.html": ["assets/img/aio-team/thumb/picons.webp", "Ilustracja zestawu ikon kanałów"],
+  "plugin-nagrania-on-demand.html": ["assets/img/aio-team/preview/recordings.webp", "Nagrania On Demand — biblioteka"],
+  "plugin-dreamosatx-signal.html": ["assets/img/aio-team/preview/signal.webp", "DreamosatX Signal — pomiar sygnału"],
+  "channel-lists.html": ["assets/img/aio-team/thumb/channels.webp", "Odbiór kanałów telewizyjnych z satelity"],
+  "app-aio-channel-editor.html": ["assets/img/aio-team/preview/editor.webp", "Edycja listy w AIO Channel Editor"],
+  "aio-hub-radio.html": ["assets/img/aio-radio-rc3/triple-watch-thumb.webp", "AIO HUB Radio — Triple Watch"]
 });
 export function projectPreview(page){const key=String(page||'').split('#')[0];return Object.hasOwn(previews,key)?previews[key]:null;}
 export function packageSummary(rows,page){

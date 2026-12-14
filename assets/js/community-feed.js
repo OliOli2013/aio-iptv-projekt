@@ -199,8 +199,9 @@
     const cat=AIOCommunity.category(post.category);
     const topic=window.AIOTopicsV4?.badge(post,true)||`<span class="community-category">${AIOCommunity.escape(cat.label)}</span>`;
     if(post.teaser){
-      const image=post.attachments?.[0]?.url||'assets/branding/aio-iptv-share-20261010.png';
-      const photo=image?`<img src="${AIOCommunity.escapeAttr(image)}" alt="Grafika wpisu" loading="lazy" decoding="async" data-community-image>`:'';
+      const original=post.attachments?.[0]?.url;
+      const image=original||window.AIOTopicArt?.thumbnail(post);
+      const photo=image?`<img src="${AIOCommunity.escapeAttr(image)}" loading="lazy" decoding="async" ${original?'alt="Grafika wpisu" data-community-image':'alt="" class="aio-topic-illustration"'}>`:'';
       return `<article class="community-post-card aio-community-teaser" data-post-id="${AIOCommunity.escapeAttr(post.id)}">
         <div class="community-post-content"><span class="aio-teaser-eyebrow">${post.solved?'ROZWIĄZANE · PODGLĄD WPISU':'PODGLĄD WPISU'}</span><div class="aio-topic-meta">${topic}</div>
         <h2><a href="post.html?id=${AIOCommunity.escapeAttr(post.id)}">${AIOCommunity.escape(post.title)}</a></h2>
