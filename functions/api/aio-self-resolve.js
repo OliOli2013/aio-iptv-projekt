@@ -6,7 +6,7 @@ import {json,hashPassword,safeEqual,getOwnerId,moderationLog} from '../_communit
 import {readAppealSession} from '../_aio_appeal_session_v2.js';
 import {gmailMailbox} from '../_aio_network_prefix_v1.js';
 import {strictGlobalHold,releaseStrictV4} from '../_aio_strict_ip_v4.js';
-import {deleteAccountSafely} from '../_aio_delete_account_v1.js';
+import {queue} from './aio-account-rights-v1.js';
 
 const VALID_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HEAD={'Cache-Control':'private, no-store','Vary':'Cookie','X-Content-Type-Options':'nosniff'};
@@ -145,7 +145,7 @@ export async function onRequestGet({request,env}){
     return reply({ok:true,eligible:true,related:true,
       reason:'Dostęp wstrzymano z powodu wykrycia powiązanych kont.',
       keeper:{id:self.id,name:fmt(self.display_name)},accounts:peers,
-      note:peers.length?'Możesz zachować bieżące konto i usunąć wybrane konta dodatkowe.':'Nie wszystkie powiązania pozwalają bezpiecznie wyświetlić nazwy kont. Możesz wysłać odwołanie.'});
+      note:peers.length?'Możesz złożyć wniosek o usunięcie konta dodatkowego. Właściciel musi go zatwierdzić.':'Nie wszystkie powiązania pozwalają bezpiecznie wyświetlić nazwy kont. Możesz wysłać odwołanie.'});
   }catch(e){console.error('[AIO self resolve GET]',String(e?.message||e).slice(0,100));return reply({ok:false,error:'Nie udało się odczytać statusu. Spróbuj ponownie.'},500);}
 }
 export async function onRequestPost({request,env}){
@@ -172,20 +172,8 @@ export async function onRequestPost({request,env}){
     if(!safeEqual(computed.hash,target.password_hash))return reply({ok:false,error:'Nie udało się potwierdzić usunięcia konta.'},403);
     if(await isPaidOrProtected(db,id))return reply({ok:false,error:'Konto ma aktywne uprawnienia lub rozpatrywane zgłoszenie. Skorzystaj z odwołania.'},409);
     if(await hasExternallyStoredContent(db,id))return reply({ok:false,error:'Konto zawiera materiały lub pliki wymagające bezpiecznego usunięcia przez administrację. Wyślij odwołanie.'},409);
-    // Transactional recheck: password/email/role must still be unchanged.
-    const guard=db.prepare(`SELECT CASE WHEN EXISTS(
-      SELECT 1 FROM community_profiles p JOIN community_auth a ON a.user_id=p.id
-      WHERE p.id=? AND p.display_name=? AND p.role='user' AND a.email=? AND a.password_hash=?
-    ) THEN 1 ELSE json_extract('AIO_SELF_RESOLVE_DENIED','$') END AS authorized`)
-      .bind(id,name,target.email,target.password_hash);
-    await deleteAccountSafely(env,id,{guardStatement:guard});
-    // Keep a non-identifying audit trail. Never touch another admin/security ban.
-    await moderationLog(env,null,{targetType:'user',targetId:self.id,action:'self_resolve_related_account_removed',
-      reason:'Samodzielne uporządkowanie kont przez użytkownika.',metadata:{keeper_id:self.id,removed_account_id:id}})
-      .catch(()=>{});
-    const released=await maybeReleaseStrict(env,self.id);
-    return reply({ok:true,deleted:true,released,
-      message:released?'Usunięto konto dodatkowe i zakończono odpowiednią blokadę powiązań. Zaloguj się ponownie.':'Konto dodatkowe zostało usunięte. Pozostałe ograniczenia mogą wymagać rozpatrzenia przez właściciela.'});
+    const queued=await queue(env,{id},'request_delete',false);
+    return reply({...queued,deleted:false,released:false,message:'Wniosek zapisano. Konto i blokady pozostają bez zmian do decyzji właściciela.'});
   }catch(e){
     console.error('[AIO self resolve POST]',String(e?.status||'error').slice(0,30));
     const status=[400,401,403,409,415,429].includes(e?.status)?e.status:500;
