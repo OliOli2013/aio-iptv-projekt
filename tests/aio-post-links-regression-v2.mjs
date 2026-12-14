@@ -148,6 +148,8 @@ await check('Local comment link requires paid access and attributes the approved
 let ownerText=src('functions/_aio_owner_downloads.js');
 assert.ok(ownerText.includes("from './_aio_post_links_v5.js'"));
 ownerText=ownerText.replace("from './_aio_post_links_v5.js'",'from '+JSON.stringify(linksUrl));
+const deliveryUrl=moduleUrl(src('functions/_aio_delivery_audit_v2.js'));
+ownerText=ownerText.replaceAll("from './_aio_delivery_audit_v2.js'",'from '+JSON.stringify(deliveryUrl));
 const owner=await import(moduleUrl(ownerText));
 const auditEnv={COMMUNITY_DB:{
  async batch(){return []},
