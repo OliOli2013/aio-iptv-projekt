@@ -5,12 +5,12 @@
 import {sha256} from './_community.js';
 import {publicNetworkIp,checkVpnAtLogin,vpnGuardConfig} from './_aio_vpn_guard_v1.js';
 
-const TTL_MS=60*60*1000;
-const DENIED_MESSAGE='Połączenie rozpoznano jako VPN, proxy lub Tor. Wyłącz tę usługę i spróbuj ponownie. Jeśli to pomyłka, skontaktuj się z administracją.';
+const TTL_MS=5*60*1000;
+const DENIED_MESSAGE='Połączenie rozpoznano jako VPN, proxy, Tor lub prywatny przekaźnik. Wyłącz tę usługę i spróbuj ponownie. Jeśli to pomyłka, skontaktuj się z administracją.';
 const RETRY_MESSAGE='Nie można obecnie zweryfikować sieci. Spróbuj ponownie później. Konto nie zostało zablokowane.';
 
 export function accessNetworkDecision(kind){
-  if(kind==='vpn'||kind==='proxy'||kind==='tor')return {allowed:false,status:403,code:'AIO_VPN_CONNECTION',error:DENIED_MESSAGE};
+  if(kind==='vpn'||kind==='proxy'||kind==='tor'||kind==='relay')return {allowed:false,status:403,code:'AIO_VPN_CONNECTION',error:DENIED_MESSAGE};
   if(kind==='unknown')return {allowed:false,status:503,code:'AIO_NETWORK_RETRY',error:RETRY_MESSAGE};
   return {allowed:true,status:200,code:'AIO_NETWORK_OK'};
 }
@@ -30,7 +30,7 @@ export async function checkProtectedSessionNetwork(env,request,session){
   if(!original)return {allowed:false,status:401,code:'AIO_SESSION_EXPIRED',error:'Sesja wygasła. Zaloguj się ponownie.'};
   // AIO_ANTI_ABUSE_V1: even unchanged IPs require a bounded decision.
   // Namespace V3 invalidates earlier session decisions without deleting sessions.
-  const networkKey=await sha256('aio-session-network-v3:'+session.tokenHash+':'+ip+':'+(enforce?'strict':'confirmed'));
+  const networkKey=await sha256('aio-session-network-v4:'+session.tokenHash+':'+ip+':'+(enforce?'strict':'confirmed'));
   const ms=Date.now();
   if(Math.random()<0.02)await db.prepare('DELETE FROM aio_session_network_checks_v1 WHERE expires_ms<?')
     .bind(ms).run().catch(()=>{});

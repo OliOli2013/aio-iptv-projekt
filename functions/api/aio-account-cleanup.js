@@ -79,7 +79,7 @@ async function guardAndDelete(env,userId,owner,exists,typedName){
     ON CONFLICT(ip_key) DO UPDATE SET
     expires_at=CASE WHEN excluded.expires_at>expires_at THEN excluded.expires_at ELSE expires_at END`)
     .bind(key,created,expires));
-  await deleteAccountSafely(env,userId,{guardStatement:guard,preDeleteStatements:cooldown});
+  await deleteAccountSafely(env,userId,{guardStatement:guard,preDeleteStatements:cooldown,auditSource:'owner_cleanup'});
   return {name:candidate.display_name,network_cooldowns:ipKeys.length};
 }
 function sameOrigin(request){

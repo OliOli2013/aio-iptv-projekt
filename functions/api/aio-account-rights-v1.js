@@ -48,7 +48,7 @@ function restriction(u){
  if(u.s?.ip_policy||u.s?.blocked)return 'Ograniczenie dotyczące sieci lub adresu IP. Możesz wnieść odwołanie.';
  return 'Dostęp do konta jest ograniczony. Poproś o indywidualne uzasadnienie i ponowną weryfikację.';
 }
-async function queue(env,u,action,confirmed=false){
+export async function queue(env,u,action,confirmed=false){
  const subject=SUBJECTS[action];if(!subject)throw fail(400,'Nieznana operacja.');
  await ensureListInbox(env);
  const db=env.COMMUNITY_DB,now=new Date().toISOString(),id=crypto.randomUUID();
@@ -153,7 +153,7 @@ async function approveDeleteRequest(env,body){
  AND m.id=? AND m.kind='contact' AND m.subject=? AND m.status IN ('new','read') AND m.body=?${listFilter})
  THEN 1 ELSE json_extract('AIO_OWNER_DELETE_REQUEST_GUARD_DENIED','$') END AS authorized`).bind(row.id,owner,row.display_name,row.email,row.request_id,SUBJECTS.request_delete,row.body);
  const marker=db.prepare('INSERT INTO aio_self_delete_media_v1(user_id,deleted_ms) VALUES(?,?)').bind(row.id,Date.now());
- await deleteAccountSafely(env,row.id,{guardStatement:guard,preDeleteStatements:[marker]});
+ await deleteAccountSafely(env,row.id,{guardStatement:guard,preDeleteStatements:[marker],auditSource:'owner_request'});
  return finishDeleted(env,row.id,row.email,true);
 }
 
@@ -164,23 +164,12 @@ async function confirmDelete(env,u,code){
  await schema(env);const db=env.COMMUNITY_DB,now=Date.now(),hash=await challengeHash(u,code);
  const valid=await db.prepare('SELECT user_id FROM aio_self_delete_challenges_v1 WHERE user_id=? AND code_hash=? AND expires_ms>? AND attempts<5').bind(u.id,hash,now).first();
  if(!valid){await db.prepare('UPDATE aio_self_delete_challenges_v1 SET attempts=attempts+1 WHERE user_id=? AND expires_ms>? AND attempts<5').bind(u.id,now).run();throw fail(400,'Kod jest nieprawidłowy, wygasł lub przekroczono limit prób.');}
- const existing=await tables(db),filter=simpleAccountFilter(existing);
- // Reconcile any live paid receipt before allowing a simple deletion. If the
- // account is blocked or unverified, use owner review rather than bypass it.
- let state=null;try{state=!u.restricted?await getStatus(env,u.id):null;}catch{}
- const verified=existing.has('aio_email_verifications')&&await db.prepare("SELECT 1 yes FROM aio_email_verifications WHERE user_id=? AND verified_at IS NOT NULL AND verified_at<>''").bind(u.id).first();
- const simple=verified&&state&&state.email_verified===true&&!state.active&&state.owner!==true&&state.review_pending!==true&&await db.prepare(`SELECT p.id FROM community_profiles p WHERE p.id=? AND p.role='user' AND COALESCE(p.avatar_key,'')=''${filter?' AND '+filter:''}`).bind(u.id).first();
- let empty=false;try{empty=!!simple&&await mediaEmpty(env,u.id);}catch{}
- if(!empty){const res=await queue(env,u,'request_delete',true);await db.prepare('UPDATE aio_self_delete_challenges_v1 SET code_hash=NULL,expires_ms=0 WHERE user_id=? AND code_hash=?').bind(u.id,hash).run();return res;}
- const owner=await getOwnerId(env),currentTables=await tables(db),guardFilter=simpleAccountFilter(currentTables);
- if(!owner)throw fail(503,'Nie potwierdzono konfiguracji właściciela. Złóż wniosek.');
- const guard=db.prepare(`SELECT CASE WHEN EXISTS(SELECT 1 FROM community_profiles p JOIN community_auth a ON a.user_id=p.id JOIN aio_self_delete_challenges_v1 c ON c.user_id=p.id
- WHERE p.id=? AND p.id<>? AND p.role='user' AND a.email=? AND COALESCE(p.avatar_key,'')='' AND c.code_hash=? AND c.expires_ms>? AND c.attempts<5${guardFilter?' AND '+guardFilter:''})
- THEN 1 ELSE json_extract('AIO_SELF_DELETE_GUARD_DENIED','$') END AS authorized`).bind(u.id,owner,u.p.email,hash,Date.now());
- const marker=db.prepare('INSERT INTO aio_self_delete_media_v1(user_id,deleted_ms) VALUES(?,?)').bind(u.id,Date.now());
- await deleteAccountSafely(env,u.id,{guardStatement:guard,preDeleteStatements:[marker]});
- return finishDeleted(env,u.id,u.p.email);
+ // A verified email code confirms a request only; never authorizes deletion.
+ const res=await queue(env,u,'request_delete',true);
+ await db.prepare('UPDATE aio_self_delete_challenges_v1 SET code_hash=NULL,expires_ms=0 WHERE user_id=? AND code_hash=?').bind(u.id,hash).run();
+ return res;
 }
+
 export async function onRequestGet({request,env}){try{
  const u=await principal(request,env),db=env.COMMUNITY_DB;await ensureListInbox(env);
  const items=await db.prepare(`SELECT subject,status,created_at,replied_at,admin_reply FROM aio_list_inbox WHERE sender_id=? AND subject IN (?,?,?,?) ORDER BY created_at DESC LIMIT 20`).bind(u.id,...Object.values(SUBJECTS)).all();
@@ -188,7 +177,7 @@ export async function onRequestGet({request,env}){try{
  if(!u.restricted){try{status=await getStatus(env,u.id);if(!u.owner)hold=await activeSharedHold(env,request,u.id);}catch{status=null;}}
  const reason=u.restricted?restriction(u):hold?'Pobieranie wstrzymane do weryfikacji współdzielenia konta lub połączenia.':status?.review_pending?'Oczekiwanie na weryfikację konta.':status?.email_verification_required?'Wymagane potwierdzenie e-maila.':status?'Brak wykrytego ograniczenia konta w tym odczycie.':'Status dostępu chwilowo niedostępny.';
  const sessions=await db.prepare("SELECT COUNT(*) n FROM community_sessions WHERE user_id=? AND datetime(expires_at)>datetime('now')").bind(u.id).first();
- return out({ok:true,account:u.p.display_name,owner:u.owner,restricted:u.restricted||!!hold||!!status?.review_pending||!!status?.email_verification_required,reason,sessions:Number(sessions?.n||0),items:items.results||[],direct_delete:directEnabled(env)&&!u.owner});
+ return out({ok:true,account:u.p.display_name,owner:u.owner,restricted:u.restricted||!!hold||!!status?.review_pending||!!status?.email_verification_required,reason,sessions:Number(sessions?.n||0),items:items.results||[],direct_delete:false,delete_code_available:directEnabled(env)&&!u.owner});
  }catch(e){return error(e);}}
 export async function onRequestPost({request,env}){try{
  if(!sameOrigin(request))throw fail(403,'Niedozwolone źródło żądania.');

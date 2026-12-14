@@ -74,8 +74,10 @@ test('owner can read saved history and the public Panel counter without exposing
     assert.equal(pending.length,n,'HEAD and speculative GET do not enter history');
   }
   assert.equal((await memberDownload(request('/api/aio-member-download?id=not-real'))).status,404);
-  assert.equal(pending.length,fixtures.length,'exactly one audit per real package handoff');
+  assert.equal(pending.length,fixtures.length*2,'legacy and independent delivery telemetry per real package handoff');
   await Promise.all(pending);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM aio_delivery_audit_v2 WHERE event='public_download_requested' AND status=302").get().n,fixtures.length);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM aio_delivery_audit_v2 WHERE event='public_download_completed'").get().n,0,'redirect never counts as completed');
   assert.equal((await (await get()).json()).project_views,null,'unavailable statistics must not break downloads');
   db.exec('CREATE TABLE aio_site_page_views(day TEXT,path TEXT,views INTEGER)');
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date());

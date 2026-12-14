@@ -42,6 +42,37 @@
     if(!r.ok || !data.ok) throw Object.assign(new Error(data.error || 'Nie można odczytać statystyk.'),{status:r.status});
     return data;
   }
+  function renderAudit(d){
+    const target=$('aio-owner-downloads');let area=$('aoc-v2-audit');
+    if(!area){area=make('section');area.id='aoc-v2-audit';target.prepend(area);}
+    area.replaceChildren(make('h2','Audyt kompleksowy — transfery, konta i blokady'));
+    area.append(make('p',d.note),make('p','VPN: rejestracja '+d.vpn.mode+', logowanie '+d.vpn.login_mode+', konfiguracja '+(d.vpn.ready?'gotowa':'niegotowa')));
+    if(d.unavailable.length)area.append(make('p','Niedostępne źródła: '+d.unavailable.join(', ')));
+    const section=(title,rows,cols)=>{
+      const details=make('details');details.append(make('summary',title+' ('+(rows?.length??'brak danych')+')'));area.append(details);
+      const wrap=make('div');wrap.style.overflowX='auto';details.append(wrap);
+      renderRows(wrap,rows||[],cols.map(([title,key])=>({title,view:x=>key==='bytes'?(x[key]==null?'—':fmt(x[key])):x[key]??'—'})),'Brak zapisów w tym zakresie albo niedostępne źródło.');
+    };
+    section('Transfery obsłużone przez AIO',d.data.delivery,[['Zdarzenie','event'],['Dostęp','access'],['Źródło','source'],['Liczba','n'],['Bajty','bytes']]);
+    section('Pakiety / wersje',d.data.packages,[['Projekt','project'],['Wersja','version'],['Zdarzenie','event'],['Liczba','n'],['Bajty','bytes']]);
+    section('Historia wydań i przekierowań',d.data.legacy_downloads,[['Dostęp','audience'],['Powód','access_reason'],['HTTP','status_code'],['Liczba','n'],['Deklarowane bajty','declared_bytes']]);
+    section('Kliknięcia zewnętrzne',[...(d.data.post_clicks||[]),...(d.data.catalog_clicks||[])],[['Typ','event'],['Liczba','n']]);
+    section('Dziennik bezpieczeństwa',d.data.logins,[['Typ','event'],['Liczba','n']]);
+    section('Wnioski oczekujące na zatwierdzenie',d.data.deletion_requests,[['Konto','account_name'],['ID','account_id'],['Data','created_at'],['Status','status']]);
+    section('Usunięte konta — 90 dni retencji',d.data.deletions,[['Konto','account_name'],['ID','account_id'],['Źródło','source'],['Przyczyna','reason'],['Data','deleted_at']]);
+    section('Aktywne blokady według kont',d.blocks.map(x=>({...x,summary:x.modules.map(m=>m.kind+': '+m.reason).join(' / ')})),[['Konto','name'],['ID','user_id'],['Moduły','summary']]);
+    section('Osierocone Strict V4 — do weryfikacji',d.data.orphan_strict,[['ID','user_id'],['Źródło','source'],['Data','created_at']]);
+    section('Osierocone IP Policy — do weryfikacji',d.data.orphan_ip,[['ID','user_id'],['Źródło','source'],['Data','created_at']]);
+    section('Historyczne skany sieci (nie aktywne sesje)',d.data.vpn_history,[['Konto','name'],['Klasyfikacja','verdict'],['Data','checked_at']]);
+    section('Odmowy logowania VPN',d.data.current_network_denials,[['Konto','name'],['Zdarzenie','event'],['Data','created_at'],['Szczegóły','detail']]);
+  }
+  async function retrieveAudit(days,revision){
+    try{
+      const r=await fetch('/api/aio-owner-audit-v2?days='+encodeURIComponent(days==='all'?90:days),{credentials:'include',cache:'no-store'});
+      const d=await r.json();if(revision!==refreshRevision)return;
+      if(!r.ok||!d.ok)throw Error('audit unavailable');renderAudit(d);
+    }catch{if(revision===refreshRevision){let area=$('aoc-v2-audit');if(!area){area=make('section');area.id='aoc-v2-audit';$('aio-owner-downloads').prepend(area);}area.replaceChildren(make('p','Audyt kompleksowy chwilowo niedostępny.'));}}
+  }
   function render(d) {
     latest=d;
     $('aio-owner-center').hidden=false;
@@ -104,7 +135,7 @@
     try {
       const data=await retrieve();
       if(revision!==refreshRevision)return;
-      render(data);s.textContent='Zaktualizowano: '+new Date().toLocaleString('pl-PL');
+      render(data);s.textContent='Zaktualizowano: '+new Date().toLocaleString('pl-PL');void retrieveAudit($('aoc-days').value,revision);
     } catch(e) {
       if(revision!==refreshRevision)return;
       if(e.status===401 || e.status===403) {

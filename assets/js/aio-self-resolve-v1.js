@@ -20,15 +20,15 @@
   function showAccount(u){
     const row=el('article','sr-account');
     row.append(el('strong','sr-name',u.name));
-    const button=el('button','appeal-button sr-delete','Usuń to konto');button.type='button';
+    const button=el('button','appeal-button sr-delete','Złóż wniosek');button.type='button';
     const panel=el('form','sr-delete-form');panel.hidden=true;
-    panel.append(el('p','', 'Nieodwracalne usunięcie konta „'+u.name+'”. Użyj hasła usuwanego konta.'));
+    panel.append(el('p','', 'Wniosek o usunięcie konta „'+u.name+'”. Użyj hasła usuwanego konta.'));
     const passwordLabel=el('label','','Hasło usuwanego konta');
     const password=el('input','sr-input');password.type='password';password.required=true;password.autocomplete='off';
     password.minLength=1;password.maxLength=512;passwordLabel.append(password);
     const phraseLabel=el('label','','Wpisz dokładnie: USUN KONTO');
     const confirm=el('input','sr-input');confirm.type='text';confirm.required=true;confirm.autocomplete='off';phraseLabel.append(confirm);
-    const send=el('button','appeal-button','Usuń bezpowrotnie');send.type='submit';
+    const send=el('button','appeal-button','Wyślij wniosek');send.type='submit';
     const cancel=el('button','sr-cancel','Anuluj');cancel.type='button';
     cancel.addEventListener('click',()=>{password.value='';confirm.value='';panel.hidden=true;button.hidden=false;});
     panel.append(passwordLabel,phraseLabel,send,cancel);
@@ -36,7 +36,7 @@
     panel.addEventListener('submit',async ev=>{
       ev.preventDefault();if(busy)return;
       if(confirm.value.trim()!=='USUN KONTO'){status('Wpisz dokładne potwierdzenie: USUN KONTO',true);return;}
-      if(!window.confirm('Usunąć bezpowrotnie konto „'+u.name+'” wraz z jego danymi? Tej operacji nie można cofnąć.'))return;
+      if(!window.confirm('Wysłać wniosek o usunięcie konta „'+u.name+'”? Wymagana będzie decyzja właściciela.'))return;
       busy=true;send.disabled=true;status('Sprawdzam możliwość usunięcia konta…');
       try{
         const result=await request('POST',{action:'delete',user_id:u.id,account_name:u.name,password:password.value,confirm:confirm.value.trim()});
@@ -59,7 +59,7 @@
         for(const account of data.accounts||[])names.append(showAccount(account));
       }
       note.textContent=data.note||'Możesz wysłać odwołanie, aby wyjaśnić przyczynę blokady.';
-      if(!busy)status(data.accounts?.length?'Wybierz konto dodatkowe, które chcesz usunąć.':'Możesz skorzystać z odwołania.');
+      if(!busy)status(data.accounts?.length?'Wybierz konto dodatkowe, dla którego chcesz złożyć wniosek.':'Możesz skorzystać z odwołania.');
     }catch(err){area.hidden=false;status('Nie udało się wczytać listy kont: '+err.message,true);}
   }
   void load();

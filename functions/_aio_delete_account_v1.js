@@ -24,6 +24,12 @@ const OPTIONAL_USER_TABLES = [
   'aio_connect_reports_v1'
 ];
 
+export async function ensureDeletionAudit(env) {
+  await env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_account_deletions_v2 (
+    id TEXT PRIMARY KEY, account_id TEXT NOT NULL, account_name TEXT NOT NULL,
+    source TEXT NOT NULL, reason TEXT NOT NULL, deleted_at TEXT NOT NULL
+  )`).run();
+}
 export async function deleteAccountSafely(env, userId, options = {}) {
   const db = env.COMMUNITY_DB;
   if (!db || !/^[0-9a-f-]{36}$/i.test(String(userId || ''))) {
@@ -32,11 +38,24 @@ export async function deleteAccountSafely(env, userId, options = {}) {
   // Query the schema before changing anything. Optional modules may not have initialized yet.
   const catalog = await db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
   const existing = new Set((catalog.results || []).map(x => x.name));
+  await ensureDeletionAudit(env);
   const steps = [];
   // Optional strict transaction guard: stale verification status aborts the WHOLE D1 batch.
   if (options.guardStatement) steps.push(options.guardStatement);
   // Insert temporary hashed-IP cooldown records before deleting the account.
   for (const statement of (options.preDeleteStatements || [])) steps.push(statement);
+  const source=['owner_request','owner_direct','owner_cleanup','owner_bulk'].includes(options.auditSource)?options.auditSource:'legacy_authorized';
+  const at=new Date().toISOString();
+  steps.push(db.prepare(`INSERT INTO aio_account_deletions_v2(id,account_id,account_name,source,reason,deleted_at)
+    SELECT ?,id,substr(display_name,1,100),?,?,? FROM community_profiles WHERE id=?`)
+    .bind(crypto.randomUUID(),source,source==='owner_request'?'Zatwierdzony wniosek użytkownika':'Operacja administracyjna',at,userId));
+  steps.push(db.prepare('DELETE FROM aio_account_deletions_v2 WHERE deleted_at<?')
+    .bind(new Date(Date.now()-90*86400000).toISOString()));
+  if(existing.has('aio_security_journal')){
+    steps.push(db.prepare("UPDATE aio_security_journal SET detail=COALESCE(detail,'')||' [AIO:deleted]' WHERE user_id=?").bind(userId));
+    steps.push(db.prepare(`INSERT INTO aio_security_journal(id,event,user_id,created_at,device,detail)
+      SELECT ?,'account_deleted',NULL,?,'',? FROM community_profiles WHERE id=?`).bind(crypto.randomUUID(),at,source+' [AIO:deleted]',userId));
+  }
   for (const table of OPTIONAL_USER_TABLES) {
     if (existing.has(table)) {
       // Table names are static internal constants, never taken from request parameters.

@@ -11,7 +11,12 @@ export async function onRequestGet({request,env}){
   if(kind==='events'){
    columns=['Data','Typ','ID zdarzenia','ID konta','Konto','Urządzenie','Skrót IP','Szczegóły'];
    const q=await db.prepare(`SELECT j.created_at,j.event,j.id,j.user_id,
-       COALESCE(p.display_name,'Nieznane/usunięte konto') name,j.device,
+       CASE WHEN p.id IS NOT NULL THEN p.display_name
+       WHEN instr(COALESCE(j.detail,''),'[AIO:deleted]')>0 THEN 'Konto usunięte'
+       WHEN j.user_id IS NOT NULL THEN 'Brak powiązania'
+       WHEN j.event='login_failed' AND lower(j.detail) LIKE '%nieznane konto%' THEN 'Nieznany e-mail'
+       WHEN j.event IN ('register_ok','login_ok','logout','password_reset_ok','login_review_blocked') THEN 'Brak powiązania (historia)'
+       ELSE 'Gość anonimowy' END name,j.device,
        substr(j.ip_fingerprint,1,10) ip,j.detail FROM aio_security_journal j
        LEFT JOIN community_profiles p ON p.id=j.user_id
        ORDER BY j.created_at DESC LIMIT 3000`).all();

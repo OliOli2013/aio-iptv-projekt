@@ -151,7 +151,7 @@ async function remove(env,x,tables){
   const pre=[];
   // Strict V4 network reservations lack FKs and are absent from legacy helper.
   if(tables.has('aio_strict_ip_claims_v4'))pre.push(db.prepare('DELETE FROM aio_strict_ip_claims_v4 WHERE user_id=?').bind(x.id));
-  await deleteAccountSafely(env,x.id,{guardStatement:guard,preDeleteStatements:pre});
+  await deleteAccountSafely(env,x.id,{guardStatement:guard,preDeleteStatements:pre,auditSource:'owner_bulk'});
 }
 function errorResponse(e){
   const s=[400,401,403,409,415,503].includes(e.status)?e.status:500;
