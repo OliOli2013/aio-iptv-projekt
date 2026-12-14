@@ -54,11 +54,6 @@
     object-fit:contain!important; border-radius:1rem!important;
   }
   html[data-orbit-family] .aio-orbit-site main .aio-art-side > :is(aside,div) {max-inline-size:100%;box-sizing:border-box;}
-  html[data-orbit-page="guides"] body.aio-orbit-site main .choice-card > img.aio-guide-art {
-    display:block; box-sizing:border-box; inline-size:100%; block-size:clamp(7.5rem,10vw,10rem);
-    min-inline-size:0; object-fit:contain; margin:0 0 .9rem; border-radius:.6rem; background:#100c1f;
-  }
-  html[data-orbit-page="guides"] .aio-orbit-site main .choice-card > img.aio-guide-art[src$="openatv.webp"] {padding:1.25rem;}
   html[data-orbit-page="plugins"] .aio-orbit-site .plugin-v2-thumb img,
   html[data-orbit-page="news"] .aio-orbit-site img.aio-art-news,
   html[data-orbit-family] .aio-orbit-site img.aio-topic-illustration {

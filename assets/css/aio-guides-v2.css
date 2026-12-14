@@ -126,6 +126,14 @@ body.aio-guides-v2 .choice-card:hover{
   transform:translateY(-2px)!important;border-color:rgb(var(--orbit-p4-line-strong, 91 220 255) / 0.34)!important;
   background:linear-gradient(180deg,rgb(var(--orbit-p4-raised, 13 59 77)),rgb(var(--orbit-p4-panel, 9 48 63)))!important
 }
+/* Keep portrait screenshots and wide logos in the same frame despite the global img height reset. */
+@layer ao-theme-v2 {
+  html[data-orbit-page="guides"] body.aio-orbit-site main .choice-card > img.aio-guide-art {
+    display:block; box-sizing:border-box; inline-size:100%; height:clamp(7.5rem,10vw,10rem)!important; flex:none;
+    min-inline-size:0; object-fit:contain; margin:0 0 .9rem; border-radius:.6rem; background:#100c1f;
+  }
+  html[data-orbit-page="guides"] .aio-orbit-site main .choice-card > img.aio-guide-art[src$="openatv.webp"] {padding:1.25rem;}
+}
 body.aio-guides-v2 .choice-card .card-icon{
   display:grid;place-items:center;width:42px;height:42px;margin-bottom:13px;
   border-radius:12px;background:rgb(var(--orbit-p4-ink, 6 30 41));font-size:21px

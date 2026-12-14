@@ -177,7 +177,7 @@
   html[data-orbit-family="home"] .aio-orbit-site .aio-v2-community-section::before,
   html[data-orbit-family="home"] .aio-orbit-site .aio-v2-mc-spotlight::before {content:none!important;}
   html[data-orbit-family="home"] .aio-orbit-site .aio-art-category {
-    display:block;width:100%;min-width:0;height:clamp(4.5rem,7.5vw,7.5rem);object-fit:contain;border-radius:.5rem;background:#100c1f;
+    display:block;width:100%;min-width:0;height:clamp(4.5rem,7.5vw,7.5rem)!important;flex:none;object-fit:contain;border-radius:.5rem;background:#100c1f;
   }
   html[data-orbit-family="home"] .aio-orbit-site .aio-v2-post-preview img.aio-topic-illustration {object-fit:contain!important;background:#100c1e;}
 }
