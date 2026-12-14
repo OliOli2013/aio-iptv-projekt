@@ -105,11 +105,16 @@
    body.append(ipSection);
    const del=e('div','aos4-delete');del.append(e('strong','','Strefa nieodwracalna'));
    del.append(e('p','aos4-muted','Trwałe usunięcie konta i przypisanych treści. Zdarzenia bezpieczeństwa mogą nadal pozostać w dzienniku bez profilu.'));
+   const category=e('select','aos4-input');category.setAttribute('aria-label','Przyczyna usunięcia konta');
+   for(const [value,title] of [['other','Inna decyzja właściciela'],['duplicate','Duplikat konta'],['abuse','Naruszenie zasad'],['test','Konto testowe'],['inactive','Nieaktywne konto']]){
+    const option=e('option','',title);option.value=value;category.append(option);
+   }
+   del.append(e('p','aos4-muted','Przyczyna usunięcia w historii kont'),category);
    del.append(actionButton('Usuń konto i jego treści','aos4-danger',async()=>{
       const correct=user.email||user.name;const typed=prompt('To trwałe usunięcie! Wpisz dokładnie '+correct+' aby potwierdzić:');if(typed!==correct)return;
       if(!confirm('Ostatecznie USUNĄĆ konto '+user.name+'? Tej czynności nie można cofnąć.'))return;
       status.textContent='Usuwanie konta…';
-      try{const result=await api('/api/community',{action:'admin_action',target:'user',op:'delete',id:user.id,reason:input.value.trim()||'Usunięcie przez właściciela'});status.textContent=result.message||'Konto usunięte.';del.querySelector('button').disabled=true;}
+      try{const result=await api('/api/community',{action:'admin_action',target:'user',op:'delete',id:user.id,deletion_reason:category.value,reason:input.value.trim()||'Usunięcie przez właściciela'});status.textContent=result.message||'Konto usunięte.';del.querySelector('button').disabled=true;}
       catch(err){status.textContent='Błąd: '+err.message;}
    }));body.append(del,status);
    const footer=e('div','aos4-buttons');footer.append(actionButton('Odśwież dane konta','',()=>{close();void openAccount(userId)}),actionButton('Zamknij','',close));body.append(footer);

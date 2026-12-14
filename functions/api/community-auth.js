@@ -23,7 +23,7 @@ function aioSameOriginWrite(request) {
 import {
   json, ensureSchema, hashPassword, safeEqual, randomToken, sha256,
   cleanEmail, cleanText, sessionCookie, clearSessionCookie,
-  clientIp, isoNow, addDays, getSession, publicProfile, errorResponse, recordIp, isOwnerId
+  clientIp, isoNow, addDays, getSession, cookieValue, publicProfile, errorResponse, recordIp, isOwnerId
 } from "../_community.js";
 import {emailSendingReady,sendVerificationEmail,emailVerificationStatus,ensureEmailVerificationSchema} from "../_aio_email_verification.js";
 import {automaticResetEnabled,verifyResetChallenge,sendAutomaticPasswordReset,queueManualPasswordReset} from '../_aio_password_reset_auto_v1.js'; // AIO_AUTO_RESET_WP_V1
@@ -37,14 +37,15 @@ function validPassword(p) {
 /* Owner Security V4: hashed e-mail denylist shared by sign-in and sign-up. */
 import {emailIsBlocked} from '../_aio_email_blocks.js';
 import {scanSimilarityForUser} from '../_aio_account_similarity_v1.js'; // AIO_SIMILARITY_V1
-async function throttle(env, key, request) {
+export async function throttle(env, key, request) {
   const row = await env.COMMUNITY_DB.prepare(
-    `SELECT attempts, blocked_until FROM community_login_attempts WHERE key=?`
+    `SELECT attempts, first_at, blocked_until FROM community_login_attempts WHERE key=?`
   ).bind(key).first();
   if (row?.blocked_until && Date.parse(row.blocked_until) > Date.now()) {
     await logSecurity(env,request,"login_throttled",null,"Limit błędnych prób");
-    throw Object.assign(new Error("Za dużo prób. Spróbuj ponownie później."), {status:429});
+    throw Object.assign(new Error("Za dużo prób. Spróbuj ponownie później."), {status:429,retryAfter:Math.max(1,Math.ceil((Date.parse(row.blocked_until)-Date.now())/1000))});
   }
+  return Date.parse(row?.first_at)>Date.now()-900000?Number(row.attempts)||0:0;
 }
 async function failAttempt(env, key) {
   // Single atomic UPSERT: parallel wrong-password attempts cannot overwrite each other.
@@ -68,13 +69,15 @@ async function failAttempt(env, key) {
   `).bind(key,now,now,cutoff,now,cutoff,now,cutoff,now,until).run();
 }
 // Independent hashed buckets also detect attempts rotating email addresses.
-async function progressiveKeys(request,email){
+const attemptCookie='__Host-aio_login_try';
+export async function progressiveKeys(request,email,attemptId){
   const keys=[{key:'login:v2:identifier:'+await sha256('aio-login-id:'+email),levels:[10,15,20]}];
+  keys.push({key:'login:v2:session:'+await sha256('aio-login-session:'+attemptId),levels:[3,5,7]});
   const trusted=request.headers.get('CF-Connecting-IP');
   if(trusted)keys.push({key:'login:v2:network:'+await sha256('aio-login-network:'+trusted),levels:[5,8,12]});
   return keys;
 }
-async function failProgressive(env,keys){
+export async function failProgressive(env,keys){
   if(!keys.length)return;
   const db=env.COMMUNITY_DB,now=isoNow(),cutoff=new Date(Date.now()-15*60000).toISOString();
   const deadlines=[30000,120000,600000].map(ms=>new Date(Date.now()+ms).toISOString());
@@ -95,11 +98,16 @@ async function clearAttempt(env, key) {
 
 
 // AIO_BLOCKED_APPEAL_V2: a separate cookie; no community session or ordinary permissions.
-async function blockedAppealResponse(env,request,db,userId,throttleKey,loginCategory,notice=ACCOUNT_RESTRICTED){
+async function blockedAppealResponse(env,request,db,userId,throttleKey,loginCategory,notice=ACCOUNT_RESTRICTED,networkKind=null){
   await clearAttempt(env,throttleKey);
+  if(networkKind){
+    const previous=cookieValue(request,'aio_community_session');
+    if(previous)await db.prepare('DELETE FROM community_sessions WHERE token_hash=? AND user_id=?')
+      .bind(await sha256(previous),userId).run();
+  }
   const cookie=await issueAppealSession(env,userId,loginCategory);
   await logSecurity(env,request,notice===ACCOUNT_RESTRICTED?'login_review_blocked':'login_vpn_restricted',
-    userId,'Dostep wylacznie do formularza odwolania').catch(()=>{});
+    userId,networkKind?'network:'+networkKind:'Dostep wylacznie do formularza odwolania').catch(()=>{});
   const response=json({ok:false,code:'AIO_REVIEW_BLOCK',error:notice,
     contact:'/appeal.html'},403,{'Set-Cookie':cookie});
   response.headers.append('Set-Cookie',clearSessionCookie());
@@ -108,14 +116,16 @@ async function blockedAppealResponse(env,request,db,userId,throttleKey,loginCate
 export async function onRequestGet({request, env}) {
   try {
     await ensureSchema(env);
-    const session = await getSession(request, env, {allowUnverified:true});
+    const session = await getSession(request, env, {touch:false,allowUnverified:true});
     if (!session || session.blocked || session.banned) {
       return json({ok:true, authenticated:false});
     }
     // Public feed guest fallback must not be re-personalized by a separate
     // session-status fetch from the same browser on a confirmed blocked VPN.
     const network=await checkProtectedSessionNetwork(env,request,session);
-    if(!network.allowed)return json({ok:true,authenticated:false});
+    if(!network.allowed)return json({ok:true,authenticated:false,code:network.code,error:network.error},200,
+      network.code==='AIO_VPN_CONNECTION'?{'Set-Cookie':clearSessionCookie()}:{});
+    await session.touch?.();
     const ev=await emailVerificationStatus(env,session.user.id);
     const hold=session.user.is_owner?null:await activeSharedHold(env,request,session.user.id).catch(()=>null);
     return json({ok:true, authenticated:true, user:session.user, profile:session.user, email_verified:ev.verified, email_verification_required:ev.required, security_warning:hold?'Dostęp do części funkcji jest obecnie ograniczony. Skontaktuj się z nami.':null});
@@ -145,6 +155,8 @@ export async function onRequestPost({request, env}) {
     if (action === "resend_verification") {
       const session=await getSession(request,env,{touch:false,allowUnverified:true});
       if(!session || session.blocked || session.banned)return json({ok:false,error:"Zaloguj się ponownie, aby potwierdzić e-mail."},401);
+      const network=await checkProtectedSessionNetwork(env,request,session);
+      if(!network.allowed)return json({ok:false,code:network.code,error:network.error},network.status);
       const registered=await db.prepare('SELECT email FROM community_auth WHERE user_id=? LIMIT 1').bind(session.user.id).first();
       if(!registered)return json({ok:false,error:"Nie znaleziono konta."},404);
       const sent=await sendVerificationEmail(env,session.user.id,registered.email);
@@ -233,15 +245,27 @@ export async function onRequestPost({request, env}) {
       return json({ok:false,error:password.length<10?'Hasło musi mieć co najmniej 10 znaków.':'Hasło jest za długie. Wybierz krótsze.'}, 400);
     }
 
-    const throttleKey = `${ip || "noip"}:${email}`;
+    const throttleKey='login:v2:pair:'+await sha256(JSON.stringify([ip||'noip',email]));
+    const prevAttempt=cookieValue(request,attemptCookie);
+    const attemptId=/^[a-f0-9-]{36}$/.test(prevAttempt||'')?prevAttempt:crypto.randomUUID();
     await throttle(env, throttleKey, request);
-    const progressive=action==='login'?await progressiveKeys(request,email):[];
-    for(const bucket of progressive)await throttle(env,bucket.key,request);
+    const progressive=action==='login'?await progressiveKeys(request,email,attemptId):[];
+    const prior=await Promise.all(progressive.map(bucket=>throttle(env,bucket.key,request)));
+    const failedLogin=async()=>{
+      await failAttempt(env,throttleKey);
+      await failProgressive(env,progressive);
+      if(Math.random()<0.03)await db.prepare("DELETE FROM community_login_attempts WHERE last_at<? AND (blocked_until IS NULL OR blocked_until<=?)")
+        .bind(new Date(Date.now()-86400000).toISOString(),isoNow()).run().catch(()=>{});
+      const delay=150*2**Math.min(3,Math.max(0,...prior));
+      await new Promise(resolve=>setTimeout(resolve,delay));
+      return json({ok:false,error:"Nieprawidłowy e-mail lub hasło."},401,{
+        'Set-Cookie':attemptCookie+'='+attemptId+'; Path=/; Max-Age=900; Secure; HttpOnly; SameSite=Lax'});
+    };
     // AIO_BLOCKED_APPEAL_V2: blocked email still requires valid credentials for an appeal.
     const emailBlocked=await emailIsBlocked(env,email);
     if(emailBlocked && action==='register'){
       await logSecurity(env,request,'login_throttled',null,'Adres zablokowany administracyjnie');
-      return json({ok:false,error:'Nie można korzystać z tego adresu e-mail. Skontaktuj się z nami.'},403);
+      return json({ok:false,error:'Rejestracja dla podanych danych nie jest dostępna. Jeśli masz konto, zaloguj się lub skorzystaj z odzyskiwania hasła.'},409);
     }
 
     if (action === "register") {
@@ -304,7 +328,7 @@ export async function onRequestPost({request, env}) {
       await recordIp(env,id,ip,"access");
       // Post-registration observation: never blocks account creation or changes entitlements.
       await scanSimilarityForUser(env,id).catch(e=>console.error('[AIO similarity signup]',String(e?.message||e).slice(0,120)));
-      await logSecurity(env,request,"register_ok",id);
+      await logSecurity(env,request,"register_ok",id,"network:"+vpnRisk.kind);
       const securityHold=netRisk?.hold?{message:'Rejestracja wymaga weryfikacji. Darmowe pobieranie jest czasowo wstrzymane. Możesz skontaktować się z administratorem.'}:null;
       const profile = await db.prepare(`SELECT * FROM community_profiles WHERE id=?`).bind(id).first();
       const publicUser = publicProfile(profile);
@@ -330,17 +354,14 @@ export async function onRequestPost({request, env}) {
     `).bind(email).first();
 
     if (!auth) {
-      await failAttempt(env, throttleKey);
-      await failProgressive(env,progressive);
+      await hashPassword(password);
       await logSecurity(env,request,"login_failed",null,"Nieznane konto lub błędny adres e-mail");
-      return json({ok:false,error:"Nieprawidłowy e-mail lub hasło."}, 401);
+      return await failedLogin();
     }
     const calc = await hashPassword(password, auth.password_salt, Number(auth.password_iterations || 100000));
     if (!safeEqual(calc.hash, auth.password_hash)) {
-      await failAttempt(env, throttleKey);
-      await failProgressive(env,progressive);
       await logSecurity(env,request,"login_failed",auth.user_id,"Błędne hasło");
-      return json({ok:false,error:"Nieprawidłowy e-mail lub hasło."}, 401);
+      return await failedLogin();
     }
     // AIO_BLOCKED_APPEAL_V2: valid password, but active ban / blocked email.
     if(emailBlocked || (auth.banned_until && Date.parse(auth.banned_until)>Date.now())){
@@ -350,7 +371,7 @@ export async function onRequestPost({request, env}) {
     const vpnLogin=await isOwnerId(env,auth.user_id,auth.role)?null:await checkVpnAtLogin(env,request);
     const networkMessage=vpnReply(vpnLogin,'login');
     if(networkMessage?.body?.code==='AIO_VPN_CONNECTION')
-      return blockedAppealResponse(env,request,db,auth.user_id,throttleKey,'connection',networkMessage.body.error);
+      return blockedAppealResponse(env,request,db,auth.user_id,throttleKey,'connection',networkMessage.body.error,vpnLogin.kind);
     if(networkMessage)return json(networkMessage.body,networkMessage.status);
     // V4.2: correct password allows ONLY an appeal session for an IP collision.
     // Rejected signups do not suspend existing accounts; only persisted collisions do.
@@ -378,6 +399,7 @@ export async function onRequestPost({request, env}) {
     const renameReview=await usernameRenameReview(env,auth.user_id,auth.display_name,auth.role,{fullScan:true,assignOnLogin:true}); // AIO_USERNAME_POLICY_V1_4_20261120
     if(renameReview) await consumeLegacyLogin(env,auth.user_id); // first-use audit only; never a refusal
     await clearAttempt(env, throttleKey);
+    await Promise.all(progressive.filter(x=>!x.key.includes(':network:')).map(x=>clearAttempt(env,x.key)));
     const token = randomToken();
     const tokenHash = await sha256(token);
     const expires = addDays(30);
@@ -410,6 +432,7 @@ export async function onRequestPost({request, env}) {
     if(browserCookie)success.headers.append('Set-Cookie',browserCookie);
     return success;
   } catch (e) {
+    if(e?.status===429&&e.retryAfter)return json({ok:false,error:e.message},429,{'Retry-After':String(e.retryAfter)});
     if(/aio_username_claims_v1|UNIQUE constraint failed: aio_username_claims_v1/i.test(String(e?.message||'')))
       return json({ok:false,code:'AIO_USERNAME_UNAVAILABLE',error:'Ten login jest już zajęty. Wybierz inny.'},409);
     // Registration denied because this IP has no free additional-account permit.

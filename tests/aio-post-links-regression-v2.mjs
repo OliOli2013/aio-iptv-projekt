@@ -103,6 +103,7 @@ apiText=apiText.replaceAll("from '../_aio_panel_public_v1.js'",'from '+JSON.stri
 const externalDisabled=moduleUrl('export async function prepareExternal(){return null}');
 apiText=apiText.replaceAll("from '../_aio_external_speed_v1.js'",'from '+JSON.stringify(externalDisabled));
 apiText=apiText.replaceAll("from '../_aio_post_link_projection.js'",'from '+JSON.stringify(projectionUrl));
+apiText=apiText.replaceAll("from '../_aio_delivery_audit_v2.js'",'from '+JSON.stringify(moduleUrl('export async function recordDelivery(){}')));
 const api=await import(moduleUrl(apiText));
 async function openPostLink(input,{member=true,commentRef='',active=false,vip=false,verified=true,owner=false}={}){
  events.status={email_verified:verified,active,vip,owner};

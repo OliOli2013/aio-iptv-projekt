@@ -16,7 +16,7 @@ class Handler(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(ROOT)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
-allowed={'aio-orbit.js','aio-orbit-atlas.js','aio-tuner-journey.mjs','aio-tuner-journey-core.mjs','aio-guided-start.mjs','aio-guide-solutions.mjs','aio-list-manifest.mjs','aio-my-updates.mjs','aio-ia-core-v1.mjs','aio-projects-hub-v1.js','aio-command-catalog.mjs','aio-download-groups-v1.js','aio-orbit-compare.mjs','aio-catalog-edition.mjs','owner-hub.js','aio-owner-tools-catalog-v1.js','aio-owner-desk-v3.js','aio-owner-focus-v5.js','aio-owner-layout-v4.js'}
+allowed={'aio-orbit.js','aio-orbit-atlas.js','aio-tuner-journey.mjs','aio-tuner-journey-core.mjs','aio-guided-start.mjs','aio-guide-solutions.mjs','aio-list-manifest.mjs','aio-my-updates.mjs','aio-ia-core-v1.mjs','aio-projects-hub-v1.js','aio-command-catalog.mjs','aio-download-groups-v1.js','aio-orbit-compare.mjs','aio-catalog-edition.mjs','owner-hub.js','aio-owner-tools-catalog-v1.js','aio-owner-desk-v3.js','aio-owner-center.js','aio-owner-focus.js','aio-owner-focus-v5.js','aio-owner-layout-v4.js'}
 def route(r,owner=False,fail_downloads=False):
     path=urlsplit(r.request.url).path
     if not r.request.url.startswith(base+'/'):return r.abort()
@@ -25,7 +25,17 @@ def route(r,owner=False,fail_downloads=False):
         if path=='/api/community-auth':return r.fulfill(json={'ok':True,'authenticated':owner,'email_verified':owner,'user':{'is_owner':owner,'display_name':'Fixture'}})
         if owner and path=='/api/owner-downloads':
             if fail_downloads:return r.fulfill(status=503,json={'ok':False})
-            return r.fulfill(json={'ok':True,'totals':{'issued':14,'direct':5,'handoffs':9,'active_grants':2}})
+            return r.fulfill(json={'ok':True,'totals':{'issued':14,'direct':5,'handoffs':9,'active_grants':2},
+                                   'files':[],'users':[],'daily':[],'events':[],'offset':0})
+        if owner and path=='/api/aio-owner-audit-v2':
+            return r.fulfill(json={'ok':True,'vpn':{'login_mode':'enforce','mode':'enforce','ready':True},
+                'note':'Fixture','unavailable':[],'blocks':[],'data':{
+                    'delivery':[{'event':'public_download_completed','access':'free_anon','source':'tuner_client',
+                                 'status':200,'bytes':100000,'n':2}],
+                    'deletion_requests':[{'account_id':'test','account_name':'Fixture','status':'read','email_status':'sent'}],
+                    'orphan_ip':[{'ref':'0000000000','user_id':'missing','source':'login',
+                                 'recommendation':'Zachowaj • aktywna blokada IP V8','total':1}]
+                }})
         if owner:return r.fulfill(json={'ok':True,'items':[],'rows':[],'stats':{},'pending_total':0})
         return r.fulfill(status=401,json={'ok':False})
     if r.request.resource_type=='script' and path.rsplit('/',1)[-1] not in allowed:return r.abort()
@@ -171,5 +181,22 @@ with sync_playwright() as pw:
         expect(page.locator('.aio-mobile-nav')).to_have_count(0)
         ctx.close()
         print(f'Owner fixture owner={owner}, API failure={fail}: PASS')
+    for width in [390,1366]:
+        ctx=browser.new_context(viewport={'width':width,'height':920},service_workers='block')
+        ctx.route('**/*',lambda r:route(r,True,False))
+        page=ctx.new_page()
+        open_page(page,'/community-admin.html?aio_section=downloads')
+        audit=page.locator('#aoc-v2-audit')
+        expect(audit.locator('.aoc-kpis strong').first).to_have_text('2')
+        expect(audit.get_by_role('link',name='Przejdź do Skrzynki AIO')).to_be_visible()
+        audit.locator('summary').filter(has_text='IP V8 • zalecane').click()
+        expect(audit.get_by_text('Zachowaj • aktywna blokada IP V8',exact=True)).to_be_visible()
+        fits(audit,width)
+        with page.expect_request(lambda r:'/api/aio-owner-audit-v2?days=30' in r.url):
+            page.locator('#aoc-days').select_option('30')
+        with page.expect_request(lambda r:'/api/aio-owner-audit-v2?' in r.url and 'day=2026-12-14' in r.url):
+            page.locator('#aoc-date').fill('2026-12-14')
+        ctx.close()
+        print(f'Owner audit, pre-read approvals, orphan decisions and date filters {width}: PASS')
     browser.close()
 server.shutdown()

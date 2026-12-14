@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 const ROOT=process.argv[2]?path.resolve(process.argv[2]):process.cwd();
 const source=await fs.readFile(path.join(ROOT,'functions/api/aio-security-exports-v1.js'),'utf8');
 // Substitute only owner-auth import for isolated module tests.
-const fixture=source.replace("import {requireAdmin} from '../_community.js';",
+const fixture=source.replace('../_aio_audit_identity.js',pathToFileURL(path.join(ROOT,'functions/_aio_audit_identity.js')).href).replace("import {requireAdmin} from '../_community.js';",
   "const requireAdmin=async(request,env,full)=>{env.authCalls=(env.authCalls||0)+1;if(!full||!env.verified)throw Object.assign(new Error('unauthorized'),{status:403});return {user:{id:'owner-test'}};};");
 assert.notEqual(fixture,source,'auth stub imported');
 const api=await import('data:text/javascript;base64,'+Buffer.from(fixture).toString('base64'));

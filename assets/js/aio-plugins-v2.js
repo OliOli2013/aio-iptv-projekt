@@ -16,7 +16,7 @@ let freeQuery='';
 
 const DESC=[
   {re:/aio\s*panel/i, kind:'Narzędzia AIO', icon:'AP', image:'/assets/img/aio-team/preview/panel.webp', desc:'AIO Panel — instalacja wtyczek, skórek, piconów i list kanałów.', aio:true},
-  {re:/simple\s*iptv\s*epg|iptv\s*epg/i, kind:'EPG / IPTV', icon:'EP', image:'/assets/img/aio-team/preview/epg.webp', desc:'Simple IPTV EPG 4.0.1 Stable: EPG i picony dla bukietów AIO oraz innych list IPTV.', aio:true},
+  {re:/simple\s*iptv\s*epg|iptv\s*epg/i, kind:'EPG / IPTV', icon:'EP', image:'/assets/img/aio-team/preview/epg.webp', desc:'Simple IPTV EPG 4.0.3 Stable: EPG i picony dla bukietów AIO oraz innych list IPTV.', aio:true},
   {re:/e2\s*security|aio\s*security/i, kind:'Bezpieczeństwo', icon:'SE', image:'/assets/img/aio-team/preview/security.webp', desc:'Wtyczka do zwiększenia bezpieczeństwa tunera Enigma2. Pomaga sprawdzić ustawienia dostępu i włącza dodatkową ochronę sieciową.', aio:true},
   {re:/e2\s*doctor/i, kind:'Diagnostyka', icon:'ED', image:'/assets/img/e2-doctor-3.0.0/dashboard-preview-3.0.0.png', desc:'Centrum diagnostyki i bezpiecznej naprawy Enigma2. Pomaga ocenić stan tunera i znaleźć typowe problemy systemowe.', aio:true},
   {re:/pp\s*channel\s*sync/i, kind:'Listy kanałów', icon:'CS', image:'/assets/img/aio-team/preview/sync.webp', desc:'Synchronizacja i porządkowanie list kanałów Enigma2 z obsługą różnych formatów lamedb i bezpiecznym rollbackiem.', aio:true},

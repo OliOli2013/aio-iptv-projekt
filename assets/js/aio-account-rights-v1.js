@@ -14,10 +14,10 @@
  function render(d){content.replaceChildren();if(inline){root.closest('details').hidden=!!d.owner;if(d.owner)return;}if(!inline)content.append(el('p','Konto: '+(d.account||'Użytkownik')));
   if(d.restricted)content.append(el('p',d.reason));
   if(!d.owner){
-   content.append(el('p','Usunięcie konta jest trwałe.'));
-   if(d.direct_delete){const code=el('input');code.type='text';code.autocomplete='one-time-code';code.maxLength=128;code.setAttribute('aria-label','Kod potwierdzający usunięcie z e-maila');code.placeholder='Kod z wiadomości e-mail';
-    const send=button('Usuń moje konto',async()=>{if(!confirm('Usunąć konto? Wyślemy kod potwierdzający na Twój e-mail.'))return;await submit('send_delete_code');if(inline)code.closest('p').hidden=false;});
-    const finish=button('Potwierdź usunięcie',async()=>{if(!code.value.trim())throw new Error('Wklej kod z e-maila.');if(confirm('Potwierdzasz trwałe usunięcie konta lub przekazanie potwierdzonego wniosku, jeżeli sprawa wymaga obsługi?')){const v=code.value.trim();code.value='';await submit('confirm_delete',{code:v});}});
+   content.append(el('p','Wniosek musi zatwierdzić właściciel serwisu. Do tego czasu konto pozostaje w systemie.'));
+   if(d.delete_code_available){const code=el('input');code.type='text';code.autocomplete='one-time-code';code.maxLength=128;code.setAttribute('aria-label','Kod potwierdzający wniosek z e-maila');code.placeholder='Kod z wiadomości e-mail';
+    const send=button('Wyślij kod do wniosku',async()=>{if(!confirm('Wysłać kod potwierdzający wniosek na Twój e-mail?'))return;await submit('send_delete_code');if(inline)code.closest('p').hidden=false;});
+    const finish=button('Potwierdź wniosek',async()=>{if(!code.value.trim())throw new Error('Wklej kod z e-maila.');if(confirm('Przekazać właścicielowi potwierdzony wniosek o usunięcie konta?')){const v=code.value.trim();code.value='';await submit('confirm_delete',{code:v});}});
     if(inline){const step=group(code,finish);step.hidden=true;content.append(group(send),step);}else content.append(group(send),group(code,finish));
    }
    content.append(group(button('Zleć usunięcie administratorowi',async()=>{if(confirm('Złożyć wniosek o usunięcie konta? To nie jest natychmiastowe usunięcie.'))await submit('request_delete');})));

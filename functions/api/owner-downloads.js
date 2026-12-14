@@ -99,10 +99,10 @@ export async function onRequestGet({ request, env }) {
         GROUP BY substr(d.created_at,1,10) ORDER BY day DESC LIMIT 90`),
       run(`SELECT d.file_name,COUNT(*) AS n, ${counts} ${where}
         GROUP BY d.file_name ORDER BY n DESC,d.file_name LIMIT 15`),
-      run(`SELECT d.user_id,COALESCE(p.display_name,'Konto usunięte') AS name,COUNT(*) AS n ${where}
-        AND d.user_id IS NOT NULL GROUP BY d.user_id,p.display_name ORDER BY n DESC LIMIT 20`),
+      run(`SELECT d.user_id,COALESCE(p.display_name,'Brak powiązania') AS name,COUNT(*) AS n ${where}
+        AND p.id IS NOT NULL AND d.user_id IS NOT NULL GROUP BY d.user_id,p.display_name ORDER BY n DESC LIMIT 20`),
       run(`SELECT d.created_at,d.user_id,d.audience,d.access_reason,d.file_name,d.status_code,d.declared_bytes,d.source_post_id,
-        COALESCE(p.display_name,'Konto usunięte') AS user_name ${where}
+        CASE WHEN p.id IS NOT NULL THEN p.display_name WHEN d.user_id IS NULL AND d.audience='guest' THEN 'Gość anonimowy' ELSE 'Brak powiązania' END AS user_name ${where}
         ORDER BY d.created_at DESC LIMIT 100 OFFSET ?`,offset),
       db.prepare(`SELECT COUNT(*) AS n FROM aio_access_account_grants WHERE expires_at > ?`)
         .bind(new Date().toISOString()).first().catch(() => ({n:null})),

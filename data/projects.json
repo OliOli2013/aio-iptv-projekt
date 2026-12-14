@@ -197,13 +197,13 @@
   {
     "id": "simple-iptv-epg",
     "name": "Simple IPTV EPG",
-    "version": "4.0.1 Stable",
+    "version": "4.0.3 Stable",
     "page": "plugin-simple-iptv-epg.html",
     "category": "Wtyczka Enigma2",
     "status": "stable",
-    "statusLabel": "Aktualne wydanie 4.0.1-r1",
-    "updated": "13.12.2026",
-    "summary": "Spójne rozpoznawanie oznaczeń UK i GB bez mieszania regionalnych wersji kanałów ani usług SAT. Poprawiono porównywanie rewizji, obsługę wersji testowych i udostępniono IPK oraz DEB.",
+    "statusLabel": "Aktualne wydanie 4.0.3-r1",
+    "updated": "14.12.2026",
+    "summary": "Naprawiono awarię przy otwieraniu wtyczki i okna logu w OpenPLi 10.0. Status trwającego importu pojawia się po załadowaniu ekranu. Instalator sprawdza sumę SHA-256 paczki IPK lub DEB.",
     "tested": "Enigma2 • Python 3 • OPKG dla pakietu IPK",
     "next": "Dalsza weryfikacja zgodności referencji i rzeczywistego pokrycia EPG na tunerach."
   },

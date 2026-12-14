@@ -66,7 +66,7 @@ export async function queue(env,u,action,confirmed=false){
 }
 async function challengeHash(u,code){return sha256('aio-self-delete:v1:'+u.id+':'+String(u.p.email).trim().toLowerCase()+':'+code);}
 async function sendCode(env,u){
- if(!directEnabled(env))throw fail(409,'Automatyczne usunięcie nie jest aktywne. Złóż wniosek w tym panelu.');
+ if(!directEnabled(env))throw fail(409,'Potwierdzenie kodem nie jest aktywne. Złóż wniosek w tym panelu.');
  if(u.owner)throw fail(403,'Konto właściciela jest chronione przed samodzielnym usunięciem.');
  if(!wpSmtpReady(env))throw fail(503,'Wysyłka kodów niedostępna. Możesz złożyć wniosek bez kodu.');
  await schema(env);const db=env.COMMUNITY_DB,now=Date.now(),code=randomToken(32),hash=await challengeHash(u,code);
@@ -76,7 +76,7 @@ async function sendCode(env,u){
  sent_count=CASE WHEN day_ms<=? THEN 1 ELSE sent_count+1 END,attempts=0
  WHERE sent_ms<=? AND (day_ms<=? OR sent_count<3)`).bind(u.id,hash,now+15*60000,now,now,now-DAY,now-DAY,now-180000,now-DAY).run();
  if(!Number(r.meta?.changes||0))throw fail(429,'Kod można wysłać co 3 minuty, maksymalnie 3 razy w ciągu 24 godzin.');
- try{await sendWpSmtp(env,{to:u.p.email,subject:'AIO TunerHub — potwierdzenie usunięcia konta',text:'Otrzymaliśmy prośbę o usunięcie Twojego konta AIO. Kod jest ważny 15 minut. Wklej go wyłącznie w panelu Twoje prawa, aby potwierdzić operację. Nie udostępniaj kodu innym osobom. Jeżeli nie prosiłeś o usunięcie, zignoruj wiadomość.\n\n'+code});}
+ try{await sendWpSmtp(env,{to:u.p.email,subject:'AIO TunerHub — potwierdzenie wniosku o usunięcie konta',text:'Otrzymaliśmy prośbę o usunięcie Twojego konta AIO. Kod jest ważny 15 minut. Wklej go wyłącznie w panelu Twoje prawa, aby potwierdzić wniosek. Konto pozostaje aktywne do decyzji właściciela serwisu. Nie udostępniaj kodu innym osobom. Jeżeli nie prosiłeś o usunięcie, zignoruj wiadomość.\n\n'+code});}
  catch{await db.prepare('UPDATE aio_self_delete_challenges_v1 SET code_hash=NULL,expires_ms=0 WHERE user_id=? AND code_hash=?').bind(u.id,hash).run().catch(()=>{});throw fail(503,'Nie udało się wysłać kodu. Złóż wniosek w panelu lub spróbuj później.');}
  return {ok:true,message:'Kod wysłano na e-mail przypisany do konta. Jest ważny przez 15 minut.'};
 }
@@ -158,7 +158,7 @@ async function approveDeleteRequest(env,body){
 }
 
 async function confirmDelete(env,u,code){
- if(!directEnabled(env))throw fail(409,'Automatyczne usunięcie nie jest aktywne. Złóż wniosek.');
+ if(!directEnabled(env))throw fail(409,'Potwierdzenie kodem nie jest aktywne. Złóż wniosek.');
  if(u.owner)throw fail(403,'Konto właściciela jest chronione.');
  if(typeof code!=='string'||code.length<32||code.length>128||!/^[A-Za-z0-9_+\/=\-]+$/.test(code))throw fail(400,'Wklej cały kod z wiadomości e-mail.');
  await schema(env);const db=env.COMMUNITY_DB,now=Date.now(),hash=await challengeHash(u,code);

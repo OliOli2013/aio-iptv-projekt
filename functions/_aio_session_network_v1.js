@@ -2,6 +2,7 @@
  * Blocks explicit VPN/proxy/Tor detections; enforce additionally requires a verdict. Every network, including the original IP,
  * reuses only a bounded decision. No permanent profile ban and no raw IP in D1.
  */
+import {logSecurity} from './_aio_security_journal.js';
 import {sha256} from './_community.js';
 import {publicNetworkIp,checkVpnAtLogin,vpnGuardConfig} from './_aio_vpn_guard_v1.js';
 
@@ -34,19 +35,38 @@ export async function checkProtectedSessionNetwork(env,request,session){
   const ms=Date.now();
   if(Math.random()<0.02)await db.prepare('DELETE FROM aio_session_network_checks_v1 WHERE expires_ms<?')
     .bind(ms).run().catch(()=>{});
-  const cached=await db.prepare(`SELECT verdict FROM aio_session_network_checks_v1
+  const rejectSession=async verdict=>{
+    const result=await db.prepare('DELETE FROM community_sessions WHERE token_hash=? AND user_id=?')
+      .bind(session.tokenHash,session.user.id).run();
+    if(result?.meta?.changes)await logSecurity(env,request,'session_vpn_restricted',session.user.id,'network:'+verdict).catch(()=>{});
+  };
+  const lookup=()=>db.prepare(`SELECT verdict FROM aio_session_network_checks_v1
     WHERE session_hash=? AND network_key=? AND expires_ms>? LIMIT 1`)
     .bind(session.tokenHash,networkKey,ms).first();
+  const cached=await lookup().catch(async error=>{
+    if(!/no such table: (?:main\.)?aio_session_network_checks_v1/i.test(String(error?.message)))throw error;
+    await db.batch([db.prepare(`CREATE TABLE IF NOT EXISTS aio_session_network_checks_v1 (
+  session_hash TEXT NOT NULL,
+  network_key TEXT NOT NULL,
+  verdict TEXT NOT NULL CHECK(verdict IN ('clean','mobile','datacenter','relay','vpn','proxy','tor')),
+  expires_ms INTEGER NOT NULL,
+  checked_at TEXT NOT NULL,
+  PRIMARY KEY (session_hash, network_key)
+)`),db.prepare('CREATE INDEX IF NOT EXISTS idx_aio_session_network_exp_v1 ON aio_session_network_checks_v1(expires_ms)')]);
+    return null;
+  });
+  if(cached&&accessNetworkDecision(cached.verdict).code==='AIO_VPN_CONNECTION')await rejectSession(cached.verdict);
   if(cached)return {...(cached.verdict==='unknown'&&!enforce?{allowed:true,status:200}:accessNetworkDecision(cached.verdict)),source:'session_cache'};
   const checked=await checkVpnAtLogin(env,request);
   const unknown=checked.kind==='unknown';
   const decision=unknown&&!enforce?{allowed:true,status:200}:accessNetworkDecision(checked.kind);
-  if(decision.status===503)return decision; // never cache unverified in enforce
+  if(unknown)return decision; // unknown is not a verdict in the deployed CHECK constraint
+  if(decision.code==='AIO_VPN_CONNECTION')await rejectSession(checked.kind);
   const verdict=checked.kind;
   await db.prepare(`INSERT INTO aio_session_network_checks_v1
     (session_hash,network_key,verdict,expires_ms,checked_at)
     VALUES(?,?,?,?,?) ON CONFLICT(session_hash,network_key) DO UPDATE SET
     verdict=excluded.verdict,expires_ms=excluded.expires_ms,checked_at=excluded.checked_at`)
-    .bind(session.tokenHash,networkKey,verdict,ms+(unknown?3*60*1000:TTL_MS),new Date(ms).toISOString()).run();
+    .bind(session.tokenHash,networkKey,verdict,ms+TTL_MS,new Date(ms).toISOString()).run();
   return {...decision,source:'verified'};
 }

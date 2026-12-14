@@ -1,3 +1,4 @@
+import {recordDelivery} from '../_aio_delivery_audit_v2.js';
 import {publicPluginLink} from '../_aio_free_plugins_v1.js';
 import {canOpenPostLink} from '../_aio_post_link_projection.js';
 import {coreAdmitDownload} from '../_aio_security_core_v1.js';
@@ -68,6 +69,12 @@ export async function onRequestPost({request,env}){
       return reply({ok:true,kind:'info',href:clicked.href,counted:false});
     }
     await event(env,source,messageId,user?.id||null,'click',clicked,kind);
+    if(source==='catalog'&&kind==='external'){
+      // Group the same destination without persisting external links or credentials.
+      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(clicked.origin+clicked.pathname));
+      const key=Array.from(new Uint8Array(digest,0,10),b=>b.toString(16).padStart(2,'0')).join('');
+      await recordDelivery({env},{event:'catalog_external_click',file:'catalog-'+key,source:'catalog',access:'protected',status:0});
+    }
     if(kind==='info')return reply({ok:true,kind:'info',href:clicked.href,counted:false});
     if(!user){
       const anon=await checkAnonymousFileBurst(env,request);

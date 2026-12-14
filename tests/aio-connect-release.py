@@ -16,7 +16,7 @@ assert set(src) <= {p['id'] for p in json.loads((root/'data/aio-catalog-v1.json'
 seen=[]
 def fake(repo):
     seen.append(repo)
-    return [row('4.0.1')] if repo=='SimpleIPTV_EPG' else []
+    return [row('4.0.3')] if repo=='SimpleIPTV_EPG' else []
 report=m.scan(fake)
 assert set(seen)==set(src.values())
 assert m.normal('4.0.1 Stable')==m.normal('v4.0.1')

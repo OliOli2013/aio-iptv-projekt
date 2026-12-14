@@ -30,10 +30,16 @@ const DEFINITIONS = [
     sql:"SELECT COUNT(*) n,MAX(created_at) latest FROM aio_access_approval_requests WHERE status='pending'"
   },
   {
+    id:'deletion-requests', title:'Wnioski o usunięcie konta',
+    detail:'Wymagają Twojej decyzji również po odczytaniu wiadomości.',
+    href:'/owner-hub#panel=inbox', icon:'✉', priority:'high',
+    sql:"SELECT COUNT(*) n,MAX(created_at) latest FROM aio_list_inbox WHERE subject='[RODO AIO] Wniosek o usunięcie konta' AND status IN ('new','read')"
+  },
+  {
     id:'messages', title:'Nowe wiadomości użytkowników',
     detail:'Nieprzeczytane wiadomości ze Skrzynki AIO.',
     href:'/owner-hub#panel=inbox', icon:'✉', priority:'high',
-    sql:"SELECT COUNT(*) n,MAX(created_at) latest FROM aio_list_inbox WHERE status='new'"
+    sql:"SELECT COUNT(*) n,MAX(created_at) latest FROM aio_list_inbox WHERE status='new' AND COALESCE(subject,'')<>'[RODO AIO] Wniosek o usunięcie konta'"
   },
   {
     id:'posts', title:'Posty do zatwierdzenia',

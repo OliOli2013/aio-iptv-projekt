@@ -27,29 +27,45 @@ export function recordDelivery(context,item){
     await ensureDeliveryAudit(context.env);
     const db=context.env.COMMUNITY_DB,file=clean(item.file),pv=projectVersion(file),at=new Date().toISOString();
     await db.prepare(`INSERT INTO aio_delivery_audit_v2(id,event,file,project,version,access,source,status,bytes,created_at)
-      VALUES(?,?,?,?,?,?,?,?,?,?)`).bind(crypto.randomUUID(),clean(item.event,50),file,pv.project,pv.version,clean(item.access,30),clean(item.source,30),Number(item.status)||0,Number.isSafeInteger(item.bytes)?item.bytes:null,at).run();
+      VALUES(?,?,?,?,?,?,?,?,?,?)`).bind(crypto.randomUUID(),clean(item.event,50),file,pv.project||file,pv.version,clean(item.access,30),clean(item.source,30),Number(item.status)||0,Number.isSafeInteger(item.bytes)?item.bytes:null,at).run();
     if(Math.random()<0.02)await db.prepare('DELETE FROM aio_delivery_audit_v2 WHERE created_at<?').bind(new Date(Date.now()-90*86400000).toISOString()).run();
   })().catch(e=>console.error('[AIO delivery audit]',String(e?.message||e).slice(0,120)));
   try{if(typeof context.waitUntil==='function')context.waitUntil(task);}catch{}
   return task;
 }
 export function trackDelivery(context,response,{file,access,rangeChunk=false}){
-  if(context.request.method!=='GET'||![200,206].includes(response.status)||!response.body)return response;
+  if(context.request.method!=='GET'||![200,206].includes(response.status)||!response.body||
+    /prefetch|prerender/i.test([context.request.headers.get('sec-purpose'),context.request.headers.get('purpose')].join(' ')))return response;
   const source=deliverySource(context.request),isPublic=access==='free',status=response.status;
-  const meta={file,access,source,status};
+  // The public endpoint never resolves an identity or depends on a cookie.
+  const anonymous=isPublic&&!/(?:^|;\s*)aio_community_session=.+/.test(context.request.headers.get('cookie')||'');
+  const meta={file,access:anonymous?'free_anon':access,source,status};
+  rangeChunk=rangeChunk||status===206;
   recordDelivery(context,{...meta,event:rangeChunk?'download_range_requested':isPublic?'public_download_requested':'protected_download_issued'});
-  if(isPublic&&source==='tuner_client')recordDelivery(context,{...meta,event:'plugin_update_download'});
-  const reader=response.body.getReader();let bytes=0,ended=false;
-  const finish=(complete)=>{
-    if(ended)return Promise.resolve();ended=true;
-    return recordDelivery(context,{...meta,bytes,event:complete?(status===206?'download_range_completed':isPublic?'public_download_completed':'protected_download_completed'):'download_interrupted'});
+  const reader=response.body.getReader();
+  let bytes=0,ended=false;
+  const finish=async(complete)=>{
+    if(ended)return;
+    ended=true;
+    const event=!complete?'download_interrupted':rangeChunk?'download_range_completed':isPublic?'public_download_completed':'protected_download_completed';
+    const writes=[recordDelivery(context,{...meta,bytes,event})];
+    // Tuner is a subset of completed packages. Do not duplicate its bytes.
+    if(complete&&!rangeChunk&&source==='tuner_client'&&projectVersion(file).version)
+      writes.push(recordDelivery(context,{...meta,bytes:0,event:'plugin_update_download'}));
+    await Promise.all(writes);
   };
   const stream=new ReadableStream({
-    async pull(controller){try{const {done,value}=await reader.read();if(done){
-      const declared=response.headers.get('content-length');
-      await finish(declared===null||Number(declared)===bytes);controller.close();
-    }else{bytes+=value.byteLength;controller.enqueue(value);}}catch(e){await finish(false);controller.error(e);}},
-    async cancel(reason){try{await reader.cancel(reason);}finally{await finish(false);}}
-  });
+    async pull(controller){
+      try{
+        const {done,value}=await reader.read();
+        if(ended)return;
+        if(!done){controller.enqueue(value);bytes+=value.byteLength;return;}
+        const declared=response.headers.get('content-length');
+        await finish(bytes>0&&(declared===null||Number(declared)===bytes));
+        controller.close();
+      }catch(e){await finish(false);controller.error(e);}
+    },
+    async cancel(reason){await Promise.all([finish(false),reader.cancel(reason)]);}
+  },{highWaterMark:0});
   return new Response(stream,{status:response.status,statusText:response.statusText,headers:response.headers});
 }

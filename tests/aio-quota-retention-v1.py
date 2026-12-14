@@ -15,5 +15,17 @@ assert db.query('SELECT expires_ms FROM aio_quota_recovery_v1')==[{'expires_ms':
 assert len(db.query('SELECT * FROM aio_registration_policy_flows_v1'))==1
 assert {r['code_hash'] for r in db.query('SELECT * FROM aio_self_delete_challenges_v1')}=={None,'live'}
 assert db.query('SELECT * FROM community_profiles')==[{'id':'keep'}]
+db.c.executescript("""
+ CREATE TABLE aio_account_deletions_v2(deleted_at TEXT);
+ CREATE TABLE aio_delivery_audit_v2(created_at TEXT);
+ CREATE TABLE aio_session_network_checks_v1(expires_ms INT);
+ INSERT INTO aio_account_deletions_v2 VALUES ('2026-09-03T23:59:59.999Z'),('2026-09-04T00:00:00.000Z');
+ INSERT INTO aio_delivery_audit_v2 SELECT * FROM aio_account_deletions_v2;
+""")
+db.c.executemany('INSERT INTO aio_session_network_checks_v1 VALUES(?)',[(ms-1,),(ms+1,)])
+purge(db,now)
+assert db.query('SELECT * FROM aio_account_deletions_v2')==[{'deleted_at':'2026-09-04T00:00:00.000Z'}]
+assert db.query('SELECT * FROM aio_delivery_audit_v2')==[{'created_at':'2026-09-04T00:00:00.000Z'}]
+assert db.query('SELECT * FROM aio_session_network_checks_v1')==[{'expires_ms':ms+1}]
 purge(DB(),now)
 print('PASS: retention only expired records; no profiles touched')

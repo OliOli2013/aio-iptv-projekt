@@ -1,5 +1,6 @@
+import {verifiedPublicPackage} from '../_aio_public_delivery_v3.js';
 /* Public latest stable AIO Panel IPK. Counts handoffs, NOT completed transfers.
- * GET redirects to the verified public asset. HEAD/info never count.
+ * Serve the pinned package or fall back to a handoff. HEAD/info never count.
  * This route must remain explicitly exempt from the suspended-session middleware.
  */
 import {latestPanelIpk} from '../_aio_panel_public_v1.js';
@@ -56,6 +57,8 @@ export async function servePublicPanel(context,format='ipk'){
     }
     if(request.method!=='GET'||/prefetch|prerender/i.test((request.headers.get('Sec-Purpose')||'')+' '+(request.headers.get('Purpose')||'')))
       return new Response(null,{status:302,headers:{...HEADERS,Location:latest.url}});
+    const served=await verifiedPublicPackage(context,latest.url,latest.filename);
+    if(served)return served;
     // Never block the download because statistics could not be written.
     const audit=recordPublicPanelHandoff(env,latest.filename,context).catch(e=>
       console.error('[AIO Panel public handoff]',String(e?.message||e).slice(0,120)));

@@ -13,7 +13,8 @@ export async function onRequestGet({request,env}){
       await requireAdmin(request,env,true);
       const r=await env.COMMUNITY_DB.prepare(`SELECT m.*,p.display_name AS sender_name FROM aio_list_inbox m
         JOIN community_profiles p ON p.id=m.sender_id
-        ORDER BY CASE WHEN m.status='new' THEN 0 ELSE 1 END,m.created_at DESC LIMIT 150`).all();
+        ORDER BY CASE WHEN m.subject='[RODO AIO] Wniosek o usunięcie konta' AND m.status IN ('new','read') THEN 0
+                      WHEN m.status='new' THEN 1 ELSE 2 END,m.created_at DESC LIMIT 150`).all();
       const count=await env.COMMUNITY_DB.prepare("SELECT COUNT(*) AS n FROM aio_list_inbox WHERE status='new'").first();
       return json({ok:true,items:r.results||[],unread:Number(count?.n||0),email_configured:mailConfigured(env)});
     }

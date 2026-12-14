@@ -52,11 +52,12 @@ function explicitNetworkRisk(flags){
 export function classifyVpnResponse(data){
   if(!data||typeof data!=='object'||data.error||data.error_code||data.is_bogon===true)return {kind:'unknown',flags:[],service:''};
   const keys=['is_vpn','is_proxy','is_tor','is_datacenter','is_mobile','is_satellite'];
-  if(!['is_vpn','is_proxy','is_tor'].some(k=>data[k]===true) &&
+  const egress=String(data.egress_service?.type||'');
+  const managed=['private_relay','secure_web_gateway'].includes(egress);
+  if(!managed&&!['is_vpn','is_proxy','is_tor'].some(k=>data[k]===true) &&
      !['is_vpn','is_proxy','is_tor'].every(k=>typeof data[k]==='boolean'))return {kind:'unknown',flags:[],service:''};
   const flags=keys.filter(k=>data[k]===true).map(k=>k.slice(3));
-  const egress=String(data.egress_service?.type||'');
-  if(!explicitNetworkRisk(flags)&&(egress==='private_relay'||egress==='secure_web_gateway')){
+  if(!explicitNetworkRisk(flags)&&managed){
     return {kind:'relay',flags:[...flags,'managed_egress'],service:txt(data.egress_service?.provider||'',60)};
   }
   let kind='clean';
@@ -69,7 +70,7 @@ export function classifyVpnResponse(data){
   return {kind,flags,service};
 }
 export function verdictForSignup(assessment,mode){
-  return mode==='enforce'&&highRisk(assessment?.kind)?'deny':'allow';
+  return highRisk(assessment?.kind)||assessment?.kind==='relay'?'deny':mode==='enforce'&&assessment?.kind==='unknown'?'retry':'allow';
 }
 async function keyFor(ip,secret){
   const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
@@ -193,7 +194,7 @@ export function vpnReply(result,phase){
 }
 async function checkAuthNetwork(env,request,phase){
   const config=vpnGuardConfig(env),ip=publicNetworkIp(request?.headers?.get('CF-Connecting-IP'));
-  const mode=phase==='register'?config.mode:config.login_mode;
+  const mode=phase==='register'&&config.mode==='enforce'?'enforce':config.login_mode;
   let kind='unknown',reason=!config.ready?'not_configured':'no_ip';
   if(ip&&config.ready){try{
     const lookup=await lookupVpnIps(env,[ip],{maxRemote:1,purpose:phase});
@@ -201,8 +202,9 @@ async function checkAuthNetwork(env,request,phase){
   }catch{reason='internal_error';}}
   // A positive explicit provider flag is always refused for authentication.
   // Enforce mode is still stricter on provider failures / unknown addresses.
-  const deny=highRisk(kind)||kind==='relay';
-  const retry=mode==='enforce'&&kind==='unknown';
+  const outcome=verdictForSignup({kind},mode);
+  const deny=outcome==='deny';
+  const retry=outcome==='retry';
   const warning=null;
   if(phase==='register'&&deny)await logSignupFlag(env,kind,deny?'deny':'monitor');
   await countResult(env,phase,deny?'vpn_denied':retry?'unverified_retry':warning?'vpn_observed':kind==='unknown'?'unverified_allowed':'allowed',reason);

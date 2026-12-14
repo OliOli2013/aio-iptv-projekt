@@ -1,10 +1,13 @@
+import {verifiedPublicPackage} from './_aio_public_delivery_v3.js';
 // Exact inventory of public publisher packages. Do not infer this from filename/category.
 import {r2KeyFromPath,privateStorageEnabled,readPrivateFile} from './_aio_private_files.js';
 import {queueIssuedFileAudit,queuePublicPackageHandoff} from './_aio_owner_downloads.js';
 const PUBLIC=new Set([
   "pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk",
   "pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb",
+  "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.deb",
   "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.deb",
+  "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.ipk",
   "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.ipk",
   "pliki/enigma2-plugin-extensions-myupdater_5.2_all.deb",
   "pliki/enigma2-plugin-extensions-myupdater_5.2_all.ipk",
@@ -58,7 +61,9 @@ MIRRORS.set("pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk","https://ra
 MIRRORS.set("pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.deb","https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/enigma2-plugin-extensions-neoradio_3.3.0_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb","https://raw.githubusercontent.com/OliOli2013/AIO-Napisy-PL/e59ea7290102c47a8960cc710a8e96a815005829/packages/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk","https://raw.githubusercontent.com/OliOli2013/AIO-Napisy-PL/e59ea7290102c47a8960cc710a8e96a815005829/packages/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.deb","https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.3/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.deb","https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.1/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.ipk","https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.3/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.ipk","https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.1/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.2_all.deb","https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.2/enigma2-plugin-extensions-myupdater_5.2_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.2_all.ipk","https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.2/enigma2-plugin-extensions-myupdater_5.2_all.ipk");
@@ -88,6 +93,8 @@ export async function servePublicPlugin(context,key){
   if(!PUBLIC.has(key))return new Response(null,{status:404,headers});
   const mirror=MIRRORS.get(key);
   if(mirror){
+    const served=await verifiedPublicPackage(context,mirror,key.split('/').pop());
+    if(served)return served;
     const res=new Response(null,{status:302,headers:{...headers,Location:mirror}});
     queuePublicPackageHandoff(context,res,key.split('/').pop());
     return res;
@@ -99,6 +106,8 @@ export async function servePublicPlugin(context,key){
     await res?.body?.cancel().catch(()=>{});
     const snapshot='fa047f0e97cd407941eb2f5f0251f70081a43504';
     const target='https://raw.githubusercontent.com/OliOli2013/aio-iptv-projekt/'+snapshot+'/'+key.split('/').map(encodeURIComponent).join('/');
+    const served=await verifiedPublicPackage(context,target,key.split('/').pop());
+    if(served)return served;
     const redirect=new Response(null,{status:302,headers:{...headers,Location:target}});
     queuePublicPackageHandoff(context,redirect,key.split('/').pop());
     return redirect;
