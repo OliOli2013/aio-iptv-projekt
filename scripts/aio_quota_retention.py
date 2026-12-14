@@ -7,6 +7,13 @@ def purge(db, now=None):
     ms=int(now.timestamp()*1000)
     stamp=now.isoformat(timespec='milliseconds').replace('+00:00','Z')
     tables={r['name'] for r in db.query("SELECT name FROM sqlite_master WHERE type='table'")}
+    cutoff=(now-dt.timedelta(days=90)).isoformat(timespec='milliseconds').replace('+00:00','Z')
+    if 'aio_account_deletions_v2' in tables:
+        db.query('DELETE FROM aio_account_deletions_v2 WHERE deleted_at<?',(cutoff,))
+    if 'aio_delivery_audit_v2' in tables:
+        db.query('DELETE FROM aio_delivery_audit_v2 WHERE created_at<?',(cutoff,))
+    if 'aio_session_network_checks_v1' in tables:
+        db.query('DELETE FROM aio_session_network_checks_v1 WHERE expires_ms<=?',(ms,))
     if 'aio_quota_recovery_v1' in tables:
         db.query('DELETE FROM aio_quota_recovery_v1 WHERE expires_ms<=?',(ms,))
     if 'aio_registration_policy_flows_v1' in tables:

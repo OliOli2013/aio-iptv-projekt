@@ -195,7 +195,12 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
             if kind in ('mobile_collision','ip_activity_after_review') and u not in p: continue
             if kind=='banned_session' and (u not in p or u in active): continue
             if kind=='orphan_claim':
-                add(kind,'review',[],[u,r.get('source')],f"Przypisanie sieci bez profilu: {u} ({r.get('source')}). Sprawdź, czy celowo zachowane.")
+                count=int(r.get('claims',1))
+                keep=int(r.get('keep_count',0))
+                detail=f"Przypisanie sieci bez profilu: {u} ({r.get('source')}). Liczba przypisań {count}. Zachowaj {keep}. Do ręcznej weryfikacji {count-keep}."
+                if r.get('incomplete'):
+                    detail+=' Niepełne dane o powiązaniach.'
+                add(kind,'review',[],[u,r.get('source')],detail)
                 # Preserve structured UUID in future snapshots; old snapshots remain supported.
                 orphan_key=digest(json.dumps([kind,[u,r.get('source')],[]],ensure_ascii=False,sort_keys=True))
                 issues[orphan_key]['orphan_id']=u
@@ -237,8 +242,30 @@ CHECKS={
  # Partial calendar cycles store the next rollover on the first debit.
  # Legacy partial cycles may have no stored rollover (zero).
  'quota_invalid':("SELECT user_id,updated_at AS at,used AS n FROM aio_access_monthly_cycles WHERE used<0 OR used>3 OR (used=3 AND (third_ms<=0 OR resets_ms<=third_ms)) OR (used=0 AND (third_ms<>0 OR resets_ms<>0)) OR (used BETWEEN 1 AND 2 AND (third_ms<>0 OR (resets_ms<>0 AND (started_ms<=0 OR resets_ms<=started_ms))))",('aio_access_monthly_cycles',)),
- 'orphan_claim':("SELECT DISTINCT c.user_id,'Strict V4' AS source FROM aio_strict_ip_claims_v4 c LEFT JOIN community_profiles p ON p.id=c.user_id WHERE p.id IS NULL UNION SELECT DISTINCT c.user_id,'IP Policy' AS source FROM aio_ip_policy_claims c LEFT JOIN community_profiles p ON p.id=c.user_id WHERE p.id IS NULL",('aio_strict_ip_claims_v4','aio_ip_policy_claims')),
+ 'orphan_claim':(None,('aio_strict_ip_claims_v4','aio_ip_policy_claims')),
 }
+
+def orphan_summary(db,tables):
+    """Keep the original user/module case key. Count each network separately within it."""
+    for name,source,checks in [
+        ('aio_strict_ip_claims_v4','Strict V4',[
+            ('aio_strict_ip_holds_v4',"h.network_key=c.network_key AND h.status='active'")]),
+        ('aio_ip_policy_claims','IP Policy',[
+            ('aio_ip_policy_holds_v8',"h.ip_key=c.ip_key AND h.status='active'"),
+            ('aio_ip_policy_cleanup_cooldowns_v1',"h.ip_key=c.ip_key AND datetime(h.expires_at)>datetime('now')"),
+            ('aio_ip_policy_denials_v10',"h.ip_key=c.ip_key AND h.reviewed_at IS NULL AND datetime(h.last_at)>=datetime('now','-30 days')"),
+            ('aio_ip_policy_exceptions',"h.ip_key=c.ip_key AND EXISTS(SELECT 1 FROM community_profiles a WHERE a.id=h.user_id)"),
+            ('aio_ip_policy_signup_permits',"h.ip_key=c.ip_key AND h.remaining>0")])
+    ]:
+        if name not in tables:
+            continue
+        criteria=[f'EXISTS(SELECT 1 FROM {t} h WHERE {cond})' for t,cond in checks if t in tables]
+        keep=' OR '.join(criteria) or '0'
+        query=f"""SELECT c.user_id, COUNT(*) AS claims, SUM(CASE WHEN {keep} THEN 1 ELSE 0 END) AS keep_count
+          FROM {name} c LEFT JOIN community_profiles p ON p.id=c.user_id
+          WHERE p.id IS NULL GROUP BY c.user_id ORDER BY c.user_id LIMIT 501"""
+        for row in db.query(query):
+            yield dict(row,source=source,incomplete=len(criteria)!=len(checks))
 
 def run(db,owner,target):
     now=dt.datetime.now(UTC); stamp=iso(now)
@@ -268,6 +295,14 @@ def run(db,owner,target):
     if len(history)>500: warnings.append('Przekroczono 500 kandydatów V2; raport częściowy.')
     checks={}
     for name,(query,needed) in CHECKS.items():
+        if name=='orphan_claim':
+            rows=list(orphan_summary(db,tables))
+            if not set(needed)<=tables or any(r['incomplete'] for r in rows):
+                warnings.append('Niepełne źródła przypisań sieci bez profilu.')
+            if len(rows)>500:
+                warnings.append('Przekroczono limit źródła: '+name)
+            checks[name]=rows[:500]
+            continue
         if not set(needed)<=tables:
             warnings.append('Brak źródła: '+name); continue
         args=(stamp,)*query.count('?')

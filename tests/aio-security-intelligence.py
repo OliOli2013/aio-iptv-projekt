@@ -58,12 +58,16 @@ CREATE TABLE community_moderation_log(id TEXT,target_user_id TEXT,target_id TEXT
 CREATE TABLE community_sessions(user_id TEXT,created_at TEXT,expires_at TEXT);
 CREATE TABLE aio_security_paid_holds(user_id TEXT,status TEXT,created_at TEXT,expires_at TEXT);
 CREATE TABLE aio_multikonta_reviews_v2(user_id TEXT,peer_user_id TEXT,status TEXT,created_at TEXT);
-CREATE TABLE aio_strict_ip_holds_v4(user_id TEXT,primary_user_id TEXT,status TEXT,created_at TEXT);
+CREATE TABLE aio_strict_ip_holds_v4(network_key TEXT,user_id TEXT,primary_user_id TEXT,status TEXT,created_at TEXT);
 CREATE TABLE aio_vpn_guard_reviews_v1(user_id TEXT,verdict TEXT,checked_at TEXT,reviewed_at TEXT);
 CREATE TABLE aio_access_monthly_cycles(user_id TEXT,updated_at TEXT,used INT,started_ms INT,third_ms INT,resets_ms INT);
-CREATE TABLE aio_strict_ip_claims_v4(user_id TEXT); CREATE TABLE aio_ip_policy_claims(user_id TEXT);
+CREATE TABLE aio_strict_ip_claims_v4(user_id TEXT,network_key TEXT); CREATE TABLE aio_ip_policy_claims(user_id TEXT,ip_key TEXT);
+CREATE TABLE aio_ip_policy_holds_v8(ip_key TEXT,status TEXT);
+CREATE TABLE aio_ip_policy_cleanup_cooldowns_v1(ip_key TEXT,expires_at TEXT);
+CREATE TABLE aio_ip_policy_exceptions(ip_key TEXT,user_id TEXT);
+CREATE TABLE aio_ip_policy_signup_permits(ip_key TEXT,remaining INTEGER);
 CREATE TABLE aio_vpn_guard_signups_v1(decision TEXT,created_at TEXT);
-CREATE TABLE aio_ip_policy_denials_v10(last_user_id TEXT,last_at TEXT,kind TEXT,attempts INT,reviewed_at TEXT);''')
+CREATE TABLE aio_ip_policy_denials_v10(ip_key TEXT,last_user_id TEXT,last_at TEXT,kind TEXT,attempts INT,reviewed_at TEXT);''')
   db.c.executescript((ROOT/'scripts/aio-security-intelligence-v1.sql').read_text())
   db.c.executemany('INSERT INTO community_profiles VALUES (?,?,?,?,?,?)',[(OWNER,'admin','Owner',OLD,None,None),(A,'user','Nowy',RECENT,None,None),(B,'user','Stary',OLD,FUTURE,None)])
   db.c.executemany('INSERT INTO aio_security_journal VALUES (?,?,?,?,?,?)',[('a',A,m.fingerprint('192.0.2.1'),'register_ok',RECENT,''),('b',B,m.fingerprint('192.0.2.1'),'login_ok',PAST,'')])
@@ -74,7 +78,13 @@ CREATE TABLE aio_ip_policy_denials_v10(last_user_id TEXT,last_at TEXT,kind TEXT,
    ('denial-ok',None,m.fingerprint('192.0.2.1'),'anti_abuse_signup_denied_v2',RECENT,f'peer:{B};event:login_ok;evidence:b'),
    ('denial-bad',None,'','anti_abuse_signup_denied_v2',RECENT,'changed format'),
    ('denial-missing',None,'','anti_abuse_signup_denied_v2',RECENT,f'peer:{D};event:login_ok;evidence:missing')])
-  before=db.query('SELECT * FROM community_profiles ORDER BY id');m.run(db,OWNER,'preview');r=json.loads(db.query('SELECT payload FROM aio_security_intelligence_report_v1')[0]['payload']);self.assertEqual(r['metrics']['profiles'],3);self.assertEqual(r['metrics']['vpn_denials_24h'],1);self.assertEqual({x['kind'] for x in r['cases']},{'network','history_v2','archive_name','anti_abuse_denials'});self.assertEqual(before,db.query('SELECT * FROM community_profiles ORDER BY id'))
+  db.c.executemany('INSERT INTO aio_ip_policy_claims VALUES(?,?)',[(D,'private1'),(D,'private2'),(A,'live')])
+  db.c.execute("INSERT INTO aio_ip_policy_holds_v8 VALUES ('private1','active')")
+  before=db.query('SELECT * FROM community_profiles ORDER BY id');m.run(db,OWNER,'preview');r=json.loads(db.query('SELECT payload FROM aio_security_intelligence_report_v1')[0]['payload']);self.assertEqual(r['metrics']['profiles'],3);self.assertEqual(r['metrics']['vpn_denials_24h'],1);self.assertEqual({x['kind'] for x in r['cases']},{'network','history_v2','archive_name','anti_abuse_denials','orphan_claim'});self.assertEqual(before,db.query('SELECT * FROM community_profiles ORDER BY id'))
+  orphan=next(x for x in r['cases'] if x['kind']=='orphan_claim')
+  self.assertIn('Liczba przypisań 2. Zachowaj 1. Do ręcznej weryfikacji 1.',orphan['detail'])
+  self.assertNotIn('private1',json.dumps(r))
+  self.assertEqual(db.query('SELECT COUNT(*) n FROM aio_ip_policy_claims')[0]['n'],3)
   self.assertEqual(r['metrics']['activity_windows']['30']['anti_abuse_signup_denied_v2'],3)
   self.assertEqual(r['metrics']['anti_abuse_correlated_30d'],1)
   self.assertEqual(r['metrics']['anti_abuse_malformed_30d'],1)

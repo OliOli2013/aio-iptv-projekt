@@ -100,6 +100,11 @@ async function clearAttempt(env, key) {
 // AIO_BLOCKED_APPEAL_V2: a separate cookie; no community session or ordinary permissions.
 async function blockedAppealResponse(env,request,db,userId,throttleKey,loginCategory,notice=ACCOUNT_RESTRICTED,networkKind=null){
   await clearAttempt(env,throttleKey);
+  if(networkKind){
+    const previous=cookieValue(request,'aio_community_session');
+    if(previous)await db.prepare('DELETE FROM community_sessions WHERE token_hash=? AND user_id=?')
+      .bind(await sha256(previous),userId).run();
+  }
   const cookie=await issueAppealSession(env,userId,loginCategory);
   await logSecurity(env,request,notice===ACCOUNT_RESTRICTED?'login_review_blocked':'login_vpn_restricted',
     userId,networkKind?'network:'+networkKind:'Dostep wylacznie do formularza odwolania').catch(()=>{});
