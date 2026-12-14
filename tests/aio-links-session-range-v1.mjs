@@ -28,13 +28,13 @@ test('range 206: one issued lease, pending lease not permitted',()=>{
   assert.equal(rangeIssueDecision({state:'issued',expires_ms:now+500},now),'reuse');
   assert.equal(rangeIssueDecision({state:'issued',expires_ms:now},now),'new');
 });
-test('session: only explicit VPN/proxy/Tor deny, unknown is retry, ordinary networks allow',()=>{
-  for(const kind of ['vpn','proxy','tor']){
+test('session: explicit VPN/proxy/Tor/relay deny, unknown is retry, ordinary networks allow',()=>{
+  for(const kind of ['vpn','proxy','tor','relay']){
     const decision=accessNetworkDecision(kind);
     assert.equal(decision.status,403);assert.equal(decision.allowed,false);
   }
   assert.equal(accessNetworkDecision('unknown').status,503);
-  for(const kind of ['clean','mobile','datacenter','relay'])
+  for(const kind of ['clean','mobile','datacenter'])
     assert.equal(accessNetworkDecision(kind).allowed,true);
 });
 test('link classifier: local file, external file, editorial page',()=>{

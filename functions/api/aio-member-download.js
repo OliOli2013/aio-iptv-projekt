@@ -1,3 +1,4 @@
+import {trackDelivery} from '../_aio_delivery_audit_v2.js';
 import {HEADERS,deny,fixedTarget,listRows,EDIT_IDS,protectedCatalogGate,catalogDeny,recordCatalogHandoff,fetchWithDeadline} from '../_aio_catalog_downloads_v2.js';
 import {queuePublicPackageHandoff} from '../_aio_owner_downloads.js';
 async function handle(context){
@@ -31,8 +32,8 @@ async function handle(context){
         await upstream.body?.cancel().catch(()=>{});
         return deny(502,'Nie można odczytać archiwum listy.');
       }
-      await recordCatalogHandoff(context,gate,'Lista AIO Team — edytor');
-      return new Response(upstream.body,{headers:{...HEADERS,'Content-Type':'application/zip','Content-Length':String(size)}});
+      const res=new Response(upstream.body,{headers:{...HEADERS,'Content-Type':'application/zip','Content-Length':String(size)}});
+      return trackDelivery(context,res,{file:selected.item.filename||id,access:gate.state?.owner?'owner':gate.state?.vip?'vip':'grant'});
     }
     await recordCatalogHandoff(context,gate,'Lista kanałów',selected.item.filename||id);
     return new Response(null,{status:302,headers:{...HEADERS,Location:selected.item.href}});

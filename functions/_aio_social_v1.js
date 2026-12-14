@@ -292,7 +292,10 @@ async function blockLoginByPolicy(env,req,account){
   if(account.banned_until&&Date.parse(account.banned_until)>Date.now())throw msg(403,'Dostęp do konta został wstrzymany.','AIO_APPEAL_ACCOUNT');
   if(!await isOwnerId(env,id,account.role)){
     const network=await checkVpnAtLogin(env,req),response=vpnReply(network,'login');
-    if(response?.body?.code==='AIO_VPN_CONNECTION')throw msg(403,response.body.error,'AIO_APPEAL_CONNECTION');
+    if(response?.body?.code==='AIO_VPN_CONNECTION'){
+      await logSecurity(env,req,'login_vpn_restricted',id,'social network:'+network.kind).catch(()=>{});
+      throw msg(403,response.body.error,'AIO_APPEAL_CONNECTION');
+    }
     if(response)throw msg(response.status,response.body.error,response.body.code);
     if(await strictSessionGate(env,id,ip))throw msg(403,'Dostęp do konta wymaga weryfikacji.','AIO_APPEAL_ACCOUNT');
     if(await checkAfterValidLogin(env,req,id,account.role))throw msg(403,'Dostęp do konta wymaga weryfikacji.','AIO_APPEAL_CONNECTION');
@@ -306,7 +309,7 @@ async function blockLoginByPolicy(env,req,account){
 
     const review=await usernameRenameReview(env,id,account.display_name,account.role,{fullScan:true,assignOnLogin:true});
     if(review)await consumeLegacyLogin(env,id); // audit first use; never lock a repeat sign-in
-    return network.warning;
+    return network;
   }
 }
 
@@ -349,7 +352,7 @@ async function newSocialAccount(env,req,flow,person){
   }catch(error){await rollbackRegistrationIp(env,lease,id);throw error;}
   await recordIp(env,id,ip,'access').catch(()=>{});
   await scanSimilarityForUser(env,id).catch(e=>console.error('[AIO similarity social signup]',String(e?.message||e).slice(0,120)));
-  await logSecurity(env,req,'register_ok',id,'social:'+person.provider).catch(()=>{});
+  await logSecurity(env,req,'register_ok',id,'social:'+person.provider+' network:'+vpn.kind).catch(()=>{});
   if(!person.verifiedEmail){
     try{await sendVerificationEmail(env,id,email);}catch(e){console.error('AIO Social: email verification send failed',Number(e.status||500));}
   }
@@ -398,9 +401,9 @@ async function loginExisting(env,req,person){
     db.prepare('UPDATE aio_social_identities_v1 SET last_login_at=? WHERE provider=? AND subject=?').bind(at,person.provider,person.subject)
   ]);
   await recordIp(env,account.user_id,clientIp(req),'access').catch(()=>{});
-  await logSecurity(env,req,'login_ok',account.user_id,'social:'+person.provider).catch(()=>{});
+  await logSecurity(env,req,'login_ok',account.user_id,'social:'+person.provider+' network:'+(networkWarning?.kind||'unknown')).catch(()=>{});
   const ev=await emailVerificationStatus(env,account.user_id);
-  return {code:(ev.required?'verify_email':'logged_in')+(networkWarning?'_vpn':''),sessionToken:token,browserCookie:await rememberSignupBrowser(env,req,account.user_id,account.role)};
+  return {code:(ev.required?'verify_email':'logged_in')+(networkWarning?.warning?'_vpn':''),sessionToken:token,browserCookie:await rememberSignupBrowser(env,req,account.user_id,account.role)};
 }
 
 export async function finishSocial(req,env){

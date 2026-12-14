@@ -45,7 +45,8 @@ test('managed egress cannot override explicit high-risk provider flags',()=>{
   const base={is_vpn:false,is_proxy:false,is_tor:false,egress_service:{type:'private_relay'}};
   assert.equal(classifyVpnResponse(base).kind,'relay');
   for(const flag of ['vpn','proxy','tor'])assert.equal(classifyVpnResponse({...base,['is_'+flag]:true}).kind,flag);
-  assert.equal(classifyVpnResponse({...base,is_vpn:'false'}).kind,'unknown');
+  assert.equal(classifyVpnResponse({...base,is_vpn:'false'}).kind,'relay');
+  assert.equal(classifyVpnResponse({is_vpn:'false'}).kind,'unknown');
 });
 function fixture(verdict,flags=[]){
  const calls=[];
@@ -60,6 +61,8 @@ test('same-IP old sessions get checked; corrected historical VPN cache is denied
  const result=await checkProtectedSessionNetwork(env,req,session);
  assert.equal(result.status,403);assert.equal(result.allowed,false);
  assert.ok(calls.some(s=>s.includes('FROM aio_vpn_guard_cache_v1')));
+ assert.ok(calls.some(s=>s.includes('DELETE FROM community_sessions WHERE token_hash=? AND user_id=?')));
+ assert.ok(!calls.some(s=>s.includes('UPDATE community_profiles')));
 });
 test('ordinary unchanged-IP session is allowed; owner exempt; non-strict mode checks confirmed detections',async()=>{
  const {env,req,calls}=fixture('clean');

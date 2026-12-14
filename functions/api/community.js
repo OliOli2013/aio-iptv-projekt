@@ -879,7 +879,7 @@ export async function onRequestPost({request,env}) {
           if(!isFullAdmin(s)) return json({ok:false,error:"Tylko administrator może usunąć konto."},403);
           // Snapshot attachment references BEFORE deletion, but remove media only AFTER D1 commits.
           const posts=await db.prepare(`SELECT * FROM community_posts WHERE author_id=?`).bind(id).all();
-          await deleteAccountSafely(env,id,{auditSource:'owner_direct'});
+          await deleteAccountSafely(env,id,{auditSource:'owner_direct',reasonCode:body.deletion_reason});
           deleted=true;
           if(env.COMMUNITY_MEDIA){
             for(const p of posts.results||[]){

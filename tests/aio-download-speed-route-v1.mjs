@@ -5,7 +5,7 @@ import {registerHooks} from 'node:module';
 const fake='data:text/javascript,'+encodeURIComponent([
   'export const initAccess=async()=>{},sessionUser=async(r,e)=>e.user,getStatus=async e=>e.state;',
   'export const coreAdmitDownload=async e=>({allowed:e.admit}),activeSharedHold=async()=>null,logSecurity=async()=>{},reviewPaidSessionSharing=async()=>null;',
-  'export const monitorDownload=async()=>({blocked:false}),queueIssuedFileAudit=(ctx,_id,_kind,_res,reason)=>ctx.env.files.push(reason);',
+  'export const monitorDownload=async()=>({blocked:false}),queueIssuedFileAudit=(ctx,_id,_kind,_res,reason,range)=>{if(!range)ctx.env.files.push(reason);return _res;};',
   'export const queuePublicPackageHandoff=(ctx,res,name)=>{if(ctx.request.method==="GET"&&res.status===302)ctx.env.redirects.push(name)};',
   'export const checkAnonymousFileBurst=async()=>({blocked:false}),anonymousDeniedResponse=()=>new Response(null,{status:429}),recordDistributedAnonymousDenied=async()=>{};',
   'export const authorizeRange=async(e,r,u,k,consume)=>e.resume?{allowed:true,range_chunk:true}:consume();'

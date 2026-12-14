@@ -87,7 +87,7 @@ const stillNormal=await run('/api/community?action=feed',{env:{session:normal},c
 assert.equal(stillNormal.requests[0].headers.get('Cookie'),AUTH);
 const auth=readFileSync(new URL('../functions/api/community-auth.js',import.meta.url),'utf8');
 assert.match(auth,/blockedAppealResponse[\s\S]+response\.headers\.append\('Set-Cookie',clearSessionCookie\(\)\)/);
-assert.match(auth,/onRequestGet[\s\S]+checkProtectedSessionNetwork\(env,request,session\);\s+if\(!network.allowed\)return json\(\{ok:true,authenticated:false\}\);/);
+assert.match(auth,/onRequestGet[\s\S]+checkProtectedSessionNetwork\(env,request,session\);\s+if\(!network.allowed\)return json\(\{ok:true,authenticated:false,code:network.code,error:network.error\},200,[\s\S]*?await session.touch/);
 const social=readFileSync(new URL('../functions/_aio_social_v1.js',import.meta.url),'utf8');
 assert.match(social,/redirectSocial[\s\S]+headers\.append\('Set-Cookie',appealCookie\);\s+headers\.append\('Set-Cookie',clearSessionCookie\(\)\)/);
 const portal=readFileSync(new URL('../appeal.html',import.meta.url),'utf8');

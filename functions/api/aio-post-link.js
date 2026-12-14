@@ -1,3 +1,4 @@
+import {recordDelivery} from '../_aio_delivery_audit_v2.js';
 import {coreAdmitDownload} from '../_aio_security_core_v1.js';
 /* AIO Access V5: verified post links with active membership for protected materials.
  * Locally served files are debited by /pliki/ only on a successful 200/206 GET.
@@ -77,6 +78,10 @@ export async function onRequestPost({request,env}){
       return result({ok:true,kind:'info',href:clicked.href,counted:false,stats_recorded:statsRecorded});
     }
     const statsRecorded=await recordClickSafely(env,{postId,userId:user.id,kind:classified.kind,url:clicked.href});
+    if(classified.kind==='external'){
+      await recordDelivery({env},{event:'post_external_click',file:'post-'+postId,source:commentId?'comment':'post',
+        access:status.owner?'owner':status.vip?'vip':'grant',status:0});
+    }
     // External-file handoffs also count toward the V6 authenticated burst threshold.
     const burst=await monitorDownload(env,request,user.id);
     if(burst.blocked)return result({ok:false,restricted:true,error:'Dostęp do pobierania jest obecnie ograniczony. Skontaktuj się z nami.'},403);

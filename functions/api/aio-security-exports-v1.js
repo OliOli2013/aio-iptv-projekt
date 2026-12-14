@@ -1,3 +1,4 @@
+import {journalIdentity} from '../_aio_audit_identity.js';
 /* AIO Security Exports V1 — owner-only, bounded, read-only D1 exports.
  * No raw IP, email, password, session token or provider API key is exported.
  * Missing source -> explicit error (never silently treated as empty).
@@ -74,7 +75,7 @@ export const SOURCES={
  'vpn-reviews':{
    title:'VPN Guard — wyniki skanów kont',group:'VPN Guard',
    columns:['user_id','account','kind','flags','service','samples','checked_at','reviewed_at','reviewed_by','profile_blocked'],
-   sql:`SELECT r.user_id,COALESCE(p.display_name,'Konto usunięte') account,
+   sql:`SELECT r.user_id,COALESCE(p.display_name,'Brak powiązania') account,
      r.verdict kind,r.flags,r.service,r.samples,r.checked_at,r.reviewed_at,r.reviewed_by,
      CASE WHEN datetime(p.banned_until)>datetime(?) THEN 1 ELSE 0 END profile_blocked
      FROM aio_vpn_guard_reviews_v1 r LEFT JOIN community_profiles p ON p.id=r.user_id
@@ -101,14 +102,14 @@ export const SOURCES={
  'strict-v4':{
    title:'Multikonta Strict V4 — pełna historia',group:'Blokady',
    columns:['user_id','account','primary_user_id','status','reason','created_at'],
-   sql:`SELECT h.user_id,COALESCE(p.display_name,'Konto usunięte') account,h.primary_user_id,
+   sql:`SELECT h.user_id,COALESCE(p.display_name,'Brak powiązania') account,h.primary_user_id,
      h.status,h.reason,h.created_at
      FROM aio_strict_ip_holds_v4 h LEFT JOIN community_profiles p ON p.id=h.user_id
      ORDER BY h.created_at DESC,h.user_id DESC`},
  'ip-v8':{
    title:'IP Policy V8/V10 — blokady i zwolnienia',group:'Blokady',
    columns:['user_id','account','status','reason','created_at','released_at','released_by'],
-   sql:`SELECT h.user_id,COALESCE(p.display_name,'Konto usunięte') account,h.status,h.reason,
+   sql:`SELECT h.user_id,COALESCE(p.display_name,'Brak powiązania') account,h.status,h.reason,
      h.created_at,h.released_at,h.released_by
      FROM aio_ip_policy_holds_v8 h LEFT JOIN community_profiles p ON p.id=h.user_id
      ORDER BY h.created_at DESC,h.user_id DESC`},
@@ -123,14 +124,14 @@ export const SOURCES={
  'v6':{
    title:'Security V6 — blokady i historia',group:'Blokady',
    columns:['user_id','account','origin','status','reason','created_at','expires_at','reviewed_at','released_at'],
-   sql:`SELECT b.user_id,COALESCE(p.display_name,'Konto usunięte') account,
+   sql:`SELECT b.user_id,COALESCE(p.display_name,'Brak powiązania') account,
      b.origin,b.status,b.reason,b.created_at,b.expires_at,b.reviewed_at,b.released_at
      FROM aio_v6_blocks b LEFT JOIN community_profiles p ON p.id=b.user_id
      ORDER BY b.created_at DESC,b.user_id DESC`},
  'multikonta':{
    title:'Multikonta V2 — ręczne weryfikacje',group:'Weryfikacja',
    columns:['user_id','account','peer_user_id','peer_account','risk_score','indicators','status','created_at','reviewed_at'],
-   sql:`SELECT r.user_id,COALESCE(p.display_name,'Konto usunięte') account,
+   sql:`SELECT r.user_id,COALESCE(p.display_name,'Brak powiązania') account,
      r.peer_user_id,COALESCE(peer.display_name,'—') peer_account,r.risk_score,
      r.indicators,r.status,r.created_at,r.reviewed_at
      FROM aio_multikonta_reviews_v2 r LEFT JOIN community_profiles p ON p.id=r.user_id
@@ -170,7 +171,7 @@ export const SOURCES={
    columns:['peer_user_id','account','attempts','first_at','last_at','networks','profile_blocked'],
    sql:`WITH e AS (SELECT substr(detail,6,instr(detail,';')-6) peer_user_id,created_at,ip_fingerprint
      FROM aio_security_journal WHERE event='anti_abuse_signup_denied_v2' AND detail LIKE 'peer:%;event:%;evidence:%' AND created_at>=? AND created_at<=?)
-     SELECT e.peer_user_id,COALESCE(p.display_name,'Konto usunięte') account,COUNT(*) attempts,MIN(e.created_at) first_at,
+     SELECT e.peer_user_id,COALESCE(p.display_name,'Brak powiązania') account,COUNT(*) attempts,MIN(e.created_at) first_at,
        MAX(e.created_at) last_at,COUNT(DISTINCT e.ip_fingerprint) networks,
        CASE WHEN datetime(p.banned_until)>datetime(?) THEN 1 ELSE 0 END profile_blocked
      FROM e LEFT JOIN community_profiles p ON p.id=e.peer_user_id GROUP BY e.peer_user_id ORDER BY last_at DESC,e.peer_user_id`,
@@ -179,12 +180,7 @@ export const SOURCES={
    title:'Dziennik zdarzeń bezpieczeństwa',group:'Monitorowanie',
    columns:['id','created_at','event','user_id','account','device','network_short','detail'],
    sql:`SELECT j.id,j.created_at,j.event,j.user_id,
-     CASE WHEN p.id IS NOT NULL THEN p.display_name
-       WHEN instr(COALESCE(j.detail,''),'[AIO:deleted]')>0 THEN 'Konto usunięte'
-       WHEN j.user_id IS NOT NULL THEN 'Brak powiązania'
-       WHEN j.event='login_failed' AND lower(j.detail) LIKE '%nieznane konto%' THEN 'Nieznany e-mail'
-       WHEN j.event IN ('register_ok','login_ok','logout','password_reset_ok','login_review_blocked') THEN 'Brak powiązania (historia)'
-       ELSE 'Gość anonimowy' END account,j.device,
+     ${journalIdentity} account,j.device,
      substr(j.ip_fingerprint,1,10) network_short,substr(j.detail,1,500) detail
      FROM aio_security_journal j LEFT JOIN community_profiles p ON p.id=j.user_id
      WHERE j.created_at<=? ORDER BY j.created_at DESC,j.id DESC`,params:now=>[now]}

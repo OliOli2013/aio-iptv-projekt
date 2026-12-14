@@ -282,7 +282,7 @@ export async function getSession(request, env, {touch=true,allowUnverified=false
     if(pending)return {banned:true,rename_required:true,tokenHash,user:profile};
   }
 
-  if (touch) {
+  const touchAcceptedSession=async()=>{
     const lastSeen = Date.parse(row.session_last_seen_at || "");
     const shouldTouch = !Number.isFinite(lastSeen) || (Date.now() - lastSeen >= 5 * 60 * 1000);
     if (shouldTouch) {
@@ -292,8 +292,9 @@ export async function getSession(request, env, {touch=true,allowUnverified=false
         recordIp(env, row.user_id, ip, "access")
       ]);
     }
-  }
-  return { tokenHash, user: profile };
+  };
+  if(touch)await touchAcceptedSession();
+  return { tokenHash, user:profile, touch:touchAcceptedSession };
 }
 
 export function publicProfile(row) {

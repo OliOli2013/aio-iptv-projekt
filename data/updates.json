@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-14",
+    "ts": 1797283117000,
+    "type": "release",
+    "title": "Simple IPTV EPG 4.0.3",
+    "desc": "Naprawiono awarię przy otwieraniu wtyczki i okna logu w OpenPLi 10.0. Status trwającego importu pojawia się po załadowaniu ekranu. Instalator sprawdza sumę SHA-256 paczki IPK lub DEB.",
+    "details": "Naprawiono awarię przy otwieraniu wtyczki i okna logu w OpenPLi 10.0. Status trwającego importu pojawia się po załadowaniu ekranu. Instalator sprawdza sumę SHA-256 paczki IPK lub DEB. IPK i DEB dostępne bez logowania.",
+    "url": "plugin-simple-iptv-epg.html",
+    "tags": [
+      "Simple IPTV EPG",
+      "4.0.3-r1",
+      "Enigma2"
+    ]
+  },
+  {
     "date": "2026-12-13",
     "ts": 1797186918000,
     "type": "release",
@@ -26,20 +40,6 @@
     "tags": [
       "AIO Panel",
       "18.2.4",
-      "Enigma2"
-    ]
-  },
-  {
-    "date": "2026-12-13",
-    "ts": 1797171427000,
-    "type": "release",
-    "title": "Simple IPTV EPG 4.0.1",
-    "desc": "Spójne rozpoznawanie oznaczeń UK i GB bez mieszania regionalnych wersji kanałów ani usług SAT. Poprawiono porównywanie rewizji, obsługę wersji testowych i udostępniono IPK oraz DEB.",
-    "details": "Spójne rozpoznawanie oznaczeń UK i GB bez mieszania regionalnych wersji kanałów ani usług SAT. Poprawiono porównywanie rewizji, obsługę wersji testowych i udostępniono IPK oraz DEB. IPK i DEB dostępne bez logowania.",
-    "url": "plugin-simple-iptv-epg.html",
-    "tags": [
-      "Simple IPTV EPG",
-      "4.0.1-r1",
       "Enigma2"
     ]
   },

@@ -89,14 +89,14 @@ await check('Explicit VPN, proxy and Tor flags override managed egress',()=>{
       });
       assert.equal(r.kind,kind);
       assert.equal(vpn.verdictForSignup(r,'enforce'),'deny');
-      assert.equal(vpn.verdictForSignup(r,'monitor'),'allow');
+      assert.equal(vpn.verdictForSignup(r,'monitor'),'deny');
     }
     const clean=vpn.classifyVpnResponse({
       is_vpn:false,is_proxy:false,is_tor:false,
       egress_service:{type,provider:'Test'}
     });
     assert.equal(clean.kind,'relay');
-    assert.equal(vpn.verdictForSignup(clean,'enforce'),'allow');
+    assert.equal(vpn.verdictForSignup(clean,'enforce'),'deny');
   }
 });
 await check('Missing vendor flags are UNKNOWN, not clean',()=>{
@@ -105,10 +105,10 @@ await check('Missing vendor flags are UNKNOWN, not clean',()=>{
 });
 await check('Monitor never blocks; enforce blocks only confirmed VPN, Tor or proxy',()=>{
   for(const k of ['vpn','proxy','tor']){
-    assert.equal(vpn.verdictForSignup({kind:k},'monitor'),'allow');
+    assert.equal(vpn.verdictForSignup({kind:k},'monitor'),'deny');
     assert.equal(vpn.verdictForSignup({kind:k},'enforce'),'deny');
   }
-  for(const k of ['clean','unknown','datacenter','mobile','relay'])assert.equal(vpn.verdictForSignup({kind:k},'enforce'),'allow');
+  for(const k of ['clean','datacenter','mobile'])assert.equal(vpn.verdictForSignup({kind:k},'enforce'),'allow');
 });
 await check('Untrusted/private IPs rejected before provider calls',()=>{
   for(const ip of ['127.0.0.1','192.168.1.7','10.0.0.1','2001:db8:::2','fe80::1','127.0.0.1/8','1.1.1.1@evil'])

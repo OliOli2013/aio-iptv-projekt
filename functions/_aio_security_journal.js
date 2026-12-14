@@ -71,7 +71,7 @@ export async function logSecurity(env,request,event,userId=null,detail=''){
     const trustedIp=request.headers.get('CF-Connecting-IP');
     const fingerprint=trustedIp?await sha256('aio-security-ip-v1:'+trustedIp):null;
     await env.COMMUNITY_DB.prepare(`INSERT INTO aio_security_journal(id,event,user_id,ip_fingerprint,created_at,device,detail)
-      VALUES(?,?,?,?,?,?,?)`).bind(crypto.randomUUID(),safe(event,50),userId||null,fingerprint,iso(),deviceClass(request),safe(detail)).run();
+      VALUES(?,?,?,?,?,?,?)`).bind(crypto.randomUUID(),safe(event,50),userId||null,fingerprint,iso(),deviceClass(request),safe((!userId&&request?.cf?.botManagement?.verifiedBot===true?'[AIO:verified-bot] ':'')+detail)).run();
     return true;
   }catch(e){console.error('AIO Security Journal: write failed',String(e?.message||'error'));return false;}
 }

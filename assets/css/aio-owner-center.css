@@ -41,3 +41,11 @@
 .aoc-history-pager{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:15px 0 4px}
 #aoc-page-info{font-size:.85rem;color:rgb(var(--orbit-p4-text, 210 232 238))}
 @media(max-width:600px){.aoc-history-tools{display:grid;grid-template-columns:1fr}.aoc-history-tools button{width:100%}}
+#aoc-v2-audit{min-width:0;margin-block:1.6rem;overflow-wrap:anywhere}
+#aoc-v2-audit details{border-bottom:1px solid currentColor;padding-block:.3rem}
+#aoc-v2-audit summary{cursor:pointer;padding:.7rem .2rem;font-weight:650}
+#aoc-v2-audit summary:focus-visible{outline:2px solid currentColor}
+#aoc-v2-audit details>div{overflow:auto;max-height:28rem}
+#aoc-v2-audit details td{min-width:7rem;max-width:22rem;white-space:normal;overflow-wrap:anywhere}
+#aoc-v2-audit details td:first-child{min-width:10rem}
+#aoc-v2-audit .aoc-kpis strong{font-size:clamp(1.05rem,2vw,1.5rem);font-variant-numeric:tabular-nums}

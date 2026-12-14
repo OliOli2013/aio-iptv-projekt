@@ -99,7 +99,7 @@ export async function recordIssuedFile(env, request, userId, audience, response,
     .bind(new Date(now.getTime() - MAX_HISTORY_DAYS*86400000).toISOString()).run();
 }
 
-export function queueIssuedFileAudit(context, userId, audience, response, accessReason='', rangeChunk=false) {
+export function queueIssuedFileAudit(context, userId, audience, response, accessReason='', rangeChunk=false,filename='') {
   if (context.request?.method !== 'GET' || ![200,206].includes(response?.status)) return;
   try {
     const task = (rangeChunk?Promise.resolve():recordIssuedFile(context.env, context.request, userId, audience, response, accessReason))
@@ -108,7 +108,7 @@ export function queueIssuedFileAudit(context, userId, audience, response, access
     if (typeof context.waitUntil === 'function') context.waitUntil(task);
     else void task;
   } catch (_) { /* logging must never prevent serving files */ }
-  return trackDelivery(context,response,{file:filePathFromRequest(context.request).split('/').pop(),access:audience==='guest'?'free':accessReason||'protected',rangeChunk});
+  return trackDelivery(context,response,{file:filename||filePathFromRequest(context.request).split('/').pop(),access:audience==='guest'?'free':accessReason||'protected',rangeChunk});
 }
 
 // Called by the exact author-package routes after selecting their fixed destination.
@@ -131,7 +131,7 @@ export function queuePublicPackageHandoff(context,response,filename) {
   if(typeof context.waitUntil==='function')context.waitUntil(task);
   const source=deliverySource(request);
   recordDelivery(context,{event:'public_download_requested',file:filename,access:'free',source,status:302});
-  if(source==='tuner_client')recordDelivery(context,{event:'plugin_update_download',file:filename,access:'free',source,status:302});
+
 }
 
 /* AIO_PUBLIC_PANEL_V1 — the public IPK counts GitHub handoffs, not completed downloads.
@@ -154,7 +154,7 @@ export async function readPublicPanelCount(env){
 export async function recordPublicPanelHandoff(env,filename,context){
   if(!/^enigma2-plugin-extensions-panelaio_[0-9][0-9A-Za-z.+-]*_all\.(?:ipk|deb)$/.test(String(filename||'')))
     throw new Error('Niedozwolona nazwa wydania AIO Panel.');
-  if(context){const source=deliverySource(context.request);recordDelivery(context,{event:'public_download_requested',file:filename,access:'free',source,status:302});if(source==='tuner_client')recordDelivery(context,{event:'plugin_update_download',file:filename,access:'free',source,status:302});}
+  if(context){const source=deliverySource(context.request);recordDelivery(context,{event:'public_download_requested',file:filename,access:'free',source,status:302});}
   await ensurePublicPanelSchema(env);
   const db=env.COMMUNITY_DB,now=new Date();
   await db.batch([

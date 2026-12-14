@@ -1,4 +1,4 @@
-/* AIO Account Delete Fix V1 — authorized owner or independently verified self-delete caller; atomic D1 deletion.
+/* AIO Account Delete Fix V1 — authorized owner only; atomic D1 deletion.
  * Address restrictive FK dependencies from owner messages introduced after the legacy delete routine.
  * Never remove shared network signup permits; remove user-specific IP claims and exceptions.
  * Preserve SET NULL historical journal entries for accountability.
@@ -29,8 +29,14 @@ export async function ensureDeletionAudit(env) {
     id TEXT PRIMARY KEY, account_id TEXT NOT NULL, account_name TEXT NOT NULL,
     source TEXT NOT NULL, reason TEXT NOT NULL, deleted_at TEXT NOT NULL
   )`).run();
+  // Retention also runs on owner review even when no further accounts are removed.
+  await env.COMMUNITY_DB.prepare('DELETE FROM aio_account_deletions_v2 WHERE deleted_at<?')
+    .bind(new Date(Date.now()-90*86400000).toISOString()).run();
 }
 export async function deleteAccountSafely(env, userId, options = {}) {
+  const source=options.auditSource;
+  if(!['owner_request','owner_direct','owner_cleanup','owner_bulk'].includes(source))
+    throw Object.assign(new Error('Brak źródła decyzji właściciela.'),{status:403});
   const db = env.COMMUNITY_DB;
   if (!db || !/^[0-9a-f-]{36}$/i.test(String(userId || ''))) {
     throw Object.assign(new Error('Nieprawidłowe ID konta lub brak bazy danych.'), {status:400});
@@ -44,13 +50,18 @@ export async function deleteAccountSafely(env, userId, options = {}) {
   if (options.guardStatement) steps.push(options.guardStatement);
   // Insert temporary hashed-IP cooldown records before deleting the account.
   for (const statement of (options.preDeleteStatements || [])) steps.push(statement);
-  const source=['owner_request','owner_direct','owner_cleanup','owner_bulk'].includes(options.auditSource)?options.auditSource:'legacy_authorized';
+  const directReasons=new Map([['duplicate','Duplikat konta'],['abuse','Naruszenie zasad'],['test','Konto testowe'],
+    ['inactive','Nieaktywne konto'],['other','Inna decyzja właściciela']]);
+  const reason={
+    owner_request:'Wniosek użytkownika zatwierdzony przez właściciela',
+    owner_cleanup:'Brak weryfikacji e-maila po 7 dniach',
+    owner_bulk:'Zatwierdzone zbiorcze porządkowanie kont',
+    owner_direct:directReasons.get(options.reasonCode)||'Ręczna decyzja właściciela'
+  }[source]||'Brak informacji o przyczynie';
   const at=new Date().toISOString();
   steps.push(db.prepare(`INSERT INTO aio_account_deletions_v2(id,account_id,account_name,source,reason,deleted_at)
-    SELECT ?,id,substr(display_name,1,100),?,?,? FROM community_profiles WHERE id=?`)
-    .bind(crypto.randomUUID(),source,source==='owner_request'?'Zatwierdzony wniosek użytkownika':'Operacja administracyjna',at,userId));
-  steps.push(db.prepare('DELETE FROM aio_account_deletions_v2 WHERE deleted_at<?')
-    .bind(new Date(Date.now()-90*86400000).toISOString()));
+    SELECT ?,id,CASE WHEN instr(display_name,'@')>0 THEN 'Nazwa ukryta' ELSE substr(COALESCE(display_name,''),1,60) END,?,?,? FROM community_profiles WHERE id=?`)
+    .bind(crypto.randomUUID(),source,reason,at,userId));
   if(existing.has('aio_security_journal')){
     steps.push(db.prepare("UPDATE aio_security_journal SET detail=COALESCE(detail,'')||' [AIO:deleted]' WHERE user_id=?").bind(userId));
     steps.push(db.prepare(`INSERT INTO aio_security_journal(id,event,user_id,created_at,device,detail)
