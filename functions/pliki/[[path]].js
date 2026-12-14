@@ -77,6 +77,7 @@ async function handle(context){
     const state=await getStatus(env,user.id);
     if(state.email_verified!==false && !canOpenPostLink(state)){
       if(request.method==='HEAD')return accessDenied('Ten plik wymaga aktywnego VIP lub dostępu 7 dni.',403);
+      await logSecurity(env,request,'download_denied',user.id,'Wymagany VIP lub dostęp 7 dni');
       return redirectToInformation(request,'aio_paid');
     }
     const admitFile=async()=>{
@@ -122,9 +123,9 @@ async function handle(context){
       return accessDenied('Dostęp do pobierania jest obecnie ograniczony.',403);
     }
     const headers=new Headers(asset.headers);headers.set('Cache-Control','private, no-store');
-    const issued=new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers});
+    let issued=new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers});
     if(!permit.range_chunk){
-      queueIssuedFileAudit(context,user.id,'account_7d',issued,permit.reason);
+      issued=queueIssuedFileAudit(context,user.id,'account_7d',issued,permit.reason)||issued;
       await logSecurity(env,request,"download_issued",user.id,permit.reason);
     }
     handedOff=true;

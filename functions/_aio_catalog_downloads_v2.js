@@ -91,6 +91,8 @@ export function catalogDeny(request,gate,{inline=false,label='Materiał AIO'}={}
   }
   return deny(gate.http,gate.http===401?'Zaloguj się do AIO.':gate.verify?'Potwierdź adres e-mail.':gate.blocked?'Dostęp do pobierania jest obecnie ograniczony.':'Materiał dostępny tylko z VIP lub dostępem 7 dni.');
 }
-export async function recordCatalogHandoff(context,gate,provider){
+export async function recordCatalogHandoff(context,gate,provider,materialId=''){
+  const {recordDelivery}=await import('./_aio_delivery_audit_v2.js');
+  recordDelivery(context,{event:'catalog_external_click',file:materialId||provider,access:gate.state?.owner?'owner':gate.state?.vip?'vip':'grant',source:'catalog_handoff',status:302});
   await logSecurity(context.env,context.request,'external_link_handoff',gate.user.id,provider).catch(()=>{});
 }

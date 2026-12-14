@@ -107,6 +107,6 @@ export async function servePublicPlugin(context,key){
     await res.body?.cancel().catch(()=>{});
     return new Response('Nieprawidłowy plik.',{status:502,headers});
   }
-  if(request.method==='GET' && [200,206].includes(res.status))queueIssuedFileAudit(context,null,'guest',res,'public_author_plugin');
+  if(request.method==='GET' && [200,206].includes(res.status))return queueIssuedFileAudit(context,null,'guest',res,'public_author_plugin')||res;
   return res;
 }

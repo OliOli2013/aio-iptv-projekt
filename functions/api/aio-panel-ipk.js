@@ -57,7 +57,7 @@ export async function servePublicPanel(context,format='ipk'){
     if(request.method!=='GET'||/prefetch|prerender/i.test((request.headers.get('Sec-Purpose')||'')+' '+(request.headers.get('Purpose')||'')))
       return new Response(null,{status:302,headers:{...HEADERS,Location:latest.url}});
     // Never block the download because statistics could not be written.
-    const audit=recordPublicPanelHandoff(env,latest.filename).catch(e=>
+    const audit=recordPublicPanelHandoff(env,latest.filename,context).catch(e=>
       console.error('[AIO Panel public handoff]',String(e?.message||e).slice(0,120)));
     if(typeof context.waitUntil==='function')context.waitUntil(audit);else await audit;
     return new Response(null,{status:302,headers:{...HEADERS,Location:latest.url}});

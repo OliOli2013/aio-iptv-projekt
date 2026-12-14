@@ -3,6 +3,7 @@
  * A successful GET response is not proof the browser finished saving the file.
  */
 import {linksInPost} from './_aio_post_links_v5.js';
+import {recordDelivery,trackDelivery,deliverySource} from './_aio_delivery_audit_v2.js';
 const MAX_HISTORY_DAYS = 90;
 let schemaPromise;
 
@@ -107,6 +108,7 @@ export function queueIssuedFileAudit(context, userId, audience, response, access
     if (typeof context.waitUntil === 'function') context.waitUntil(task);
     else void task;
   } catch (_) { /* logging must never prevent serving files */ }
+  return trackDelivery(context,response,{file:filePathFromRequest(context.request).split('/').pop(),access:audience==='guest'?'free':accessReason||'protected'});
 }
 
 // Called by the exact author-package routes after selecting their fixed destination.
@@ -127,6 +129,7 @@ export function queuePublicPackageHandoff(context,response,filename) {
       .bind(new Date(now.getTime()-MAX_HISTORY_DAYS*86400000).toISOString()).run();
   })().catch(err=>console.error('AIO Owner Center: public package audit unavailable',String(err?.message||err)));
   if(typeof context.waitUntil==='function')context.waitUntil(task);
+  recordDelivery(context,{event:'public_download_requested',file:filename,access:'free',source:deliverySource(request),status:302});
 }
 
 /* AIO_PUBLIC_PANEL_V1 — the public IPK counts GitHub handoffs, not completed downloads.
@@ -146,9 +149,10 @@ export async function readPublicPanelCount(env){
   const row=await env.COMMUNITY_DB.prepare("SELECT handoffs FROM aio_public_panel_stats_v1 WHERE metric='all' LIMIT 1").first();
   return Math.max(0,Number(row?.handoffs||0));
 }
-export async function recordPublicPanelHandoff(env,filename){
+export async function recordPublicPanelHandoff(env,filename,context){
   if(!/^enigma2-plugin-extensions-panelaio_[0-9][0-9A-Za-z.+-]*_all\.(?:ipk|deb)$/.test(String(filename||'')))
     throw new Error('Niedozwolona nazwa wydania AIO Panel.');
+  if(context)recordDelivery(context,{event:'public_download_requested',file:filename,access:'free',source:deliverySource(context.request),status:302});
   await ensurePublicPanelSchema(env);
   const db=env.COMMUNITY_DB,now=new Date();
   await db.batch([

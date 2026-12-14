@@ -18,7 +18,7 @@ async function handle(context){
     if(!gate.user)return catalogDeny(request,gate,{inline:editor,label:list?'Lista kanałów':id.startsWith('multi-')?'System Multi-Click':'Skórka AIOHD NEXT'});
     if(request.method==='HEAD')return new Response(null,{status:204,headers:HEADERS});
     if(fixed){
-      await recordCatalogHandoff(context,gate,id.startsWith('multi-')?'System Multi-Click':'Skórka AIOHD NEXT');
+      await recordCatalogHandoff(context,gate,id.startsWith('multi-')?'System Multi-Click':'Skórka AIOHD NEXT',id);
       return new Response(null,{status:302,headers:{...HEADERS,Location:fixed}});
     }
     const selected=(await listRows()).find(x=>x.key===id);
@@ -34,7 +34,7 @@ async function handle(context){
       await recordCatalogHandoff(context,gate,'Lista AIO Team — edytor');
       return new Response(upstream.body,{headers:{...HEADERS,'Content-Type':'application/zip','Content-Length':String(size)}});
     }
-    await recordCatalogHandoff(context,gate,'Lista kanałów');
+    await recordCatalogHandoff(context,gate,'Lista kanałów',selected.item.filename||id);
     return new Response(null,{status:302,headers:{...HEADERS,Location:selected.item.href}});
   }catch(error){console.error('[AIO member downloads]',String(error?.message||error).slice(0,140));return deny(503,'Materiał lub weryfikacja dostępu chwilowo niedostępne.');}
 }

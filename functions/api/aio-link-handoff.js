@@ -40,7 +40,7 @@ export async function onRequestPost({request,env}){
     const site=new URL(request.url).origin;
     if(source==='catalog'){
       const publicLink=publicPluginLink(clicked.href,site);
-      if(publicLink)return reply({ok:true,kind:'public',href:publicLink,counted:false});
+      if(publicLink){await event(env,source,messageId,null,'click',clicked,'public');return reply({ok:true,kind:'public',href:publicLink,counted:false});}
     }
     await initAccess(env);
     const user=await sessionUser(request,env);
