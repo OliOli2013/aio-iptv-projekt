@@ -130,6 +130,24 @@ art_check=r'''() => {
     getComputedStyle(hero,'::after').backgroundImage!=='none')) return 'Additional stock cover behind illustration';
  return '';
 }'''
+thumb_check=r'''async ({selector,expected}) => {
+ const images=[...document.querySelectorAll(selector)];
+ if(images.length!==expected) return 'Expected '+expected+' thumbnails, found '+images.length;
+ const heights=new Set();
+ for(const img of images) img.loading='eager';
+ await Promise.all(images.map(img=>img.decode()));
+ for(const img of images){
+   const b=img.getBoundingClientRect();
+   if(!img.naturalWidth || b.height<48 || b.height>165 || b.width<48 || getComputedStyle(img).objectFit!=='contain')
+     return 'Invalid thumbnail framing: '+img.getAttribute('src')+' '+JSON.stringify(b);
+   heights.add(Math.round(b.height));
+ }
+ return heights.size===1 ? '' : 'Uneven thumbnail heights: '+[...heights].join(', ');
+}'''
+thumbnail_groups={
+    'index.html':('img.aio-art-category',all_html['index.html'].count('class="aio-art-category"')),
+    'guides.html':('img.aio-guide-art',all_html['guides.html'].count('class="aio-guide-art"'))
+}
 try:
     with sync_playwright() as pw:
         exe=os.environ.get('CHROMIUM_BIN')
@@ -155,6 +173,12 @@ try:
                         if row['artwork_error']:
                             print('Artwork error',name,w,row['artwork_error'])
                             fail.append({'page':name,'width':w,'reason':row['artwork_error']})
+                    if name in thumbnail_groups:
+                        selector,expected=thumbnail_groups[name]
+                        row['thumbnail_error']=page.evaluate(thumb_check,{'selector':selector,'expected':expected})
+                        if row['thumbnail_error']:
+                            print('Thumbnail error',name,w,row['thumbnail_error'])
+                            fail.append({'page':name,'width':w,'reason':row['thumbnail_error']})
                     if not result['orbit'] or result['routebars']>1 or (name=='owner-hub.html' and result['owner_gate_visible']):fail.append({'page':name,'width':w,'reason':'Orbit marker, routebar or unauthenticated owner shell'})
                     if result['overflow_px']>8 or assets or errors or result['legacy_blue']:
                         # One viewport screenshot per flagged page; screenshots contain local fixtures only.
@@ -235,6 +259,7 @@ finally:
             lines.append(f"| {r['page']} | {r['width']} | {r['overflow_px']} | {len(r['legacy_blue'])} | {len(r['page_errors'])} | {len(r['asset_errors'])} |")
     lines+=['','* Kandydaci, nie automatycznie błędy: kolory statusów i grafiki mogą być celowe.', '', 'Pełna lista selektorów, statycznych odnośników, duplikatów i błędów: report.json.']
     (out/'REPORT.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+print('Thumbnail groups checked:',sum('thumbnail_error' in row for row in rows))
 print('Artwork views checked:',sum('artwork_error' in row for row in rows))
 print(f'Full audit: {len(all_html)} templates, {len(rows)} rendered views, {len(static)} templates with static diagnostic findings, {len(fail)} fatal. Report: aio-orbit-audit-report/REPORT.md')
 if fail:sys.exit(1)
