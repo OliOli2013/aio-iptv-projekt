@@ -148,7 +148,15 @@
         body:JSON.stringify({action,...payload})
       });
       const d=await r.json().catch(()=>({ok:false,error:'Nieprawidłowa odpowiedź serwera.'}));
-      if(!r.ok||d.ok===false){const e=new Error(d.error||('HTTP '+r.status));e.code=d.code||'';throw e;}
+      if(!r.ok||d.ok===false){
+        const e=new Error(d.error||('HTTP '+r.status));
+        e.code=d.code||'';
+        if(action==='login'&&(r.status===401||r.status===429)){
+          const seconds=Number(r.headers.get('Retry-After'));
+          if(Number.isSafeInteger(seconds)&&seconds>0&&seconds<=900)e.retryAfter=seconds;
+        }
+        throw e;
+      }
       return d;
     },
 
@@ -198,8 +206,16 @@
             <h2>Zaloguj się lub utwórz konto</h2>
             <div data-aio-auth-error role="alert" aria-live="assertive" hidden style="background:#53272d;color:#fff0f0;border:2px solid #ff9191;border-radius:10px;padding:15px;margin:14px 0;font-size:15px;line-height:1.5;white-space:pre-wrap;font-weight:600;"></div>
             <p data-aio-auth-message class="community-side-note">Zaloguj się lub utwórz bezpłatne konto.</p>
-            <div class="community-field"><label>E-mail</label><input type="email" name="email" required autocomplete="email"></div>
-            <div class="community-field"><label for="aio-auth-password">Hasło</label><input id="aio-auth-password" type="password" name="password" required minlength="10" autocomplete="current-password"><small id="aio-auth-password-rules" class="community-muted" hidden>Minimum 10 znaków.</small></div>
+            <div class="community-field"><label for="aio-auth-email">E-mail</label><input id="aio-auth-email" type="email" name="email" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+            <div class="community-field">
+              <div class="aio-password-label">
+                <label for="aio-auth-password">Hasło</label>
+                <button type="button" class="community-auth-forgot" data-password-visibility aria-controls="aio-auth-password">Pokaż hasło</button>
+              </div>
+              <input id="aio-auth-password" type="password" name="password" required minlength="10" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+              <small id="aio-auth-password-rules" class="community-muted" hidden>Minimum 10 znaków.</small>
+              <small data-caps-warning role="status" hidden>Caps Lock jest włączony. Sprawdź wielkość liter.</small>
+            </div>
             <div class="community-auth-recovery-actions">
               <button class="community-auth-forgot" type="button" data-forgot-password>Nie pamiętam hasła</button>
               <button class="community-auth-forgot" type="button" data-have-reset-code>Mam kod resetu</button>
@@ -216,6 +232,7 @@
               <label><input type="checkbox" name="acceptedRules" data-aio-accept-rules data-rules-version="2026-12-03-v1"> Akceptuję regulamin i potwierdzam zapoznanie się z informacją o przetwarzaniu danych (nie jest to zgoda na statystyki ani zrzeczenie się praw RODO).</label>
             </div>
             <div data-aio-turnstile-wrap hidden><div data-aio-turnstile-widget></div><small>Ochrona rejestracji przed automatyzacją.</small></div>
+            <p data-login-wait class="community-side-note" hidden>Kolejna próba logowania za <strong role="timer"></strong>.</p>
             <div class="community-form-actions">
               <button class="button primary" type="submit" data-login-submit>Zaloguj</button>
               <button class="button" type="button" data-register-toggle>Utwórz konto</button>
@@ -275,6 +292,50 @@
         let register=false;
         const passwordInput=form.elements.namedItem('password');
         const passwordRules=dialog.querySelector('#aio-auth-password-rules');
+        const visibility=form.querySelector('[data-password-visibility]');
+        const caps=form.querySelector('[data-caps-warning]');
+        const wait=form.querySelector('[data-login-wait]');
+        let busy=false,deadline=0,countdown,maskTimer;
+        const mask=()=>{
+          clearTimeout(maskTimer);
+          passwordInput.type='password';
+          visibility.textContent='Pokaż hasło';
+        };
+        visibility.addEventListener('click',()=>{
+          if(passwordInput.type==='text')return mask();
+          passwordInput.type='text';
+          visibility.textContent='Ukryj hasło';
+          maskTimer=setTimeout(mask,15000);
+        });
+        for(const type of ['keydown','keyup'])passwordInput.addEventListener(type,event=>{
+          caps.hidden=!event.getModifierState?.('CapsLock');
+        });
+        passwordInput.addEventListener('blur',()=>{caps.hidden=true;});
+        // The server owns the limit. No password, email or timer is persisted,
+        // and reaching zero never resubmits the form.
+        const updateSubmit=()=>{
+          clearTimeout(countdown);
+          const left=Math.ceil((deadline-Date.now())/1000);
+          const paused=!register&&left>0;
+          submit.disabled=busy||paused;
+          toggle.disabled=busy;
+          wait.hidden=!paused;
+          if(paused){
+            wait.querySelector('strong').textContent=Math.floor(left/60)+' min '+String(left%60).padStart(2,'0')+' s';
+            if(dialog.open)countdown=setTimeout(updateSubmit,1000);
+          }
+        };
+        dialog.addEventListener('close',()=>{
+          mask();
+          passwordInput.value='';
+          caps.hidden=true;
+          clearTimeout(countdown);
+        });
+        dialog.addEventListener('aio-auth-open',updateSubmit);
+        document.addEventListener('visibilitychange',()=>{
+          if(document.hidden)mask();
+          else if(dialog.open)updateSubmit();
+        });
         passwordInput.addEventListener('input',()=>passwordInput.setCustomValidity(''));
         passwordInput.addEventListener('invalid',()=>{
           if(register && passwordInput.value.length>0 && passwordInput.value.length<10){
@@ -282,7 +343,10 @@
           }
         });
         toggle.addEventListener('click',()=>{
+          mask();
           register=!register;regWrap.hidden=!register;rulesWrap.hidden=!register;rulesCheck.required=register;if(!register)rulesCheck.checked=false;
+          form.elements.namedItem('email').autocomplete=register?'email':'username';
+          updateSubmit();
           if(!register)rulesWrap.querySelector('details').open=false;
           submit.textContent=register?'Utwórz konto':'Zaloguj';
           toggle.textContent=register?'Mam już konto':'Utwórz konto';
@@ -307,7 +371,9 @@
         });
         form.addEventListener('submit',async e=>{
           e.preventDefault();
-          const button=submit;button.disabled=true;
+          if(busy||(!register&&deadline>Date.now()))return;
+          mask();
+          busy=true;updateSubmit();
           const errorBox=dialog.querySelector('[data-aio-auth-error]');
           errorBox.hidden=true;errorBox.textContent='';
           try{
@@ -346,6 +412,7 @@
             document.dispatchEvent(new CustomEvent('aio-community-auth',{detail:{user:this.user,profile:this.profile}}));
             this.showToast(d.user?.is_owner?'Zalogowano jako właściciel / administrator AIO.':'Zalogowano.','success');
           }catch(err){
+            if(!register&&err.retryAfter)deadline=Date.now()+err.retryAfter*1000;
             if(register&&turnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(turnstileWidgetId);
             if(err?.code==='AIO_REVIEW_BLOCK'){
               form.reset();form.hidden=true;form.style.display='none';
@@ -384,7 +451,7 @@
                errorBox.hidden=false;errorBox.scrollIntoView({block:'nearest',behavior:'auto'});
             }
           }
-          finally{button.disabled=false;}
+          finally{busy=false;updateSubmit();}
         });
       }
       const refused=dialog.querySelector('[data-aio-ip-refused]');
@@ -396,6 +463,7 @@
       const msg=dialog.querySelector('[data-aio-auth-message]');
       if(msg&&message)msg.textContent=message;
       if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+      dialog.dispatchEvent(new Event('aio-auth-open'));
     },
 
     openPasswordReset(prefill=''){

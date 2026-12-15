@@ -53,6 +53,32 @@
     profile:'Profil',strict:'Strict V4',ip:'IP V8',manual_ip:'Blokada IP',vpn:'VPN • połączenie',v6:'Anti-Abuse V6',
     multi:'Anti-Abuse • weryfikacja',paid:'Konto płatne',shared:'Wspólna sieć'
   };
+  // Match the scheduled report's SHA-256 key (json.dumps with default spacing).
+  // Build this file locally from the owner response, excluding network and profile data.
+  async function exportClaims(modules){
+    const csv=[['Moduł','Kod sprawy','Przypisania','Zachowaj','Do weryfikacji','Zakres']];
+    for(const {name,source,rows} of modules){
+      if(!rows){csv.push([name,'','','','','Brak źródła']);continue;}
+      const partial=rows.length<Number(rows[0]?.total||0);
+      const groups=new Map();
+      for(const row of rows){
+        const group=groups.get(row.user_id)||{count:0,keep:0,incomplete:false};
+        group.count++;
+        if(row.recommendation.startsWith('Zachowaj'))group.keep++;
+        if(row.recommendation.includes('niepełne dane'))group.incomplete=true;
+        groups.set(row.user_id,group);
+      }
+      if(!rows.length)csv.push([name,'',0,0,0,'Brak przypisań']);
+      for(const [user,g] of groups){
+        const input='["orphan_claim", ['+JSON.stringify(user)+', '+JSON.stringify(source)+'], []]';
+        const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input));
+        const code=Array.from(new Uint8Array(digest,0,6),n=>n.toString(16).padStart(2,'0')).join('');
+        csv.push([name,'AIO-'+code,g.count,g.keep,g.count-g.keep,
+          partial?'Częściowy (limit wierszy)':g.incomplete?'Niepełne dane':'Wszystkie wiersze']);
+      }
+    }
+    saveCsv(csv,'aio-ocena-przypisan');
+  }
   function renderAudit(d){
     const area=$('aoc-v2-audit'),data=d.data;
     const label=v=>Object.hasOwn(labels,v)?labels[v]:v;
@@ -113,9 +139,23 @@
     section('Odmowy i zakończone sesje VPN, Tor, proxy lub relay',data.current_network_denials,fields);
     section('Historyczne skany sieci',data.vpn_history,[['Konto','name'],['Klasyfikacja','verdict'],['Data','checked_at']]);
     area.append(make('h3','Przypisania sieci bez profilu'),make('p','Każdy wiersz to przypisanie w danym module. Jedna sieć może wystąpić w obu modułach. Ocena nie usuwa wpisów ani nie zakłada blokad.'));
-    for(const [key,name] of [['orphan_strict','Strict V4'],['orphan_ip','IP V8']]){
-      const rows=data[key],title=rows?name+' • zalecane do zachowania '+rows.filter(r=>r.recommendation.startsWith('Zachowaj')).length+' z '+(rows[0]?.total||0)+(rows.length<rows[0]?.total?' • pierwsze 500':''):name;
+    const modules=[{name:'Strict V4',source:'Strict V4',rows:data.orphan_strict},
+      {name:'IP V8',source:'IP Policy',rows:data.orphan_ip}];
+    for(const {rows,name} of modules){
+      const title=rows?name+' • zalecane do zachowania '+rows.filter(r=>r.recommendation.startsWith('Zachowaj')).length+' z '+rows.length+(rows.length<rows[0]?.total?' • pokazano pierwsze 500 z '+rows[0].total:''):name;
       section(title,rows,[['Ocena','recommendation'],['Skrót sieci','ref'],['ID profilu','user_id'],['Źródło','source'],['Data','created_at']]);
+    }
+    if(modules.some(m=>m.rows?.length)){
+      const download=make('button','Pobierz ocenę przypisań (CSV)','button');
+      download.type='button';
+      const note=make('p','Plik zawiera kody spraw i liczby przypisań według modułu. Pomija nazwy kont, adresy IP i identyfikatory profili.');
+      download.addEventListener('click',async()=>{
+        download.disabled=true;
+        try{await exportClaims(modules);}
+        catch{note.textContent='Nie udało się utworzyć pliku z oceną przypisań.';}
+        finally{download.disabled=false;}
+      });
+      area.append(download,note);
     }
   }
   async function retrieveAudit(days,revision){
@@ -226,17 +266,20 @@
     }catch(e){$('aoc-status').textContent='Błąd czyszczenia: '+e.message;}
     finally{b.disabled=false;}
   }
+  function saveCsv(rows,basename){
+    const csvCell=value=>'"'+String(value??'').replace(/"/g,'""').replace(/^[=+\-@]/,'\'$&')+'"';
+    const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    const a=make('a');a.href=url;a.download=basename+'-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
   function exportCsv() {
     if(!latest) return;
     const headers=['data_iso','uzytkownik','nazwa_pliku','rodzaj','uprawnienie','status_http'];
-    const csvCell=value=>'"'+String(value??'').replace(/"/g,'""').replace(/^[=+\-@]/,'\'$&')+'"';
     const data=latest.events.map(x=>[
       x.created_at,x.user_name||'Brak powiązania',x.file_name,x.audience,x.access_reason||'',x.status_code
     ]);
-    const csv='\uFEFF'+[headers,...data].map(row=>row.map(csvCell).join(';')).join('\r\n');
-    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    const a=make('a');a.href=url;a.download='aio-pobrania-'+new Date().toISOString().slice(0,10)+'.csv';
-    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    saveCsv([headers,...data],'aio-pobrania');
   }
   function goTab(tab) {
     const button=document.querySelector('[data-admin-tab="'+tab+'"]');

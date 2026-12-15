@@ -37,22 +37,27 @@ function validPassword(p) {
 /* Owner Security V4: hashed e-mail denylist shared by sign-in and sign-up. */
 import {emailIsBlocked} from '../_aio_email_blocks.js';
 import {scanSimilarityForUser} from '../_aio_account_similarity_v1.js'; // AIO_SIMILARITY_V1
-export async function throttle(env, key, request) {
+export async function throttle(env, key, request, progressive=[]) {
+  // One decision for overlapping windows. A blocked request neither extends the
+  // deadline nor creates multiple journal entries for the same login.
+  const keys=[key,...progressive.map(bucket=>bucket.key)];
   const row = await env.COMMUNITY_DB.prepare(
-    `SELECT attempts, first_at, blocked_until FROM community_login_attempts WHERE key=?`
-  ).bind(key).first();
+    `SELECT MAX(CASE WHEN first_at>? THEN attempts ELSE 0 END) AS attempts,
+      MAX(blocked_until) AS blocked_until FROM community_login_attempts
+      WHERE key IN (${keys.map(()=>'?').join(',')})`
+  ).bind(new Date(Date.now()-900000).toISOString(),...keys).first();
   if (row?.blocked_until && Date.parse(row.blocked_until) > Date.now()) {
     await logSecurity(env,request,"login_throttled",null,"Limit błędnych prób");
     throw Object.assign(new Error("Za dużo prób. Spróbuj ponownie później."), {status:429,retryAfter:Math.max(1,Math.ceil((Date.parse(row.blocked_until)-Date.now())/1000))});
   }
-  return Date.parse(row?.first_at)>Date.now()-900000?Number(row.attempts)||0:0;
+  return Number(row?.attempts)||0;
 }
-async function failAttempt(env, key) {
+function pairFailure(db, key) {
   // Single atomic UPSERT: parallel wrong-password attempts cannot overwrite each other.
   // After 15 minutes (or an expired penalty) the counter starts at ONE, not old+1.
   const now=isoNow(),cutoff=new Date(Date.now()-15*60*1000).toISOString();
   const until=new Date(Date.now()+15*60*1000).toISOString();
-  await env.COMMUNITY_DB.prepare(`
+  return db.prepare(`
     INSERT INTO community_login_attempts(key,attempts,first_at,last_at,blocked_until)
     VALUES(?,1,?,?,NULL)
     ON CONFLICT(key) DO UPDATE SET
@@ -66,7 +71,8 @@ async function failAttempt(env, key) {
       blocked_until=CASE WHEN community_login_attempts.first_at<=? OR
         (community_login_attempts.blocked_until IS NOT NULL AND community_login_attempts.blocked_until<=?)
         THEN NULL WHEN community_login_attempts.attempts+1>=8 THEN ? ELSE NULL END
-  `).bind(key,now,now,cutoff,now,cutoff,now,cutoff,now,until).run();
+    RETURNING blocked_until
+  `).bind(key,now,now,cutoff,now,cutoff,now,cutoff,now,until);
 }
 // Independent hashed buckets also detect attempts rotating email addresses.
 const attemptCookie='__Host-aio_login_try';
@@ -77,11 +83,11 @@ export async function progressiveKeys(request,email,attemptId){
   if(trusted)keys.push({key:'login:v2:network:'+await sha256('aio-login-network:'+trusted),levels:[5,8,12]});
   return keys;
 }
-export async function failProgressive(env,keys){
-  if(!keys.length)return;
+export async function failProgressive(env,keys,pairKey){
+  if(!keys.length&&!pairKey)return 0;
   const db=env.COMMUNITY_DB,now=isoNow(),cutoff=new Date(Date.now()-15*60000).toISOString();
   const deadlines=[30000,120000,600000].map(ms=>new Date(Date.now()+ms).toISOString());
-  await db.batch(keys.map(({key,levels})=>db.prepare(`
+  const writes=keys.map(({key,levels})=>db.prepare(`
     INSERT INTO community_login_attempts(key,attempts,first_at,last_at,blocked_until)
     VALUES(?,1,?,?,NULL)
     ON CONFLICT(key) DO UPDATE SET
@@ -90,7 +96,11 @@ export async function failProgressive(env,keys){
       last_at=excluded.last_at,
       blocked_until=CASE WHEN first_at<=? THEN NULL WHEN attempts+1>=? THEN ?
         WHEN attempts+1>=? THEN ? WHEN attempts+1>=? THEN ? ELSE NULL END
-    `).bind(key,now,now,cutoff,cutoff,cutoff,levels[2],deadlines[2],levels[1],deadlines[1],levels[0],deadlines[0])));
+    RETURNING blocked_until
+    `).bind(key,now,now,cutoff,cutoff,cutoff,levels[2],deadlines[2],levels[1],deadlines[1],levels[0],deadlines[0]));
+  if(pairKey)writes.push(pairFailure(db,pairKey));
+  const results=await db.batch(writes);
+  return Math.max(0,...results.map(r=>Date.parse(r.results?.[0]?.blocked_until)||0));
 }
 async function clearAttempt(env, key) {
   await env.COMMUNITY_DB.prepare(`DELETE FROM community_login_attempts WHERE key=?`).bind(key).run();
@@ -248,17 +258,17 @@ export async function onRequestPost({request, env}) {
     const throttleKey='login:v2:pair:'+await sha256(JSON.stringify([ip||'noip',email]));
     const prevAttempt=cookieValue(request,attemptCookie);
     const attemptId=/^[a-f0-9-]{36}$/.test(prevAttempt||'')?prevAttempt:crypto.randomUUID();
-    await throttle(env, throttleKey, request);
     const progressive=action==='login'?await progressiveKeys(request,email,attemptId):[];
-    const prior=await Promise.all(progressive.map(bucket=>throttle(env,bucket.key,request)));
+    const prior=await throttle(env,throttleKey,request,progressive);
     const failedLogin=async()=>{
-      await failAttempt(env,throttleKey);
-      await failProgressive(env,progressive);
+      const until=await failProgressive(env,progressive,throttleKey);
       if(Math.random()<0.03)await db.prepare("DELETE FROM community_login_attempts WHERE last_at<? AND (blocked_until IS NULL OR blocked_until<=?)")
         .bind(new Date(Date.now()-86400000).toISOString(),isoNow()).run().catch(()=>{});
-      const delay=150*2**Math.min(3,Math.max(0,...prior));
+      const delay=150*2**Math.min(3,Math.max(0,prior));
       await new Promise(resolve=>setTimeout(resolve,delay));
+      const remaining=Math.ceil((until-Date.now())/1000);
       return json({ok:false,error:"Nieprawidłowy e-mail lub hasło."},401,{
+        ...(remaining>0?{'Retry-After':String(remaining)}:{}),
         'Set-Cookie':attemptCookie+'='+attemptId+'; Path=/; Max-Age=900; Secure; HttpOnly; SameSite=Lax'});
     };
     // AIO_BLOCKED_APPEAL_V2: blocked email still requires valid credentials for an appeal.

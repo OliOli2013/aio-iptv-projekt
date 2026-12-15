@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Actual Chromium layouts, offline fixtures. No production API calls."""
-import functools,os,threading
+import csv,functools,hashlib,io,json,os,threading
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlsplit
@@ -33,6 +33,10 @@ def route(r,owner=False,fail_downloads=False):
                     'delivery':[{'event':'public_download_completed','access':'free_anon','source':'tuner_client',
                                  'status':200,'bytes':100000,'n':2}],
                     'deletion_requests':[{'account_id':'test','account_name':'Fixture','status':'read','email_status':'sent'}],
+                    'orphan_strict':[{'ref':'abcdefabcd','user_id':'fixture-archived','source':'login',
+                                      'recommendation':'Zachowaj • aktywna blokada Strict V4','total':2},
+                                     {'ref':'9876543210','user_id':'fixture-archived','source':'login',
+                                      'recommendation':'Do weryfikacji • brak aktywnych powiązań','total':2}],
                     'orphan_ip':[{'ref':'0000000000','user_id':'missing','source':'login',
                                  'recommendation':'Zachowaj • aktywna blokada IP V8','total':1}]
                 }})
@@ -191,6 +195,15 @@ with sync_playwright() as pw:
         expect(audit.get_by_role('link',name='Przejdź do Skrzynki AIO')).to_be_visible()
         audit.locator('summary').filter(has_text='IP V8 • zalecane').click()
         expect(audit.get_by_text('Zachowaj • aktywna blokada IP V8',exact=True)).to_be_visible()
+        with page.expect_download() as downloaded:
+            audit.get_by_role('button',name='Pobierz ocenę przypisań (CSV)').click()
+        report=downloaded.value.path().read_text(encoding='utf-8-sig')
+        assert all(value not in report for value in ['fixture-archived','missing','abcdefabcd','9876543210','0000000000','login'])
+        rows=list(csv.reader(io.StringIO(report),delimiter=';'))
+        assert len(rows)==3
+        key=lambda uid,src:'AIO-'+hashlib.sha256(json.dumps(['orphan_claim',[uid,src],[]]).encode()).hexdigest()[:12]
+        assert rows[1][:5]==['Strict V4',key('fixture-archived','Strict V4'),'2','1','1']
+        assert rows[2][:5]==['IP V8',key('missing','IP Policy'),'1','1','0']
         fits(audit,width)
         with page.expect_request(lambda r:'/api/aio-owner-audit-v2?days=30' in r.url):
             page.locator('#aoc-days').select_option('30')
@@ -198,5 +211,65 @@ with sync_playwright() as pw:
             page.locator('#aoc-date').fill('2026-12-14')
         ctx.close()
         print(f'Owner audit, pre-read approvals, orphan decisions and date filters {width}: PASS')
+    # Real sign-in UI with synthetic responses only, including double-submit and re-open.
+    for width in [320,1366]:
+        ctx=browser.new_context(viewport={'width':width,'height':920},service_workers='block')
+        sends=[]
+        def form_route(r):
+            req=r.request
+            if not req.url.startswith(base+'/'):return r.abort()
+            path=urlsplit(req.url).path
+            if path=='/api/community-auth' and req.method=='POST':
+                assert req.post_data_json['action']=='login'
+                sends.append(req.post_data_json['password']=='FixturE-91  ')
+                return r.fulfill(status=401 if len(sends)==1 else 429,headers={'Retry-After':'30'},
+                                 json={'ok':False,'error':'Nieprawidłowy e-mail lub hasło.'})
+            if req.method!='GET':return r.abort()
+            if path.startswith('/api/'):return r.fulfill(json={'ok':True,'authenticated':False})
+            if req.resource_type=='script' and path!='/assets/js/community-core.js':return r.abort()
+            return r.continue_()
+        ctx.route('**/*',form_route)
+        page=ctx.new_page()
+        page.clock.install()
+        open_page(page,'/community.html')
+        page.wait_for_function('window.AIOCommunity?.ready')
+        page.evaluate('AIOCommunity.openAuth()')
+        form=page.locator('[data-aio-auth-form]')
+        fits(form,width)
+        email=form.locator('input[name=email]')
+        pwd=form.locator('input[name=password]')
+        submit=form.locator('[data-login-submit]')
+        visibility=form.locator('[data-password-visibility]')
+        timer=form.locator('[data-login-wait]')
+        expect(email).to_have_attribute('autocomplete','username')
+        email.fill('fixture@example.invalid')
+        pwd.fill('FixturE-91  ')
+        pwd.evaluate("e=>e.dispatchEvent(new KeyboardEvent('keydown',{modifierCapsLock:true}))")
+        expect(form.locator('[data-caps-warning]')).to_be_visible()
+        visibility.click()
+        expect(pwd).to_have_attribute('type','text')
+        page.clock.fast_forward(16000)
+        expect(pwd).to_have_attribute('type','password')
+        assert not sends
+        form.evaluate("e=>{e.requestSubmit();e.requestSubmit()}")
+        expect(timer).to_be_visible()
+        expect(submit).to_be_disabled()
+        form.evaluate('e=>e.requestSubmit()')
+        assert sends==[True]
+        form.locator('.community-dialog-close').click()
+        expect(pwd).to_have_value('')
+        page.evaluate('AIOCommunity.openAuth()')
+        expect(timer).to_be_visible()
+        expect(submit).to_be_disabled()
+        page.clock.fast_forward(31000)
+        expect(submit).to_be_enabled()
+        expect(timer).to_be_hidden()
+        assert sends==[True]
+        pwd.fill('FixturE-91  ')
+        submit.click()
+        expect(timer).to_be_visible()
+        assert sends==[True,True]
+        ctx.close()
+        print(f'Login {width}: Caps Lock, masking, no auto-retry, duplicate protection and server deadline PASS')
     browser.close()
 server.shutdown()
