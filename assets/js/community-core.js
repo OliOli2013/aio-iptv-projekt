@@ -307,10 +307,11 @@
           visibility.textContent='Ukryj hasło';
           maskTimer=setTimeout(mask,15000);
         });
-        for(const type of ['keydown','keyup'])passwordInput.addEventListener(type,event=>{
-          caps.hidden=!event.getModifierState?.('CapsLock');
+        // A blur between pointerdown and click must not resize the centred
+        // dialog. Update the warning on actual key events, clear it on close.
+        for(const type of ['keydown','keyup'])form.addEventListener(type,event=>{
+          if(event.target===passwordInput||!caps.hidden) caps.hidden=!event.getModifierState?.('CapsLock');
         });
-        passwordInput.addEventListener('blur',()=>{caps.hidden=true;});
         // The server owns the limit. No password, email or timer is persisted,
         // and reaching zero never resubmits the form.
         const updateSubmit=()=>{
@@ -321,7 +322,7 @@
           toggle.disabled=busy;
           wait.hidden=!paused;
           if(paused){
-            wait.querySelector('strong').textContent=Math.floor(left/60)+' min '+String(left%60).padStart(2,'0')+' s';
+            wait.querySelector('strong').textContent=left<60?left+' s':Math.floor(left/60)+' min '+String(left%60).padStart(2,'0')+' s';
             if(dialog.open)countdown=setTimeout(updateSubmit,1000);
           }
         };

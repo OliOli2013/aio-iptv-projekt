@@ -244,10 +244,12 @@ with sync_playwright() as pw:
         expect(email).to_have_attribute('autocomplete','username')
         email.fill('fixture@example.invalid')
         pwd.fill('FixturE-91  ')
-        pwd.evaluate("e=>e.dispatchEvent(new KeyboardEvent('keydown',{modifierCapsLock:true}))")
+        pwd.evaluate("e=>e.dispatchEvent(new KeyboardEvent('keydown',{modifierCapsLock:true,bubbles:true}))")
         expect(form.locator('[data-caps-warning]')).to_be_visible()
         visibility.click()
         expect(pwd).to_have_attribute('type','text')
+        pwd.evaluate("e=>e.dispatchEvent(new KeyboardEvent('keyup',{modifierCapsLock:false,bubbles:true}))")
+        expect(form.locator('[data-caps-warning]')).to_be_hidden()
         page.clock.fast_forward(16000)
         expect(pwd).to_have_attribute('type','password')
         assert not sends
