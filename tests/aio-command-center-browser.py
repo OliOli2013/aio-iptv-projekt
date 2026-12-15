@@ -193,6 +193,7 @@ with sync_playwright() as pw:
         audit=page.locator('#aoc-v2-audit')
         expect(audit.locator('.aoc-kpis strong').first).to_have_text('2')
         expect(audit.get_by_role('link',name='Przejdź do Skrzynki AIO')).to_be_visible()
+        expect(audit.get_by_text('Serwer przyjął wiadomość',exact=True)).to_be_visible()
         audit.locator('summary').filter(has_text='IP V8 • zalecane').click()
         expect(audit.get_by_text('Zachowaj • aktywna blokada IP V8',exact=True)).to_be_visible()
         with page.expect_download() as downloaded:

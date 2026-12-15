@@ -106,6 +106,13 @@
       const view=(x,key)=>{
         const value=x[key];
         if(value==null||value===''||(key==='status'&&value===0))return '—';
+        if(key==='email_status'){
+          const sent={sent:'Serwer przyjął wiadomość',pending:'Oczekiwanie na wynik',disabled:'Brak potwierdzenia',paused:'Wysyłka wyłączona',
+            failed:'Błąd wysyłki',error:'Błąd wysyłki',not_configured:'Brak konfiguracji',invalid_config:'Błędna konfiguracja'};
+          return Object.hasOwn(sent,value)?sent[value]:'Brak potwierdzenia';
+        }
+        if(key==='status'&&value==='new')return 'Nowy';
+        if(key==='status'&&value==='read')return 'Odczytany';
         if(key==='bytes'&&x.event==='plugin_update_download')return 'wliczone w pobrania';
         if(['n','bytes','declared_bytes'].includes(key))return fmt(value);
         if(['created_at','deleted_at','checked_at'].includes(key))return date(value);
