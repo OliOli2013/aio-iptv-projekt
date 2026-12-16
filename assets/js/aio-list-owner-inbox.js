@@ -9,7 +9,8 @@
    try{const owner=await call('/api/community-auth');if(!owner.authenticated||!owner.user?.is_owner){pane.hidden=true;return;}
       const data=await call('/api/list-inbox?scope=admin');pane.hidden=false;
       $('aioListInboxBadge').textContent=data.unread+' nowych';
-      $('aioListEmailStatus').textContent=data.email_configured?'Powiadomienia e-mail: skonfigurowane (doręczenie zależy od usługi).':'Powiadomienia e-mail: NIEAKTYWNE. Skonfiguruj AIO_RESEND_API_KEY, AIO_NOTIFY_FROM i AIO_NOTIFY_TO w Cloudflare, aby nie zaglądać do skrzynki.';
+      $('aioListEmailStatus').textContent=(data.email_configured?'Powiadomienia ogólne są skonfigurowane. ':'Powiadomienia ogólne są nieaktywne. ')+
+        (data.deletion_email_configured?'Powiadomienia o wnioskach o usunięcie konta są skonfigurowane.':'Powiadomienia o usunięciu konta wymagają konfiguracji. Sprawdzaj wnioski w tej skrzynce.');
       const root=$('aioListInboxItems');root.replaceChildren();
       if(!data.items.length){paragraph(root,'Brak wiadomości i zgłoszeń.');return;}
       for(const m of data.items){const item=document.createElement('article');item.className='aio-list-inbox-record';
@@ -17,7 +18,14 @@
         const flag=document.createElement('span');flag.textContent=m.status==='new'?'Nowa':m.status==='replied'?'Odpowiedziano':'Przeczytana';head.append(strong,flag);item.append(head);
         paragraph(item,(m.sender_name||'Użytkownik')+' · '+String(m.created_at).slice(0,16)+' · '+m.kind,'aio-list-inbox-small');
         paragraph(item,m.body);
-        if(m.email_status==='failed')paragraph(item,'Uwaga: nie udało się wysłać e-maila. Wiadomość została zapisana w skrzynce.','aio-list-inbox-warning');
+        if(m.subject==='[RODO AIO] Wniosek o usunięcie konta'){
+          const acknowledged=m.email_status==='sent';
+          const state=acknowledged?'Serwer pocztowy przyjął powiadomienie.':
+            m.email_status==='pending'?'Trwa oczekiwanie na wynik wysyłki.':
+            m.email_status==='disabled'?'Brak potwierdzenia wysyłki dla starszego wpisu.':
+            ['paused','not_configured','invalid_config'].includes(m.email_status)?'Powiadomienie wyłączone lub nieskonfigurowane.':'Nie udało się potwierdzić wysyłki.';
+          paragraph(item,state,acknowledged?'aio-list-inbox-small':'aio-list-inbox-warning');
+        }else if(m.email_status==='failed')paragraph(item,'Nie udało się wysłać e-maila. Wiadomość została zapisana w skrzynce.','aio-list-inbox-warning');
         if(m.admin_reply)paragraph(item,'Twoja odpowiedź: '+m.admin_reply,'aio-list-inbox-reply');
         const controls=document.createElement('div');controls.className='aio-list-inbox-buttons';
         if(m.list_id){const a=document.createElement('a');a.href='aio-list-upload.html#aluAdmin';a.textContent='Przejdź do moderacji';a.className='button';controls.append(a);}

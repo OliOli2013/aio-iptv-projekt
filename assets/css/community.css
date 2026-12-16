@@ -83,6 +83,23 @@
 .community-auth-forgot:hover,.community-auth-forgot:focus-visible{color:#fff;text-decoration:underline}
 
 /* AIO EMAIL UX V1: czytelne odzyskiwanie konta i weryfikacja e-mail */
+[data-aio-auth-dialog] .aio-password-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+[data-aio-auth-dialog] [data-password-visibility] {
+  min-height: 36px;
+  margin: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-aio-auth-dialog] [data-caps-warning] { color: #ffda92; }
+[data-aio-auth-dialog] [data-login-wait] strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-aio-auth-dialog] [data-login-submit]:disabled { opacity: .65; cursor: not-allowed; }
+[data-aio-auth-dialog] :is([data-caps-warning],[data-login-wait])[hidden] { display: none !important; }
 /* Dotyczy tylko dialogu logowania, bez zmian mechanizmu sesji i weryfikacji. */
 [data-aio-auth-dialog] .community-auth-recovery-actions {
   display: grid;

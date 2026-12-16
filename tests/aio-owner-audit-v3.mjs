@@ -14,7 +14,7 @@ registerHooks({resolve(s,c,next){
  }
  return next(s,c);
 }});
-const {progressiveKeys,failProgressive,throttle}=await import('../functions/api/community-auth.js');
+const {progressiveKeys,failProgressive,throttle,onRequestGet:sessionStatus,onRequestPost:auth}=await import('../functions/api/community-auth.js');
 const {onRequestGet}=await import('../functions/api/aio-owner-audit-v2.js');
 function fixture(){
  const raw=new DatabaseSync(':memory:');
@@ -47,6 +47,41 @@ test('network, session and identifier are independent and contain no raw identif
  assert.equal(await throttle(env,a[2].key,req),3);
  const row=raw.prepare('SELECT * FROM community_login_attempts WHERE key=?').get(a[1].key);
  assert.equal(row.attempts,3);assert.ok(Date.parse(row.blocked_until)>Date.now());
+});
+test('session GET is free, a failed login reports the delay immediately, one 429 for overlapping limits',async()=>{
+ const {raw,env}=fixture();
+ raw.exec('CREATE TABLE community_profiles(id TEXT PRIMARY KEY,role TEXT,display_name TEXT,created_at TEXT)');
+ const url='https://test.invalid/api/community-auth';
+ const headers={'CF-Connecting-IP':'192.0.2.4','Content-Type':'application/json'};
+ const read=()=>sessionStatus({env,request:new Request(url,{headers})});
+ const login=(email)=>auth({env,request:new Request(url,{method:'POST',headers,
+   body:JSON.stringify({action:'login',email,password:'fixture-only-123'})})});
+ const snapshot=()=>raw.prepare('SELECT * FROM community_login_attempts ORDER BY key').all();
+ assert.equal((await (await read()).json()).authenticated,false);
+ assert.equal((await login('format-error')).status,400);
+ assert.deepEqual(snapshot(),[]);
+ const first=await login('alex@example.invalid');
+ assert.equal(first.status,401);
+ assert.equal(first.headers.has('Retry-After'),false);
+ headers.Cookie=first.headers.get('set-cookie').split(';')[0];
+ const second=await login('alex@example.invalid');
+ assert.equal(second.status,401);
+ assert.equal(second.headers.has('Retry-After'),false);
+ const third=await login('alex@example.invalid');
+ assert.equal(third.status,401);
+ assert.deepEqual(await third.json(),await first.json());
+ assert.ok(Number(third.headers.get('Retry-After'))>=28&&Number(third.headers.get('Retry-After'))<=30);
+ // Simulate overlapping network and browser penalties. Read only the longest.
+ raw.prepare("UPDATE community_login_attempts SET blocked_until=? WHERE key LIKE 'login:v2:network:%'").run(new Date(Date.now()+120000).toISOString());
+ const before=snapshot();
+ assert.equal(before.length,4);
+ assert.equal((await read()).status,200);
+ const denied=await login('alex@example.invalid');
+ assert.equal(denied.status,429);
+ assert.ok(Number(denied.headers.get('Retry-After'))>=118);
+ assert.deepEqual(snapshot(),before);
+ assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM aio_security_journal WHERE event='login_throttled'").get().n,1);
+ assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM community_sessions').get().n,0);
 });
 test('journal differentiates anonymous, proven bot, lost FK, unknown login and deletion',()=>{
  const {raw}=fixture();

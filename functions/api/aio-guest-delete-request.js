@@ -1,6 +1,7 @@
 /* A mailbox code can only open an owner-review request. No session or deletion authority. */
 import {ensureSchema,getOwnerId,sha256,randomToken,cleanEmail} from '../_community.js';
-import {ensureListInbox,sendListNoticeEmail} from '../_aio_list_notice.js';
+import {ensureListInbox} from '../_aio_list_notice.js';
+import {notifyDeleteRequest} from '../_aio_delete_notice.js';
 import {sendWpSmtp,wpSmtpReady} from '../_aio_wp_smtp.js';
 import {GUEST_DELETE_SUBJECT,guestMailboxProof,ensureGuestDeleteProof} from '../_aio_guest_delete_proof.js';
 
@@ -91,7 +92,7 @@ export async function onRequestPost(context){
   // Proof and inbox item commit together, then the code is consumed exactly once.
   const [created,,used]=await db.batch([
    db.prepare(`INSERT INTO aio_list_inbox(id,sender_id,kind,subject,body,status,created_at,email_status)
-    SELECT ?,p.id,'contact',?,?,'new',?,'disabled'
+    SELECT ?,p.id,'contact',?,?,'new',?,'pending'
     FROM community_profiles p JOIN community_auth a ON a.user_id=p.id
     JOIN aio_guest_delete_codes_v1 c ON c.user_id=p.id
     WHERE p.id=? AND p.id<>? AND p.role='user' AND a.email=? AND c.code_hash=? AND c.expires_ms>?
@@ -105,7 +106,7 @@ export async function onRequestPost(context){
   ]);
   if(!Number(used.meta?.changes||0))return deny(400,CODE_INVALID);
   if(Number(created.meta?.changes||0)){
-   const notify=sendListNoticeEmail(env,{id,kind:'contact',subject:GUEST_DELETE_SUBJECT,body:BG}).catch(()=>{});
+   const notify=notifyDeleteRequest(env,id);
    if(context.waitUntil)context.waitUntil(notify);else await notify;
   }
   return out({ok:true,message:'Wniosek czeka na decyzję administratora. Konto nie zostało usunięte.'});

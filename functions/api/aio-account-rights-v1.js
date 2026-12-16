@@ -1,12 +1,13 @@
 /* Self-service rights. Identity always comes from a server-side session, not a
  * submitted email/ID. The restricted appeal cookie grants only rights requests.
- * Direct account deletion is opt-in via a mailbox code; complex cases are queued.
+ * The mailbox code confirms a request only. Deletion requires owner approval.
  */
 import {getSession,getOwnerId,requireAdmin,sha256,randomToken,clearSessionCookie} from '../_community.js';
 import {readAppealSession} from '../_aio_appeal_session_v2.js';
 import {getStatus} from '../_aio_account_access.js';
 import {activeSharedHold} from '../_aio_security_journal.js';
 import {ensureListInbox,sendListNoticeEmail} from '../_aio_list_notice.js';
+import {notifyDeleteRequest} from '../_aio_delete_notice.js';
 import {sendWpSmtp,wpSmtpReady} from '../_aio_wp_smtp.js';
 import {deleteAccountSafely} from '../_aio_delete_account_v1.js';
 import {ensureGuestDeleteProof,guestMailboxProof} from '../_aio_guest_delete_proof.js';
@@ -15,7 +16,7 @@ const out=(data,status=200,extra={})=>new Response(JSON.stringify(data),{status,
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const DAY=86400000;
-const directEnabled=env=>String(env?.AIO_SELF_DELETE_ENABLED||'')==='1';
+const deleteCodeEnabled=env=>String(env?.AIO_SELF_DELETE_ENABLED||'')==='1';
 const SUBJECTS={request_delete:'[RODO AIO] Wniosek o usunięcie konta',request_copy:'[RODO AIO] Wniosek o kopię danych',request_review:'[AIO] Wniosek o weryfikację ograniczenia',request_objection:'[RODO AIO] Sprzeciw wobec retencji danych'};
 const sameOrigin=req=>req.headers.get('Origin')===new URL(req.url).origin&&req.headers.get('Sec-Fetch-Site')!=='cross-site';
 function error(e){const status=[400,401,403,404,409,415,429,503].includes(e?.status)?e.status:500;return out({ok:false,error:status===500?'Nie udało się wykonać operacji. Skorzystaj z kontaktu RODO.':String(e.message||'Operacja niedostępna.')},status);}
@@ -56,17 +57,20 @@ export async function queue(env,u,action,confirmed=false){
  // A separate rights request is not subject to the ordinary contact-message cap.
  // One unresolved request per subject, including concurrent submissions.
  const result=await db.prepare(`INSERT INTO aio_list_inbox(id,sender_id,kind,subject,body,status,created_at,email_status)
- SELECT ?,?,'contact',?,?,'new',?,'disabled' WHERE EXISTS(SELECT 1 FROM community_profiles WHERE id=?)
+ SELECT ?,?,'contact',?,?,'new',?,'pending' WHERE EXISTS(SELECT 1 FROM community_profiles WHERE id=?)
  AND NOT EXISTS(SELECT 1 FROM aio_list_inbox WHERE sender_id=? AND subject=? AND status<>'replied')`)
  .bind(id,u.id,subject,body,now,u.id,u.id,subject).run();
  if(!Number(result.meta?.changes||0)){if(confirmed)await db.prepare("UPDATE aio_list_inbox SET body=? WHERE sender_id=? AND subject=? AND status<>'replied'").bind(body,u.id,subject).run();return {ok:true,queued:true,duplicate:true,message:'Wniosek już oczekuje w Skrzynce AIO.'};}
- const mail=await sendListNoticeEmail(env,{id,kind:'contact',subject,body}).catch(()=> 'error');
- await db.prepare('UPDATE aio_list_inbox SET email_status=? WHERE id=?').bind(mail,id).run().catch(()=>{});
+ if(action==='request_delete')await notifyDeleteRequest(env,id);
+ else{
+  const mail=await sendListNoticeEmail(env,{id,kind:'contact',subject,body}).catch(()=> 'error');
+  await db.prepare('UPDATE aio_list_inbox SET email_status=? WHERE id=?').bind(mail,id).run().catch(()=>{});
+ }
  return {ok:true,queued:true,message:'Wniosek zapisano w Skrzynce AIO. Odpowiedź i status będą dostępne na tym koncie. Samo zgłoszenie nie usuwa konta.'};
 }
 async function challengeHash(u,code){return sha256('aio-self-delete:v1:'+u.id+':'+String(u.p.email).trim().toLowerCase()+':'+code);}
 async function sendCode(env,u){
- if(!directEnabled(env))throw fail(409,'Potwierdzenie kodem nie jest aktywne. Złóż wniosek w tym panelu.');
+ if(!deleteCodeEnabled(env))throw fail(409,'Potwierdzenie kodem nie jest aktywne. Złóż wniosek w tym panelu.');
  if(u.owner)throw fail(403,'Konto właściciela jest chronione przed samodzielnym usunięciem.');
  if(!wpSmtpReady(env))throw fail(503,'Wysyłka kodów niedostępna. Możesz złożyć wniosek bez kodu.');
  await schema(env);const db=env.COMMUNITY_DB,now=Date.now(),code=randomToken(32),hash=await challengeHash(u,code);
@@ -81,18 +85,7 @@ async function sendCode(env,u){
  return {ok:true,message:'Kod wysłano na e-mail przypisany do konta. Jest ważny przez 15 minut.'};
 }
 async function tables(db){return new Set((await db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).results.map(x=>x.name));}
-// All complex cases require owner review; these static table/column names never
-// come from the client. A fail-closed guard rechecks them inside the delete batch.
-function simpleAccountFilter(existing){
- const checks=[['community_posts','author_id'],['community_comments','author_id'],['community_chat_messages','author_id'],['aio_list_submissions','user_id'],['aio_vip_grants','user_id'],['aio_access_account_grants','user_id'],['aio_access_approval_requests','user_id'],['aio_access_account_flows','user_id']];
- return checks.filter(([t])=>existing.has(t)).map(([t,c])=>`NOT EXISTS(SELECT 1 FROM ${t} WHERE ${c}=p.id)`).join(' AND ');
-}
 function mediaPrefixes(uid){return [uid+'/', 'aio-list-submissions/'+uid+'/'];}
-async function mediaEmpty(env,uid){
- if(!env.COMMUNITY_MEDIA?.list)return false;
- for(const prefix of mediaPrefixes(uid)){const r=await env.COMMUNITY_MEDIA.list({prefix,limit:1});if(!Array.isArray(r.objects)||r.objects.length||r.truncated)return false;}
- return true;
-}
 async function mediaCheck(env,uid,now=Date.now()){
  // A late upload already authorized before the D1 commit can finish afterwards.
  // Keep the marker at least one day and never claim that backups have been erased.
@@ -141,8 +134,7 @@ async function approveDeleteRequest(env,body){
  if(row.display_name!==body.expected_name)throw fail(409,'Dane konta zmieniły się. Odśwież skrzynkę.');
  if(row.mailbox_hash&&(row.proof_user!==row.id||row.mailbox_hash!==await guestMailboxProof(row.id,row.email)))
   throw fail(409,'Adres konta zmienił się po złożeniu wniosku. Poproś o nowy wniosek.');
- // The ordinary contact endpoint can submit the same subject. Require explicit owner
- // verification of identity and mailbox, never treat message text as proof of OTP.
+ // Legacy messages may share this subject. Always require owner verification.
  const existing=await tables(db);
  const listFilter=existing.has('aio_list_submissions')?" AND NOT EXISTS(SELECT 1 FROM aio_list_submissions l WHERE l.user_id=p.id AND l.status IN ('published','publishing','removing','editing','applied'))":'';
  if(listFilter&&!await db.prepare(`SELECT p.id FROM community_profiles p WHERE p.id=?${listFilter}`).bind(row.id).first())throw fail(409,'Konto ma opublikowaną lub przetwarzaną listę. Najpierw zakończ jej moderację i rozlicz publikację.');
@@ -158,7 +150,7 @@ async function approveDeleteRequest(env,body){
 }
 
 async function confirmDelete(env,u,code){
- if(!directEnabled(env))throw fail(409,'Potwierdzenie kodem nie jest aktywne. Złóż wniosek.');
+ if(!deleteCodeEnabled(env))throw fail(409,'Potwierdzenie kodem nie jest aktywne. Złóż wniosek.');
  if(u.owner)throw fail(403,'Konto właściciela jest chronione.');
  if(typeof code!=='string'||code.length<32||code.length>128||!/^[A-Za-z0-9_+\/=\-]+$/.test(code))throw fail(400,'Wklej cały kod z wiadomości e-mail.');
  await schema(env);const db=env.COMMUNITY_DB,now=Date.now(),hash=await challengeHash(u,code);
@@ -177,7 +169,7 @@ export async function onRequestGet({request,env}){try{
  if(!u.restricted){try{status=await getStatus(env,u.id);if(!u.owner)hold=await activeSharedHold(env,request,u.id);}catch{status=null;}}
  const reason=u.restricted?restriction(u):hold?'Pobieranie wstrzymane do weryfikacji współdzielenia konta lub połączenia.':status?.review_pending?'Oczekiwanie na weryfikację konta.':status?.email_verification_required?'Wymagane potwierdzenie e-maila.':status?'Brak wykrytego ograniczenia konta w tym odczycie.':'Status dostępu chwilowo niedostępny.';
  const sessions=await db.prepare("SELECT COUNT(*) n FROM community_sessions WHERE user_id=? AND datetime(expires_at)>datetime('now')").bind(u.id).first();
- return out({ok:true,account:u.p.display_name,owner:u.owner,restricted:u.restricted||!!hold||!!status?.review_pending||!!status?.email_verification_required,reason,sessions:Number(sessions?.n||0),items:items.results||[],direct_delete:false,delete_code_available:directEnabled(env)&&!u.owner});
+ return out({ok:true,account:u.p.display_name,owner:u.owner,restricted:u.restricted||!!hold||!!status?.review_pending||!!status?.email_verification_required,reason,sessions:Number(sessions?.n||0),items:items.results||[],direct_delete:false,delete_code_available:deleteCodeEnabled(env)&&!u.owner});
  }catch(e){return error(e);}}
 export async function onRequestPost({request,env}){try{
  if(!sameOrigin(request))throw fail(403,'Niedozwolone źródło żądania.');
@@ -203,7 +195,7 @@ export async function onRequestPost({request,env}){try{
  }
  if(action==='send_delete_code'){if(body.confirm!==true)throw fail(400,'Potwierdź zamiar usunięcia konta.');return out(await sendCode(env,u));}
  if(action==='confirm_delete'){
-  if(body.confirm!==true)throw fail(400,'Potwierdź nieodwracalną operację.');
+  if(body.confirm!==true)throw fail(400,'Potwierdź złożenie wniosku do właściciela.');
   const result=await confirmDelete(env,u,body.code);
   const response=out(result,200,result.deleted?{'Set-Cookie':clearSessionCookie()}:{});if(result.deleted)response.headers.append('Set-Cookie','aio_appeal_session=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0');return response;
  }
