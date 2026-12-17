@@ -80,6 +80,22 @@
     "access": "publiczny"
   },
   {
+    "title": "AIO TVP Live 1.0.0 — DEB",
+    "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb",
+    "category": "Wtyczki",
+    "platform": "Enigma2",
+    "version": "1.0.0",
+    "date": "22.11.2026",
+    "status": "Aktualna",
+    "sourcePage": "channel-lists.html",
+    "sourceTitle": "AIO TVP Live 1.0.0",
+    "kind": "DEB",
+    "size": "2.6 KiB",
+    "sha256": "0c6fc489be5a5d31636d529933ee7470df7585271447e1e81c671e65d5e0f275",
+    "official": "Oryginalny dodatek AIO Team do list · bez konta",
+    "access": "publiczny"
+  },
+  {
     "title": "MyUpdater 5.3 — IPK",
     "href": "pliki/enigma2-plugin-extensions-myupdater_5.3_all.ipk",
     "category": "Wtyczki",
@@ -93,6 +109,22 @@
     "size": "26.5 KiB",
     "sha256": "3eed9630a990baa4baf0f230d60018a04ca42d468b7d7c42aaa37ccddb279d55",
     "official": "Oficjalne wydanie autora · bez konta",
+    "access": "publiczny"
+  },
+  {
+    "title": "AIO TVP Live 1.0.0 — IPK",
+    "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk",
+    "category": "Wtyczki",
+    "platform": "Enigma2",
+    "version": "1.0.0",
+    "date": "22.11.2026",
+    "status": "Aktualna",
+    "sourcePage": "channel-lists.html",
+    "sourceTitle": "AIO TVP Live 1.0.0",
+    "kind": "IPK",
+    "size": "2.6 KiB",
+    "sha256": "31f3019a3b838fff3db471f7f4132b3b6086852b1deb6803e2a9f683e0faccef",
+    "official": "Oryginalny dodatek AIO Team do list · bez konta",
     "access": "publiczny"
   },
   {

@@ -370,6 +370,27 @@
       "verified_at": null
     },
     {
+      "title": "AIO TVP Live 1.0.0 — DEB",
+      "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb",
+      "category": "Wtyczki",
+      "platform": "Enigma2",
+      "version": "1.0.0",
+      "date": "22.11.2026",
+      "status": "Aktualna",
+      "sourcePage": "channel-lists.html",
+      "sourceTitle": "AIO TVP Live 1.0.0",
+      "kind": "DEB",
+      "size": "2.6 KiB",
+      "sha256": "0c6fc489be5a5d31636d529933ee7470df7585271447e1e81c671e65d5e0f275",
+      "official": "Oryginalny dodatek AIO Team do list · bez konta",
+      "access": "publiczny",
+      "project_id": "channel-lists",
+      "release_id": "legacy-8a9c8a61e0842985",
+      "origin": "legacy",
+      "published_at": null,
+      "verified_at": null
+    },
+    {
       "title": "MyUpdater 5.3 — IPK",
       "href": "pliki/enigma2-plugin-extensions-myupdater_5.3_all.ipk",
       "category": "Wtyczki",
@@ -386,6 +407,27 @@
       "access": "publiczny",
       "project_id": "myupdater",
       "release_id": "legacy-6557e6763db45931",
+      "origin": "legacy",
+      "published_at": null,
+      "verified_at": null
+    },
+    {
+      "title": "AIO TVP Live 1.0.0 — IPK",
+      "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk",
+      "category": "Wtyczki",
+      "platform": "Enigma2",
+      "version": "1.0.0",
+      "date": "22.11.2026",
+      "status": "Aktualna",
+      "sourcePage": "channel-lists.html",
+      "sourceTitle": "AIO TVP Live 1.0.0",
+      "kind": "IPK",
+      "size": "2.6 KiB",
+      "sha256": "31f3019a3b838fff3db471f7f4132b3b6086852b1deb6803e2a9f683e0faccef",
+      "official": "Oryginalny dodatek AIO Team do list · bez konta",
+      "access": "publiczny",
+      "project_id": "channel-lists",
+      "release_id": "legacy-4759d1dbea786ad8",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null
@@ -1801,6 +1843,23 @@
       ]
     },
     {
+      "id": "legacy-8a9c8a61e0842985",
+      "project_id": "channel-lists",
+      "project_name": "Listy kanałów AIO Panel",
+      "version": "1.0.0",
+      "date": "2026-11-22",
+      "title": "AIO TVP Live 1.0.0 — DEB",
+      "summary": "Listy satelitarne i IPTV publikowane w aktualnym manifeście.",
+      "page": "channel-lists.html",
+      "channel": "legacy",
+      "origin": "legacy",
+      "published_at": null,
+      "verified_at": null,
+      "files": [
+        "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb"
+      ]
+    },
+    {
       "id": "legacy-6557e6763db45931",
       "project_id": "myupdater",
       "project_name": "MyUpdater",
@@ -1815,6 +1874,23 @@
       "verified_at": null,
       "files": [
         "pliki/enigma2-plugin-extensions-myupdater_5.3_all.ipk"
+      ]
+    },
+    {
+      "id": "legacy-4759d1dbea786ad8",
+      "project_id": "channel-lists",
+      "project_name": "Listy kanałów AIO Panel",
+      "version": "1.0.0",
+      "date": "2026-11-22",
+      "title": "AIO TVP Live 1.0.0 — IPK",
+      "summary": "Listy satelitarne i IPTV publikowane w aktualnym manifeście.",
+      "page": "channel-lists.html",
+      "channel": "legacy",
+      "origin": "legacy",
+      "published_at": null,
+      "verified_at": null,
+      "files": [
+        "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk"
       ]
     },
     {
@@ -2875,8 +2951,8 @@
   ],
   "counts": {
     "projects": 20,
-    "files": 69,
-    "releases": 68,
+    "files": 71,
+    "releases": 70,
     "new_publications": 2
   }
 }
