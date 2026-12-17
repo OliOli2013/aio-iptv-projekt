@@ -34,3 +34,7 @@ html[data-aop-v3="ready"] .oh-topbar .oh-topactions a{font-size:.74rem}
   html[data-aop-v3="ready"] .aop-embedded{overflow:visible!important;padding:4px!important}
   html[data-aop-v3="ready"] .aop-frame{width:100%!important;min-width:0!important}
 }
+
+/* A stable viewport: asynchronous updates stay inside the module. */
+html[data-aop-v3="ready"] .aop-frame { height: min(850px, 72vh); height: min(850px, 72svh); min-height: 340px; }
+@media (max-width:760px){html[data-aop-v3="ready"] .aop-frame{height: 68vh;height:68svh;min-height:320px}}

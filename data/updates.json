@@ -1,5 +1,54 @@
 [
   {
+    "date": "2026-12-17",
+    "ts": 1797465600000,
+    "type": "update",
+    "title": "AIO Team — przywrócono AIO-IPTV TVP",
+    "desc": "Pierwszy bukiet IPTV w trzech listach AIO Team: 42 pozycji, w tym 16 regionów TVP3.",
+    "details": "Przywrócono pozycje TVP VOD z archiwum. Wymaga działającego AIO TVP Live na tunerze (port 17989). Nie przywrócono powielonych i oznaczonych jako nieaktywne emisji. Dostępność transmisji wymaga testu. Dane satelitarne i nowe bukiety kamer zachowano.",
+    "url": "channel-lists.html",
+    "tags": [
+      "AIO Team",
+      "TVP",
+      "IPTV",
+      "Listy kanałów"
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "ts": 1797465600000,
+    "type": "release",
+    "title": "MyUpdater 5.3 — aktualizacja",
+    "desc": "Przywrócone listy Bzyk83 i pozostałe z S4A. Deduplikacja adresów i wariantów JakiTaki z pierwszeństwem katalogu AIO.",
+    "details": "Przywrócone listy Bzyk83 i pozostałe z S4A. Deduplikacja adresów i wariantów JakiTaki z pierwszeństwem katalogu AIO. Pakiety IPK i DEB bez konta (FREE). Dostępność list S4A zależy od zewnętrznego serwisu.",
+    "url": "plugin-myupdater.html",
+    "tags": [
+      "MyUpdater",
+      "5.3",
+      "Enigma2",
+      "Python 3",
+      "IPK",
+      "DEB"
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "ts": 1797465600000,
+    "type": "release",
+    "title": "E2 Doctor 3.1.0 — aktualizacja",
+    "desc": "Naprawa awarii planu napraw zgłoszonej na Vu+ Duo 4K SE / OpenATV 7.6. Bezpieczniejsza diagnostyka, podgląd planu, wykresy i historia skanów.",
+    "details": "Naprawa awarii planu napraw zgłoszonej na Vu+ Duo 4K SE / OpenATV 7.6. Bezpieczniejsza diagnostyka, podgląd planu, wykresy i historia skanów. Pakiety IPK i DEB bez konta (FREE). 61 testów lokalnych. Weryfikacja Vu+ wymaga próby na sprzęcie.",
+    "url": "plugin-e2-doctor.html",
+    "tags": [
+      "E2 Doctor",
+      "3.1.0",
+      "Enigma2",
+      "Python 3",
+      "IPK",
+      "DEB"
+    ]
+  },
+  {
     "date": "2026-12-14",
     "ts": 1797283117000,
     "type": "release",

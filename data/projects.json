@@ -80,14 +80,14 @@
   {
     "id": "e2-doctor",
     "name": "E2 Doctor",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "page": "plugin-e2-doctor.html",
     "category": "Wtyczka Enigma2",
     "status": "active",
-    "statusLabel": "Aktualne wydanie",
-    "updated": "12.12.2026",
-    "summary": "Diagnostyka Enigma2 z Pythonem 3: wykresy na żywo, historia skanów i automatyczna naprawa z podglądem planu.",
-    "tested": "58 testów na każdym z Pythonów 3.12 i 3.13 (atrapy Enigma2); bez testu na tunerze",
+    "statusLabel": "Aktualne wydanie 3.1.0",
+    "updated": "17.12.2026",
+    "summary": "Naprawa awarii planu napraw zgłoszonej na Vu+ Duo 4K SE / OpenATV 7.6. Bezpieczniejsza diagnostyka, podgląd planu, wykresy i historia skanów.",
+    "tested": "61 lokalnych testów z atrapami API Enigma2; CI OK; wymagany test na odbiorniku",
     "next": "Weryfikacja na fizycznych odbiornikach."
   },
   {
@@ -132,14 +132,14 @@
   {
     "id": "myupdater",
     "name": "MyUpdater",
-    "version": "5.2",
+    "version": "5.3",
     "page": "plugin-myupdater.html",
     "category": "Wtyczka Enigma2",
     "status": "maintained",
-    "statusLabel": "Aktualne wydanie 5.2",
-    "updated": "13.12.2026",
-    "summary": "Poprawiono import i przeładowywanie bukietów M3U, obsługę adresów z numerem portu, diagnostykę i wykrywanie aktualizacji. Aktualizator przygotowuje pliki przed podmianą i korzysta z HTTPS.",
-    "tested": "Zależnie od obrazu Enigma2",
+    "statusLabel": "Aktualne wydanie 5.3",
+    "updated": "17.12.2026",
+    "summary": "Przywrócone listy Bzyk83 i pozostałe z S4A. Deduplikacja adresów i wariantów JakiTaki z pierwszeństwem katalogu AIO.",
+    "tested": "5 testów lokalnych, wydanie GitHub; wymagany test feedu i odbiornika",
     "next": "Poprawki publikowane w razie potrzeby."
   },
   {

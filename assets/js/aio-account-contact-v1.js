@@ -122,7 +122,7 @@
    document.addEventListener('aio-community-auth',verifyAccount);
    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authorized)void loadHistory(false);});
    void verifyAccount();
-   if(location.hash==='#aio-contact-admin'){const fold=section.closest('details');if(fold)fold.open=true;setTimeout(()=>section.scrollIntoView({behavior:'smooth',block:'start'}),250);}
+   if(location.hash==='#aio-contact-admin'){const fold=section.closest('details');if(fold)fold.open=true;;}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

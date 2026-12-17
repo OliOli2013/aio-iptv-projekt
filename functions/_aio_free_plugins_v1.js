@@ -10,7 +10,9 @@ const PUBLIC=new Set([
   "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.ipk",
   "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.ipk",
   "pliki/enigma2-plugin-extensions-myupdater_5.2_all.deb",
+  "pliki/enigma2-plugin-extensions-myupdater_5.3_all.deb",
   "pliki/enigma2-plugin-extensions-myupdater_5.2_all.ipk",
+  "pliki/enigma2-plugin-extensions-myupdater_5.3_all.ipk",
   "pliki/enigma2-plugin-extensions-piconupdater_2.0.2_all.deb",
   "pliki/enigma2-plugin-extensions-piconupdater_2.0.2_all.ipk",
   "pliki/enigma2-plugin-extensions-opencamview_2.0.3_all.deb",
@@ -21,7 +23,9 @@ const PUBLIC=new Set([
   "pliki/E2-Security_1.1.1_all.ipk",
   "pliki/enigma2-plugin-extensions-e2doctor_2.3_all.ipk",
   "pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk",
+  "pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.ipk",
   "pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb",
+  "pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.deb",
   "pliki/enigma2-plugin-extensions-iptvdream_6.4_all.ipk",
   "pliki/enigma2-plugin-extensions-iptvdream_6.5.1_all.ipk",
   "pliki/enigma2-plugin-extensions-iptvdream_6.5_all.ipk",
@@ -74,6 +78,10 @@ MIRRORS.set("pliki/enigma2-plugin-extensions-opencamview_2.0.3_all.ipk","https:/
 MIRRORS.set("pliki/enigma2-plugin-skins-aiohd-next_5.1.0-r0_all.ipk","https://github.com/OliOli2013/AIOHD-NEXT-Skin/releases/download/5.1.0-r0/enigma2-plugin-skins-aiohd-next_5.1.0-r0_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk","https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.1.2/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb","https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.1.2/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.ipk","https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.0/enigma2-plugin-extensions-e2doctor_3.1.0_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.deb","https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.0/enigma2-plugin-extensions-e2doctor_3.1.0_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.3_all.ipk","https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.3/enigma2-plugin-extensions-myupdater_5.3_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.3_all.deb","https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.3/enigma2-plugin-extensions-myupdater_5.3_all.deb");
 export function publicPluginKey(pathname){
   const key=r2KeyFromPath(pathname);
   return PUBLIC.has(key)?key:null;

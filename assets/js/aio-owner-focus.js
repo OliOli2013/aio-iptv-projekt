@@ -14,7 +14,7 @@
   bar.append(back,title,all);main.prepend(bar);
   let attempted=false;
   function activate(){if(nativeTab && !attempted && window.AIOCommunity?.ready){const button=document.querySelector('[data-admin-tab="'+target+'"]');if(button){button.click();attempted=true;}}}
-  activate();let cycles=0;const poll=setInterval(()=>{activate();const el=document.querySelector(which());if((nativeTab&&attempted)||(!nativeTab&&el&&!el.hidden)){if(el&&!el.hidden){el.scrollIntoView({behavior:'instant',block:'start'});}clearInterval(poll);}else if(++cycles>70)clearInterval(poll);},120);
+  activate();let cycles=0;const poll=setInterval(()=>{activate();const el=document.querySelector(which());if((nativeTab&&attempted)||(!nativeTab&&el&&!el.hidden)){clearInterval(poll);}else if(++cycles>70)clearInterval(poll);},120);
   document.addEventListener('aio-community-ready',activate,{once:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else void start();

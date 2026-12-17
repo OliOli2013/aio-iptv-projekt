@@ -55,7 +55,7 @@
  const byId=new Map(sections.map(s=>[s.id,s]));
  const counts={support:null,posts:null,inbox:null,reports:null,resets:null,lists:null,holds:null,downloads:null,downloadDirect:null,downloadHandoffs:null};
  const countOrNull=v=>Number.isSafeInteger(v)&&v>=0?v:null;
- let active='dashboard',last='dashboard',iframe=null,frameObserver=null,frameTimer=null,cacheSearch='',loaded=false;
+ let active='dashboard',last='dashboard',iframe=null,cacheSearch='',loaded=false;
  let pinned=[];try{const data=JSON.parse(localStorage.getItem('aio_owner_v3_pins')||'[]');if(Array.isArray(data))pinned=data.filter(id=>byId.has(id)).slice(0,10);}catch(_){}
  const ICON={dashboard:'⌂'};
  const baseLink=(item)=>item.target?('/community-admin.html?aio_section='+encodeURIComponent(item.target)):(item.url||('/owner-hub#'+item.native));
@@ -108,45 +108,15 @@
  let pendingAccountSearch='';
  function bindAccountSearch(){const f=$('aop-account-form');if(!f)return;f.addEventListener('submit',e=>{e.preventDefault();const term=$('aop-account-search').value.trim();if(term.length<2){$('aop-account-search').focus();return;}pendingAccountSearch=term;navigate('users',true);});}
  function applyAccountSearch(){if(!iframe||active!=='users'||!iframe.dataset.userSearch)return;let d;try{d=iframe.contentDocument;}catch(_){return;}const input=d?.querySelector('[data-aio-user-search-input]');if(!input){setTimeout(applyAccountSearch,350);return;}input.value=iframe.dataset.userSearch;input.dispatchEvent(new Event('input',{bubbles:true}));delete iframe.dataset.userSearch;}
- function stopFrame(){if(frameObserver){frameObserver.disconnect();frameObserver=null;}if(frameTimer){clearTimeout(frameTimer);frameTimer=null;}if(iframe){iframe.remove();iframe=null;}}
- // Measure content at a fixed baseline, not the previous iframe viewport.
- // Otherwise documentElement.scrollHeight is at least the old iframe height
- // and adding a padding constant grows indefinitely after every mutation.
- function fitFrame(frame=iframe){
-   if(!frame||frame!==iframe||!frame.isConnected)return;
-   let oldHeight='',oldMin='',oldHeightPriority='',oldMinPriority='',style=null,scroll=null,top=0,left=0,next=null;
-   try{
-     const doc=frame.contentDocument;if(!doc?.documentElement||!doc.body)return;
-     style=frame.style;oldHeight=style.getPropertyValue('height');oldMin=style.getPropertyValue('min-height');oldHeightPriority=style.getPropertyPriority('height');oldMinPriority=style.getPropertyPriority('min-height');
-     scroll=doc.scrollingElement;top=scroll?.scrollTop||0;left=scroll?.scrollLeft||0;
-     style.setProperty('min-height','0px','important');style.setProperty('height','690px','important');
-     const h=Math.max(doc.documentElement.scrollHeight,doc.body.scrollHeight);
-     if(Number.isFinite(h)&&h>0)next=Math.max(690,Math.min(Math.ceil(h),8000));
-   }catch(_){}
-   finally{
-     if(style){
-       if(oldMin)style.setProperty('min-height',oldMin,oldMinPriority);else style.removeProperty('min-height');
-       if(next!==null)style.setProperty('height',next+'px');else if(oldHeight)style.setProperty('height',oldHeight,oldHeightPriority);else style.removeProperty('height');
-       if(scroll){scroll.scrollTop=top;scroll.scrollLeft=left;}
-     }
-   }
- }
- function scheduleFit(frame,delay){
-   if(frame!==iframe)return;
-   clearTimeout(frameTimer);frameTimer=setTimeout(()=>{if(frame!==iframe)return;frameTimer=null;fitFrame(frame);},delay);
- }
+ // The iframe owns its scroll area. Measuring by temporarily shrinking the
+ // iframe collapses the outer page and can clamp the owner's scroll position.
+ function stopFrame(){if(iframe){iframe.remove();iframe=null;}}
  function setupFrame(frame,item){const wrap=$('aop-embedded'),loading=$('aop-work-loading');if(!wrap)return;
    stopFrame();iframe=frame;wrap.replaceChildren();wrap.append(frame);wrap.hidden=false;if(loading)loading.hidden=false;
    frame.addEventListener('load',()=>{if(frame!==iframe)return;if(loading)loading.hidden=true;
      if(item.target){try{const d=frame.contentDocument;const style=d.createElement('style');style.textContent=`html{scroll-behavior:auto!important}html body{margin:0!important;min-height:0!important;background:var(--ot-bg,#15121f)!important}html .site-header,html .site-footer,html .skip-link,html .aio-owner-focusbar,html .community-account,html .aoc-intro,html #aio-owner-center{display:none!important}html .page-shell{max-width:none!important;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important}html main#main-content{max-width:none!important;padding:10px 6px!important;margin:0!important;min-height:0!important}html .community-shell{max-width:none!important}html[data-aio-owner-mode=focus] #aio-owner-legacy-workspace{margin:0!important}html .standalone-main{padding-top:6px!important}`;d.head.append(style);
       }catch(_){} }
-      try{const d=frame.contentDocument;if(d?.body){
-        if(frameObserver)frameObserver.disconnect();
-        frameObserver=new MutationObserver(()=>scheduleFit(frame,180));
-        frameObserver.observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','style','class','open']});
-        d.addEventListener('toggle',()=>scheduleFit(frame,100),true);
-      }}catch(_){}
-      fitFrame(frame);setTimeout(()=>fitFrame(frame),480);setTimeout(()=>fitFrame(frame),1500);applyAccountSearch();
+      applyAccountSearch();
    });
    frame.addEventListener('error',()=>{if(frame===iframe&&loading)loading.textContent='Nie udało się załadować modułu. Użyj „Otwórz osobno”.';});
    const frameUrl=item.target?('/community-admin.html?aio_section='+encodeURIComponent(item.target)):(item.url||'/community-admin.html');
@@ -186,7 +156,7 @@
      if(item.native)mountNative(item);else if(item.standalone){stopFrame();$('aop-embedded').hidden=true;$('aop-native').hidden=false;$('aop-native').replaceChildren(make('p','aop-note','Pełny panel klasyczny pozostaje dostępny jako osobna strona. Otwórz go przyciskiem „Otwórz osobno”.'));}
      else { $('aop-native').hidden=true;const frame=make('iframe','aop-frame');frame.title='Moduł właściciela: '+item.name;frame.loading='eager';frame.referrerPolicy='same-origin';frame.setAttribute('allow','clipboard-write');setupFrame(frame,item);}
    }
-   updatePin();drawNavigation();if($('aop-search')){$('aop-search').value='';cacheSearch='';}const main=$('aop-v3');if(main)main.scrollIntoView({behavior:'instant',block:'start'});
+   updatePin();drawNavigation();if($('aop-search')){$('aop-search').value='';cacheSearch='';}const main=$('aop-v3');if(main&&historyChange)main.scrollIntoView({behavior:'instant',block:'start'});
  }
  function installUI(){const app=$('oh-app'),content=document.querySelector('.oh-content'),sidebar=document.querySelector('.oh-sidebar');if(!app||!content||!sidebar)return false;
   const side=make('nav','aop-side');side.id='aop-nav';side.setAttribute('aria-label','Działy Centrum Właściciela');sidebar.insertBefore(side,sidebar.querySelector('.oh-sidebottom'));

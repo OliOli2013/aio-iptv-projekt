@@ -12,7 +12,14 @@
  const count=(v)=>Math.max(0,Number(v)||0);
  function select(name){const b=q('[data-a2-tab="'+name+'"]');if(!b||getComputedStyle(b).display==='none')name='account';active=name;for(const tab of all('[data-a2-tab]'))tab.setAttribute('aria-pressed',String(tab.dataset.a2Tab===name));for(const panel of all('[data-a2-panel]'))panel.hidden=panel.dataset.a2Panel!==name;}
  const anchors={'aio-messages':'mail','aio-my-support-history':'support','aio-account-support':'support','aio-account-settings':'account','aio-delete-account':'account','aio-contact-admin':'contact','aio-account-contact-slot':'contact','aio-post-notify-settings':'notifications','aio-account-notifications':'notifications'};
- function route(){const hash=location.hash.slice(1);if(Object.hasOwn(anchors,hash)){select(anchors[hash]);if(hash==='aio-delete-account')q('#aio-delete-account').open=true;requestAnimationFrame(()=>document.getElementById(hash)?.scrollIntoView({block:'start'}));}}
+ let routedHash='';
+ function route(){const hash=location.hash.slice(1);if(!Object.hasOwn(anchors,hash)){routedHash='';return;}
+  if(routedHash===hash)return;
+  select(anchors[hash]);
+  if(active!==anchors[hash])return; // retry selection once authentication reveals the tab
+  routedHash=hash;
+  if(hash==='aio-delete-account'){const fold=q('#aio-delete-account');if(fold)fold.open=true;}
+ }
  async function request(url,body){const r=await fetch(url,{credentials:'same-origin',cache:'no-store',...(body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok!==true)throw Object.assign(Error(d.error||'Nie udało się odczytać danych.'),{status:r.status});return d;}
  function notify(){document.dispatchEvent(new Event('aio-owner-messages-updated'));}
  function updateCounts(d){const m=count(d.mail_unread),p=count(d.post_unread);mailBadge.textContent=String(m);mailBadge.hidden=m===0;postCount.textContent='('+p+')';}
@@ -23,7 +30,7 @@
  more.hidden=!d.post_has_more;const prior=q('[data-a2-post-prev]');prior?.remove();if(postOffset>0){const prev=btn('← Nowsze',()=>{postOffset=Math.max(0,postOffset-10);void load();});prev.dataset.a2PostPrev='1';more.before(prev);}}
  async function load(){const gen=++generation;feedback(postStatus,'Sprawdzamy nowe posty…');try{const d=await request(api+'?view=account_dashboard&mail_offset='+mailOffset+'&post_offset='+postOffset);if(gen!==generation)return;if(postOffset>0&&!d.post_rows?.length){postOffset=0;void load();return;}if(mailOffset>0&&!d.mail_rows?.length){mailOffset=0;void load();return;}updateCounts(d);renderMail(d);renderPosts(d);}catch(e){if(gen!==generation)return;mailList.replaceChildren();postList.replaceChildren();mailNav.replaceChildren();q('[data-a2-post-prev]')?.remove();more.hidden=true;mailBadge.hidden=true;mailBadge.textContent='';postCount.textContent='';const guest=e.status===401||e.status===403;feedback(mailStatus,guest?'Zaloguj się i potwierdź e-mail.':e.message,!guest);feedback(postStatus,guest?'Zaloguj się, aby zobaczyć nowe posty.':e.message,!guest);}}
  function reset(){mailOffset=0;postOffset=0;mailList.replaceChildren();postList.replaceChildren();mailBadge.hidden=true;mailBadge.textContent='';postCount.textContent='';more.hidden=true;void load();}
- for(const tab of all('[data-a2-tab]'))tab.addEventListener('click',()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);select(tab.dataset.a2Tab);});
+ for(const tab of all('[data-a2-tab]'))tab.addEventListener('click',()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);routedHash='';select(tab.dataset.a2Tab);});
  for(const b of all('[data-a2-reload]'))b.addEventListener('click',()=>{if(b.dataset.a2Reload==='mail')mailOffset=0;else postOffset=0;void load();});
  more.addEventListener('click',()=>{postOffset+=10;void load();});
  window.addEventListener('hashchange',route);window.addEventListener('pageshow',ev=>{if(ev.persisted)reset();});
