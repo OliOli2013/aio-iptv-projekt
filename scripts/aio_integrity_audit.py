@@ -44,6 +44,10 @@ def declared_function_route(path):
 # Exact backed routes for public packages hosted in the author's repositories.
 _SIMPLE_EPG_IPK='pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk'
 _PUBLIC_MIRRORS={
+ 'pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.ipk':'https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.0/enigma2-plugin-extensions-e2doctor_3.1.0_all.ipk',
+ 'pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.deb':'https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.0/enigma2-plugin-extensions-e2doctor_3.1.0_all.deb',
+ 'pliki/enigma2-plugin-extensions-myupdater_5.3_all.ipk':'https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.3/enigma2-plugin-extensions-myupdater_5.3_all.ipk',
+ 'pliki/enigma2-plugin-extensions-myupdater_5.3_all.deb':'https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.3/enigma2-plugin-extensions-myupdater_5.3_all.deb',
  'pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk':'https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.1.2/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk',
  'pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb':'https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.1.2/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb',
  'pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.deb':'https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.3/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.deb',
@@ -218,3 +222,4 @@ def audit(sha,strict,include_archive=False):
  return 1 if strict and bad else 0
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--strict-links',action='store_true');p.add_argument('--sha',action='store_true');p.add_argument('--include-archive',action='store_true',help='Inspect historic archiwum/ links (not included in release checks)');a=p.parse_args();sys.exit(audit(a.sha,a.strict_links,a.include_archive))
+
