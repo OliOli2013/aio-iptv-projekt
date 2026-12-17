@@ -1,0 +1,26 @@
+<svg viewBox="0 -25 540 186" xmlns="http://www.w3.org/2000/svg" fill="none">
+ <defs>
+  <linearGradient id="red" x2="0.35" y2="1"><stop stop-color="#ff7966"/><stop offset="1" stop-color="#9c193d"/></linearGradient>
+  <linearGradient id="gold"><stop stop-color="#c88a51"/><stop offset=".5" stop-color="#fff3c9"/><stop offset="1" stop-color="#f8a853"/></linearGradient>
+  <g id="deer" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M92 26 Q75 16 72 3 M84 20 Q73 19 67 11 M85 20L82 6 M98 26 Q93 15 98 3 M95 16L90 10 M96 13L106 6" stroke="#ffdcaa" stroke-width="3.6"/>
+   <path d="M23 51 Q36 39 61 46 L79 39 L89 26 L81 22 Q83 18 94 23 Q99 20 104 26 L117 27 Q121 30 115 34 L100 36 Q94 53 79 65 Q66 71 42 65 L30 70 L22 66 L14 54 L7 45 Q12 42 23 51Z" fill="#844333" stroke="#ffc987" stroke-width="2.6"/>
+   <path d="M39 59 L24 78 L1 83 M41 60 L34 78 L18 92 M67 61 L90 64 L104 76 M73 60 L92 56 L117 61" stroke="#f8c284" stroke-width="5.6"/>
+   <path d="M83 34 L95 43" stroke="#eb4845" stroke-width="6"/><circle cx="92" cy="45" r="3.8" fill="#ffe38d"/>
+   <circle cx="101" cy="27" r="1.7" fill="white"/><circle cx="117" cy="28" r="3.8" fill="#ff5445"/>
+  </g>
+ </defs>
+ <g fill="#ffd797"><circle cx="12" cy="140" r="1.5"/><circle cx="42" cy="136" r="2"/><circle cx="79" cy="125" r="2.3"/><circle cx="61" cy="144" r="1.8"/><circle cx="99" cy="140" r="2.4"/><circle cx="20" cy="121" r="1.8"/></g>
+ <path d="M1 151 Q76 151 153 126" stroke="url(#gold)" stroke-width="1.8"/>
+ <g transform="rotate(-5 246 100)">
+  <path d="M181 74 Q257 113 340 51 Q410 100 492 42 M193 72 Q274 91 339 46 Q417 87 491 38" stroke="#ffd99e" stroke-width="2.6"/>
+  <use href="#deer" x="250" y="6"/><use href="#deer" x="402" y="0"/>
+  <path d="M114 94 Q90 65 134 50 L122 38 L143 41 L150 29 L150 51 Q180 67 155 94Z" fill="#a5682d" stroke="#ffc37b" stroke-width="2"/>
+  <path d="M151 94 Q140 62 165 51 Q189 51 193 68 L211 72 L208 81 L187 79 L190 94Z" fill="url(#red)" stroke="#ffddb7" stroke-width="2"/>
+  <path d="M156 44 Q147 17 127 31 Q161 3 182 34Z" fill="url(#red)" stroke="#ffb799" stroke-width="2"/>
+  <circle cx="127" cy="31" r="6.5" fill="#fff5df"/><circle cx="175" cy="43" r="15" fill="#ffc48e"/>
+  <path d="M154 40 Q166 29 184 32 M161 43 Q181 65 193 45 Q195 62 183 69 Q159 66 161 43Z" fill="#fff6e3" stroke="#fff6e3" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="181" cy="41" r="1.9" fill="#261427"/><path d="M115 119 L226 119 Q246 116 242 106 Q239 99 230 104 M144 119 L140 103 M208 119 L214 103" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M92 68 Q113 75 153 86 Q215 100 223 76 Q241 70 232 89 Q225 107 191 108 L140 106 Q113 105 92 68Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
+ </g>
+</svg>
