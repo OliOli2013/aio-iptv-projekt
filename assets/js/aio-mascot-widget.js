@@ -4,7 +4,6 @@
   if (window.__aioMascotWidgetLoaded) return;
   window.__aioMascotWidgetLoaded = true;
 
-  const SEEN = 'aio_mascot_v2_intro_seen';
   const CHAT_DRAFT = 'aio_mascot_v2_chat_draft';
   const MOBILE_NUDGE_SEEN = 'aio_mascot_v3_mobile_nudge_seen';
   const isMobile = window.matchMedia && window.matchMedia('(max-width: 740px)').matches;
@@ -474,16 +473,10 @@
     question.addEventListener('input',()=>{clear(cycleTimer);clear(closeTimer);});
     question.addEventListener('focus',()=>{clear(cycleTimer);clear(closeTimer);});
 
-    // Desktop: V2 behaviour is intentionally preserved, with the full welcome panel.
-    // Mobile: only a small, dismissing teaser; the full panel opens after a tap.
-    if(isMobile){
-      if(!safeStore.get(MOBILE_NUDGE_SEEN)){
-        safeStore.set(MOBILE_NUDGE_SEEN,'1');
-        openingTimer=setTimeout(()=>{openingTimer=null;showNudge();},900);
-      }
-    } else if(page==='index.html' && !safeStore.get(SEEN)){
-      safeStore.set(SEEN,'1');
-      openingTimer=setTimeout(()=>{openingTimer=null;openPanel(true);},1100);
+    // On the homepage the visitor chooses when to open help.
+    if(isMobile && page!=='index.html' && !safeStore.get(MOBILE_NUDGE_SEEN)){
+      safeStore.set(MOBILE_NUDGE_SEEN,'1');
+      openingTimer=setTimeout(()=>{openingTimer=null;showNudge();},900);
     }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});

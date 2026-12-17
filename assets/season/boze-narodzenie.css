@@ -1,10 +1,11 @@
+@layer ao-theme-v2 {
 @font-face{font-family:"Caveat AIO";src:url("./caveat-pl.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
 html:not(.aio-christmas) body.aio-orbit-site .ao-home-stage [data-holiday],
 html.aio-christmas body.aio-orbit-site .ao-home-stage [data-evergreen]{display:none!important}
 html.aio-christmas body.aio-orbit-site .ao-home-stage h1 span[data-holiday]{font-size:.88em!important;letter-spacing:-.06em!important}
 html.aio-christmas body.aio-orbit-site .ao-home-stage h1 em[data-holiday]{max-width:none!important;font-size:clamp(1.48rem,3.04vw,3.05rem)!important;letter-spacing:-.04em!important;line-height:1.13!important}
-html.aio-christmas body.aio-orbit-site .ao-home-stage .aio-v2-hero-copy > p.aio-wish{
- margin:.85rem 0 0!important;max-width:36ch!important;font:400 clamp(1.56rem,1.97vw,2.1rem)/1.07 "Caveat AIO",cursive!important;color:#fff4df!important;text-wrap:pretty
+html.aio-christmas body.aio-orbit-site .ao-home-stage .aio-v2-hero-copy > div.aio-wish{
+ margin:.85rem 0 .4rem!important;max-width:38ch!important;font:400 clamp(1.56rem,1.97vw,2.1rem)/1.07 "Caveat AIO",cursive!important;color:#fff4df!important;text-wrap:pretty
 }
 html.aio-christmas .ao-home-stage .aio-wish .aio-sign{
  display:block;width:max-content;max-width:100%;margin:.22em 0 .1em auto;font:400 1.16em/1.12 "Caveat AIO",cursive!important;
@@ -33,5 +34,6 @@ html.aio-christmas .ao-home-stage .aio-wish .aio-sign{
  .ao-home-stage .ao-sky .aio-winter-sky{inset:0}
  .aio-winter-sky b{left:6%;top:29%;width:9%}
  .aio-winter-sky i{left:10%;width:38%;top:7%}
- html.aio-christmas body.aio-orbit-site .ao-home-stage .aio-v2-hero-copy > p.aio-wish{font-size:clamp(1.39rem,5.75vw,1.8rem)!important}
+ html.aio-christmas body.aio-orbit-site .ao-home-stage .aio-v2-hero-copy > div.aio-wish{font-size:clamp(1.39rem,5.75vw,1.8rem)!important}
+}
 }
