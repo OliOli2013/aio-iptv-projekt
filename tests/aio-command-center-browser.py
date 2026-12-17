@@ -82,7 +82,7 @@ with sync_playwright() as pw:
         open_page(page,'/projects-aio.html')
         card=page.locator('.aio-ia-project-card').filter(has=page.get_by_role('heading',name='AIO Panel',exact=True))
         expect(card).to_have_count(1)
-        expect(card.locator('.aio-command-project-preview')).to_have_attribute('src','/assets/img/aio-panel-18.2.3.jpg')
+        expect(card.locator('.aio-command-project-preview')).to_have_attribute('src','/assets/img/releases/aio-panel-18.2.4.webp')
         expect(card.locator('.aio-command-package-facts')).to_contain_text('Publiczne pakiety')
         expect(card.locator('.aio-command-project-tests')).to_have_count(1)
         fits(card,width)

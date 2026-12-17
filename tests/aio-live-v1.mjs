@@ -46,4 +46,4 @@ test('Participation uses existing moderated compose form; no automatic publishin
  assert(read('index.html').includes('nie anonimowym głosem'));
 });
 
-test('Home has complete magazine artwork and independently versioned layout rules',()=>{const h=read('index.html');assert(h.includes('aio-live-v1.css?v=20261213-home-layout2'));assert(h.includes('/pliki/opencamview-2.0.2-screen.jpg'));assert(read('assets/css/aio-live-v1.css').includes('grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))'));assert(read('assets/css/aio-live-v1.css').includes('> .aio-live-story:only-child'));});
+test('Home has complete magazine artwork and independently versioned layout rules',()=>{const h=read('index.html');assert(h.includes('aio-live-v1.css?v=20261213-home-layout2'));assert(h.includes('/assets/img/releases/opencamview-2.0.3.webp'));assert(read('assets/css/aio-live-v1.css').includes('grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))'));assert(read('assets/css/aio-live-v1.css').includes('> .aio-live-story:only-child'));});

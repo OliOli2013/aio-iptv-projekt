@@ -17,6 +17,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from aio_private_manifest import inventory
+from aio_project_cards import generate as generate_cards
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = 'data/aio-catalog-v1.json'
@@ -236,6 +237,7 @@ def update_project_version_views(catalog, check):
 
 def build(check):
     data=create_catalog()
+    generate_cards(ROOT,data,check)
     content=serialized(data)
     path=ROOT/OUTPUT
     if check:

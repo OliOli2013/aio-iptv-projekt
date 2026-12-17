@@ -1,181 +1,36 @@
-
-(function(){
-'use strict';
-
-const $=(s,c=document)=>c.querySelector(s);
-const $$=(s,c=document)=>Array.from(c.querySelectorAll(s));
-
-const search=$('#pluginsV2Search');
-const reset=$('#pluginsV2Reset');
-const count=$('#pluginsV2Count');
-const countMirror=$('#pluginsV2CountMirror');
-const empty=$('#pluginsV2Empty');
-
-let activeKind='';
-let freeQuery='';
-
-const DESC=[
-  {re:/aio\s*panel/i, kind:'Narzędzia AIO', icon:'AP', image:'/assets/img/aio-team/preview/panel.webp', desc:'AIO Panel — instalacja wtyczek, skórek, piconów i list kanałów.', aio:true},
-  {re:/simple\s*iptv\s*epg|iptv\s*epg/i, kind:'EPG / IPTV', icon:'EP', image:'/assets/img/aio-team/preview/epg.webp', desc:'Simple IPTV EPG 4.0.3 Stable: EPG i picony dla bukietów AIO oraz innych list IPTV.', aio:true},
-  {re:/e2\s*security|aio\s*security/i, kind:'Bezpieczeństwo', icon:'SE', image:'/assets/img/aio-team/preview/security.webp', desc:'Wtyczka do zwiększenia bezpieczeństwa tunera Enigma2. Pomaga sprawdzić ustawienia dostępu i włącza dodatkową ochronę sieciową.', aio:true},
-  {re:/e2\s*doctor/i, kind:'Diagnostyka', icon:'ED', image:'/assets/img/e2-doctor-3.1.1/dashboard-preview-3.1.1.png', desc:'Centrum diagnostyki i bezpiecznej naprawy Enigma2. Pomaga ocenić stan tunera i znaleźć typowe problemy systemowe.', aio:true},
-  {re:/pp\s*channel\s*sync/i, kind:'Listy kanałów', icon:'CS', image:'/assets/img/aio-team/preview/sync.webp', desc:'Synchronizacja i porządkowanie list kanałów Enigma2 z obsługą różnych formatów lamedb i bezpiecznym rollbackiem.', aio:true},
-  {re:/iptv\s*dream/i, kind:'IPTV', icon:'IP', image:'/assets/img/aio-team/preview/iptv.webp', desc:'IPTV Dream 9.0.0: intro, LIVE/VOD, M3U, Xtream, MAC/Stalker, EPG, picony i diagnostyka.', aio:true},
-  {re:/aio napisy pl/i, kind:'Narzędzia AIO', icon:'PL', image:'/assets/img/aio-napisy-pl-2.0.0/panel-hd.png', desc:'AIO Napisy PL 2.0.0: lokalne tłumaczenie mowy i napisów bez kluczy API; wymaga komputera w LAN.', aio:true},
-  {re:/neoradio/i, kind:'Radio / multimedia', icon:'NR', image:'/assets/img/neoradio-3.3.0/studio-hd.jpg', desc:'Radio internetowe dla Enigma2 z Radio-Browser, RDS/ICY, cache grafik i nowym interfejsem AIO.', aio:true},
-  {re:/opencamview/i, kind:'Kamery IP', icon:'CV', image:'pliki/opencamview-2.0.2-screen.jpg', desc:'OpenCamView — kamery IP RTSP/ONVIF, PiP, PTZ, JPEG, patrol i skanowanie LAN dla Enigma2 Python 3.'},
-  {re:/dreamosatx\s*signal/i, kind:'Sygnał SAT', icon:'DS', image:'/assets/img/aio-team/preview/signal.webp', desc:'Narzędzie do monitorowania sygnału, transponderów i ustawiania anteny / obrotnicy.'},
-  {re:/nagrania\s*on\s*demand/i, kind:'Multimedia / VOD', icon:'ND', image:'/assets/img/aio-team/preview/recordings.webp', desc:'Obsługa biblioteki nagrań i materiałów na HDD/USB, EPG, timerów i plików Enigma2.', aio:true},
-  {re:/picon\s*updater/i, kind:'Picony / grafika', icon:'PI', image:'/assets/img/aio-team/thumb/picons.webp', desc:'Pobieranie i aktualizacja piconów oraz szybkie wdrożenie ich do Enigma2.'},
-  {re:/myupdater/i, kind:'Updater', icon:'MU', image:'/assets/img/myupdater-5.3/menu-preview-5.3.png', desc:'Updater list kanałów, piconów, softcamów i podstawowych narzędzi serwisowych.'},
-  {re:/skin|glass|jihad|aiohd|full\s*hd/i, kind:'Skins / wygląd', icon:'SK', image:'/assets/img/aio-team/preview/skin.webp', desc:'Skin lub motyw graficzny zmieniający wygląd Enigma2 — listy kanałów, InfoBar, EPG i ogólną czytelność interfejsu.', aio:true},
-  {re:/dodatki\s*systemowe/i, kind:'Dodatki systemowe', icon:'DS', image:'/assets/img/aio-team/thumb/plugins.webp', desc:'Pakiet dodatkowych narzędzi systemowych, m.in. StreamlinkProxy, ServiceApp i SoftCam Feed.'},
-  {re:/tv\s*garden/i, kind:'TV / Webcams', icon:'TV', image:'/assets/img/aio-team/thumb/channels.webp', desc:'Kanały telewizyjne i kamery internetowe z różnych krajów i kategorii w jednej wtyczce.'},
-  {re:/xstreamity|xstremity/i, kind:'IPTV Xtream', icon:'XT', image:'/assets/img/aio-team/preview/xstremity.webp', desc:'Obsługa usług opartych o Xtream Codes / XUI z kategoriami LIVE, VOD i seriali.'},
-  {re:/e2iplayer|iptvplayer/i, kind:'Multimedia / VOD', icon:'VO', image:'/assets/img/aio-team/thumb/channels.webp', desc:'Dostęp do serwisów VOD i materiałów online bezpośrednio z poziomu tunera Enigma2.'},
-  {re:/cccam|icam|oscam|softcam/i, kind:'Cam / narzędzia', icon:'CA', image:'/assets/img/aio-team/thumb/terminal.webp', desc:'Narzędzie związane z CAM, iCAM, OSCam lub dodatkowymi funkcjami środowiska tunera.'},
-  {re:/picon/i, kind:'Picony / grafika', icon:'PI', image:'/assets/img/aio-team/thumb/picons.webp', desc:'Pakiet lub narzędzie związane z piconami, czyli ikonami kanałów.'},
-  {re:/bouquet|lista|channel\s*editor|channel/i, kind:'Listy kanałów', icon:'LI', image:'/assets/img/aio-team/thumb/channels.webp', desc:'Narzędzie związane z listami kanałów, bukietami i ich aktualizacją.'}
-];
-
-function infer(title,text){
-  // A mention of another plugin in the description must not override the card's title.
-  for(const value of [title,text]){
-    const match=DESC.find(item=>item.re.test(value));
-    if(match) return match;
+/* All links and release dates remain available with scripting disabled. */
+(() => {
+  const panel = document.querySelector('.aio-tile-filters');
+  if (!panel) return;
+  const search = panel.querySelector('#pluginsV2Search');
+  const status = panel.querySelector('#pluginsV2Count');
+  const options = panel.querySelector('.aio-tile-options');
+  const normalize = value => value.toLocaleLowerCase('pl').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/\s+/g,' ').trim();
+  const items = Array.from(document.querySelectorAll('.aio-plugin-tiles [data-plugin-card]'),
+    node => ({node, topic:node.dataset.topic, text:normalize(Array.from(node.querySelectorAll('small,strong,b,time,.aio-tile-summary'),el=>el.textContent).join(' '))}));
+  let selected = 'Wszystkie';
+  function refresh() {
+    const words = normalize(search.value).split(' ');
+    let count = 0;
+    for (const {node,topic,text} of items) {
+      node.hidden = (selected !== 'Wszystkie' && topic !== selected) || !words.every(w => text.includes(w));
+      if (!node.hidden) count++;
+    }
+    for (const b of options.children) b.setAttribute('aria-pressed',String(b.textContent===selected));
+    status.textContent = count ? 'Widoczne projekty • '+count+' z '+items.length : 'Brak wyników. Zmień filtr lub wyczyść wyszukiwanie.';
   }
-  return {
-    kind:'Wtyczka Enigma2',
-    icon:'PL',
-    image:'/assets/img/aio-team/thumb/plugins.webp',
-    desc:'Wtyczka dla Enigma2. Otwórz kartę, aby sprawdzić szczegóły działania, zgodność i sposób instalacji.',
-    aio:/aio/i.test(title)
-  };
-}
-
-function getCards(){
-  const root=$('main')||document.body;
-  const selectors=['[data-plugin-card]','.plugin-card','.download-card','.choice-card','.project-card','.module .card'];
-  const found=[];
-  const seen=new Set();
-  selectors.forEach(sel=>{
-    $$(sel,root).forEach(el=>{
-      if(seen.has(el)) return;
-      if(el.closest('.plugins-v2-hero,.plugins-v2-helpbar')) return;
-      const heading=$('h3,h2,strong',el);
-      if(!heading) return;
-      const text=el.textContent||'';
-      if(text.trim().length<20) return;
-      seen.add(el);
-      found.push(el);
-    });
+  for (const topic of ['Wszystkie',...new Set(items.map(item=>item.topic))]) {
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=topic;
+    button.addEventListener('click',()=>{selected=topic;refresh()});
+    options.append(button);
+  }
+  search.addEventListener('input',refresh);
+  panel.querySelector('#pluginsV2Reset').addEventListener('click',()=>{
+    search.value='';selected='Wszystkie';refresh();search.focus({preventScroll:true});
   });
-  return found;
-}
-
-const cards=getCards();
-if(!cards.length) return;
-
-function annotate(){
-  cards.forEach(card=>{
-    card.classList.add('plugin-v2-target');
-
-    const titleNode=$('h3,h2,strong',card);
-    const title=(titleNode?.textContent||'').trim();
-    const info=infer(title,card.textContent||'');
-
-    card.dataset.pluginKind=info.kind;
-    card.dataset.pluginSearch=(title+' '+info.kind+' '+info.desc+' '+card.textContent).toLowerCase();
-
-    if(!$('.plugin-v2-thumb',card)){
-      const thumb=document.createElement('div');
-      thumb.className='plugin-v2-thumb';
-      const img=document.createElement('img');
-      img.src=info.image;
-      img.alt='';
-      img.width=640; img.height=360;
-      img.loading='lazy';
-      img.decoding='async';
-      img.addEventListener('error',()=>{
-        thumb.remove();
-      },{once:true});
-      thumb.appendChild(img);
-      card.insertBefore(thumb,card.firstChild);
-    }
-
-    if(!$('.plugin-v2-mini',card)){
-      const box=document.createElement('div');
-      box.className='plugin-v2-mini';
-      box.innerHTML=`<div class="plugin-v2-icon">${info.icon}</div><div class="plugin-v2-mini-text"><strong>${info.kind}</strong><span>${info.aio?'PROJEKT AIO':'Wtyczka / dodatek'}</span></div>`;
-      const before=titleNode.closest('header')||titleNode.parentElement||card;
-      before.insertBefore(box,before.firstChild);
-    }
-
-    if(!$('.plugin-v2-summary',card)){
-      const existingDescription=$('p',card);
-      if(!existingDescription || (existingDescription.textContent||'').trim().length<20){
-        const summary=document.createElement('div');
-        summary.className='plugin-v2-summary';
-        summary.textContent=info.desc;
-        card.appendChild(summary);
-      }
-    }
-
-    if(!$('.plugin-v2-tags',card)){
-      const tags=document.createElement('div');
-      tags.className='plugin-v2-tags';
-      const items=[{cls:'kind',label:info.kind}];
-      if(info.aio) items.push({cls:'aio',label:'Projekt AIO'});
-      if(/python\s*3|py3/i.test(card.textContent)) items.push({cls:'py',label:'Python 3'});
-      if(/python\s*2|py2/i.test(card.textContent)) items.push({cls:'py',label:'Python 2'});
-      tags.innerHTML=items.map(t=>`<span class="plugin-v2-tag ${t.cls}">${t.label}</span>`).join('');
-      card.appendChild(tags);
-    }
-  });
-}
-
-function applyFilter(){
-  const q=(freeQuery||'').toLowerCase().trim();
-  let visible=0;
-  cards.forEach(card=>{
-    const hay=card.dataset.pluginSearch||'';
-    const matchQuery=!q || q.split(/\s+/).every(t=>hay.includes(t));
-    const matchKind=!activeKind || (card.dataset.pluginKind||'').toLowerCase()===activeKind.toLowerCase();
-    const show=matchQuery && matchKind;
-    card.classList.toggle('plugin-v2-hidden',!show);
-    if(show) visible++;
-  });
-  if(count) count.textContent=String(visible);
-  if(countMirror) countMirror.textContent=String(visible);
-  if(empty) empty.classList.toggle('is-visible',visible===0);
-  $$('[data-pv2-kind]').forEach(b=>b.classList.toggle('is-active',b.dataset.pv2Kind===activeKind));
-}
-
-annotate();
-
-search?.addEventListener('input',()=>{
-  freeQuery=search.value||'';
-  applyFilter();
-});
-reset?.addEventListener('click',()=>{
-  freeQuery='';
-  activeKind='';
-  if(search) search.value='';
-  applyFilter();
-});
-$$('[data-pv2-kind]').forEach(btn=>btn.addEventListener('click',()=>{
-  activeKind=activeKind===btn.dataset.pv2Kind?'':btn.dataset.pv2Kind;
-  applyFilter();
-}));
-$('#pluginsV2ShowCatalog')?.addEventListener('click',()=>{
-  (cards[0]||document.querySelector('main')).scrollIntoView({behavior:'smooth',block:'start'});
-});
-$('#pluginsV2OnlyAIO')?.addEventListener('click',()=>{
-  freeQuery='AIO';
-  if(search) search.value='AIO';
-  activeKind='';
-  applyFilter();
-});
-
-applyFilter();
+  refresh();
+  panel.hidden=false;
 })();

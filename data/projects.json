@@ -19,7 +19,7 @@
     "page": "plugin-e2-security.html",
     "category": "Wtyczka Enigma2",
     "status": "active",
-    "statusLabel": "Nowy projekt",
+    "statusLabel": "Wydanie publiczne",
     "updated": "05.10.2026",
     "summary": "Ochrona sieciowa tunera Enigma2: zapora IPv4/IPv6, profile DOM, ZAUFANE i LOCKDOWN, audyt oraz ochrona logowania SSH. Python 2/3, interfejs PL/EN.",
     "tested": "Deklarowana zgodność Python 2/3; działanie zapory zależy od modułów systemu",
@@ -34,7 +34,7 @@
     "status": "active",
     "statusLabel": "Aktualne wydanie 18.2.4",
     "updated": "13.12.2026",
-    "summary": "Spójne pakiety IPK i DEB dla obu źródeł aktualizacji. AIO Napisy PL w „Moich projektach”, wybór AIOHD NEXT 5.0.0 lub testowej 5.1.0 i poprawione wykrywanie zgodności E2 Doctor z DPKG.",
+    "summary": "Instalowanie wtyczek, skórek i list kanałów z pilota. Wydanie 18.2.4 zawiera starszy instalator Napisów PL. Wersję 2.0.0 pobierzesz z karty AIO Napisy PL.",
     "tested": "Próby na Ustym 4K Pro: zachowanie FAVOURITES i numeracji; zgodność z pozostałymi obrazami Enigma2 zależy od tunera i konfiguracji. Obsługa Python 2 / Python 3, PL/EN.",
     "next": "Dalsze testy skórek i podglądów na różnych obrazach Enigma2."
   },
@@ -86,7 +86,7 @@
     "status": "active",
     "statusLabel": "Aktualne wydanie 3.1.1",
     "updated": "17.12.2026",
-    "summary": "Poprawka aktualizatora OPKG 255: rozpoznanie pakietu już zainstalowanego i oczekującego restartu GUI. Zawiera też poprawkę planu napraw Vu+ Duo 4K SE.",
+    "summary": "Diagnostyka tunera, obciążenie i historia skanów. Aktualizator rozróżnia błąd instalacji i wersję oczekującą na restart interfejsu.",
     "tested": "65 testów programowych i CI; wymagany test na tunerze.",
     "next": "Weryfikacja Vu+ na fizycznym odbiorniku."
   },
@@ -138,7 +138,7 @@
     "status": "maintained",
     "statusLabel": "Aktualne wydanie 5.3",
     "updated": "17.12.2026",
-    "summary": "Przywrócone listy Bzyk83 i pozostałe z S4A. Deduplikacja adresów i wariantów JakiTaki z pierwszeństwem katalogu AIO.",
+    "summary": "Aktualizacja list kanałów z poziomu tunera. Przywrócono pozycje Bzyk83 z S4A i scalono powtarzające się warianty.",
     "tested": "5 testów lokalnych, wydanie GitHub; wymagany test feedu i odbiornika",
     "next": "Poprawki publikowane w razie potrzeby."
   },
@@ -177,7 +177,7 @@
     "status": "active",
     "statusLabel": "Oficjalne wydanie",
     "updated": "01.11.2026",
-    "summary": "Podgląd kamer IP dla Enigma2. Oficjalne wydanie 2.0.3 zawiera pakiety IPK i DEB.",
+    "summary": "Podgląd kamer IP na ekranie telewizora przez odbiornik Enigma2. Dostępne pakiety IPK i DEB.",
     "tested": "Python 3; ONVIF, PTZ i PiP zależne od obsługi kamery, tunera i obrazu Enigma2.",
     "next": "Dalsze testy kompatybilności Enigma2 i rozwój obsługi kamer."
   },
@@ -189,7 +189,7 @@
     "category": "Wtyczka Enigma2",
     "status": "stable",
     "statusLabel": "Stabilny",
-    "updated": "2026-08-15",
+    "updated": "15.08.2026",
     "summary": "Narzędzie do nagrań i multimediów Enigma2 po pełnym audycie: biblioteka HDD/USB, pliki Enigma2 i segmenty, bezpieczniejsze usuwanie, EPG/timery, diagnostyka i nowy interfejs AIO.",
     "tested": "Enigma2 • Python 2 / Python 3 • zgodność zależna od image i dostępnych komponentów",
     "next": "Dalsza optymalizacja biblioteki, nagrywania i zgodności na podstawie zgłoszeń użytkowników."
@@ -197,7 +197,7 @@
   {
     "id": "simple-iptv-epg",
     "name": "Simple IPTV EPG",
-    "version": "4.0.3 Stable",
+    "version": "4.0.3-r1",
     "page": "plugin-simple-iptv-epg.html",
     "category": "Wtyczka Enigma2",
     "status": "stable",
@@ -215,21 +215,22 @@
     "category": "Wtyczka Enigma2",
     "status": "stable",
     "statusLabel": "Stabilny",
-    "updated": "brak nowej daty",
-    "summary": "Polskie wydanie narzędzia informacji o sygnale.",
+    "updated": "22.03.2026",
+    "summary": "Polski interfejs miernika sygnału i ustawiania anteny. Pakiet zgłasza 2.0+pl1, mimo oznaczenia pl2 w nazwie pliku.",
     "tested": "Enigma2",
-    "next": "Utrzymanie opublikowanego wydania."
+    "next": "Utrzymanie opublikowanego wydania.",
+    "dateSource": "Publikacja pliku w repozytorium"
   },
   {
     "id": "channel-lists",
-    "name": "Listy kanałów AIO Panel",
-    "version": "manifest online",
+    "name": "Listy kanałów AIO Team",
+    "version": "2026-12-17",
     "page": "channel-lists.html",
     "category": "Listy kanałów",
     "status": "active",
     "statusLabel": "Aktualizowane",
-    "updated": "na bieżąco",
-    "summary": "Listy satelitarne i IPTV publikowane w aktualnym manifeście.",
+    "updated": "17.12.2026",
+    "summary": "Trzy układy satelitarne, IPTV i kamery. Pierwszy bukiet IPTV to AIO-IPTV TVP. Odtwarzanie wymaga dodatku AIO TVP Live.",
     "tested": "Wybrane obrazy Enigma2",
     "next": "Aktualizacje zgodnie ze zmianami na satelitach."
   },
@@ -241,7 +242,7 @@
     "category": "Android",
     "status": "active",
     "statusLabel": "Dostępny",
-    "updated": "brak nowej daty",
+    "updated": "25.08.2026",
     "summary": "Aplikacja Android do edycji list kanałów i bukietów Enigma2 przez OpenWebif. Warianty Free / Pro.",
     "tested": "Android; funkcje i dostępność zależą od wersji Free / Pro oraz konfiguracji tunera.",
     "next": "Szczegóły wersji i pobieranie na stronie projektu."

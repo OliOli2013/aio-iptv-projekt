@@ -1,6 +1,7 @@
 /* AIO Projects Hub V1 — data/projects.json is canonical; no duplicate content DB. */
 import {PROJECT_CATEGORIES, projectCategory, isAioProject, safePage, latestProjectFirst, isRadioProject, projectMatchesCategory} from './aio-ia-core-v1.mjs?v=20261213-radio1';
-import {previewNode,packageSummary} from './aio-command-catalog.mjs?v=20261213-art1';
+import {fetchListManifest} from './aio-list-manifest.mjs?v=20261208-download-access-v2';
+import {previewNode,packageSummary,releaseStamp,currentLists} from './aio-command-catalog.mjs?v=20261217-1';
 const root=document.getElementById('aio-projects-grid');
 const counter=document.getElementById('aio-projects-count');
 const tabs=document.getElementById('aio-projects-tabs');
@@ -36,7 +37,7 @@ if(root && tabs && search && counter){
     meta.append(el('span','aio-ia-pill '+(isAioProject(p)?'aio-ia-pill-primary':''),isAioProject(p)?'AIO Team':'W katalogu AIO'));
     if(isRadioProject(p))card.classList.add('aio-radio-domain-card');card.append(meta);
     const h=el('h2','aio-ia-card-title',p.name||'Projekt');card.append(h);
-    const line=el('p','aio-ia-project-version','Wersja: '+(p.version||'—')+' · Aktualizacja: '+(p.updated||'brak daty'));card.append(line);
+    card.append(releaseStamp(p));
     if(p.statusLabel)meta.append(el('span','aio-ia-pill',p.statusLabel));
     const facts=packageSummary(packages,safePage(p.page).split('#')[0]);
     if(facts){const strip=el('div','aio-command-package-facts');if(facts.kinds.length)strip.append(el('span','',facts.kinds.join(' / ')));strip.append(el('span','',facts.access));card.append(strip);}
@@ -52,12 +53,13 @@ if(root && tabs && search && counter){
     for(const b of tabs.querySelectorAll('button')){
       const on=b.dataset.category===active;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));
     }
-    const q=search.value.trim().toLocaleLowerCase('pl');
+    const normalize=s=>s.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
+    const words=normalize(search.value.trim()).split(/\s+/);
     const scopeMode=scope?.value||'all';
     const results=all.filter(p=>
       projectMatchesCategory(p,active) &&
       (scopeMode!=='aio'||isAioProject(p)) &&
-      (!q||[p.name,p.version,p.summary,p.category].join(' ').toLocaleLowerCase('pl').includes(q))
+      words.every(w=>normalize([p.name,p.version,p.updated,p.summary,p.category].join(' ')).includes(w))
     );
     root.replaceChildren(...results.map(projectCard));
     counter.textContent=results.length?`Wyświetlono ${results.length} projektów.`:'Brak projektów spełniających kryteria.';
@@ -66,12 +68,20 @@ if(root && tabs && search && counter){
   scope?.addEventListener('change',render);
   (async()=>{
     try{
-      const r=await fetch('data/projects.json',{cache:'no-store'});
-      if(!r.ok)throw new Error(`HTTP ${r.status}`);
-      const data=await r.json();if(!Array.isArray(data))throw new Error('Nieprawidłowy katalog projektów');
+      const r=await fetch('data/aio-catalog-v1.json',{cache:'no-store'}).catch(()=>null);
+      const catalog=r?.ok?await r.json().catch(()=>null):null;
+      packages=Array.isArray(catalog?.files)?catalog.files:[];
+      const data=Array.isArray(catalog?.projects)?catalog.projects:await fetch('data/projects.json',{cache:'no-store'}).then(x=>x.json());
+      if(!Array.isArray(data))throw new Error('Nieprawidłowy katalog projektów');
       all=data.filter(x=>x&&typeof x==='object'&&safePage(x.page)).sort(latestProjectFirst);
       render();
-      try{const response=await fetch('data/downloads.json',{cache:'no-store'});if(response.ok){const rows=await response.json();if(Array.isArray(rows)){packages=rows;render();}}}catch(_){/* Project cards remain useful without optional package metadata. */}
+      const index=all.findIndex(p=>p.id==='channel-lists');
+      if(index!==-1)fetchListManifest().then(rows=>{
+        const current=currentLists(all[index],rows);
+        if(current===all[index])return;
+        all[index]=current;
+        root.querySelector('[data-release-id="channel-lists"]')?.replaceWith(releaseStamp(current));
+      }).catch(()=>{});
     }catch(e){counter.textContent='Nie udało się wczytać projektów. Skorzystaj z działów Wtyczki, Android i Windows.';}
   })();
 }

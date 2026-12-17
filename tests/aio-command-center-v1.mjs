@@ -16,7 +16,7 @@ test('Previews refer only to actual bundled assets; no arbitrary image URLs',()=
  for(const p of projects){const preview=projectPreview(p.page);if(preview){assert(existsSync(new URL('../'+preview[0],import.meta.url)),preview[0]);assert(preview[1]);count++;}}
  assert.equal(count,projects.length);
  assert.equal(new Set(projects.map(p=>projectPreview(p.page)[0])).size,projects.length);
- assert.deepEqual(projectPreview("plugin-opencamview.html"),["pliki/opencamview-2.0.2-screen.jpg","OpenCamView 2.0.2 — interfejs kamer"]);
+ assert.deepEqual(projectPreview("plugin-opencamview.html"),["assets/img/releases/opencamview-2.0.3.webp","OpenCamView 2.0.3 · 01.11.2026"]);
  assert.equal(projectPreview('https://evil.example/x'),null);
  assert.equal(projectPreview('constructor'),null);
 });
@@ -84,4 +84,33 @@ test('Cards without a photo use bundled artwork for configured topics only',()=>
  assert.equal(thumbnail({category:'pomoc',subcategory:'sieci'}),'/assets/img/aio-team/thumb/terminal.webp');
  assert.equal(thumbnail({category:'constructor'}),'/assets/img/aio-team/thumb/community.webp');
  assert.equal(thumbnail({category:'https://example.com/image.jpg',kind:'official'}),'/assets/img/aio-team/thumb/news.webp');
+});
+
+test('Release information is visible in the static plugin grid, app cards and compatibility view',()=>{
+ const projects=JSON.parse(read('data/projects.json'));
+ const grid=read('plugins.html').split('<!-- aio-tiles -->')[1].split('<!-- /aio-tiles -->')[0];
+ for(const p of projects){
+   assert.match(p.updated,/^\d{2}\.\d{2}\.\d{4}$/,p.name);
+   assert.ok(p.version&&!/manifest online/.test(p.version),p.name);
+   if(/Enigma2/.test(p.category)){
+     const cards=grid.split('\n').filter(line=>line.includes('href="'+p.page+'"'));
+     assert.equal(cards.length,1,p.name);
+     for(const value of [p.version,p.updated,projectPreview(p.page)[0]])assert(cards[0].includes(value),p.name+' '+value);
+   }
+   if(['Android','Windows'].includes(p.category)){
+     const card=read(p.category.toLowerCase()+'-apps.html').split('data-release-id="'+p.id+'"')[1].split('</span>')[0];
+     assert(card.includes(p.updated)&&card.includes(p.version));
+   }
+   const compatibility=read('compatibility.html');
+   if(compatibility.includes('data-aio-project-version="'+p.id+'"'))assert(compatibility.includes('data-release-date="'+p.id+'" datetime="'+p.updated.split('.').reverse().join('-')+'"'));
+ }
+});
+test('Newer channel-list dates require all three matching AIO editions',async()=>{
+ const {currentLists}=await import('../assets/js/aio-command-catalog.mjs');
+ const row={version:'2026-12-17',updated:'17.12.2026'};
+ const manifest=['polska_13e_aio_panel','polska_13e_19e_aio_panel','polska_13e_19e_16e_23e_aio_panel'].map(id=>({id,version:'2026-12-18'}));
+ assert.equal(currentLists(row,manifest).updated,'18.12.2026');
+ assert.equal(currentLists(row,manifest.slice(1)),row);
+ assert.equal(currentLists(row,manifest.map(x=>({...x,version:'2027-02-31'}))),row);
+ assert.equal(currentLists(row,manifest.map(x=>({...x,version:'2026-12-16'}))),row);
 });

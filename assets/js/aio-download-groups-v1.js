@@ -1,9 +1,10 @@
 /* AIO Downloads Grouped V1 — PRESENTATION ONLY. The ORIGINAL file anchors stay
    in #downloadCatalog, so Cloudflare /pliki/ and AIO Access enforcement are unchanged. */
-import {downloadIdentity, safePage} from './aio-ia-core-v1.mjs';
+import {fetchListManifest} from './aio-list-manifest.mjs?v=20261208-download-access-v2';
+import {downloadIdentity, safePage, isAioProject} from './aio-ia-core-v1.mjs';
 import {createComparison} from './aio-orbit-compare.mjs';
 import {readCardEdition,editionBadge} from './aio-catalog-edition.mjs';
-import {previewNode} from './aio-command-catalog.mjs?v=20261213-art1';
+import {previewNode, releaseStamp, currentLists} from './aio-command-catalog.mjs?v=20261217-1';
 const catalog=document.getElementById('downloadCatalog');
 const container=document.getElementById('aio-grouped-downloads');
 const grid=document.getElementById('aio-grouped-grid');
@@ -23,9 +24,11 @@ if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
     const title=card.dataset.aioTitle||card.querySelector('h3')?.textContent?.trim()||'Plik';
     const identity=downloadIdentity({category,title,page});
     const label=(category==='Systemy'||category==='Dodatki'||!page) ? title :
-      (projectNames.get(page.split('#')[0]) || card.querySelector('.download-source a')?.textContent?.trim() || title);
+      (projectNames.get(page.split('#')[0])?.name || card.querySelector('.download-source a')?.textContent?.trim() || title);
     const type=card.querySelector('.file-kind')?.textContent?.trim()||'PLIK';
-    return {card,category,page,title,label,identity,type};
+    const tvp=page==='channel-lists.html' && category==='Wtyczki' && /^AIO TVP Live\b/.test(title);
+    const project=tvp?{id:'aio-tvp-live',name:'AIO TVP Live',version:card.dataset.editionVersion||title.split(' ')[3],updated:card.querySelector('.download-meta span:nth-child(2)')?.textContent.replace(/^(Data|Wydano)/,'').trim()}:projectNames.get(page.split('#')[0]);
+    return {card,category,page:tvp?'channel-lists.html#aio-iptv-tvp':page,title,label:tvp?project.name:label,identity,type,project};
   }
   function build(){
     // Respect legacy filters. No new permission checks are made in this UI.
@@ -52,7 +55,7 @@ if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
       const external=group.items.some(item=>[...item.card.querySelectorAll('.download-actions a[href]')].some(a=>{
         try{const url=new URL(a.href,location.href);return url.hostname==='multi-click.pl'||(url.origin===location.origin&&url.pathname==='/api/aio-member-download'&&/^multi-\d+$/.test(url.searchParams.get('id')||''));}catch(_){return false;}
       }));
-      const authored=Boolean(group.page && projectNames.has(group.page.split('#')[0]));
+      const authored=isAioProject(group.project);
       if(external||authored){
         const info=el('div','download-v3-provenance');
         const badge=el('span',external?'external':'aio',external?'System zewnętrzny · Multi-Click':'Autorski projekt AIO Team');
@@ -60,6 +63,7 @@ if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
       }
       const preview=previewNode(group.page);if(preview)article.append(preview);
       article.append(el('h3','aio-ia-card-title',group.label));
+      if(group.project?.version && group.project.updated)article.append(releaseStamp(group.project));
       const publicCount=group.items.filter(item=>item.card.querySelector('.download-actions a[data-aio-public-plugin="1"]')).length;
       if(publicCount===group.items.length)article.append(el('p','aio-command-access-note','Publiczne pakiety · bez logowania'));
       else if(publicCount)article.append(el('p','aio-command-access-note','Dostęp zależny od wybranego pliku'));
@@ -114,7 +118,18 @@ if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
   document.addEventListener('aio:download-catalog-updated',queue);
   (async()=>{try{
     const r=await fetch('data/projects.json',{cache:'no-store'});
-    if(r.ok){const data=await r.json();if(Array.isArray(data))for(const p of data){const page=safePage(p.page).split('#')[0];if(page&&p.name)projectNames.set(page,p.name);}}
-  }catch(_){}finally{display();}})();
-  display();
+    if(r.ok){const data=await r.json();if(Array.isArray(data))for(const p of data){const page=safePage(p.page).split('#')[0];if(page&&p.name)projectNames.set(page,p);}}
+  }catch(_){}finally{display();}
+    const p=projectNames.get('channel-lists.html');
+    if(p)fetchListManifest().then(rows=>{
+      const current=currentLists(p,rows);
+      projectNames.set(p.page,current);
+      grid.querySelector('[data-release-id="channel-lists"]')?.replaceWith(releaseStamp(current));
+      const meta=catalog.querySelector('[data-aio-url="channel-lists.html"][data-category="Listy kanałów"] .download-meta');
+      if(meta)for(const [i,value] of [current.version,current.updated].entries()){
+        const node=meta.children[i]?.lastChild;
+        if(node?.nodeType===Node.TEXT_NODE && node.nodeValue!==value)node.nodeValue=value;
+      }
+    }).catch(()=>{});
+  })();
 }

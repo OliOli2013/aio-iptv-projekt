@@ -1,5 +1,5 @@
 /* AIO LIVE — editorial UI. Only read existing catalog/feed; explicit community draft handoff. */
-import {projectPreview} from './aio-command-catalog.mjs?v=20261213-art1';
+import {projectPreview,releaseStamp} from './aio-command-catalog.mjs?v=20261217-1';
 export const TIPS=Object.freeze([
 ['Kopia ustawień przed aktualizacją oszczędza czas','Zachowaj kopię bukietów i ustawień poza pamięcią tunera, zanim zmienisz image.','guide-kopie-i-serwis-enigma2.html#kopia-ustawien'],
 ['Pakiet IPK nie jest tym samym co DEB','Sprawdź system i menedżer pakietów przed instalacją.','guide-instalacja-pakietow-enigma2.html'],
@@ -19,7 +19,7 @@ export function newReleases(rows,lastDay,today){if(!Array.isArray(rows)||!lastDa
 export function galleryRows(rows){if(!Array.isArray(rows))return [];return rows.filter(p=>p&&!p.teaser&&p.category==='skorki'&&/^AIO GALERIA\b/i.test(clean(p.title,140))&&typeof p.id==='string'&&p.id.length<=150&&Array.isArray(p.attachments)).map(p=>({id:p.id,title:clean(p.title,100),image:p.attachments.map(a=>a?.url).find(u=>typeof u==='string'&&/^\/api\/community-media(?:[/?]|$)/.test(u))})).filter(p=>p.image).slice(0,3);}
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const link=(href,txt,cls)=>{const a=el('a',cls,txt);a.href=href;return a;};
-function story(p){const a=link(p.page,undefined,'aio-live-story'),preview=projectPreview(p.page);if(preview){const im=el('img');im.src='/'+preview[0];im.alt=preview[1];im.width=640;im.height=360;im.loading='lazy';im.decoding='async';a.append(im);}const body=el('span','aio-live-story-text');body.append(el('small','',clean(p.statusLabel,70)||'Projekt AIO'),el('strong','',clean(p.name,100)+(p.version?' '+clean(p.version,35):'')),el('span','',clean(p.summary,170)||'Sprawdź wymagania i opis projektu.'));a.append(body);return a;}
+function story(p){const a=link(p.page,undefined,'aio-live-story'),preview=projectPreview(p.page);if(preview){const im=el('img');im.src='/'+preview[0];im.alt=preview[1];im.width=640;im.height=360;im.loading='lazy';im.decoding='async';a.append(im);}const body=el('span','aio-live-story-text');body.append(el('small','',clean(p.statusLabel,70)||'Projekt AIO'),el('strong','',clean(p.name,100)),releaseStamp(p),el('span','',clean(p.summary,170)||'Sprawdź wymagania i opis projektu.'));a.append(body);return a;}
 function init(){
 const root=document.querySelector('[data-live-tip]');if(root){let i=tipIndex();const show=()=>{const [title,body,url]=TIPS[i];root.querySelector('[data-live-tip-title]').textContent=title;root.querySelector('[data-live-tip-body]').textContent=body;root.querySelector('[data-live-tip-link]').href=url;};const button=root.querySelector('[data-live-tip-next]');button.hidden=false;button.addEventListener('click',()=>{i=(i+1)%TIPS.length;show();});show();}
 const draft=(data)=>{try{sessionStorage.setItem('aio:community-problem-draft:v1',JSON.stringify(data));return true;}catch{return false;}};
