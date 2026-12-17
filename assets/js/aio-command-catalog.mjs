@@ -2,7 +2,7 @@
 const previews=Object.freeze({
   "plugin-opencamview.html": ["pliki/opencamview-2.0.2-screen.jpg","OpenCamView 2.0.2 — interfejs kamer"],
   "plugin-aio-napisy-pl.html": [
-    "assets/img/aio-napisy-pl-1.0.0/panel-hd.png",
+    "assets/img/aio-napisy-pl-2.0.0/panel-hd.png",
     "Panel AIO Napisy PL"
   ],
   "plugin-neoradio.html": [
@@ -10,7 +10,7 @@ const previews=Object.freeze({
     "NeoRadio — motyw Studio"
   ],
   "plugin-e2-doctor.html": [
-    "assets/img/e2-doctor-3.0.0/dashboard-preview-3.0.0.png",
+    "assets/img/e2-doctor-3.1.1/dashboard-preview-3.1.1.png",
     "Pulpit diagnostyczny E2 Doctor"
   ],
   "skin-aiohd-next.html": [
@@ -31,7 +31,7 @@ const previews=Object.freeze({
   "app-aio-panel-remote.html": ["assets/img/aio-team/preview/remote.webp", "Pilot na ekranie AIO Panel Remote"],
   "app-cambridge-android.html": ["assets/img/aio-team/preview/cambridge-android.webp", "CamBridge PL na Androidzie"],
   "windows-apps.html": ["assets/img/aio-team/preview/cambridge-windows.webp", "CamBridge PL w systemie Windows"],
-  "plugin-myupdater.html": ["assets/img/aio-team/thumb/updates.webp", "Ilustracja aktualizacji oprogramowania tunera"],
+  "plugin-myupdater.html": ["assets/img/myupdater-5.3/menu-preview-5.3.png", "MyUpdater 5.3 — podgląd menu list kanałów"],
   "plugin-picon-updater.html": ["assets/img/aio-team/thumb/picons.webp", "Ilustracja zestawu ikon kanałów"],
   "plugin-nagrania-on-demand.html": ["assets/img/aio-team/preview/recordings.webp", "Nagrania On Demand — biblioteka"],
   "plugin-dreamosatx-signal.html": ["assets/img/aio-team/preview/signal.webp", "DreamosatX Signal — pomiar sygnału"],

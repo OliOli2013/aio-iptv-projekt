@@ -6,7 +6,7 @@
     "page": "plugin-aio-napisy-pl.html",
     "category": "Wtyczka Enigma2",
     "status": "active",
-    "statusLabel": "Aktualne wydanie 2.0.0",
+    "statusLabel": "Nowe wydanie · testy sprzętowe",
     "updated": "17.12.2026",
     "summary": "AIO Local: polskie napisy z mowy, teletekstu i ścieżek tekstowych. Lokalne rozpoznawanie i tłumaczenie bez kluczy API i limitów. Wymaga komputera w LAN.",
     "tested": "47 testów programowych; modele ML i tuner wymagają próby na sprzęcie.",
