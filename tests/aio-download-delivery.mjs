@@ -192,6 +192,8 @@ test('post-audit publisher packages use only exact public release handoffs',asyn
   ['PiconUpdater','v2.0.2','enigma2-plugin-extensions-piconupdater_2.0.2_all',['ipk','deb']],
   ['MyUpdater-Plugin','v5.2','enigma2-plugin-extensions-myupdater_5.2_all',['ipk','deb']],
   ['MyUpdater-Plugin','v5.3','enigma2-plugin-extensions-myupdater_5.3_all',['ipk','deb']],
+  ['E2-Doctor-Plugin','3.1.1','enigma2-plugin-extensions-e2doctor_3.1.1_all',['ipk','deb']],
+  ['AIO-Napisy-PL','v2.0.0','enigma2-plugin-extensions-aionapisypl_2.0.0_all',['ipk','deb']],
   ['E2-Doctor-Plugin','3.1.0','enigma2-plugin-extensions-e2doctor_3.1.0_all',['ipk','deb']],
   ['SimpleIPTV_EPG','4.0.3','enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all',['ipk','deb']],
   ['OpenCamView-Plugin','v2.0.3','enigma2-plugin-extensions-opencamview_2.0.3_all',['ipk','deb']],

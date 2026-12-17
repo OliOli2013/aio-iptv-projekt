@@ -1,7 +1,7 @@
 [
   {
-    "title": "AIO Napisy PL 1.0.0",
-    "desc": "Polskie napisy na żywo do zagranicznych kanałów na Enigma2. Oryginalny dźwięk pozostaje bez zmian.",
+    "title": "AIO Napisy PL 2.0.0",
+    "desc": "AIO Local: polskie napisy z mowy, teletekstu i ścieżek tekstowych. Lokalne rozpoznawanie i tłumaczenie bez kluczy API i limitów. Wymaga komputera w LAN.",
     "url": "plugin-aio-napisy-pl.html",
     "tags": [
       "AIO Napisy PL",
@@ -10,8 +10,11 @@
       "polskie napisy",
       "tłumaczenie",
       "teletekst",
-      "MyMemory",
-      "Groq"
+      "2.0.0",
+      "AIO Local",
+      "offline",
+      "Argos Translate",
+      "faster-whisper"
     ]
   },
   {
@@ -161,8 +164,8 @@
     ]
   },
   {
-    "title": "E2 Doctor 3.1.0",
-    "desc": "Naprawa awarii planu napraw zgłoszonej na Vu+ Duo 4K SE / OpenATV 7.6. Bezpieczniejsza diagnostyka, podgląd planu, wykresy i historia skanów.",
+    "title": "E2 Doctor 3.1.1",
+    "desc": "Poprawka aktualizatora OPKG 255: rozpoznanie pakietu już zainstalowanego i oczekującego restartu GUI. Zawiera też poprawkę planu napraw Vu+ Duo 4K SE.",
     "url": "plugin-e2-doctor.html",
     "tags": [
       "E2 Doctor",
@@ -197,7 +200,10 @@
       "SHA-256",
       "polski",
       "angielski",
-      "2.4.1"
+      "2.4.1",
+      "3.1.1",
+      "OPKG",
+      "restart GUI"
     ]
   },
   {

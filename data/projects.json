@@ -2,15 +2,15 @@
   {
     "id": "aio-napisy-pl",
     "name": "AIO Napisy PL",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "page": "plugin-aio-napisy-pl.html",
     "category": "Wtyczka Enigma2",
     "status": "active",
-    "statusLabel": "Nowość · Wersja testowa",
-    "updated": "12.12.2026",
-    "summary": "Polskie napisy na żywo do zagranicznych kanałów na Enigma2. Oryginalny dźwięk pozostaje bez zmian.",
-    "tested": "Testy programowe; zgodność z konkretnym tunerem wymaga próby na sprzęcie.",
-    "next": "Wypróbuj i zgłoś wyniki w Społeczności AIO."
+    "statusLabel": "Aktualne wydanie 2.0.0",
+    "updated": "17.12.2026",
+    "summary": "AIO Local: polskie napisy z mowy, teletekstu i ścieżek tekstowych. Lokalne rozpoznawanie i tłumaczenie bez kluczy API i limitów. Wymaga komputera w LAN.",
+    "tested": "47 testów programowych; modele ML i tuner wymagają próby na sprzęcie.",
+    "next": "Zainstaluj lokalny silnik i sprawdź tłumaczenie na żywo."
   },
   {
     "id": "e2-security",
@@ -80,15 +80,15 @@
   {
     "id": "e2-doctor",
     "name": "E2 Doctor",
-    "version": "3.1.0",
+    "version": "3.1.1",
     "page": "plugin-e2-doctor.html",
     "category": "Wtyczka Enigma2",
     "status": "active",
-    "statusLabel": "Aktualne wydanie 3.1.0",
+    "statusLabel": "Aktualne wydanie 3.1.1",
     "updated": "17.12.2026",
-    "summary": "Naprawa awarii planu napraw zgłoszonej na Vu+ Duo 4K SE / OpenATV 7.6. Bezpieczniejsza diagnostyka, podgląd planu, wykresy i historia skanów.",
-    "tested": "61 lokalnych testów z atrapami API Enigma2; CI OK; wymagany test na odbiorniku",
-    "next": "Weryfikacja na fizycznych odbiornikach."
+    "summary": "Poprawka aktualizatora OPKG 255: rozpoznanie pakietu już zainstalowanego i oczekującego restartu GUI. Zawiera też poprawkę planu napraw Vu+ Duo 4K SE.",
+    "tested": "65 testów programowych i CI; wymagany test na tunerze.",
+    "next": "Weryfikacja Vu+ na fizycznym odbiorniku."
   },
   {
     "id": "aio-remote",

@@ -2,6 +2,42 @@
   {
     "date": "2026-12-17",
     "ts": 1797465600000,
+    "type": "release",
+    "title": "AIO Napisy PL 2.0.0 — bezpłatny silnik lokalny",
+    "desc": "AIO Local: polskie napisy z mowy, teletekstu i ścieżek tekstowych. Lokalne rozpoznawanie i tłumaczenie bez kluczy API i limitów. Wymaga komputera w LAN.",
+    "details": "AIO Local: polskie napisy z mowy, teletekstu i ścieżek tekstowych. Lokalne rozpoznawanie i tłumaczenie bez kluczy API i limitów. Wymaga komputera w LAN. IPK i DEB FREE bez logowania. Testy automatyczne nie zastępują próby na sprzęcie.",
+    "url": "plugin-aio-napisy-pl.html",
+    "tags": [
+      "AIO Napisy PL",
+      "2.0.0",
+      "Enigma2",
+      "Python 3",
+      "IPK",
+      "DEB",
+      "FREE"
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "ts": 1797465600000,
+    "type": "release",
+    "title": "E2 Doctor 3.1.1 — poprawka aktualizatora",
+    "desc": "Poprawka aktualizatora OPKG 255: rozpoznanie pakietu już zainstalowanego i oczekującego restartu GUI. Zawiera też poprawkę planu napraw Vu+ Duo 4K SE.",
+    "details": "Poprawka aktualizatora OPKG 255: rozpoznanie pakietu już zainstalowanego i oczekującego restartu GUI. Zawiera też poprawkę planu napraw Vu+ Duo 4K SE. IPK i DEB FREE bez logowania. Testy automatyczne nie zastępują próby na sprzęcie.",
+    "url": "plugin-e2-doctor.html",
+    "tags": [
+      "E2 Doctor",
+      "3.1.1",
+      "Enigma2",
+      "Python 3",
+      "IPK",
+      "DEB",
+      "FREE"
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "ts": 1797465600000,
     "type": "update",
     "title": "AIO Team — przywrócono AIO-IPTV TVP",
     "desc": "Pierwszy bukiet IPTV w trzech listach AIO Team: 42 pozycji, w tym 16 regionów TVP3.",

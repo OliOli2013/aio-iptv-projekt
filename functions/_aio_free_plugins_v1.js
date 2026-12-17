@@ -21,13 +21,17 @@ const PUBLIC=new Set([
   "pliki/enigma2-plugin-extensions-opencamview_2.0.3_all.ipk",
   "pliki/enigma2-plugin-skins-aiohd-next_5.1.0-r0_all.ipk",
   "pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk",
+  "pliki/enigma2-plugin-extensions-aionapisypl_2.0.0_all.ipk",
   "pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb",
+  "pliki/enigma2-plugin-extensions-aionapisypl_2.0.0_all.deb",
   "pliki/E2-Security_1.1.1_all.ipk",
   "pliki/enigma2-plugin-extensions-e2doctor_2.3_all.ipk",
   "pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk",
   "pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.ipk",
+  "pliki/enigma2-plugin-extensions-e2doctor_3.1.1_all.ipk",
   "pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb",
   "pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.deb",
+  "pliki/enigma2-plugin-extensions-e2doctor_3.1.1_all.deb",
   "pliki/enigma2-plugin-extensions-iptvdream_6.4_all.ipk",
   "pliki/enigma2-plugin-extensions-iptvdream_6.5.1_all.ipk",
   "pliki/enigma2-plugin-extensions-iptvdream_6.5_all.ipk",
@@ -55,7 +59,7 @@ const PUBLIC=new Set([
   "pliki/enigma2-plugin-extensions-simpleiptvepg_3.2.6-rc11.1_all.ipk",
   "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk"
 ]);
-const OFFICIAL_RELEASES=new Set(['PPChannelSync-Plugin','IPTV-Dream-Plugin','E2-Doctor-Plugin','MyUpdater-Plugin','AIOHD-NEXT-Skin','NeoRadio','PiconUpdater','OpenCamView-Plugin','SimpleIPTV_EPG']);
+const OFFICIAL_RELEASES=new Set(['PPChannelSync-Plugin','IPTV-Dream-Plugin','E2-Doctor-Plugin','MyUpdater-Plugin','AIOHD-NEXT-Skin','NeoRadio','PiconUpdater','OpenCamView-Plugin','SimpleIPTV_EPG','AIO-Napisy-PL']);
 const MIRRORS=new Map(['ipk','deb'].map(ext=>{
   const name='enigma2-plugin-extensions-iptvdream_9.0.0_all.'+ext;
   return ['pliki/'+name,'https://github.com/OliOli2013/IPTV-Dream-Plugin/releases/download/9.0.0/'+name];
@@ -65,7 +69,9 @@ MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.ipk","https://ra
 MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb","https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/50897841f5fb78364a11cf6933ff3ddbb3cd3b4f/releases/enigma2-plugin-extensions-e2doctor_3.0.0_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk","https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/enigma2-plugin-extensions-neoradio_3.3.0_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-neoradio_3.3.0_all.deb","https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/enigma2-plugin-extensions-neoradio_3.3.0_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-aionapisypl_2.0.0_all.deb","https://github.com/OliOli2013/AIO-Napisy-PL/releases/download/v2.0.0/enigma2-plugin-extensions-aionapisypl_2.0.0_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb","https://raw.githubusercontent.com/OliOli2013/AIO-Napisy-PL/e59ea7290102c47a8960cc710a8e96a815005829/packages/enigma2-plugin-extensions-aionapisypl_1.0.0_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-aionapisypl_2.0.0_all.ipk","https://github.com/OliOli2013/AIO-Napisy-PL/releases/download/v2.0.0/enigma2-plugin-extensions-aionapisypl_2.0.0_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk","https://raw.githubusercontent.com/OliOli2013/AIO-Napisy-PL/e59ea7290102c47a8960cc710a8e96a815005829/packages/enigma2-plugin-extensions-aionapisypl_1.0.0_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.deb","https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.3/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.deb","https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.0.1/enigma2-plugin-extensions-simpleiptvepg_4.0.1-r1_all.deb");
@@ -80,7 +86,9 @@ MIRRORS.set("pliki/enigma2-plugin-extensions-opencamview_2.0.3_all.ipk","https:/
 MIRRORS.set("pliki/enigma2-plugin-skins-aiohd-next_5.1.0-r0_all.ipk","https://github.com/OliOli2013/AIOHD-NEXT-Skin/releases/download/5.1.0-r0/enigma2-plugin-skins-aiohd-next_5.1.0-r0_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk","https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.1.2/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb","https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.1.2/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.1.1_all.ipk","https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.1/enigma2-plugin-extensions-e2doctor_3.1.1_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.ipk","https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.0/enigma2-plugin-extensions-e2doctor_3.1.0_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.1.1_all.deb","https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.1/enigma2-plugin-extensions-e2doctor_3.1.1_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.deb","https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.0/enigma2-plugin-extensions-e2doctor_3.1.0_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.3_all.ipk","https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.3/enigma2-plugin-extensions-myupdater_5.3_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.3_all.deb","https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.3/enigma2-plugin-extensions-myupdater_5.3_all.deb");
