@@ -29,9 +29,10 @@ class El {
     })||null;
   }
 }
-async function fixture(items,audit_warnings=[],complete=true,authorized=true,storage=new Map(),id='test-owner'){
+async function fixture(items,audit_warnings=[],complete=true,authorized=true,storage=new Map(),id='test-owner',server=null){
   const total=items.reduce((sum,item)=>sum+item.count,0);
   const a={ok:true,total,items,audit_warnings,complete,audit_revision:audit_warnings.length?revision(audit_warnings):''};
+  if(server)Object.assign(a,{server_reads:true,audit_keys:server.keys||[],message_ids:[]});
   const known={
     '/api/community-auth':{authenticated:authorized,email_verified:true,user:{is_owner:authorized,id}},
     '/api/aio-owner-attention':a,
@@ -49,7 +50,11 @@ async function fixture(items,audit_warnings=[],complete=true,authorized=true,sto
   const calls=[];
   const context={window:{setInterval(){},setTimeout,clearTimeout,addEventListener:winEvents.addEventListener.bind(winEvents)},
     document,location:{search:'?widok=administracja',hash:'#aio-owner-attention-panel'},URLSearchParams,AbortController,setTimeout,clearTimeout,
-    requestAnimationFrame:fn=>fn(),Event,localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},fetch:async(url)=>{
+    requestAnimationFrame:fn=>fn(),Event,localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},fetch:async(url,options)=>{
+      if(options?.method==='POST'){
+        const res=server.save(JSON.parse(options.body),a);
+        return {ok:res.ok,status:res.ok?200:500,json:async()=>res};
+      }
       calls.push(url);assert.ok(Object.hasOwn(known,url),url);return {ok:true,status:200,json:async()=>known[url]};
     }};
   for(const name of ['aio-owner-dashboard-v3.js','aio-owner-bell-v1.js'])vm.runInNewContext(read('assets/js/'+name),context);
@@ -93,7 +98,7 @@ test('non-owner cannot load the attention data or see a marker',async()=>{
   assert.equal(bar.querySelector('.aob1-audit'),null);
 });
 
-test('owner can review audit-only alert; the bell clears without deleting details',async()=>{
+test('owner can review audit-only alert; bell and dashboard clear together',async()=>{
   const reason='Jedna odmowa rejestracji bez odnośnika do konta.';
   const {host,bar}=await fixture([],[reason]);
   const button=host.querySelector('.aod3-audit-button');
@@ -102,8 +107,9 @@ test('owner can review audit-only alert; the bell clears without deleting detail
   assert.equal(bar.querySelector('.aob1-audit').hidden,true);
   await tick();
   assert.equal(bar.querySelector('.aob1-audit').hidden,true);
-  assert.equal(button.textContent,'✓ Audyt przejrzany');
-  assert.ok(host.descendants().some(node=>node.tag==='li'&&node.textContent===reason));
+  assert.equal(host.querySelector('.aod3-audit').hidden,true);
+  assert.equal(host.querySelector('[data-aod-audit-count]').hidden,true);
+  assert.ok(!host.descendants().some(node=>node.tag==='li'&&node.textContent===reason));
 });
 test('review does not clear unrelated cases or the partial read indicator',async()=>{
   const {host,bar}=await fixture([{id:'posts',count:3}],['Raport niepełny'],false);
@@ -142,4 +148,49 @@ test('session alerts count as security items and open only the owner session pan
   assert.equal(host.querySelector('[data-aod-count="security"]').textContent,'3');
   assert.equal(bar.querySelector('.aob1-count').textContent,'3');
   assert.ok(host.descendants().some(node=>node.tag==='a'&&node.href===href));
+});
+test('dashboard hides acknowledged notifications even after reload with an old browser receipt',async()=>{
+  const storage=new Map(),items=[{id:'session-alerts',count:12,latest:'2026-01-03T00:00:00Z',title:'Old alert'}];
+  const first=await fixture(items,[],true,true,storage);
+  first.host.descendants().find(x=>x.tag==='button'&&x.textContent.includes('Zapoznano')).click();
+  for(const {host,bar} of [first,await fixture(items,[],true,true,storage)]){
+    assert.equal(host.querySelector('[data-aod-count="all"]').textContent,'0');
+    assert.equal(host.querySelector('[data-aod-count="security"]').textContent,'0');
+    assert.ok(!host.descendants().some(x=>x.textContent==='Old alert'));
+    assert.equal(bar.querySelector('.aob1-count').hidden,true);
+  }
+});
+test('account write clears only the selected notifications and refreshes the bell',async()=>{
+  const items=[{id:'session-alerts',count:2,title:'Old alert',read_keys:['a','b']}];
+  const writes=[];
+  const server={keys:['w'],save(body,a){
+    writes.push(body);
+    if(body.keys.includes('w'))Object.assign(a,{audit_warnings:[],audit_revision:'',audit_keys:[]});
+    else Object.assign(a,{items:[],total:0});
+    return {ok:true,complete:true};
+  }};
+  const {host,bar}=await fixture(items,['warning'],true,true,new Map(),'owner',server);
+  host.querySelector('.aod3-audit-button').click();await tick();
+  assert.equal(host.querySelector('.aod3-audit').hidden,true);
+  assert.equal(bar.querySelector('.aob1-count').textContent,'2');
+  host.descendants().find(x=>x.tag==='button'&&x.textContent.includes('Zapoznano')).click();await tick();
+  assert.deepEqual(writes,[{action:'acknowledge',keys:['w']},{action:'acknowledge',keys:['a','b']}]);
+  assert.equal(host.querySelector('[data-aod-count="security"]').textContent,'0');
+  assert.equal(bar.querySelector('.aob1-count').hidden,true);
+});
+test('migrates only an exact old warning receipt and shows a failed write',async()=>{
+  const writes=[],server={keys:['w'],save(body,a){
+    writes.push(body.keys);
+    if(writes.length>1)return {ok:false};
+    Object.assign(a,{audit_warnings:[],audit_revision:'',audit_keys:[]});
+    return {ok:true};
+  }};
+  const storage=new Map([['aio_owner_audit_read_v1:owner',revision(['warning'])]]);
+  const items=[{id:'session-alerts',count:12,title:'Sessions',read_keys:['s']}];
+  const {host}=await fixture(items,['warning'],true,true,storage,'owner',server);
+  assert.deepEqual(writes,[['w']]);
+  assert.equal(host.querySelector('.aod3-audit').hidden,true);
+  host.descendants().find(x=>x.tag==='button'&&x.textContent.includes('Zapoznano')).click();await tick();
+  assert.equal(host.querySelector('[data-aod-count="security"]').textContent,'12');
+  assert.match(host.querySelector('.aod3-state').textContent,/Nie potwierdzono/);
 });

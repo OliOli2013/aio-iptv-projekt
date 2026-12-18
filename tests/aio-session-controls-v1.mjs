@@ -37,20 +37,33 @@ test('Rotation requires a matching account, preserves the new token and never me
  insert('b','other');issue('a','first','other');issue('a','second','first');issue('a','third');
  assert.deepEqual(current('a'),['second','third']);assert.deepEqual(current('b'),['other']);assert.deepEqual(alerts(),[]);
 });
-test('Warn at four, preserve five including the newest and expire only the least recently seen',()=>{
- const {db,issue,insert,current,alerts}=setup();
- insert('a','old','-6 days');insert('a','idle','-5 days');insert('a','recent','-3 hours');
+test('Fourth login leaves only that session, even with a matching previous cookie or legacy surplus',()=>{
+ for(const prior of [null,'old']){
+  for(const size of [3,4,5,24]){
+   const {db,issue,insert,current,alerts}=setup();
+   insert('a','old');insert('b','other');insert('a','expired','-2 days','-1 hour');
+   for(let i=1;i<size;i++)insert('a','prior'+i);
+   issue('a','fresh',prior);
+   assert.deepEqual(current('a'),['fresh']);assert.deepEqual(current('b'),['other']);
+   const r=alerts()[0];assert.equal(r.live,1);assert.equal(r.rotations,1);
+   const detail=db.prepare("SELECT detail FROM aio_security_journal WHERE event='session_trimmed'").get().detail;
+   assert.ok(detail.includes('Ważne sesje 1 • zakończone '+size+' •'));
+   assert.equal(db.prepare('SELECT status FROM aio_vip_grants').get().status,'active');
+   assert.doesNotMatch(JSON.stringify(alerts()),/192\.0\.2|fresh|@/);
+  }
+ }
+});
+test('Three are allowed, expired sessions do not count and the limit applies again after a reset',()=>{
+ const {issue,insert,current,alerts}=setup();
  insert('a','expired','-2 days','-1 hour');
- db.exec("UPDATE community_sessions SET last_seen_at=datetime('now') WHERE token_hash='old'");
- assert.equal(alerts().length,0);issue('a','four');assert.equal(alerts()[0].live,4);
- issue('a','five');assert.equal(current('a').length,5);
- issue('a','six');assert.deepEqual(current('a'),['five','four','old','recent','six']);
- assert.equal(alerts()[0].rotations,1);
- assert.equal(db.prepare('SELECT status FROM aio_vip_grants').get().status,'active');
- for(let i=0;i<24;i++)issue('a','login'+i);
- assert.equal(current('a').length,5);assert.ok(current('a').includes('login23'));
- assert.equal(alerts().length,1);assert.equal(alerts()[0].rotations,25);
- assert.doesNotMatch(JSON.stringify(alerts()),/192\.0\.2|login23|@/);
+ for(let i=0;i<3;i++)issue('a','live'+i);
+ assert.equal(current('a').length,3);assert.equal(alerts().length,0);
+ for(let i=0;i<24;i++){
+   issue('a','next'+i);
+   assert.equal(current('a').length,1+i%3);
+   assert.ok(current('a').includes('next'+i));
+ }
+ assert.equal(alerts()[0].rotations,8);
 });
 test('Failed audit rolls back rotation as well as insertion, admins are excluded',()=>{
  const {db,insert,issue,current,alerts}=setup();

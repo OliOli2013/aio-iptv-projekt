@@ -140,7 +140,7 @@
     window.addEventListener('storage',event=>{
       if(!owner)return;
       if(event.key===auditKey())paint(lastTotal,lastPartial);
-      else if(event.key===seenKey())void refresh(true);
+      else if(event.key==='aio_owner_signal_sync_v1'||event.key===seenKey())void refresh(true);
     });
     document.addEventListener('aio-community-ready',()=>{if(!owner&&attempt++<2)void sync();});
     window.addEventListener('focus',()=>{if(owner)void refresh();});

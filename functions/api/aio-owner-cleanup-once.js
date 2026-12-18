@@ -1,3 +1,4 @@
+import {sessionNoticeDetails} from '../_aio_notice_reads_v1.js';
 import {SESSION_RULES,SESSION_DETAILS_SQL} from '../_aio_session_controls_v1.js';
 /* Replaces the retired November list. The legacy delete action is intentionally rejected. */
 import {requireAdmin,getOwnerId,sha256} from '../_community.js';
@@ -182,7 +183,8 @@ export async function onRequestPost({request,env}){
    if(b?.action==='alerts'){
      stage='alerty sesji';
      const rows=(await env.COMMUNITY_DB.prepare(SESSION_DETAILS_SQL).all()).results;
-     return reply({ok:true,rules:SESSION_RULES,items:rows.slice(0,500),more:rows.length>500});
+     const items=await sessionNoticeDetails(env.COMMUNITY_DB,session.user.id,rows.slice(0,500));
+     return reply({ok:true,rules:SESSION_RULES,items,more:rows.length>500});
    }
    const mode=b?.mode,isAccount=cohorts.includes(mode);
    if(mode==='missing'){

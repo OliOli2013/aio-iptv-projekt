@@ -11,14 +11,39 @@
    if(!response.ok||!r.ok)throw Error(r.error||'Nie udało się potwierdzić operacji.');
    return r;
  }
- let signals=null;
+ let signals=null,showReviewed=new URLSearchParams(location.search).get('historia')==='1';
+ async function markSignal(row,button){
+   const current=signals;
+   button.disabled=true;
+   try{
+     const response=await fetch('/api/aio-owner-attention',{method:'POST',credentials:'same-origin',cache:'no-store',
+       headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'acknowledge',keys:[row.read_key]})});
+     const result=await response.json();
+     if(!response.ok||!result.ok||(!result.saved&&!result.complete))throw Error();
+     if(current!==signals)return;
+     // Reload a newer signal rather than acknowledging the wrong event.
+     if(!result.saved){await refreshSignals();return;}
+     row.reviewed=true;displaySignals();
+     document.dispatchEvent(new Event('aio-owner-attention-read-v1'));
+     try{localStorage.setItem('aio_owner_signal_sync_v1',String(Date.now()));}catch(_){}
+   }catch(_){
+     if(current!==signals)return;
+     button.disabled=false;
+     $('signalStatus').textContent='Nie potwierdzono odczytu. Odśwież alerty i spróbuj ponownie.';
+   }
+ }
+ $('signalHistory').addEventListener('click',()=>{showReviewed=!showReviewed;displaySignals();});
+ window.addEventListener('storage',e=>{if(e.key==='aio_owner_signal_sync_v1'||e.key?.startsWith('aio_owner_attention_read_v1:'))void refreshSignals();});
  function displaySignals(){
    const list=$('signalRows');list.replaceChildren();
    if(!signals)return;
    const q=$('signalSearch').value.trim().toLocaleLowerCase('pl');
    const {items,rules:r,more}=signals;
-   const matching=items.filter(row=>String(row.name||'').toLocaleLowerCase('pl').includes(q));
-   $('signalStatus').textContent=items.length?'Widoczne konta '+matching.length+' z '+items.length+(more?' • Lista ograniczona do 500 wyników.':'.'):'Brak alertów z ostatnich 7 dni.';
+   $('signalHistory').setAttribute('aria-pressed',String(showReviewed));
+   const reviewed=items.filter(row=>row.reviewed).length;
+   $('signalHistory').textContent=showReviewed?'Tylko nowe':'Pokaż też przejrzane ('+reviewed+')';
+   const matching=items.filter(row=>(showReviewed||!row.reviewed)&&String(row.name||'').toLocaleLowerCase('pl').includes(q));
+   $('signalStatus').textContent=items.length?'Nowe alerty '+(items.length-reviewed)+' • przejrzane '+reviewed+' • wyświetlono '+matching.length+(more?' • Lista ograniczona do 500 wyników.':'.'):'Brak alertów z ostatnich 7 dni.';
    for(const row of matching){
      const li=document.createElement('li'),who=document.createElement('div'),why=document.createElement('div');
      const label=(el,tag,text,cls='')=>{const node=document.createElement(tag);node.textContent=text;node.className=cls;el.append(node);};
@@ -34,6 +59,13 @@
      label(why,'span',flags.join(' · '),'signal');
      label(why,'small','Ważne sesje '+row.live+' • aktywne w '+r.minutes+' min '+row.active+' • różne IP ważnych sesji '+row.ips);
      label(why,'small','Logowania w 24 h '+row.d+' • w 7 dni '+row.w+' • typy systemu i przeglądarki w 7 dni '+row.classes);
+     if(row.reviewed)label(who,'small','✓ Przejrzano','reviewed');
+     else if(row.read_key){
+       const mark=document.createElement('button');mark.type='button';mark.textContent='✓ Przejrzano';
+       mark.setAttribute('aria-label','Oznacz jako przejrzane • '+(row.name||'Nazwa ukryta'));
+       mark.addEventListener('click',()=>void markSignal(row,mark));
+       who.append(mark);
+     }
      li.append(who,why);list.append(li);
    }
  }
@@ -45,7 +77,7 @@
    try{
      signals=await api({action:'alerts'});
      const r=signals.rules;
-     $('signalRules').textContent='Dzwonek powiadamia od '+r.warn+' ważnych sesji, '+r.day+' logowań w 24 godziny lub '+r.week+' w 7 dni. Limit to '+r.max+' sesji. Kolejne logowanie kończy najdawniej używaną sesję. Sprawdzamy też wydania plików i linków z różnych IP w ciągu '+r.minutes+' minut przy aktywnym VIP lub dostępie 7-dniowym.';
+     $('signalRules').textContent='Na koncie użytkownika mogą być jednocześnie '+r.max+' ważne sesje. Gdy kolejne udane logowanie przekroczy limit, AIO wyloguje wszystkie poprzednie sesje i pozostawi tylko nową. Dzwonek zgłosi takie zdarzenie, '+r.day+' logowań w 24 godziny, '+r.week+' w 7 dni lub wydanie płatnego materiału z różnych IP w ciągu '+r.minutes+' minut. Historia zawiera też przejrzane alerty.';
      $('signalTools').hidden=!signals.items.length;
      displaySignals();
    }catch(e){$('signalStatus').textContent='Nie można odczytać alertów. '+e.message;}

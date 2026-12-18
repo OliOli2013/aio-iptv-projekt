@@ -1,5 +1,5 @@
 /* AIO Owner Account Dashboard V3 — short, actionable owner-only account view.
- * Read-only: decisions, older messages and all management remain in /owner-hub.
+ * Only read receipts are written here. Decisions, older messages and all management remain in /owner-hub.
  * All source APIs authorize the owner server-side; no entitlement is changed here.
  */
 (()=>{'use strict';
@@ -18,9 +18,10 @@
   const fmt=iso=>{const n=Date.parse(iso||'');return Number.isFinite(n)?new Date(n).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'}):'';};
   const digits=n=>Math.max(0,Number(n)||0).toLocaleString('pl-PL');
   const safeHref=h=>/^\/(?:owner-hub(?:#panel=[a-z0-9-]+)?|aio-owner-cleanup-once#alerty|owner-support-intents\.html|aio-security-center\.html|aio-security-intelligence\.html|aio-list-upload\.html#aluAdmin)$/.test(String(h||''));
-  const typed=(url,timeout=14000)=>{
+  const typed=(url,timeout=14000,body=null)=>{
     const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),timeout);
-    return fetch(url,{credentials:'include',cache:'no-store',headers:{accept:'application/json'},signal:ac.signal})
+    return fetch(url,{credentials:'include',cache:'no-store',headers:{accept:'application/json',...(body?{'content-type':'application/json'}:{})},
+      ...(body?{method:'POST',body:JSON.stringify(body)}:{}),signal:ac.signal})
       .then(async r=>{const d=await r.json().catch(()=>null);return {status:r.status,ok:r.ok,data:d};})
       .finally(()=>clearTimeout(timer));
   };
@@ -39,39 +40,55 @@
     try{const d=JSON.parse(localStorage.getItem(seenKey())||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{};}
     catch(_){return {};}
   }
-  function unreadCount(items){
-    const read=readSeen();
-    return (Array.isArray(items)?items:[]).reduce((n,item)=>{
-      if(!item||!item.id||read[item.id]===fingerprint(item))return n;
-      return n+Math.max(0,Number(item.count)||0);
-    },0);
-  }
-  function acknowledge(){
-    if(!owner||!ownerId||!currentAttentionItems.length)return;
-    const key=seenKey();
+  let saving=false,migrated=false;
+  async function saveReads(items,includeAudit=false,legacy=false){
+    if(!owner||!ownerId||!latestSnapshot||saving)return;
+    const a=latestSnapshot[0]?.data,current=epoch,revision=includeAudit?auditRevision(a):'';
+    const keys=[...items.flatMap(item=>item.read_keys||[]),...(includeAudit?a?.audit_keys||[]:[])];
+    if(!a?.ok||(!items.length&&!revision))return;
+    saving=true;
+    fields.acknowledgeButton.disabled=fields.auditButton.disabled=true;
     try{
-      const data=readSeen();
-      for(const item of currentAttentionItems){
-        if(item?.id)data[String(item.id)]=fingerprint(item);
+      if(a.server_reads){
+        if(!keys.length)throw Error('Missing receipt keys');
+        for(let i=0;i<keys.length;i+=800){
+          const result=await typed(ATTENTION,20000,{action:'acknowledge',keys:keys.slice(i,i+800)});
+          if(!owner||current!==epoch)return;
+          if(result.status===401||result.status===403){reset();return;}
+          if(!result.ok||!result.data?.ok||result.data.complete===false)throw Error('Incomplete acknowledgement');
+        }
+        // Other tabs also refresh. The account receipts work without browser storage.
+        try{
+          const data=readSeen();
+          if(legacy){
+            for(const item of items)if(data[item.id]===fingerprint(item))delete data[item.id];
+            if(revision&&localStorage.getItem(auditKey())===revision)localStorage.removeItem(auditKey());
+          }
+          localStorage.setItem(seenKey(),JSON.stringify({...data,_sync:Date.now()}));
+        }catch(_){}
+      }else{
+        // During a rolling deploy the previous API has no receipt keys.
+        if(items.length){
+          const data=readSeen();
+          for(const item of items)data[item.id]=fingerprint(item);
+          localStorage.setItem(seenKey(),JSON.stringify(data));
+        }
+        if(revision)localStorage.setItem(auditKey(),revision);
       }
-      // Keep only the 100 newest source keys; sources are fixed server-side.
-      const limited=Object.fromEntries(Object.entries(data).slice(-100));
-      localStorage.setItem(key,JSON.stringify(limited));
-      if(latestSnapshot)showData(...latestSnapshot);
+      saving=false;
       document.dispatchEvent(new Event('aio-owner-attention-read-v1'));
+      if(a.server_reads)await refresh(true);
+      else showData(...latestSnapshot);
     }catch(_){
-      if(fields.state){fields.state.textContent='Nie udało się zapisać odczytu w przeglądarce. Sprawdź uprawnienia do pamięci witryny.';fields.state.classList.add('aod3-warning');}
+      if(!owner||current!==epoch||!root)return;
+      saving=false;
+      showData(...latestSnapshot);
+      fields.state.textContent='Nie potwierdzono zapisu wszystkich odczytów. Odśwież pulpit i spróbuj ponownie.';
+      fields.state.classList.add('aod3-warning');
     }
   }
-
-  function acknowledgeAudit(){
-    const revision=auditRevision(latestSnapshot?.[0]?.data);
-    if(!owner||!auditKey()||fields.audit.hidden||!revision)return;
-    try{localStorage.setItem(auditKey(),revision);}
-    catch(_){fields.auditNote.textContent='Nie udało się zapisać ustawienia w tej przeglądarce.';return;}
-    showData(...latestSnapshot);
-    document.dispatchEvent(new Event('aio-owner-attention-read-v1'));
-  }
+  function acknowledge(){void saveReads(currentAttentionItems);}
+  function acknowledgeAudit(){if(!fields.audit.hidden)void saveReads([],true);}
 
   function link(label,href,cls=''){
     const a=el('a','aod3-link '+cls,label);a.href=href;return a;
@@ -94,7 +111,7 @@
     reload.addEventListener('click',()=>void refresh(true));actions.append(reload,link('Moje konto','/konto.html','aod3-secondary'),link('Pełne Centrum →',FULL,'aod3-primary'));
     head.append(intro,actions);root.append(head);
     const counters=el('div','aod3-counters');
-    const metrics=[['all','Do obsłużenia'],['messages','Nowe wiadomości'],['security','Bezpieczeństwo: sprawy'],['other','Inne decyzje']];
+    const metrics=[['all','Nowe powiadomienia'],['messages','Nowe wiadomości'],['security','Bezpieczeństwo: sprawy'],['other','Inne decyzje']];
     for(const [key,label] of metrics){const card=el('div','aod3-counter');card.append(el('span','aod3-counter-name',label));
       const number=el('strong','aod3-counter-value','—');number.dataset.aodCount=key;card.append(number);
       if(key==='security'){const audit=el('small','aod3-warning');audit.dataset.aodAuditCount='';audit.hidden=true;card.append(audit);}
@@ -113,7 +130,7 @@
     auditButton.type='button';auditButton.addEventListener('click',acknowledgeAudit);
     const auditNote=el('p','aod3-empty');auditNote.setAttribute('role','status');
     audit.append(auditDetails,auditButton,auditNote);
-    sec.append(link('Centrum Bezpieczeństwa →','/aio-security-center.html','aod3-section-footer'),link('Security Intelligence →','/aio-security-intelligence.html','aod3-section-footer'));
+    sec.append(link('Historia alertów sesji →','/aio-owner-cleanup-once?historia=1#alerty','aod3-section-footer'),link('Centrum Bezpieczeństwa →','/aio-security-center.html','aod3-section-footer'),link('Security Intelligence →','/aio-security-intelligence.html','aod3-section-footer'));
     const tasks=section('▤ Decyzje i moderacja','tasks');tasks.append(el('div','aod3-entries'));
     const grid=el('div','aod3-grid');grid.append(msgs,sec,tasks);root.append(grid);
     const footer=el('div','aod3-footer');
@@ -123,7 +140,7 @@
     fields={state,health,grid,msgs,sec,audit,auditDetails,auditButton,auditNote,tasks,reload,acknowledgeButton};
     if(location.hash==='#aio-owner-attention-panel')requestAnimationFrame(()=>root?.scrollIntoView({block:'start'}));
   }
-  function reset(){root?.remove();root=null;fields={};currentAttentionItems=[];latestSnapshot=null;ownerId='';owner=false;working=false;pending=false;last=0;document.body.classList.remove('aio-owner-dashboard-v3-active');}
+  function reset(){saving=false;migrated=false;root?.remove();root=null;fields={};currentAttentionItems=[];latestSnapshot=null;ownerId='';owner=false;working=false;pending=false;last=0;document.body.classList.remove('aio-owner-dashboard-v3-active');}
   function counter(key,text){const n=$('[data-aod-count="'+key+'"]',root);if(n)n.textContent=text;}
   function messageRow(msg){
     const a=link('', '/owner-hub#panel=inbox','aod3-item');a.setAttribute('aria-label','Otwórz nową wiadomość');
@@ -151,12 +168,17 @@
     if(!m)missing.push('skrzynki wiadomości');
     if(!health || !health.ok || h?.ok!==true)missing.push('kontroli usług');
     if(a && Array.isArray(a.unavailable) && a.unavailable.length)missing.push('części źródeł zgłoszeń');
-    const all=a?Math.max(0,Number(a.total)||0):null;
-    const items=a&&Array.isArray(a.items)?a.items.filter(x=>Number(x.count)>0):[];
+    const candidates=Array.isArray(a?.items)?a.items.filter(x=>Number(x.count)>0):[];
+    const previous=readSeen(),revision=auditRevision(a);
+    const matches=item=>previous[item.id]===fingerprint(item);
+    const items=candidates.filter(item=>!matches(item));
+    let reviewed=false;
+    try{reviewed=!!(auditKey()&&revision&&localStorage.getItem(auditKey())===revision);}catch(_){}
     currentAttentionItems=items;latestSnapshot=[att,inbox,health];
-    const toRead=unreadCount(items);
-    if(fields.acknowledgeButton){fields.acknowledgeButton.disabled=!ownerId||!toRead;
-      fields.acknowledgeButton.textContent=toRead?'✓ Zapoznano się — wycisz dzwonek ('+digits(toRead)+')':'✓ Powiadomienia przeczytane';}
+    const toRead=items.reduce((sum,x)=>sum+Number(x.count),0),all=a?toRead:null;
+    fields.acknowledgeButton.disabled=saving||!ownerId||!toRead;
+    fields.acknowledgeButton.textContent=toRead?'✓ Zapoznano się — ukryj powiadomienia ('+digits(toRead)+')':
+      a&&a.complete!==false?'✓ Brak nowych powiadomień':'Niepełny odczyt powiadomień';
     const messageItem=items.find(x=>x.id==='messages');
     const security=items.filter(x=>SECURITY.has(x.id));
     const other=items.filter(x=>x.id!=='messages'&&!SECURITY.has(x.id));
@@ -164,18 +186,13 @@
     counter('all',all===null?'—':(a.complete===false?'≥ ':'')+digits(all));
     counter('messages',a?digits(messageItem?.count||0):m?digits(m.unread):'—');
     counter('security',a?digits(sum(security)):'—');counter('other',a?digits(sum(other)):'—');
-    const warnings=Array.isArray(a?.audit_warnings)?a.audit_warnings:[];
+    const warnings=!reviewed&&Array.isArray(a?.audit_warnings)?a.audit_warnings:[];
     const auditCount=$('[data-aod-audit-count]',root);
-    auditCount.hidden=!warnings.length;
-    auditCount.textContent='Ostrzeżenia audytu: '+digits(warnings.length);
-    fields.audit.hidden=!warnings.length;
-    const revision=auditRevision(a);
-    let reviewed=false;
-    try{reviewed=!!(auditKey()&&revision&&localStorage.getItem(auditKey())===revision);}catch(_){}
-    fields.auditButton.disabled=!revision||!auditKey()||reviewed;
+    auditCount.hidden=fields.audit.hidden=!warnings.length;
+    auditCount.textContent=warnings.length?'Ostrzeżenia audytu: '+digits(warnings.length):'';
+    fields.auditButton.disabled=saving||!revision||!auditKey()||reviewed;
     fields.auditButton.textContent=reviewed?'✓ Audyt przejrzany':'Oznacz audyt jako przejrzany';
-    fields.auditNote.textContent=reviewed?'Wyciszono dzwonek dla tych ostrzeżeń w tej przeglądarce.':
-      revision?'Nowe lub zmienione ostrzeżenia pojawią się ponownie przy dzwoneczku.':'Odśwież pulpit, aby oznaczyć audyt jako przejrzany.';
+    fields.auditNote.textContent=revision?'Po odczytaniu zobaczysz tylko nowe lub zmienione ostrzeżenia.':'Odśwież pulpit, aby oznaczyć audyt jako przejrzany.';
     fields.auditDetails.replaceChildren();
     if(warnings.length){
       fields.auditDetails.append(el('h4','aod3-warning','Ostrzeżenia audytu ('+digits(warnings.length)+')'));
@@ -185,17 +202,27 @@
     }
     const msgList=$('.aod3-entries',fields.msgs);msgList.replaceChildren();
     if(m){
-      const unread=(m.items||[]).filter(x=>x.status==='new');
+      const ids=Array.isArray(a?.message_ids)?new Set(a.message_ids):null;
+      const unread=(m.items||[]).filter(x=>x.status==='new'&&(!a||messageItem)&&(!ids||ids.has(String(x.id))));
       if(unread.length)unread.slice(0,3).forEach(x=>msgList.append(messageRow(x)));
-      else empty(msgList,'✓ Brak nowych wiadomości. Przeczytane wiadomości pozostają w Pełnym Centrum.');
-      if(unread.length>3 || Number(m.unread)>3)msgList.append(el('p','aod3-more','Wyświetlono 3 najnowsze. Wszystkie nowe wiadomości znajdziesz w skrzynce.'));
-      if(a&&Number(messageItem?.count||0)!==Number(m.unread||0))missing.push('zgodności liczników wiadomości');
+      else if(messageItem)empty(msgList,'Otwórz skrzynkę, aby zobaczyć nowe wiadomości.');
+      else empty(msgList,'✓ Brak nowych wiadomości. Historia pozostaje w Pełnym Centrum.');
+      if(unread.length>3)msgList.append(el('p','aod3-more','Wyświetlono 3 najnowsze. Wszystkie nowe wiadomości znajdziesz w skrzynce.'));
     }else setErrorArea(fields.msgs,'Nie udało się odczytać nowych wiadomości. Nie oznacza to, że skrzynka jest pusta.');
     for(const [area,records] of [[fields.sec,security],[fields.tasks,other]]){
       const list=$('.aod3-entries',area);list.replaceChildren();
       if(!a)empty(list,'Nie udało się odczytać tych spraw. Otwórz Pełne Centrum.');
       else if(!records.length)empty(list,'✓ Brak nowych spraw wymagających działania.');
-      else records.sort(order).forEach(x=>list.append(taskRow(x)));
+      else records.sort(order).forEach(x=>{
+        list.append(taskRow(x));
+        if(a.server_reads&&items.length>1){
+          const mark=el('button','aod3-button','✓ Przejrzano tę grupę ('+digits(x.count)+')');
+          mark.type='button';mark.disabled=saving;
+          mark.setAttribute('aria-label','Oznacz jako przejrzane — '+x.title);
+          mark.addEventListener('click',()=>void saveReads([x]));
+          list.append(mark);
+        }
+      });
     }
     fields.health.textContent=health?.ok&&h?.ok===true?'● D1 i magazyn R2 odpowiadają prawidłowo.':'⚠ Stan D1/R2 niepotwierdzony lub usługi zgłaszają problem.';
     fields.health.classList.toggle('aod3-warning',!(health?.ok&&h?.ok===true));
@@ -203,6 +230,11 @@
       (missing.length?'Uwaga: dane niepełne ('+[...new Set(missing)].join(', ')+').':(toRead?'Masz '+digits(toRead)+' nowych powiadomień. Możesz je oznaczyć jako przeczytane.':'Wszystkie wykryte powiadomienia zostały przeczytane.'))+
       ' Sprawy nadal wymagające decyzji pozostają w Centrum Właściciela.';
     fields.state.classList.toggle('aod3-warning',missing.length>0);
+    // Migrate only exact old browser receipts, never a new or changed group.
+    if(a?.server_reads&&a.complete!==false&&!migrated&&!saving&&(reviewed||candidates.some(matches))){
+      migrated=true;
+      void saveReads(candidates.filter(matches),reviewed,true);
+    }
   }
   async function refresh(force=false){
     if(!owner||!root)return;
@@ -236,7 +268,11 @@
     document.addEventListener('aio-community-ready',()=>void sync());
     document.addEventListener('aio-community-auth',()=>void sync());
     window.addEventListener('storage',event=>{
-      if(owner&&latestSnapshot&&event.key===auditKey())showData(...latestSnapshot);
+      if(!owner||!latestSnapshot)return;
+      if(event.key==='aio_owner_signal_sync_v1'||event.key===seenKey()||event.key===auditKey()){
+        if(latestSnapshot[0]?.data?.server_reads)void refresh(true);
+        else showData(...latestSnapshot);
+      }
     });
     window.addEventListener('focus',()=>{if(owner&&!document.hidden)void refresh();});
     document.addEventListener('visibilitychange',()=>{if(owner&&!document.hidden)void refresh();});

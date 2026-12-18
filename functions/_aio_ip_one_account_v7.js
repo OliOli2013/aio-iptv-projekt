@@ -178,7 +178,7 @@ export async function noteIpDenial(env,request,kind,userId=null){
 /** All historical additional ordinary accounts, even outside the 5 visible groups.
  * Read-only, excludes owner/exemptions and accounts already held or approved on that IP.
  */
-export async function historicalPendingIpSummary(env){
+export async function historicalPendingIpSummary(env,withNotices=false){
   await ensureIpPolicy(env);
   const db=env.COMMUNITY_DB,owner=await getOwnerId(env);
   const [history,held,approved]=await Promise.all([
@@ -199,20 +199,26 @@ export async function historicalPendingIpSummary(env){
     if(!networks.has(row.ip))networks.set(row.ip,[]);
     networks.get(row.ip).push(row);
   }
+  const notices=[];
   let groups=0,accounts=0,latest=null;
   for(const [ip,people] of networks){
     if(people.length<2)continue;
     const key=await keyFor(ip);
-    let networkPending=0;
+    const pending=[];let last=null;
     for(const person of people.slice(1)){
       const id=person.user_id+':'+key;
       if(heldKeys.has(id)||allowKeys.has(id))continue;
-      accounts++;networkPending++;
+      accounts++;pending.push(person.user_id);
+      if(!last||person.last_seen_at>last)last=person.last_seen_at;
       if(!latest||person.last_seen_at>latest)latest=person.last_seen_at;
     }
-    if(networkPending)groups++;
+    if(pending.length){
+      groups++;
+      // A routine revisit must not turn a reviewed network into a new alert.
+      if(withNotices)notices.push({ref:key,version:pending.sort(),latest:last});
+    }
   }
-  return {groups,accounts,latest};
+  return withNotices?{groups,accounts,latest,notices}:{groups,accounts,latest};
 }
 export async function reserveRegistrationIp(env,request,newUserId){
   await ensureIpPolicy(env);
