@@ -14,8 +14,15 @@ const protectedTables=[
  ['aio_connect_votes_v1','user_id'],['aio_connect_state_v1','user_id'],['aio_connect_reports_v1','user_id'],
  ['aio_access_free_events','user_id'],['community_ip_blocks','target_user_id','created_by']
 ];
-const exclude=protectedTables.map(([name,...cols])=>
- ' AND NOT EXISTS(SELECT 1 FROM '+name+' x WHERE '+cols.map(c=>'x.'+c+'=p.id').join(' OR ')+')').join('\n');
+// Keep the nested transaction guard within the SQLite expression depth budget.
+// All checks still run inside the same atomic batch, including the final recheck.
+function allOf(terms){
+ if(terms.length===1)return terms[0];
+ const mid=Math.floor(terms.length/2);
+ return '('+allOf(terms.slice(0,mid))+' AND '+allOf(terms.slice(mid))+')';
+}
+const exclude='AND '+allOf(protectedTables.map(([name,...cols])=>
+ 'NOT EXISTS(SELECT 1 FROM '+name+' x WHERE '+cols.map(c=>'x.'+c+'=p.id').join(' OR ')+')'));
 export const cohorts=['empty','pending','recent'];
 export function accountSql(mode,one=false,hasSocial=true){
  // Social sign-in creates its table lazily. A change of schema invalidates the guard.
@@ -45,8 +52,8 @@ export function accountSql(mode,one=false,hasSocial=true){
     LEFT JOIN aio_vpn_guard_reviews_v1 r ON r.user_id=p.id
     WHERE p.role='user' AND p.id<>? AND p.banned_until IS NULL AND coalesce(p.trusted,0)=0
     ${one?'AND p.id=?':''}
-    AND trim(coalesce(p.avatar_key,'')||coalesce(p.avatar_url,'')||coalesce(p.bio,'')||
-     coalesce(p.tuner_model,'')||coalesce(p.system_name,'')||coalesce(p.system_version,'')||coalesce(p.python_version,''))=''
+    AND trim((coalesce(p.avatar_key,'')||coalesce(p.avatar_url,'')||coalesce(p.bio,''))||(
+     coalesce(p.tuner_model,'')||coalesce(p.system_name,'')||coalesce(p.system_version,'')||coalesce(p.python_version,'')))=''
     AND NOT EXISTS(SELECT 1 FROM aio_multikonta_reviews_v2 x WHERE (x.user_id=p.id OR x.peer_user_id=p.id) AND x.status IN ('pending','released'))
     ${gate} ${social} ${exclude}`;
 }

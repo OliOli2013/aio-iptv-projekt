@@ -113,6 +113,9 @@ function failureKind(error){
    [/FOREIGN KEY/i,'powiązanie tabel'],[/NOT NULL/i,'wymagane pole'],[/UNIQUE constraint/i,'konflikt wpisów'],
    [/malformed JSON/i,'zmiana warunków'],[/no such table|no such column/i,'schemat modułów'],
    [/SQLITE_AUTH|not authorized/i,'uprawnienia bazy'],[/bound|parameter|D1_TYPE|bind/i,'parametry'],
+   [/expression tree|maximum depth|stack overflow/i,'głębokość zapytania'],
+   [/too many api|too many subrequests/i,'liczba wywołań'],[/too many levels/i,'kaskada tabel'],
+   [/too many (statements|sql statements|queries)/i,'liczba poleceń'],
    [/too many|limit exceeded|too large/i,'limit D1'],[/syntax|parser|incomplete input/i,'składnia'],
    [/weryfikacji/i,'kontrola wyniku'],[/CHECK constraint/i,'ograniczenie tabeli'],
    [/D1_ERROR/i,'wykonanie D1'],[/TypeError|undefined|not a function/i,'typ danych']

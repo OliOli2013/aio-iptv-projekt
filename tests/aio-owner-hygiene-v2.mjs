@@ -66,6 +66,21 @@ test('Old empty account only, excluding later use, benefits, content, owner and 
   assert.equal(rowset('empty').length,0,sql);db.exec('ROLLBACK TO t; RELEASE t');
  }
 });
+test('Every protected relation blocks the nested transactional guard',()=>{
+ const guard=db.prepare("SELECT EXISTS("+accountSql('empty',true)+") allowed");
+ assert.equal(guard.get(owner,id).allowed,1);
+ let n=0;
+ for(const [,table,body] of accountSql('empty').matchAll(/FROM (\w+) x WHERE ([^)]+)/g)){
+  if(table==='aio_multikonta_reviews_v2')continue;
+  for(const [,column] of body.matchAll(/x\.(\w+)=p.id/g)){
+   db.exec('SAVEPOINT protected');
+   db.prepare('INSERT INTO '+table+'('+column+') VALUES(?)').run(id);
+   assert.equal(guard.get(owner,id).allowed,0,table+'.'+column);
+   db.exec('ROLLBACK TO protected; RELEASE protected');n++;
+  }
+ }
+ assert.ok(n>=32);
+});
 test('Absent social module cannot silently bypass a newly added identity table',()=>{
  db.exec('SAVEPOINT social; DROP TABLE aio_social_identities_v1');
  const without=accountSql('empty',false,false);
