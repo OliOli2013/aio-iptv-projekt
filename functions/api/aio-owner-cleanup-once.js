@@ -1,3 +1,4 @@
+import {SESSION_RULES,SESSION_DETAILS_SQL} from '../_aio_session_controls_v1.js';
 /* Replaces the retired November list. The legacy delete action is intentionally rejected. */
 import {requireAdmin,getOwnerId,sha256} from '../_community.js';
 import {deleteAccountSafely} from '../_aio_delete_account_v1.js';
@@ -178,6 +179,11 @@ export async function onRequestPost({request,env}){
    const session=await ownerSession(request,env);
    const raw=await request.text();if(raw.length>1500)throw fail(400,'Nieprawidłowe dane.');
    let b;try{b=JSON.parse(raw)}catch{throw fail(400,'Nieprawidłowe dane.')}
+   if(b?.action==='alerts'){
+     stage='alerty sesji';
+     const rows=(await env.COMMUNITY_DB.prepare(SESSION_DETAILS_SQL).all()).results;
+     return reply({ok:true,rules:SESSION_RULES,items:rows.slice(0,500),more:rows.length>500});
+   }
    const mode=b?.mode,isAccount=cohorts.includes(mode);
    if(mode==='missing'){
      stage='ocena sesji';

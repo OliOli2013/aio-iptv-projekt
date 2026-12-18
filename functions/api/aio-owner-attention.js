@@ -1,3 +1,4 @@
+import {SESSION_BELL_SQL} from '../_aio_session_controls_v1.js';
 /* AIO Owner Attention V1 — read-only, owner-only aggregated pending queue.
  * No payout is marked verified by this endpoint; it does not alter business status.
  */
@@ -17,6 +18,11 @@ const response=(data,status=200)=>new Response(JSON.stringify(data),{status,head
 
 // Never accept SQL, links, or identity from the browser. All queries are static.
 const DEFINITIONS = [
+  {
+    id:'session-alerts',title:'Sesje i korzystanie z płatnego dostępu',
+    detail:'Zobacz konta z dużą liczbą sesji, częstymi logowaniami lub wydaniami plików z różnych IP.',
+    href:'/aio-owner-cleanup-once#alerty',icon:'⛨',priority:'high',sql:SESSION_BELL_SQL
+  },
   {
     id:'reported-support', title:'Wpłaty zgłoszone do weryfikacji',
     detail:'Deklaracje użytkowników — sprawdź wpłatę przed zatwierdzeniem.',

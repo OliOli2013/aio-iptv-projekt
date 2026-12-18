@@ -136,3 +136,10 @@ test('another open tab updates when the audit is reviewed',async()=>{
   assert.equal(other.bar.querySelector('.aob1-audit').hidden,true);
   assert.equal(other.host.querySelector('.aod3-audit-button').disabled,true);
 });
+test('session alerts count as security items and open only the owner session panel',async()=>{
+  const href='/aio-owner-cleanup-once#alerty';
+  const {host,bar}=await fixture([{id:'session-alerts',count:3,href,latest:'2026-01-01T10:00:00Z'}]);
+  assert.equal(host.querySelector('[data-aod-count="security"]').textContent,'3');
+  assert.equal(bar.querySelector('.aob1-count').textContent,'3');
+  assert.ok(host.descendants().some(node=>node.tag==='a'&&node.href===href));
+});

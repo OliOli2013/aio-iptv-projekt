@@ -1,3 +1,4 @@
+import {sessionSteps,DELIVERY_EVENTS,NETWORK_NOTICE_SQL} from './_aio_session_controls_v1.js';
 import {duplicateProtected,duplicatePolicyOwner,DUPLICATE_PROTECTED_SQL} from './_aio_duplicate_exemptions.js';
 /* AIO Security Journal V1: server-created immutable activity rows & temporary shared-IP review holds.
  * No passwords, cookies, raw e-mails, user agents or raw IPs in this journal.
@@ -63,6 +64,15 @@ export async function ipFingerprint(request){
   // Hashed network fingerprint, not a raw IP. Absence never causes a hold.
   return ip?await sha256('aio-security-ip-v1:'+ip):null;
 }
+// Only call after successful authentication. No raw cookie persists in telemetry.
+export async function sessionGuard(env,request,id,role,tokenHash,isLogin=true){
+  if(role!=='user')return [];
+  await ensureSecurityJournal(env);
+  let previous=null;
+  try { previous=cookieValue(request,'aio_community_session'); } catch { /* malformed cookie cannot identify an old session */ }
+  const old=previous && /^[a-zA-Z0-9_-]{43}$/.test(previous)?await sha256(previous):null;
+  return sessionSteps(env.COMMUNITY_DB,id,tokenHash,old,isLogin);
+}
 export async function logSecurity(env,request,event,userId=null,detail=''){
   try{
     await ensureSecurityJournal(env);
@@ -70,8 +80,14 @@ export async function logSecurity(env,request,event,userId=null,detail=''){
     // Keep the V1 hash namespace for historical comparison; never use XFF here.
     const trustedIp=request.headers.get('CF-Connecting-IP');
     const fingerprint=trustedIp?await sha256('aio-security-ip-v1:'+trustedIp):null;
+    const id=crypto.randomUUID();
     await env.COMMUNITY_DB.prepare(`INSERT INTO aio_security_journal(id,event,user_id,ip_fingerprint,created_at,device,detail)
-      VALUES(?,?,?,?,?,?,?)`).bind(crypto.randomUUID(),safe(event,50),userId||null,fingerprint,iso(),deviceClass(request),safe((!userId&&request?.cf?.botManagement?.verifiedBot===true?'[AIO:verified-bot] ':'')+detail)).run();
+      VALUES(?,?,?,?,?,?,?)`).bind(id,safe(event,50),userId||null,fingerprint,iso(),deviceClass(request),safe((!userId&&request?.cf?.botManagement?.verifiedBot===true?'[AIO:verified-bot] ':'')+detail)).run();
+    // A monitoring outage must not undo the underlying delivery log or grant access.
+    if(userId && fingerprint && DELIVERY_EVENTS.includes(event)){
+      try { await env.COMMUNITY_DB.prepare(NETWORK_NOTICE_SQL).bind(crypto.randomUUID(),id).run(); }
+      catch { console.warn('[AIO] Nie zapisano sygnału równoległego pobierania.'); }
+    }
     return true;
   }catch(e){console.error('AIO Security Journal: write failed',String(e?.message||'error'));return false;}
 }

@@ -4,10 +4,28 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <meta name="robots" content="noindex,nofollow"><style>.menu{display:flex;flex-wrap:wrap;gap:10px}a{color:#97e9f8}button{font:inherit;font-weight:600}button[aria-pressed=true]{outline:2px solid #97e9f8}label{display:block;margin:10px 0}#status{font-size:1.04rem}td{overflow-wrap:anywhere;max-width:320px}button:hover{filter:brightness(1.13)}h2{font-size:1.18rem}section[hidden]{display:none}</style>
-</head>
+<style>
+#alerty{scroll-margin:20px}#alerty h2{margin:0}#alerty header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+#alerty .muted{font-size:.92rem}#signalStatus{margin:.5rem 0}#signalRows{list-style:none;padding:0;max-height:520px;overflow:auto;margin:0}
+#signalRows li{padding:14px 0;border-top:1px solid #35435b;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:10px 24px;align-items:center}
+#signalRows strong,#signalRows small{display:block;overflow-wrap:anywhere}
+#signalRows small{color:#bdcbe1}#signalRows .signal{color:#fcce90;font-weight:600}
+#signalSearch{max-width:100%;width:17rem;box-sizing:border-box}#signalTools{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#signalTools[hidden],#alerty [hidden]{display:none}
+#alerty button:focus-visible,#signalSearch:focus-visible{outline:3px solid #dcb771;outline-offset:3px}
+@media(max-width:600px){#signalRows li{grid-template-columns:minmax(0,1fr);gap:6px}#alerty{padding:14px}}
+</style></head>
 <body class="aio-orbit-site"><main>
 <nav><a href="/aio-vpn-guard">← VPN Guard</a> &nbsp; · &nbsp; <a href="/aio-security-center">Centrum Bezpieczeństwa</a></nav>
 <h1>Sesje i porządkowanie kont</h1>
+<section class="panel" id="alerty" aria-labelledby="signalsTitle">
+<header><h2 id="signalsTitle">Alerty sesji i płatnego dostępu</h2><button id="signalsRefresh" type="button">Odśwież alerty</button></header>
+<p id="signalRules" class="muted">Tylko właściciel może zobaczyć konta wymagające sprawdzenia.</p>
+<div id="signalTools" hidden><label for="signalSearch">Znajdź profil</label><input id="signalSearch" type="search" autocomplete="off" placeholder="Nazwa profilu"></div>
+<p role="status" id="signalStatus" aria-live="polite"></p>
+<ul id="signalRows" aria-label="Konta wymagające uwagi"></ul>
+<p class="muted">Sesja może być ważna, choć nikt jej teraz nie używa. IP pochodzi z chwili logowania. System i przeglądarka nie identyfikują sprzętu. Alerty służą do weryfikacji i same nie blokują konta.</p>
+</section>
 <p>Wybierz zakres, aby zobaczyć listę. Sam podgląd niczego nie usuwa. Każda lista wygasa po 10 minutach.</p>
 <section class="panel"><h2>Sesje użytkowników</h2>
 <p>Podgląd korzysta z ostatniej ważnej kontroli sesji lub aktualnej oceny adresu logowania w AIO. Adres zapisany przy logowaniu może różnić się od obecnego. Wszystkie podglądy pomijają administratorów.</p>
@@ -26,6 +44,6 @@
 <label id="label" for="approval"></label><input id="approval" autocomplete="off" spellcheck="false">
 <button id="execute" class="danger" disabled>Wykonaj</button></section>
 <p id="result" class="success" role="status" aria-live="polite"></p>
-</main><script defer src="/assets/js/aio-owner-hygiene-v2.js?v=20261218c"></script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
+</main><script defer src="/assets/js/aio-owner-hygiene-v2.js?v=20261218d"></script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 </body></html>

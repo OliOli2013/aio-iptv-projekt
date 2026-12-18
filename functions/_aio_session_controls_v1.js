@@ -1,0 +1,85 @@
+/* AIO session limits. All account inputs are from a successful server-side
+ * authentication. The insert, rotation, audit and cap share ONE db.batch.
+ * No inferred device identity, raw session IDs, network bans or grant changes. */
+export const SESSION_RULES=Object.freeze({warn:4,max:5,day:5,week:10,minutes:15});
+const {warn,max,day,week,minutes}=SESSION_RULES;
+const live="datetime(expires_at)>datetime('now')";
+const cutoff7="strftime('%Y-%m-%dT%H:%M:%fZ','now','-7 days')";
+const cutoff1="strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 day')";
+const cutoff15="strftime('%Y-%m-%dT%H:%M:%fZ','now','-"+minutes+" minutes')";
+const ordinary="EXISTS(SELECT 1 FROM community_profiles p WHERE p.id=? AND p.role='user')";
+
+// Keep the newly authenticated session even if an old client's clock is wrong.
+// Only an actual matching session cookie on this same account is rotated.
+// The just-created row has not yet been counted in the login journal.
+export function sessionSteps(db,userId,current,previous,isLogin=true){
+ const steps=[];
+ if(previous&&previous!==current)steps.push(db.prepare(
+   'DELETE FROM community_sessions WHERE user_id=? AND token_hash=? AND '+ordinary
+ ).bind(userId,previous,userId));
+ steps.push(db.prepare(`INSERT INTO aio_security_journal(id,event,user_id,created_at,device,detail)
+   SELECT ?,CASE WHEN n>${max} THEN 'session_trimmed' ELSE 'session_attention' END,
+     ?,strftime('%Y-%m-%dT%H:%M:%fZ','now'),'',
+     'Ważne sesje '||min(n,${max})||' • zakończone '||max(n-${max},0)||' • logowania 24 h '||d||' • 7 dni '||w
+   FROM (SELECT (SELECT count(*) FROM community_sessions WHERE user_id=? AND ${live}) AS n,
+     coalesce(sum(created_at>=${cutoff1}),0)+? AS d,count(*)+? AS w
+     FROM aio_security_journal WHERE event='login_ok' AND user_id=? AND created_at>=${cutoff7})
+   WHERE (n>=${warn} OR d>=${day} OR w>=${week}) AND ${ordinary}`)
+   .bind(crypto.randomUUID(),userId,userId,Number(isLogin),Number(isLogin),userId,userId));
+ steps.push(db.prepare(`DELETE FROM community_sessions WHERE user_id=? AND ${ordinary}
+   AND token_hash IN (SELECT token_hash FROM community_sessions
+    WHERE user_id=? AND token_hash<>? AND ${live}
+    ORDER BY julianday(last_seen_at) DESC,julianday(created_at) DESC,rowid DESC LIMIT -1 OFFSET ${max-1})`)
+    .bind(userId,userId,userId,current));
+ return steps;
+}
+
+// Only completed admission events, not page views, denials, HEAD requests or
+// sign-ins. The second network is a review signal, not proof of account sharing.
+export const DELIVERY_EVENTS=['download_issued','external_link_handoff','post_link_handoff'];
+const admitted=DELIVERY_EVENTS.map(x=>"'"+x+"'").join(',');
+export const NETWORK_NOTICE_SQL=`INSERT INTO aio_security_journal(id,event,user_id,created_at,device,detail)
+ SELECT ?,'paid_network_attention',j.user_id,j.created_at,'',
+   'Wydania plików lub linków z różnych IP w ciągu ${minutes} min'
+ FROM aio_security_journal j JOIN community_profiles p ON p.id=j.user_id
+ WHERE j.id=? AND p.role='user' AND j.event IN (${admitted}) AND j.ip_fingerprint IS NOT NULL
+ AND EXISTS(SELECT 1 FROM aio_security_journal b
+  WHERE b.user_id=j.user_id AND b.event IN (${admitted})
+  AND b.created_at>=${cutoff15} AND b.ip_fingerprint<>j.ip_fingerprint
+  AND (EXISTS(SELECT 1 FROM aio_vip_grants v WHERE v.user_id=j.user_id AND v.status='active'
+         AND min(j.created_at,b.created_at)>=v.issued_at AND max(j.created_at,b.created_at)<v.expires_at)
+   OR EXISTS(SELECT 1 FROM aio_access_account_grants g WHERE g.user_id=j.user_id
+         AND g.source IN ('verified_receipt','owner_verified_support','owner_manual_grant')
+         AND min(j.created_at,b.created_at)>=g.issued_at AND max(j.created_at,b.created_at)<g.expires_at)))
+ AND NOT EXISTS(SELECT 1 FROM aio_security_journal x WHERE x.user_id=j.user_id
+   AND x.event='paid_network_attention' AND x.created_at>=${cutoff15})`;
+
+// Both the owner's bell and the detail panel use exactly the same scope.
+// Recent warning events stay visible for seven days even after a sign-out.
+const signals=`WITH live_rows AS (
+ SELECT user_id,count(*) AS live,count(distinct nullif(ip_address,'')) AS ips,
+   sum(datetime(last_seen_at)>=datetime('now','-${minutes} minutes')) AS active,
+   max(created_at) AS issued FROM community_sessions WHERE ${live} GROUP BY user_id
+), activity AS (
+ SELECT user_id, sum(event='login_ok' AND created_at>=${cutoff1}) d,
+   sum(event='login_ok') w, count(distinct CASE WHEN event='login_ok' THEN nullif(device,'') END) classes,
+   sum(event='session_trimmed') rotations, sum(event='paid_network_attention') paid,
+   sum(event='paid_account_sharing_hold') holds, sum(event='session_attention') warnings,
+   max(created_at) last_event
+ FROM aio_security_journal WHERE created_at>=${cutoff7} AND event IN
+  ('login_ok','session_attention','session_trimmed','paid_network_attention','paid_account_sharing_hold')
+  AND user_id IS NOT NULL GROUP BY user_id
+), cases AS (
+ SELECT p.id,CASE WHEN instr(p.display_name,'@') THEN 'Nazwa ukryta' ELSE substr(p.display_name,1,60) END name,
+  coalesce(l.live,0) live,coalesce(l.active,0) active,coalesce(l.ips,0) ips,
+  coalesce(a.d,0) d,coalesce(a.w,0) w,coalesce(a.classes,0) classes,
+  coalesce(a.rotations,0) rotations,coalesce(a.paid,0) paid,coalesce(a.holds,0) holds,
+  coalesce(a.warnings,0) warnings,max(coalesce(l.issued,''),coalesce(a.last_event,'')) latest
+ FROM community_profiles p LEFT JOIN live_rows l ON l.user_id=p.id
+ LEFT JOIN activity a ON a.user_id=p.id
+ WHERE p.role='user' AND (l.live>=${warn} OR a.d>=${day} OR a.w>=${week} OR a.rotations>0
+   OR a.paid>0 OR a.holds>0 OR a.warnings>0)
+)`;
+export const SESSION_BELL_SQL=signals+' SELECT count(*) n,max(latest) latest FROM cases';
+export const SESSION_DETAILS_SQL=signals+` SELECT name,live,active,ips,d,w,classes,rotations,paid,holds,warnings,latest
+ FROM cases ORDER BY paid DESC,holds DESC,rotations DESC,latest DESC,id LIMIT 501`;

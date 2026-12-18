@@ -27,7 +27,7 @@ import {
 } from "../_community.js";
 import {emailSendingReady,sendVerificationEmail,emailVerificationStatus,ensureEmailVerificationSchema} from "../_aio_email_verification.js";
 import {automaticResetEnabled,verifyResetChallenge,sendAutomaticPasswordReset,queueManualPasswordReset} from '../_aio_password_reset_auto_v1.js'; // AIO_AUTO_RESET_WP_V1
-import {logSecurity,reviewSharedIpAtLogin,activeSharedHold,reviewPaidSessionSharing} from "../_aio_security_journal.js";
+import {sessionGuard,logSecurity,reviewSharedIpAtLogin,activeSharedHold,reviewPaidSessionSharing} from "../_aio_security_journal.js";
 import {reserveRegistrationIp,rollbackRegistrationIp,permitRegistrationStatement,checkAfterValidLogin,NOTICE as IP_POLICY_NOTICE} from '../_aio_ip_one_account_v7.js';
 import {getStatus} from "../_aio_account_access.js";
 
@@ -321,10 +321,12 @@ export async function onRequestPost({request, env}) {
       const token = randomToken();
       const tokenHash = await sha256(token);
       const expires = addDays(30);
-      await db.prepare(`
+      await db.batch([db.prepare(`
         INSERT INTO community_sessions(token_hash,user_id,expires_at,created_at,last_seen_at,ip_address,user_agent)
         VALUES(?,?,?,?,?,?,?)
-      `).bind(tokenHash,id,expires,isoNow(),isoNow(),ip,request.headers.get("user-agent")||"").run();
+      `).bind(tokenHash,id,expires,isoNow(),isoNow(),ip,request.headers.get("user-agent")||""),
+        ...await sessionGuard(env,request,id,'user',tokenHash,false)
+      ]);
       await recordIp(env,id,ip,"access");
       // Post-registration observation: never blocks account creation or changes entitlements.
       await scanSimilarityForUser(env,id).catch(e=>console.error('[AIO similarity signup]',String(e?.message||e).slice(0,120)));
@@ -408,6 +410,7 @@ export async function onRequestPost({request, env}) {
         INSERT INTO community_sessions(token_hash,user_id,expires_at,created_at,last_seen_at,ip_address,user_agent)
         VALUES(?,?,?,?,?,?,?)
       `).bind(tokenHash,auth.user_id,expires,isoNow(),isoNow(),ip,request.headers.get("user-agent")||""),
+      ...await sessionGuard(env,request,auth.user_id,auth.role,tokenHash),
       db.prepare(`UPDATE community_auth SET last_login_at=? WHERE user_id=?`).bind(isoNow(),auth.user_id),
       db.prepare(`DELETE FROM community_sessions WHERE datetime(expires_at) <= datetime('now')`)
     ]);

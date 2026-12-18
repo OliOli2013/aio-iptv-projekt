@@ -11,6 +11,51 @@
    if(!response.ok||!r.ok)throw Error(r.error||'Nie udało się potwierdzić operacji.');
    return r;
  }
+ let signals=null;
+ function displaySignals(){
+   const list=$('signalRows');list.replaceChildren();
+   if(!signals)return;
+   const q=$('signalSearch').value.trim().toLocaleLowerCase('pl');
+   const {items,rules:r,more}=signals;
+   const matching=items.filter(row=>String(row.name||'').toLocaleLowerCase('pl').includes(q));
+   $('signalStatus').textContent=items.length?'Widoczne konta '+matching.length+' z '+items.length+(more?' • Lista ograniczona do 500 wyników.':'.'):'Brak alertów z ostatnich 7 dni.';
+   for(const row of matching){
+     const li=document.createElement('li'),who=document.createElement('div'),why=document.createElement('div');
+     const label=(el,tag,text,cls='')=>{const node=document.createElement(tag);node.textContent=text;node.className=cls;el.append(node);};
+     const flags=[];
+     if(row.paid)flags.push('Płatne pliki lub linki z różnych IP w '+r.minutes+' min');
+     if(row.holds)flags.push('Sygnał współdzielenia płatnego dostępu');
+     if(row.rotations)flags.push('Przekroczenia limitu sesji • '+row.rotations);
+     if(row.live>=r.warn)flags.push('Wiele ważnych sesji');
+     if(row.d>=r.day||row.w>=r.week)flags.push('Częste logowania');
+     if(!flags.length&&row.warnings)flags.push('Wcześniejsze przekroczenie progu');
+     label(who,'strong',row.name||'Nazwa ukryta');
+     label(who,'small','Ostatnie zdarzenie • '+new Date(row.latest).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'}));
+     label(why,'span',flags.join(' · '),'signal');
+     label(why,'small','Ważne sesje '+row.live+' • aktywne w '+r.minutes+' min '+row.active+' • różne IP ważnych sesji '+row.ips);
+     label(why,'small','Logowania w 24 h '+row.d+' • w 7 dni '+row.w+' • typy systemu i przeglądarki w 7 dni '+row.classes);
+     li.append(who,why);list.append(li);
+   }
+ }
+ async function refreshSignals(){
+   const b=$('signalsRefresh');
+   if(b.disabled)return;
+   b.disabled=true;signals=null;$('signalRows').replaceChildren();$('signalTools').hidden=true;
+   $('signalStatus').textContent='Sprawdzam sesje i dziennik logowań…';
+   try{
+     signals=await api({action:'alerts'});
+     const r=signals.rules;
+     $('signalRules').textContent='Dzwonek powiadamia od '+r.warn+' ważnych sesji, '+r.day+' logowań w 24 godziny lub '+r.week+' w 7 dni. Limit to '+r.max+' sesji. Kolejne logowanie kończy najdawniej używaną sesję. Sprawdzamy też wydania plików i linków z różnych IP w ciągu '+r.minutes+' minut przy aktywnym VIP lub dostępie 7-dniowym.';
+     $('signalTools').hidden=!signals.items.length;
+     displaySignals();
+   }catch(e){$('signalStatus').textContent='Nie można odczytać alertów. '+e.message;}
+   finally{b.disabled=false;}
+ }
+ $('signalsRefresh').addEventListener('click',refreshSignals);
+ $('signalSearch').addEventListener('input',displaySignals);
+ window.addEventListener('pageshow',e=>{if(e.persisted)void refreshSignals();});
+ window.addEventListener('pagehide',()=>{signals=null;$('signalRows').replaceChildren();$('signalSearch').value='';});
+ void refreshSignals();
  const scanText=(counts,extra,remote)=>'Sprawdzenia zdalne '+remote+'. Sesje według oceny adresu logowania • '+
     Object.entries(counts).map(([k,n])=>(labels[k]||'Brak wyniku')+' '+n).join(' · ')+'. VPN, proxy lub Tor poza grupą historyczną • '+extra+'.';
  async function scan({keys,time}){
@@ -90,6 +135,7 @@
        const r=await api({action:'apply',mode,time,confirm,id:item.id,digest:item.digest});
        n+=r.closed;$('result').textContent=prefix+' • '+n;
      }
+     if(!account)void refreshSignals();
      status('Operacja zakończona. Otwórz ponownie podgląd, aby sprawdzić wynik.');
    }catch(e){status('Wstrzymano. '+(mode==='missing'?'':prefix+' • '+n+'. ')+e.message,true);}
    finally{$('preview').hidden=true;$('approval').value='';$('items').replaceChildren();lock(false);}

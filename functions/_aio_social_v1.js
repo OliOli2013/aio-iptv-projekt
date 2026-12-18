@@ -18,7 +18,7 @@ import {strictSessionGate} from './_aio_strict_ip_v4.js';
 import {emailIsBlocked} from './_aio_email_blocks.js';
 import {issueAppealSession} from './_aio_appeal_session_v2.js';
 import {ensureEmailVerificationSchema, sendVerificationEmail, emailVerificationStatus, emailSendingReady} from './_aio_email_verification.js';
-import {logSecurity} from './_aio_security_journal.js';
+import {logSecurity,sessionGuard} from './_aio_security_journal.js';
 
 const FLOW_TTL_MS = 10 * 60 * 1000;
 const COOKIE_NAME = 'aio_social_state';
@@ -393,10 +393,11 @@ async function loginExisting(env,req,person){
     if(!category)throw error;
     return {code:'appeal',appealCookie:await issueAppealSession(env,account.user_id,category)};
   }
-  const token=randomToken(),at=isoNow();
+  const token=randomToken(),at=isoNow(),tokenHash=await sha256(token);
   await db.batch([
     db.prepare('INSERT INTO community_sessions(token_hash,user_id,expires_at,created_at,last_seen_at,ip_address,user_agent) VALUES(?,?,?,?,?,?,?)')
-      .bind(await sha256(token),account.user_id,addDays(30),at,at,clientIp(req),req.headers.get('user-agent')||''),
+      .bind(tokenHash,account.user_id,addDays(30),at,at,clientIp(req),req.headers.get('user-agent')||''),
+    ...await sessionGuard(env,req,account.user_id,account.role,tokenHash),
     db.prepare('UPDATE community_auth SET last_login_at=? WHERE user_id=?').bind(at,account.user_id),
     db.prepare('UPDATE aio_social_identities_v1 SET last_login_at=? WHERE provider=? AND subject=?').bind(at,person.provider,person.subject)
   ]);
