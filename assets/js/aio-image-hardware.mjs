@@ -49,7 +49,7 @@ function uclan(model){
     '4K Pro':'https://uclan.tv/index.php?controller=product&id_lang=1&id_product=21&rewrite=ustym-4k-pro',
     '4K Pro PVR HDD':'https://uclan.tv/index.php?controller=product&id_lang=1&id_product=54&rewrite=ustym-4k-pro',
     '4K Pro Twin':'https://uclan.tv/index.php?controller=product&id_lang=1&id_product=52&rewrite=ustym-4k-pro',
-    '4K Pro Twin S2X PVR HDD':'https://uclan.tv/index.php?controller=cms&id_cms=8&id_lang=1',
+    '4K Pro Twin S2X PVR HDD':'https://uclan.tv/index.php?controller=product&id_lang=1&id_product=53&rewrite=ustym-4k-pro',
     '4K Pro Ultimate V4':'https://uclan.tv/index.php?controller=product&id_lang=1&id_product=112&rewrite=ustym-4k-pro'
   };
   if(!Object.hasOwn(pro,model))return;
@@ -118,8 +118,18 @@ function octagon(model){
 
 // OpenPLi uses target names different from those used by OpenATV.
 // The USB-labelled ZIPs here are opened inside a running Flash Image, not at power-on.
-function openpli(model){
+function openpli(brand,model){
+  const octagon=brand==='octagon';
   const targets={
+    'SF8008':['SF8008','sf8008','multiboot'],
+    'SF8008 Combo':['SF8008','sf8008','multiboot'],
+    'SF8008 Single':['SF8008','sf8008','multiboot'],
+    'SF8008 Twin':['SF8008','sf8008','multiboot'],
+    'SF8008 Supreme':['SF8008','sf8008','multiboot'],
+    'SF8008 Supreme Combo':['SF8008','sf8008','multiboot'],
+    'SF8008 Supreme Twin':['SF8008','sf8008','multiboot'],
+    'SF8008 V3 Supreme Combo':['SF8008','sf8008','multiboot'],
+    'SF8008 V3 Supreme Twin':['SF8008','sf8008','multiboot'],
     'H3 AC':['H3.AC','h3','usb'],'H5 AC':['H5.AC','h5','usb'],
     H4:['H4','h4','usb'],H6:['H6','h6','usb'],
     'H7 AC':['H7.AC','h7','multiboot'],
@@ -127,13 +137,14 @@ function openpli(model){
     'H9 Combo SE':['H9%2BCombo%2BSE','h9combose','emmc'],
     'H10 Combo':['H10','h10','emmc']
   };
-  if(!Object.hasOwn(targets,model))return;
+  if(!Object.hasOwn(targets,model)||octagon!==(targets[model][1]==='sf8008'))return;
   const [page,code,type]=targets[model],multiple=type!=='usb',h10=model==='H10 Combo';
-  return boot('openpli-local','OpenPLi · Flash image','https://openpli.org/download/zgemma/'+page+'/','Wydania OpenPLi · '+page.replaceAll('%2B',' '),
+  return boot('openpli-local','OpenPLi · Flash image','https://openpli.org/download/'+brand+'/'+page+'/','Wydania OpenPLi · '+page.replaceAll('%2B',' '),
     'Potrzebujesz działającego OpenPLi z funkcją Flash image. '+(multiple?multi:'Przy pojedynczej partycji zapis zastąpi obecny system.')+
     (model==='H9.2S SE'?' Oznaczenie h9se dotyczy paczki z karty H9.2S SE w OpenPLi. Nie przenoś go na kopie innych dystrybucji.':'')+
-    (h10?' Karta wydawcy obejmuje rodzinę H10. Kontynuuj tylko po potwierdzeniu zgodności z wariantem Combo.':''),
-    ['Sprawdź na etykiecie Zgemma '+model+'. Otwórz przypisaną kartę OpenPLi, wybierz stabilne wydanie z oznaczeniem -'+code+'- i końcówką _'+type+'.zip. Pomiń pliki recovery.',
+    (h10?' Karta wydawcy obejmuje rodzinę H10. Kontynuuj tylko po potwierdzeniu zgodności z wariantem Combo.':'')+
+    (octagon?' To wydanie dla rodziny SF8008. Mini korzysta z osobnych paczek. Dla Supreme wymagane jest OpenPLi 9.0 lub nowsze. Potwierdź swoją rewizję i pozostaw slot Define OS bez zmian.':''),
+    ['Sprawdź na etykiecie '+(octagon?'Octagon ':'Zgemma ')+model+'. Otwórz przypisaną kartę OpenPLi, wybierz stabilne wydanie z oznaczeniem -'+code+'- i końcówką _'+type+'.zip. Pomiń pliki recovery.',
      'Skopiuj cały ZIP do folderu images na nośniku USB lub dysku widocznym w tunerze. Nie rozpakowuj paczki ani nie zmieniaj jej nazwy.',
      'Z działającego systemu wejdź w Menu → Ustawienia → Flash image → Downloaded Images. Sprawdź nazwę pobranego pliku i wybierz Flash Image. Jeśli instalator nie wyświetla pliku, przerwij.',
      multiple?slot:'Sprawdź cel zapisu i możliwość powrotu do działającego systemu. Potwierdź nadpisanie dopiero po wykonaniu kopii poza tunerem.',
@@ -258,8 +269,8 @@ export function extraMethods(row){
   const {brand,model}=row;
   if(brand==='nbox'&&['BSKA','BSLA','BXZB','BZZB'].includes(model))return nbox(model);
   let method;
-  if(brand==='octagon')method=octagon(model);
-  if(brand==='zgemma')return [zgemma(model),openpli(model)].filter(Boolean);
+  if(brand==='octagon')return [octagon(model),openpli(brand,model)].filter(Boolean);
+  if(brand==='zgemma')return [zgemma(model),openpli(brand,model)].filter(Boolean);
   if(brand==='gigablue')method=gigablue(model);
   if(brand==='ustym')method=uclan(model);
   if(brand==='amiko')method=amiko(model)||spark(row);

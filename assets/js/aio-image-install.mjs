@@ -1,6 +1,6 @@
 import {getHierarchy,receivers,readReceiver,searchKey,reportReceiver} from './aio-receivers.mjs?v=20261218-modele';
-import {guideFor,cardLink} from './aio-image-methods.mjs?v=20261218-3';
-import {inspectZip} from './aio-image-builds.mjs?v=20261218-3';
+import {guideFor,cardLink} from './aio-image-methods.mjs?v=20261218-4';
+import {inspectZip,isSourcePage} from './aio-image-builds.mjs?v=20261218-4';
 import {mountCompare} from './aio-image-compare.mjs?v=20261218-modele';
 
 const $=id=>document.getElementById('ig-'+id);
@@ -18,12 +18,15 @@ const action=(text,fn,cl='ig-action')=>{
 const link=(text,url)=>{
   const a=el('a',text);a.href=url;
   if(url.startsWith('https://')){a.target='_blank';a.rel='noopener noreferrer';}
+  // These are rendered, pinned source pages. A .conf/.sh/.py suffix otherwise
+  // records a documentation view as a paid file request. No raw or release URLs.
+  if(isSourcePage(url))a.dataset.supportBypass='true';
   return a;
 };
 const notice=text=>{$('notice').textContent=text;$('notice').hidden=!text;};
 async function json(path,fallback){
   try{
-    const response=await fetch('/data/'+path+'.json?v=20261218-3',{cache:'no-cache'});
+    const response=await fetch('/data/'+path+'.json?v=20261218-4',{cache:'no-cache'});
     if(response.ok)return await response.json();
   }catch{ /* Each unavailable catalogue is isolated. */ }
   return fallback;

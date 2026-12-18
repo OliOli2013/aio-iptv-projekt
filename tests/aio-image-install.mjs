@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {receivers,profileReceiver,guideURL,searchKey} from '../assets/js/aio-receivers.mjs';
 import {deviceMethod,backups,backupMethod,packageFor,cardLink,guideFor} from '../assets/js/aio-image-methods.mjs';
-import {inspectZip} from '../assets/js/aio-image-builds.mjs';
+import {inspectZip,isSourcePage} from '../assets/js/aio-image-builds.mjs';
 import {images} from '../assets/js/aio-image-compare.mjs';
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
@@ -60,6 +60,7 @@ for(const r of rows){
   for(const filter of filters)counts[filter]=(counts[filter]||0)+1;
   if(build){
     profiles.add(build.box);
+    assert.ok(isSourcePage(build.source),build.source);
     assert.ok(build.source.endsWith('/meta-brands/'+build.config));
     assert.match(build.source,/^https:\/\/github\.com\/oe-alliance\/oe-alliance-core\/blob\/[0-9a-f]{40}\//);
     assert.ok(build.listed?build.box===sources.openatv[r.brand][r.model]:r.name==='Zgemma H9 Combo SE');
@@ -73,6 +74,9 @@ for(const r of rows){
     assert.equal(method.steps.length,new Set(method.steps).size);
     if(!method.id.startsWith('multi-'))assert.equal(new URL(method.source).protocol,'https:');
     if(method.modelSource)assert.equal(new URL(method.modelSource).protocol,'https:');
+    for(const url of [method.source,method.modelSource].filter(Boolean)){
+      assert.equal(isSourcePage(url),url.startsWith('https://github.com/')&&url.includes('/blob/'),url);
+    }
   }
 }
 assert.deepEqual([...profiles].sort(),Object.keys(builds.profiles).sort());
@@ -80,6 +84,12 @@ assert.equal(counts.steps,rows.length);
 assert.equal(counts.copy,16);
 assert.ok(counts.hardware>=192&&counts.menu>=330&&counts.pli>=8);
 assert.equal(counts.factory,3);
+const configPage=forModel('octagon','SF8008').build.source;
+for(const url of [configPage+'?raw=true',configPage.replace('/blob/','/raw/'),configPage.replace('github.com','github.com.example.org'),
+  'https://github.com/openatv/enigma2/releases/download/test/image.zip','https://openpli.org/download/zgemma/',
+  'https://raw.githubusercontent.com/openatv/enigma2/master/flash.sh','/api/aio-member-download?id=multi-158']){
+  assert.equal(isSourcePage(url),false,url);
+}
 for(const model of ['BSKA','BSLA','BXZB','BZZB']){
   const n=forModel('nbox',model);
   assert.equal(n.preset,undefined);
@@ -89,6 +99,16 @@ for(const model of ['BSKA','BSLA','BXZB','BZZB']){
 }
 assert.equal(forModel('octagon','SF1008P').methods[0].id,'hs9510-usb');
 assert.equal(forModel('octagon','SF1008P').preset,undefined);
+for(const name of ['SF8008 Twin','SF8008 Supreme','SF8008 V3 Supreme Twin']){
+  const g=forModel('octagon',name);
+  assert.equal(g.build.box,'sf8008');
+  assert.ok(g.filters.has('zip')&&g.filters.has('pli'));
+  assert.ok(g.methods.find(x=>x.id==='openpli-local').steps[0].includes('_multiboot.zip'));
+  assert.ok(g.methods.find(x=>x.id==='openatv').warning.includes('sf8008m'));
+}
+assert.equal(forModel('octagon','SF8008 V3 Supreme Twin').entry,undefined);
+assert.equal(forModel('octagon','SF8008 Mini').build.box,'sf8008m');
+assert.equal(forModel('octagon','SF8008 Mini').filters.has('pli'),false);
 assert.equal(forModel('octagon','SF208 E2 HD').preset.steps.join(' ').includes('CH+'),true);
 assert.equal(forModel('gigablue','UHD Trio 4K').preset.id,'openatv');
 assert.equal(forModel('gigablue','UHD Trio 4K Pro').preset.id,'openatv');
@@ -150,8 +170,11 @@ assert.equal((await inspectZip(zip(good,files),testBuild)).match,true);
 for(const wrong of ['openatv-8.0.1-zgemmah32tcse-20261217_usb.zip','openatv-8.0.1-zgemmah32tc-20261217_recovery_usb.zip','other.zip','image.ipk']){
   assert.equal((await inspectZip(zip(wrong,files),testBuild)).match,false);
 }
-for(const paths of [files.slice(1),[...files,files[0]],[...files,'usb_update.bin'],[...files,'../escape'],['h9/kernel.bin','h9/rootfs.bin']]){
+for(const paths of [files.slice(1),[...files,files[0]],[...files,'usb_update.bin'],[...files,'gigablue/gpt4.bin'],[...files,'../escape'],['h9/kernel.bin','h9/rootfs.bin']]){
   assert.equal((await inspectZip(zip(good,paths),testBuild)).match,false);
 }
 assert.equal((await inspectZip(Object.assign(new Blob(['bad index']),{name:good}),testBuild)).match,false);
+const sfZip=zip('openatv-8.0.1-sf8008-20261217_mmc.zip',['octagon/sf8008/kernel.bin','octagon/sf8008/rootfs.tar.bz2']);
+assert.equal((await inspectZip(sfZip,forModel('octagon','SF8008 V3 Supreme Twin').build)).match,true);
+assert.equal((await inspectZip(sfZip,forModel('octagon','SF8008 Mini').build)).match,false);
 console.log('Instalacja image OK • '+rows.length+' modeli • '+JSON.stringify(counts)+' • '+profiles.size+' profili OE • '+backups.length+' kopii • '+Object.keys(images).length+' systemów');

@@ -104,6 +104,17 @@ def check_installation(page):
     expect(page.locator('#ig-choice [aria-pressed="true"]')).to_have_attribute('data-method','openatv')
     page.locator('[data-method="gb-restore"]').click()
     expect(page.locator('#ig-steps')).to_contain_text('przedniego USB')
+    page.locator('#ig-scope').select_option('zip')
+    page.locator('#ig-brand').select_option('octagon')
+    page.locator('#ig-model').select_option('SF8008 V3 Supreme Twin')
+    expect(page.locator('.ig-checkzip input')).to_be_visible()
+    expect(page.locator('.ig-checkzip summary')).to_contain_text('· sf8008')
+    expect(page.locator('#ig-steps')).to_contain_text('Define OS')
+    expect(page.locator('#ig-sources a[href*="oe-alliance"][data-support-bypass="true"]')).to_have_count(1)
+    expect(page.locator('#ig-links a[href*="#mc-"]')).to_have_count(0)
+    page.locator('#ig-scope').select_option('pli')
+    expect(page.locator('#ig-steps')).to_contain_text('_multiboot.zip')
+    expect(page.locator('#ig-steps a[href*="openpli.org/download/"][data-support-bypass]')).to_have_count(0)
     assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth+2')
 
 with sync_playwright() as pw:

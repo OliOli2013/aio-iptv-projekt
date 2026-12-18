@@ -1,5 +1,5 @@
-import {receiverBuild,menuMethod} from './aio-image-builds.mjs?v=20261218-3';
-import {extraMethods} from './aio-image-hardware.mjs?v=20261218-3';
+import {receiverBuild,menuMethod} from './aio-image-builds.mjs?v=20261218-4';
+import {extraMethods} from './aio-image-hardware.mjs?v=20261218-4';
 
 /* Only explicit model lists select a hardware procedure or a Multi-Click card.
    A build identifier, processor, brand or partial name is never a compatibility rule. */
