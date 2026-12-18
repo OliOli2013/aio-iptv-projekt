@@ -40,7 +40,7 @@ async function handle(context){
   const path=new URL(request.url).pathname;
   if(isRetired(path))return accessDenied('Wersja 1.0.0 została wycofana. Aktualną wersję znajdziesz w dziale Listy kanałów.',410);
   const vipOnly=isVipOnly(path);
-  const publicKey=vipOnly?null:publicPluginKey(path);
+  const publicKey=vipOnly?null:publicPluginKey(new URL(request.url).pathname);
   if(publicKey){
     try{return await servePublicPlugin(context,publicKey);}
     catch(error){console.error('[AIO public author plugin]',error?.message);return accessDenied('Nie udało się odczytać publicznego pliku.',503);}
