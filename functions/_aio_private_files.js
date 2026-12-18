@@ -13,6 +13,16 @@ export function r2KeyFromPath(pathname){
      decoded.split('/').includes('.') || decoded.endsWith('/') || IMAGE.test(decoded))return null;
   return decoded.slice(1); // pliki/subdir/file.zip
 }
+// VIP objects live outside pliki/ so older deployments cannot serve them via a 7-day grant.
+export function isVipOnly(pathname){
+  return /^pliki\/enigma2-plugin-extensions-aiotvplive_[^/]+_all\.(?:ipk|deb)$/i.test(r2KeyFromPath(pathname)||'');
+}
+export function vipAllowed(state){
+  return state?.email_verified===true && state.active===true && (state.vip===true || state.owner===true);
+}
+export function isRetired(pathname){
+  return isVipOnly(pathname) && /_1\.0\.0_all\./i.test(r2KeyFromPath(pathname));
+}
 export function parseSingleRange(value,size){
   if(!value)return null;
   const match=/^bytes=(\d*)-(\d*)$/i.exec(String(value).trim());
@@ -31,10 +41,15 @@ export function parseSingleRange(value,size){
 function reject(status,message,extra={}){
   return new Response(message,{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store',...extra}});
 }
-export async function readPrivateFile(request,env){
+export async function readPrivateFile(request,env,state=null){
   if(!env.AIO_PRIVATE_FILES || typeof env.AIO_PRIVATE_FILES.get!=='function')
     return reject(503,'Prywatne pliki R2 nie są podłączone do Cloudflare Pages.');
-  const key=r2KeyFromPath(new URL(request.url).pathname);
+  const path=new URL(request.url).pathname;
+  const logical=r2KeyFromPath(path);
+  if(isRetired(path))return reject(410,'Wersja 1.0.0 została wycofana.');
+  const vipOnly=isVipOnly(path);
+  if(vipOnly&&!vipAllowed(state))return reject(403,'Ten plik wymaga aktywnego VIP.');
+  const key=vipOnly?'vip/'+logical.slice(6):logical;
   if(!key)return reject(400,'Niedozwolona ścieżka pliku.');
   // The legacy R2 object must stay reachable. Its embedded package version is 2.0+pl1.
   const filename=key==='pliki/enigma2-plugin-extensions-dreamosatxsignal_2.0+pl2_all.ipk'

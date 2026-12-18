@@ -1,5 +1,28 @@
 [
   {
+    "date": "2026-12-18",
+    "ts": 1797552000000,
+    "type": "release",
+    "title": "AIO TVP Live 1.1.0 — TVP Stream i regionalna TVP3",
+    "desc": "Tylko VIP. Gdy wybierasz TVP Stream lub regionalną TVP3 z bukietu AIO-IPTV TVP, wtyczka sama szuka aktualnego adresu transmisji. Po instalacji sprawdza dodatki i ustawia odtwarzacz.",
+    "details": "Po pierwszym uruchomieniu wtyczka sprawdza pakiety, próbuje pobrać brakujące dodatki i ustawia ServiceApp z gstplayerem. Możesz odłożyć restart interfejsu. Przy wyborze kanału sprawdza adresy od TVP, a gdy pierwszy nie odpowiada, próbuje kolejnego. Dostępność transmisji zależy od nadawcy. IPK i DEB tylko dla VIP.",
+    "url": "plugin-aio-tvp-live.html",
+    "tags": [
+      "AIO TVP Live",
+      "TVP3",
+      "TVP Stream",
+      "regionalne",
+      "IPTV",
+      "AIO-IPTV TVP",
+      "ServiceApp",
+      "gstplayer",
+      "1.1.0",
+      "IPK",
+      "DEB",
+      "VIP"
+    ]
+  },
+  {
     "date": "2026-12-17",
     "ts": 1797465600000,
     "type": "release",

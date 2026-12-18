@@ -1,5 +1,24 @@
 [
   {
+    "title": "AIO TVP Live 1.1.0 · VIP",
+    "desc": "Tylko VIP. Gdy wybierasz TVP Stream lub regionalną TVP3 z bukietu AIO-IPTV TVP, wtyczka sama szuka aktualnego adresu transmisji. Po instalacji sprawdza dodatki i ustawia odtwarzacz.",
+    "url": "plugin-aio-tvp-live.html",
+    "tags": [
+      "AIO TVP Live",
+      "TVP3",
+      "TVP Stream",
+      "regionalne",
+      "IPTV",
+      "AIO-IPTV TVP",
+      "ServiceApp",
+      "gstplayer",
+      "1.1.0",
+      "IPK",
+      "DEB",
+      "VIP"
+    ]
+  },
+  {
     "title": "AIO Napisy PL 2.0.0",
     "desc": "AIO Local: polskie napisy z mowy, teletekstu i ścieżek tekstowych. Lokalne rozpoznawanie i tłumaczenie bez kluczy API i limitów. Wymaga komputera w LAN.",
     "url": "plugin-aio-napisy-pl.html",

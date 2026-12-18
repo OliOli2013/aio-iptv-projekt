@@ -80,20 +80,20 @@
     "access": "publiczny"
   },
   {
-    "title": "AIO TVP Live 1.0.0 — DEB",
-    "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb",
+    "title": "AIO TVP Live 1.1.0 — DEB",
+    "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.deb",
     "category": "Wtyczki",
     "platform": "Enigma2",
-    "version": "1.0.0",
-    "date": "22.11.2026",
+    "version": "1.1.0",
+    "date": "18.12.2026",
     "status": "Aktualna",
-    "sourcePage": "channel-lists.html",
-    "sourceTitle": "AIO TVP Live 1.0.0",
+    "sourcePage": "plugin-aio-tvp-live.html",
+    "sourceTitle": "AIO TVP Live 1.1.0",
     "kind": "DEB",
-    "size": "2.6 KiB",
-    "sha256": "0c6fc489be5a5d31636d529933ee7470df7585271447e1e81c671e65d5e0f275",
-    "official": "Oryginalny dodatek AIO Team do list · bez konta",
-    "access": "publiczny"
+    "size": "7.0 KiB",
+    "sha256": "f6e18fa40ce56fd7dfdd6d64449b1bbaa5eb9d293f7fde15a0f120fee833f4a9",
+    "official": "AIO Team · tylko VIP",
+    "access": "vip_only"
   },
   {
     "title": "MyUpdater 5.3 — IPK",
@@ -112,20 +112,20 @@
     "access": "publiczny"
   },
   {
-    "title": "AIO TVP Live 1.0.0 — IPK",
-    "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk",
+    "title": "AIO TVP Live 1.1.0 — IPK",
+    "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.ipk",
     "category": "Wtyczki",
     "platform": "Enigma2",
-    "version": "1.0.0",
-    "date": "22.11.2026",
+    "version": "1.1.0",
+    "date": "18.12.2026",
     "status": "Aktualna",
-    "sourcePage": "channel-lists.html",
-    "sourceTitle": "AIO TVP Live 1.0.0",
+    "sourcePage": "plugin-aio-tvp-live.html",
+    "sourceTitle": "AIO TVP Live 1.1.0",
     "kind": "IPK",
-    "size": "2.6 KiB",
-    "sha256": "31f3019a3b838fff3db471f7f4132b3b6086852b1deb6803e2a9f683e0faccef",
-    "official": "Oryginalny dodatek AIO Team do list · bez konta",
-    "access": "publiczny"
+    "size": "7.0 KiB",
+    "sha256": "f7f83a19927e61c34c5f59fb176da4d50b1cdbf5dafcd5482ac5c171d289ca3c",
+    "official": "AIO Team · tylko VIP",
+    "access": "vip_only"
   },
   {
     "title": "Picon Updater 2.0.2 — DEB",

@@ -1,10 +1,10 @@
 /* AIO Downloads Grouped V1 — PRESENTATION ONLY. The ORIGINAL file anchors stay
    in #downloadCatalog, so Cloudflare /pliki/ and AIO Access enforcement are unchanged. */
 import {fetchListManifest} from './aio-list-manifest.mjs?v=20261208-download-access-v2';
-import {downloadIdentity, safePage, isAioProject} from './aio-ia-core-v1.mjs';
+import {downloadIdentity, safePage, isAioProject} from './aio-ia-core-v1.mjs?v=20261218-tvp1';
 import {createComparison} from './aio-orbit-compare.mjs';
 import {readCardEdition,editionBadge} from './aio-catalog-edition.mjs';
-import {previewNode, releaseStamp, currentLists} from './aio-command-catalog.mjs?v=20261217-1';
+import {previewNode, releaseStamp, currentLists} from './aio-command-catalog.mjs?v=20261218-tvp1';
 const catalog=document.getElementById('downloadCatalog');
 const container=document.getElementById('aio-grouped-downloads');
 const grid=document.getElementById('aio-grouped-grid');
@@ -26,9 +26,8 @@ if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
     const label=(category==='Systemy'||category==='Dodatki'||!page) ? title :
       (projectNames.get(page.split('#')[0])?.name || card.querySelector('.download-source a')?.textContent?.trim() || title);
     const type=card.querySelector('.file-kind')?.textContent?.trim()||'PLIK';
-    const tvp=page==='channel-lists.html' && category==='Wtyczki' && /^AIO TVP Live\b/.test(title);
-    const project=tvp?{id:'aio-tvp-live',name:'AIO TVP Live',version:card.dataset.editionVersion||title.split(' ')[3],updated:card.querySelector('.download-meta span:nth-child(2)')?.textContent.replace(/^(Data|Wydano)/,'').trim()}:projectNames.get(page.split('#')[0]);
-    return {card,category,page:tvp?'channel-lists.html#aio-iptv-tvp':page,title,label:tvp?project.name:label,identity,type,project};
+    const project=projectNames.get(page.split('#')[0]);
+    return {card,category,page,title,label,identity,type,project};
   }
   function build(){
     // Respect legacy filters. No new permission checks are made in this UI.
@@ -65,7 +64,8 @@ if(catalog&&container&&grid&&count&&current&&groupButton&&filesButton){
       article.append(el('h3','aio-ia-card-title',group.label));
       if(group.project?.version && group.project.updated)article.append(releaseStamp(group.project));
       const publicCount=group.items.filter(item=>item.card.querySelector('.download-actions a[data-aio-public-plugin="1"]')).length;
-      if(publicCount===group.items.length)article.append(el('p','aio-command-access-note','Publiczne pakiety · bez logowania'));
+      if(group.items.every(item=>item.card.dataset.vipOnly==='1'))article.append(el('p','aio-command-access-note','Tylko VIP · poza dostępem 7 dni'));
+      else if(publicCount===group.items.length)article.append(el('p','aio-command-access-note','Publiczne pakiety · bez logowania'));
       else if(publicCount)article.append(el('p','aio-command-access-note','Dostęp zależny od wybranego pliku'));
       else article.append(el('p','aio-command-access-note','Sprawdź oznaczenie dostępu przy pliku'));
       const kinds=new Set(group.items.map(item=>readCardEdition(item.card)));

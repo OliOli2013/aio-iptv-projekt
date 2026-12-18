@@ -1,5 +1,18 @@
 [
   {
+    "id": "aio-tvp-live",
+    "name": "AIO TVP Live",
+    "version": "1.1.0",
+    "page": "plugin-aio-tvp-live.html",
+    "category": "Wtyczka Enigma2",
+    "status": "active",
+    "statusLabel": "Tylko VIP",
+    "updated": "18.12.2026",
+    "summary": "Tylko VIP. Gdy wybierasz TVP Stream lub regionalną TVP3 z bukietu AIO-IPTV TVP, wtyczka sama szuka aktualnego adresu transmisji. Po instalacji sprawdza dodatki i ustawia odtwarzacz.",
+    "tested": "Testy programowe obu pakietów i zgodności wpisów w trzech listach AIO Team. Odbiór wymaga sprawdzenia na tunerze.",
+    "next": "Wybierz pakiet IPK lub DEB, a po instalacji uruchom ponownie interfejs."
+  },
+  {
     "id": "aio-napisy-pl",
     "name": "AIO Napisy PL",
     "version": "2.0.0",
@@ -230,7 +243,7 @@
     "status": "active",
     "statusLabel": "Aktualizowane",
     "updated": "17.12.2026",
-    "summary": "Trzy układy satelitarne, IPTV i kamery. Pierwszy bukiet IPTV to AIO-IPTV TVP. Odtwarzanie wymaga dodatku AIO TVP Live.",
+    "summary": "Trzy układy satelitarne, IPTV i kamery. Pierwszy bukiet IPTV to AIO-IPTV TVP. Odtwarzanie tego bukietu wymaga dodatku AIO TVP Live. Pobranie wtyczki tylko dla VIP.",
     "tested": "Wybrane obrazy Enigma2",
     "next": "Aktualizacje zgodnie ze zmianami na satelitach."
   },

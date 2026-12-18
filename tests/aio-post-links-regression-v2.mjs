@@ -104,6 +104,7 @@ const externalDisabled=moduleUrl('export async function prepareExternal(){return
 apiText=apiText.replaceAll("from '../_aio_external_speed_v1.js'",'from '+JSON.stringify(externalDisabled));
 apiText=apiText.replaceAll("from '../_aio_post_link_projection.js'",'from '+JSON.stringify(projectionUrl));
 apiText=apiText.replaceAll("from '../_aio_delivery_audit_v2.js'",'from '+JSON.stringify(moduleUrl('export async function recordDelivery(){}')));
+apiText=apiText.replaceAll("from '../_aio_private_files.js'",'from '+JSON.stringify(moduleUrl(src('functions/_aio_private_files.js'))));
 const api=await import(moduleUrl(apiText));
 async function openPostLink(input,{member=true,commentRef='',active=false,vip=false,verified=true,owner=false}={}){
  events.status={email_verified:verified,active,vip,owner};
@@ -143,6 +144,17 @@ await check('Local comment link requires paid access and attributes the approved
  const blocked=await openPostLink(0,{commentRef:commentId});assert.equal(blocked.status,403);
  const r=await openPostLink(0,{active:true,commentRef:commentId});assert.equal(r.status,200);assert.equal(r.json.kind,'local');
  const url=new URL(r.json.href);assert.equal(url.searchParams.get('aio_post'),postId);assert.equal(url.searchParams.get('aio_comment'),commentId);
+});
+
+await check('TVP Live published comment: no 7-day handoff and VIP resolves a local URL',async()=>{
+ const original=comment.content;
+ try {
+  comment.content='https://aio-iptv-projekt.pages.dev/pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.deb';
+  const seven=await openPostLink(0,{active:true,commentRef:commentId});
+  assert.equal(seven.status,403);assert.equal(seven.json.vip_required,true);
+  const vip=await openPostLink(0,{active:true,vip:true,commentRef:commentId});
+  assert.equal(vip.status,200);assert.equal(vip.json.kind,'local');
+ }finally{comment.content=original;}
 });
 
 // The real issued-file journal must attribute a local GET from a verified comment.

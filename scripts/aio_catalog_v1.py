@@ -94,7 +94,7 @@ def create_catalog():
         item['published_at']=None
         item['verified_at']=None
         href=str(item.get('href',''))
-        item['access']=item.get('access') if item.get('access') in ('publiczny','katalog','vip_lub_7_dni') else 'vip_lub_7_dni'
+        item['access']=item.get('access') if item.get('access') in ('publiczny','katalog','vip_lub_7_dni','vip_only') else 'vip_lub_7_dni'
         release={
             'id':file_id,'project_id':pid,'project_name':project_lookup.get(pid,{}).get('name') or name,
             'version':version,'date':iso_date(item.get('date')),

@@ -1,5 +1,16 @@
 [
   {
+    "name": "AIO TVP Live",
+    "version": "1.1.0",
+    "type": "Wtyczka Enigma2",
+    "python": "Python 3",
+    "systems": "Enigma2 z OPKG lub DPKG i APT",
+    "requirements": "Internet, bukiet AIO-IPTV TVP, ServiceApp i gstplayer",
+    "status": "Tylko VIP",
+    "url": "plugin-aio-tvp-live.html",
+    "notes": "Dostępność dodatków zależy od systemu tunera, a transmisji od nadawcy."
+  },
+  {
     "name": "AIO Napisy PL",
     "version": "2.0.0",
     "type": "Wtyczka Enigma2",

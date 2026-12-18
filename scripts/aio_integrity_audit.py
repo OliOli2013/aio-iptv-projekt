@@ -44,8 +44,6 @@ def declared_function_route(path):
 # Exact backed routes for public packages hosted in the author's repositories.
 _SIMPLE_EPG_IPK='pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.0-r1_all.ipk'
 _PUBLIC_MIRRORS={
- 'pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb':'https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/57960a4a9837fb2729b48de49f9a4fbf0c4595bd/addons/aio-tvp-live/packages/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb',
- 'pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk':'https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/57960a4a9837fb2729b48de49f9a4fbf0c4595bd/addons/aio-tvp-live/packages/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk',
  'pliki/enigma2-plugin-extensions-e2doctor_3.1.1_all.ipk':'https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.1/enigma2-plugin-extensions-e2doctor_3.1.1_all.ipk',
  'pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.ipk':'https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.0/enigma2-plugin-extensions-e2doctor_3.1.0_all.ipk',
  'pliki/enigma2-plugin-extensions-e2doctor_3.1.1_all.deb':'https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.1/enigma2-plugin-extensions-e2doctor_3.1.1_all.deb',

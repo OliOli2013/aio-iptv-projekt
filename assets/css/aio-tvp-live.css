@@ -1,0 +1,44 @@
+/* AIO TVP Live · shared project and channel-list feature */
+.tvplive,.tvplive-guide{
+  --tvp-gold:#ffcf97;
+  --tvp-mint:#8be7d6;
+  color:#fcf8f6;
+  border:1px solid #ffcc8f42;
+  border-radius:20px;
+  background:linear-gradient(120deg,#251825,#151527 65%,#142239);
+  padding:clamp(18px,2.4vw,36px);
+  margin:18px 0;
+  scroll-margin-top:8rem;
+  overflow-wrap:anywhere;
+  min-width:0;
+}
+.tvplive{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(18px,2.4vw,32px);align-items:center}
+.tvplive>div,.tvplive>figure{min-width:0;margin:0}
+.tvplive img{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 12px 30px #06061655}
+.tvplive .tvplive-tag{display:flex;gap:12px;align-items:center;color:var(--tvp-gold);font-size:.84rem;margin:0 0 14px;font-weight:700;flex-wrap:wrap}
+.tvplive-tag b{background:#ffcf97;color:#26152e;padding:5px 11px;border-radius:6px;letter-spacing:.045em;font-size:.75rem}
+.tvplive :is(h1,h2){font-size:clamp(1.48rem,2.35vw,2.32rem);line-height:1.16;letter-spacing:-.03em;color:#fff8f4;margin:0 0 .54em}
+.tvplive p,.tvplive-guide p,.tvplive-guide li,.tvplive figcaption{line-height:1.58;margin:.65em 0;color:#e3dee6}
+.tvplive .tvplive-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 12px}
+.tvplive .tvplive-actions .button{min-height:44px;border-radius:9px;justify-content:center;text-align:center;padding:11px 15px}
+.tvplive .tvplive-actions .button.primary{background:#ffc38c;color:#241626;border:1px solid #ffdbb0}
+.tvplive .tvplive-actions .button.primary:hover{background:#ffdfba}
+.tvplive a:not(.button),.tvplive-guide a{color:var(--tvp-mint);text-underline-offset:.2em;text-decoration:underline}
+.tvplive .tvplive-fine,.tvplive figcaption{color:#d3cbdc;font-size:.9rem}
+.tvplive-guide h2{color:#fff;margin:0 0 .5em;line-height:1.25;font-size:clamp(1.25rem,2.2vw,1.8rem)}
+.tvplive-guide ol{padding-left:1.5rem;margin-bottom:1.35rem}
+.tvplive-guide li{padding-left:.32rem}
+.tvplive-guide li::marker{font-weight:800;color:var(--tvp-gold)}
+.tvplive-guide summary{padding:14px 0;cursor:pointer;color:var(--tvp-mint);font-weight:700}
+.tvplive-guide details{border-top:1px solid #ffffff24}
+.tvplive-guide code{display:inline;white-space:normal;overflow-wrap:anywhere;color:#f8daae;font-size:.92em}
+.tvplive :focus-visible,.tvplive-guide :focus-visible{outline:3px solid #ffe6aa;outline-offset:4px}
+@media(max-width:980px){
+  .tvplive{grid-template-columns:1fr}
+  .tvplive>figure{max-width:680px}
+}
+@media(max-width:510px){
+  .tvplive .tvplive-actions .button{width:100%;box-sizing:border-box}
+  .tvplive .tvplive-actions{gap:8px}
+  .tvplive .tvplive-tag{gap:8px}
+}

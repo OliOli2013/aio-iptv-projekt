@@ -38,6 +38,7 @@
 <link rel="stylesheet" href="/assets/css/aio-team-art.css?v=20261214-art1">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-academy-v1.css?v=20261213-v1">
+<link rel="stylesheet" href="/assets/css/aio-tvp-live.css?v=20261218-1">
 </head>
 <body class="aio-orbit-site aio-header-v2 aio-header-v3 aio-header-v4 channel-lists-v2-page site-final-v1">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -61,7 +62,24 @@
 <div class="lists-v2-hero-copy"><p class="lists-v2-kicker">AIO PANEL LISTS • MANIFEST ONLINE</p><h1>Listy kanałów bez zgadywania, którą paczkę wybrać.</h1><p>Przeszukuj aktualny manifest, filtruj po satelitach i autorach, a przed instalacją wykonaj kopię obecnych ustawień Enigma2.</p><div class="lists-v2-actions"><a class="button primary" href="plugin-aio-panel.html">Instaluj przez AIO Panel</a><a class="button" href="#listy">Pokaż listy</a><a class="button" href="aio-list-editor.html">✎ Edytor AIO Team</a><a class="button" href="aio-list-upload.html">➕ Dodaj swoją listę</a></div></div>
 <div class="aio-art-side"><img class="aio-art-image" src="/assets/img/aio-team/channels.webp" width="960" height="640" srcset="/assets/img/aio-team/thumb/channels.webp 384w, /assets/img/aio-team/channels.webp 960w" sizes="(max-width: 700px) 78vw, (max-width: 1080px) 34vw, 500px" alt="" decoding="async"><div class="lists-v2-live"><span class="lists-v2-live-dot"></span><small>ŹRÓDŁO ONLINE</small><strong id="listsV2Total">—</strong><span>pozycji w manifeście</span><em id="listsV2Latest">Sprawdzanie aktualności…</em></div></div>
 </section>
-<section class="lists-v2-safety" id="aio-iptv-tvp"><div><h2>AIO-IPTV TVP — dodatek do nowych list</h2><p>42 pozycje, w tym 16 regionów TVP3. Jeżeli nie masz lokalnej usługi AIO TVP Live, pobierz oryginalną wersję 1.0.0 bez konta, zainstaluj odpowiedni pakiet na tunerze i zrestartuj GUI. Dostępność transmisji zależy od nadawcy; odtwarzanie wymaga próby na tunerze.</p><div class="lists-v2-actions"><a class="button primary" href="pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk" data-aio-public-plugin="1">Pobierz IPK — FREE</a><a class="button primary" href="pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb" data-aio-public-plugin="1">Pobierz DEB — FREE</a><a class="button" href="https://github.com/OliOli2013/PanelAIO-Lists/blob/57960a4a9837fb2729b48de49f9a4fbf0c4595bd/addons/aio-tvp-live/README.md">Instrukcja i kod</a></div></div></section>
+<section class="tvplive" id="aio-iptv-tvp" aria-labelledby="tvplive-title">
+  <div>
+    <p class="tvplive-tag"><b>TYLKO VIP</b> AIO TVP Live 1.1.0 · <time datetime="2026-12-18">18.12.2026</time></p>
+    <h2 id="tvplive-title">TVP Stream lub regionalna TVP3 nie działa?</h2>
+    <p>Zainstaluj <strong>AIO TVP Live</strong> i uruchom ponownie interfejs tunera. Gdy wybierzesz kanał z bukietu <strong>AIO-IPTV TVP</strong>, wtyczka sama sprawdzi aktualne linki od TVP. Jeśli znajdzie dostępną transmisję, przekaże ją do odtwarzacza.</p>
+    <p>Przy pierwszym starcie pobierze dostępne dodatki, ustawi ServiceApp z gstplayerem dla kanałów 4097 i w razie potrzeby ponownie uruchomi interfejs. Restart możesz odłożyć.</p>
+    <div class="tvplive-actions">
+      <a class="button primary" href="pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.ipk" data-vip-only="1">Pobierz IPK · VIP</a>
+      <a class="button primary" href="pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.deb" data-vip-only="1">Pobierz DEB · VIP</a>
+    </div>
+    <p class="tvplive-fine">Wybierz jeden pakiet dla Enigmy2 z Pythonem 3. <a href="plugin-aio-tvp-live.html#instalacja">Który pobrać i jak go zainstalować?</a></p>
+    <p class="tvplive-fine">Dostęp 7 dni nie obejmuje tej wtyczki. <a href="support.html?cel=vip30#wesprzyj-projekt">Sprawdź VIP</a></p>
+  </div>
+  <figure>
+    <img src="/assets/img/aio-tvp-live-1-1-vip.webp" width="1280" height="720" alt="AIO TVP Live 1.1.0 dla kanałów TVP Stream i TVP3">
+    <figcaption>42 pozycje w listach AIO Team, w tym 16 regionów TVP3. Dostępność programów zależy od nadawcy.</figcaption>
+  </figure>
+</section>
 <section class="lists-v2-toolbar" id="listy">
 <div class="lists-v2-search"><span>⌕</span><input id="listsV2Search" type="search" autocomplete="off" placeholder="Szukaj: AIO Team, Paweł Pawełek, 13E, 19.2E, UHD…"><button id="listsV2Clear" type="button">Wyczyść</button></div>
 <div class="lists-v2-filters" aria-label="Filtry list kanałów"><button class="is-active" data-list-filter="all" type="button">Wszystkie</button><button data-list-filter="aio" type="button">AIO Team</button><button data-list-filter="13e" type="button">13E</button><button data-list-filter="dual" type="button">13E + 19.2E</button><button data-list-filter="multi" type="button">Multi SAT</button><button data-list-filter="uhd" type="button">UHD</button><button data-list-filter="bouquet" type="button">Bukiety IPTV</button></div>
@@ -71,12 +89,12 @@
 <section class="lists-v2-catalog"><div class="lists-v2-section-head"><div><p class="eyebrow">Manifest online</p><h2>Wszystkie dostępne pozycje</h2></div><a href="https://github.com/OliOli2013/PanelAIO-Lists" rel="noopener noreferrer" target="_blank">Repozytorium list ↗</a></div><div class="lists-v2-grid" id="listsV2Output"></div><div class="lists-v2-empty" id="listsV2Empty" hidden>Brak pozycji pasujących do wybranego filtra. Wyczyść wyszukiwanie albo wybierz „Wszystkie”.</div></section>
 <section class="lists-v2-safety" id="bezpieczenstwo"><div><p class="eyebrow">Przed instalacją</p><h2>Najpierw backup. Dopiero potem podmiana list.</h2><p>Lista kanałów modyfikuje pliki w <code>/etc/enigma2/</code>. Kopia obecnych bukietów pozwala szybko wrócić do poprzedniego układu.</p></div><div class="lists-v2-command"><div><strong>Backup list kanałów</strong><button data-copy="tar -czf /tmp/backup-list-kanalow.tar.gz /etc/enigma2/lamedb* /etc/enigma2/bouquets.* /etc/enigma2/userbouquet.*" type="button">Kopiuj</button></div><code>tar -czf /tmp/backup-list-kanalow.tar.gz /etc/enigma2/lamedb* /etc/enigma2/bouquets.* /etc/enigma2/userbouquet.*</code></div></section>
 <section class="lists-v2-after" id="po-instalacji"><div><p class="eyebrow">Po instalacji</p><h2>Odśwież Enigma2</h2><p>Po wgraniu listy wykonaj restart GUI, aby Enigma2 ponownie wczytała lamedb i bukiety.</p></div><div class="lists-v2-command"><div><strong>Restart GUI</strong><button data-copy="init 4 && sleep 2 && init 3" type="button">Kopiuj</button></div><code>init 4 &amp;&amp; sleep 2 &amp;&amp; init 3</code></div></section>
-<section class="lists-v2-note"><strong>Ważne</strong><p>Pozycje autorów zewnętrznych są prezentowane zgodnie z manifestem. AIO TunerHub nie zmienia ich zawartości. Pobranie paczki z tej strony wymaga VIP lub dostępu 7 dni. Aktualizacja z poziomu tunera działa niezależnie.</p></section>
+<section class="lists-v2-note"><strong>Ważne</strong><p>Pozycje autorów zewnętrznych są prezentowane zgodnie z manifestem. AIO TunerHub nie zmienia ich zawartości. Pobranie list kanałów wymaga VIP lub dostępu 7 dni. Wtyczkę AIO TVP Live pobierzesz wyłącznie z VIP. Aktualizacja z poziomu tunera działa niezależnie.</p></section>
 <section class="aio-academy-panel" aria-label="Listy kanałów bez zgadywania" data-aio-academy-context><div class="aio-academy-kicker">WARSZTAT AIO · NASTĘPNY KROK</div><h2>Listy kanałów bez zgadywania</h2><p>Najpierw zapisz bieżące bukiety. Po imporcie sprawdź pozycje satelitarne, DiSEqC i EPG.</p><nav class="aio-academy-actions" aria-label="Przydatne instrukcje"><a href="guides.html#systemy-enigma2">Poradniki według systemu</a><a href="guide-kopie-i-serwis-enigma2.html#bukiety">Kopia i import bukietów</a><a href="aio-list-editor.html">Edytor list</a></nav></section>
 </main></div>
 <footer class="site-footer"><div><strong>AIO TunerHub</strong><span>Wtyczki, aplikacje, poradniki, listy kanałów i narzędzia dla Enigma2.</span></div><nav><a href="downloads.html">Pobieranie</a><a href="plugins.html">Wtyczki</a><a href="android-apps.html">Android</a><a href="windows-apps.html">Windows</a><a href="guides.html">Poradniki</a><a href="systems.html">Systemy</a><a href="contact.html">Kontakt</a></nav><p>© <span id="year"></span> Paweł Pawełek • <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a></p></footer>
 </div>
-<script defer src="assets/js/user-premium.js?v=20261208-visible-minimum"></script>
+<script defer src="assets/js/user-premium.js?v=20261218-tvp1"></script>
 <script defer src="assets/js/pro-suite.js?v=20260724-pro3"></script>
 <script defer src="assets/js/aio-experience.js?v=20261008-cloudflare-clean1"></script>
 <script defer src="assets/js/content-protection.js?v=20261009-protect1"></script>

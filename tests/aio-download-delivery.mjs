@@ -226,3 +226,42 @@ test('DreamosatX preserves the protected storage key but uses the actual control
    assert.match(res.headers.get('content-disposition'),/dreamosatxsignal_2\.0%2Bpl1_all\.ipk$/);
  }
 });
+test('TVP Live requires VIP or owner for both formats including HEAD, encoded names and ranges',async()=>{
+ for(const kind of ['ipk','deb']){
+  const name='enigma2-plugin-extensions-aiotvplive_1.1.0_all.'+kind;
+  const url='/pliki/'+name;
+  for(const p of [url,url.replace('aiotvp','%61iotvp')+'?aio_post=123']){
+   assert.equal(publicPluginKey(new URL(ORIGIN+p).pathname),null);
+   assert.equal(publicPluginLink(p,ORIGIN),null);
+   const retired=p.replace('1.1.0','1.0.0');
+   assert.equal((await run(base(),'GET',retired)).status,410);
+   assert.equal((await run(base(),'HEAD',retired)).status,410);
+   for(const [changes,expected] of [
+    [{user:null},401],[{state:{...access,active:false}},403],[{state:{...access,vip:true,email_verified:false}},403],
+    [{state:{...access,vip:true,active:false}},403],[{},403],[{state:{...access,vip:true},hold:{}},403]
+   ]){
+    const env={...base(),...changes};
+    let reads=0;
+    env.AIO_PRIVATE_FILES={head:async()=>{reads++;return null},get:async()=>{reads++;return null}};
+    assert.equal((await run(env,'HEAD',p)).status,expected);
+    for(const headers of [{},{Range:'bytes=0-6'}]){
+     const res=await run(env,'GET',p,headers);
+     assert.ok([302,403].includes(res.status));assert.doesNotMatch(res.headers.get('Location')||'',/github|^https?:\/\/[^/]+\/pliki\//i);
+    }
+    assert.equal(reads,0);
+   }
+   for(const status of [{vip:true},{owner:true}]){
+    const e=base();Object.assign(e.state,status);
+    const keys=[];
+    e.AIO_PRIVATE_FILES={head:async key=>{keys.push(key);return {size:7}},get:async key=>{keys.push(key);return {body:'fixture'}}};
+    assert.equal((await run(e,'HEAD',p)).status,200);
+    const ok=await run(e,'GET',p);assert.equal(ok.status,200);assert.equal(await ok.text(),'fixture');
+    assert.match(ok.headers.get('cache-control'),/no-store/);
+    const range=await run(e,'GET',p,{Range:'bytes=0-6'});assert.equal(range.status,206);
+    assert.deepEqual([...new Set(keys)],['vip/'+name]);
+    e.stateSequence=[e.state,access];
+    assert.equal((await run(e,'GET',p,{Range:'bytes=0-6'})).status,403);
+   }
+  }
+ }
+});

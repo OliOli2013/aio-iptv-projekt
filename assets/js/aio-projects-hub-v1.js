@@ -1,7 +1,7 @@
 /* AIO Projects Hub V1 — data/projects.json is canonical; no duplicate content DB. */
-import {PROJECT_CATEGORIES, projectCategory, isAioProject, safePage, latestProjectFirst, isRadioProject, projectMatchesCategory} from './aio-ia-core-v1.mjs?v=20261213-radio1';
+import {PROJECT_CATEGORIES, projectCategory, isAioProject, safePage, latestProjectFirst, isRadioProject, projectMatchesCategory} from './aio-ia-core-v1.mjs?v=20261218-tvp1';
 import {fetchListManifest} from './aio-list-manifest.mjs?v=20261208-download-access-v2';
-import {previewNode,packageSummary,releaseStamp,currentLists} from './aio-command-catalog.mjs?v=20261217-1';
+import {previewNode,packageSummary,releaseStamp,currentLists} from './aio-command-catalog.mjs?v=20261218-tvp1';
 const root=document.getElementById('aio-projects-grid');
 const counter=document.getElementById('aio-projects-count');
 const tabs=document.getElementById('aio-projects-tabs');

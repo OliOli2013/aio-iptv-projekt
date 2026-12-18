@@ -5,6 +5,7 @@ from datetime import datetime
 from html import escape
 
 TOPICS = {
+    'aio-tvp-live': 'IPTV i EPG',
     'aio-panel': 'Narzędzia', 'e2-doctor': 'Narzędzia', 'e2-security': 'Narzędzia',
     'dreamosatx': 'Narzędzia', 'aio-napisy-pl': 'Multimedia', 'neoradio': 'Multimedia',
     'recordings': 'Multimedia', 'opencamview': 'Multimedia', 'simple-iptv-epg': 'IPTV i EPG',

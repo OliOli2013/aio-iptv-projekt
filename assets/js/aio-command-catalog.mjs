@@ -1,5 +1,9 @@
 /* Presentation metadata only. Never creates download links or grants access. */
 const previews=Object.freeze({
+  "plugin-aio-tvp-live.html": [
+    "assets/img/aio-tvp-live-1-1-vip.webp",
+    "AIO TVP Live · TVP Stream i TVP3"
+  ],
   "plugin-opencamview.html": [
     "assets/img/releases/opencamview-2.0.3.webp",
     "OpenCamView 2.0.3 · 01.11.2026"
@@ -89,7 +93,7 @@ export function packageSummary(rows,page){
  if(!matches.length)return null;
  const kinds=[...new Set(matches.map(x=>typeof x.kind==='string'?x.kind.trim().slice(0,24):'').filter(Boolean))];
  const publicCount=matches.filter(x=>x.access==='publiczny').length;
- const access=publicCount===matches.length?'Publiczne pakiety':publicCount?'Dostęp zależny od pliku':'Sprawdź dostęp w katalogu';
+ const access=matches.every(x=>x.access==='vip_only')?'Tylko VIP':publicCount===matches.length?'Publiczne pakiety':publicCount?'Dostęp zależny od pliku':'Sprawdź dostęp w katalogu';
  return {kinds,access,count:matches.length};
 }
 export function previewNode(page){

@@ -3,8 +3,6 @@ import {verifiedPublicPackage} from './_aio_public_delivery_v3.js';
 import {r2KeyFromPath,privateStorageEnabled,readPrivateFile} from './_aio_private_files.js';
 import {queueIssuedFileAudit,queuePublicPackageHandoff} from './_aio_owner_downloads.js';
 const PUBLIC=new Set([
-  "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb",
-  "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk",
   "pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.ipk",
   "pliki/enigma2-plugin-extensions-ppchannelsync_2.1.2_all.deb",
   "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.3-r1_all.deb",
@@ -92,8 +90,6 @@ MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.1.1_all.deb","https://gi
 MIRRORS.set("pliki/enigma2-plugin-extensions-e2doctor_3.1.0_all.deb","https://github.com/OliOli2013/E2-Doctor-Plugin/releases/download/3.1.0/enigma2-plugin-extensions-e2doctor_3.1.0_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.3_all.ipk","https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.3/enigma2-plugin-extensions-myupdater_5.3_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.3_all.deb","https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.3/enigma2-plugin-extensions-myupdater_5.3_all.deb");
-MIRRORS.set("pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk","https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/57960a4a9837fb2729b48de49f9a4fbf0c4595bd/addons/aio-tvp-live/packages/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk");
-MIRRORS.set("pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb","https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/57960a4a9837fb2729b48de49f9a4fbf0c4595bd/addons/aio-tvp-live/packages/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb");
 export function publicPluginKey(pathname){
   const key=r2KeyFromPath(pathname);
   return PUBLIC.has(key)?key:null;

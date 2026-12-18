@@ -5,6 +5,16 @@
       "key": "pliki/AIO_HUB_Radio_2.2.0_RC3_Installer_PL_20261130.zip",
       "size": 3049619,
       "sha256": "09189b4d1c9fe8d1e60cc60db6370392bf2204e60047009828cefa10448c4100"
+    },
+    {
+      "key": "pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.deb",
+      "size": 7206,
+      "sha256": "f6e18fa40ce56fd7dfdd6d64449b1bbaa5eb9d293f7fde15a0f120fee833f4a9"
+    },
+    {
+      "key": "pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.ipk",
+      "size": 7214,
+      "sha256": "f7f83a19927e61c34c5f59fb176da4d50b1cdbf5dafcd5482ac5c171d289ca3c"
     }
   ]
 }

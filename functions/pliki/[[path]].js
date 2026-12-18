@@ -7,7 +7,7 @@ import {activeSharedHold,logSecurity,reviewPaidSessionSharing} from '../_aio_sec
 import {monitorDownload} from '../_aio_security_v6.js';
 import {checkAnonymousFileBurst,anonymousDeniedResponse} from '../_aio_anon_shield_v1.js';
 import {recordDistributedAnonymousDenied} from '../_aio_distributed_monitor_v1.js';
-import {privateStorageEnabled,readPrivateFile} from '../_aio_private_files.js';
+import {privateStorageEnabled,readPrivateFile,isVipOnly,isRetired,vipAllowed} from '../_aio_private_files.js';
 import {isAioPanelIpkAlias,PUBLIC_IPK_PATH} from '../_aio_panel_public_v1.js';
 import {authorizeRange} from '../_aio_range_issue_v1.js'; // AIO_PUBLIC_PANEL_V1
 const IMG=/\.(?:png|jpe?g|webp|gif|svg|avif)$/i;
@@ -37,7 +37,10 @@ async function handle(context){
   // goes to the public counted gateway before authentication. DEB is unchanged.
   if(isAioPanelIpkAlias(new URL(request.url).pathname))
     return new Response(null,{status:302,headers:{Location:PUBLIC_IPK_PATH,'Cache-Control':'private, no-store'}});
-  const publicKey=publicPluginKey(new URL(request.url).pathname);
+  const path=new URL(request.url).pathname;
+  if(isRetired(path))return accessDenied('Wersja 1.0.0 została wycofana. Aktualną wersję znajdziesz w dziale Listy kanałów.',410);
+  const vipOnly=isVipOnly(path);
+  const publicKey=vipOnly?null:publicPluginKey(path);
   if(publicKey){
     try{return await servePublicPlugin(context,publicKey);}
     catch(error){console.error('[AIO public author plugin]',error?.message);return accessDenied('Nie udało się odczytać publicznego pliku.',503);}
@@ -75,6 +78,8 @@ async function handle(context){
       return accessDenied('Dostęp do pobierania jest obecnie ograniczony. Skontaktuj się z nami.',403);
     }
     const state=await getStatus(env,user.id);
+    if(vipOnly && state.email_verified!==false && !vipAllowed(state))
+      return accessDenied('AIO TVP Live wymaga aktywnego VIP. Dostęp 7 dni nie obejmuje tej wtyczki.',403);
     if(state.email_verified!==false && !canOpenPostLink(state)){
       if(request.method==='HEAD')return accessDenied('Ten plik wymaga aktywnego VIP lub dostępu 7 dni.',403);
       await logSecurity(env,request,'download_denied',user.id,'Wymagany VIP lub dostęp 7 dni');
@@ -82,6 +87,7 @@ async function handle(context){
     }
     const admitFile=async()=>{
       const current=await getStatus(env,user.id);
+      if(vipOnly&&!vipAllowed(current))return {allowed:false,reason:'vip_required'};
       if(!canOpenPostLink(current))return {allowed:false,reason:'paid_required'};
       const admission=await coreAdmitDownload(env,request,user.id,current);
       return admission.allowed?{allowed:true,reason:current.owner===true?'owner':current.vip===true?'vip':'grant'}:admission;
@@ -104,7 +110,7 @@ async function handle(context){
     if(!admitted.allowed)return accessDenied('Dostęp do pobierania jest obecnie ograniczony.',403);
     // Private files never delegate to the static site. Misconfiguration is a service error.
     if(!privateStorageEnabled(env))return accessDenied('Prywatny magazyn plików nie jest jeszcze gotowy.',503);
-    const asset=await readPrivateFile(request,env);
+    const asset=await readPrivateFile(request,env,state);
     if(request.method==='HEAD')return asset; // HEAD zwraca jedynie metadane
     if(asset.status!==200 && asset.status!==206)return asset;
     speedAsset=asset;

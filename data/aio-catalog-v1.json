@@ -3,6 +3,19 @@
   "note": "Katalog projektów, plików i wydań AIO TunerHub.",
   "projects": [
     {
+      "id": "aio-tvp-live",
+      "name": "AIO TVP Live",
+      "version": "1.1.0",
+      "page": "plugin-aio-tvp-live.html",
+      "category": "Wtyczka Enigma2",
+      "status": "active",
+      "statusLabel": "Tylko VIP",
+      "updated": "18.12.2026",
+      "summary": "Tylko VIP. Gdy wybierasz TVP Stream lub regionalną TVP3 z bukietu AIO-IPTV TVP, wtyczka sama szuka aktualnego adresu transmisji. Po instalacji sprawdza dodatki i ustawia odtwarzacz.",
+      "tested": "Testy programowe obu pakietów i zgodności wpisów w trzech listach AIO Team. Odbiór wymaga sprawdzenia na tunerze.",
+      "next": "Wybierz pakiet IPK lub DEB, a po instalacji uruchom ponownie interfejs."
+    },
+    {
       "id": "aio-napisy-pl",
       "name": "AIO Napisy PL",
       "version": "2.0.0",
@@ -233,7 +246,7 @@
       "status": "active",
       "statusLabel": "Aktualizowane",
       "updated": "17.12.2026",
-      "summary": "Trzy układy satelitarne, IPTV i kamery. Pierwszy bukiet IPTV to AIO-IPTV TVP. Odtwarzanie wymaga dodatku AIO TVP Live.",
+      "summary": "Trzy układy satelitarne, IPTV i kamery. Pierwszy bukiet IPTV to AIO-IPTV TVP. Odtwarzanie tego bukietu wymaga dodatku AIO TVP Live. Pobranie wtyczki tylko dla VIP.",
       "tested": "Wybrane obrazy Enigma2",
       "next": "Aktualizacje zgodnie ze zmianami na satelitach."
     },
@@ -371,22 +384,22 @@
       "verified_at": null
     },
     {
-      "title": "AIO TVP Live 1.0.0 — DEB",
-      "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb",
+      "title": "AIO TVP Live 1.1.0 — DEB",
+      "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.deb",
       "category": "Wtyczki",
       "platform": "Enigma2",
-      "version": "1.0.0",
-      "date": "22.11.2026",
+      "version": "1.1.0",
+      "date": "18.12.2026",
       "status": "Aktualna",
-      "sourcePage": "channel-lists.html",
-      "sourceTitle": "AIO TVP Live 1.0.0",
+      "sourcePage": "plugin-aio-tvp-live.html",
+      "sourceTitle": "AIO TVP Live 1.1.0",
       "kind": "DEB",
-      "size": "2.6 KiB",
-      "sha256": "0c6fc489be5a5d31636d529933ee7470df7585271447e1e81c671e65d5e0f275",
-      "official": "Oryginalny dodatek AIO Team do list · bez konta",
-      "access": "publiczny",
-      "project_id": "channel-lists",
-      "release_id": "legacy-8a9c8a61e0842985",
+      "size": "7.0 KiB",
+      "sha256": "f6e18fa40ce56fd7dfdd6d64449b1bbaa5eb9d293f7fde15a0f120fee833f4a9",
+      "official": "AIO Team · tylko VIP",
+      "access": "vip_only",
+      "project_id": "aio-tvp-live",
+      "release_id": "legacy-713cbc0cf05e0e3e",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null
@@ -413,22 +426,22 @@
       "verified_at": null
     },
     {
-      "title": "AIO TVP Live 1.0.0 — IPK",
-      "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk",
+      "title": "AIO TVP Live 1.1.0 — IPK",
+      "href": "pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.ipk",
       "category": "Wtyczki",
       "platform": "Enigma2",
-      "version": "1.0.0",
-      "date": "22.11.2026",
+      "version": "1.1.0",
+      "date": "18.12.2026",
       "status": "Aktualna",
-      "sourcePage": "channel-lists.html",
-      "sourceTitle": "AIO TVP Live 1.0.0",
+      "sourcePage": "plugin-aio-tvp-live.html",
+      "sourceTitle": "AIO TVP Live 1.1.0",
       "kind": "IPK",
-      "size": "2.6 KiB",
-      "sha256": "31f3019a3b838fff3db471f7f4132b3b6086852b1deb6803e2a9f683e0faccef",
-      "official": "Oryginalny dodatek AIO Team do list · bez konta",
-      "access": "publiczny",
-      "project_id": "channel-lists",
-      "release_id": "legacy-4759d1dbea786ad8",
+      "size": "7.0 KiB",
+      "sha256": "f7f83a19927e61c34c5f59fb176da4d50b1cdbf5dafcd5482ac5c171d289ca3c",
+      "official": "AIO Team · tylko VIP",
+      "access": "vip_only",
+      "project_id": "aio-tvp-live",
+      "release_id": "legacy-6f20c10c416a2b88",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null
@@ -1844,20 +1857,20 @@
       ]
     },
     {
-      "id": "legacy-8a9c8a61e0842985",
-      "project_id": "channel-lists",
-      "project_name": "Listy kanałów AIO Team",
-      "version": "1.0.0",
-      "date": "2026-11-22",
-      "title": "AIO TVP Live 1.0.0 — DEB",
-      "summary": "Trzy układy satelitarne, IPTV i kamery. Pierwszy bukiet IPTV to AIO-IPTV TVP. Odtwarzanie wymaga dodatku AIO TVP Live.",
-      "page": "channel-lists.html",
+      "id": "legacy-713cbc0cf05e0e3e",
+      "project_id": "aio-tvp-live",
+      "project_name": "AIO TVP Live",
+      "version": "1.1.0",
+      "date": "2026-12-18",
+      "title": "AIO TVP Live 1.1.0 — DEB",
+      "summary": "Tylko VIP. Gdy wybierasz TVP Stream lub regionalną TVP3 z bukietu AIO-IPTV TVP, wtyczka sama szuka aktualnego adresu transmisji. Po instalacji sprawdza dodatki i ustawia odtwarzacz.",
+      "page": "plugin-aio-tvp-live.html",
       "channel": "legacy",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
       "files": [
-        "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.deb"
+        "pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.deb"
       ]
     },
     {
@@ -1878,20 +1891,20 @@
       ]
     },
     {
-      "id": "legacy-4759d1dbea786ad8",
-      "project_id": "channel-lists",
-      "project_name": "Listy kanałów AIO Team",
-      "version": "1.0.0",
-      "date": "2026-11-22",
-      "title": "AIO TVP Live 1.0.0 — IPK",
-      "summary": "Trzy układy satelitarne, IPTV i kamery. Pierwszy bukiet IPTV to AIO-IPTV TVP. Odtwarzanie wymaga dodatku AIO TVP Live.",
-      "page": "channel-lists.html",
+      "id": "legacy-6f20c10c416a2b88",
+      "project_id": "aio-tvp-live",
+      "project_name": "AIO TVP Live",
+      "version": "1.1.0",
+      "date": "2026-12-18",
+      "title": "AIO TVP Live 1.1.0 — IPK",
+      "summary": "Tylko VIP. Gdy wybierasz TVP Stream lub regionalną TVP3 z bukietu AIO-IPTV TVP, wtyczka sama szuka aktualnego adresu transmisji. Po instalacji sprawdza dodatki i ustawia odtwarzacz.",
+      "page": "plugin-aio-tvp-live.html",
       "channel": "legacy",
       "origin": "legacy",
       "published_at": null,
       "verified_at": null,
       "files": [
-        "pliki/enigma2-plugin-extensions-aiotvplive_1.0.0_all.ipk"
+        "pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.ipk"
       ]
     },
     {
@@ -2088,7 +2101,7 @@
       "version": "2026-12-17",
       "date": "2026-12-17",
       "title": "Aktualne listy kanałów AIO Team",
-      "summary": "Trzy układy satelitarne, IPTV i kamery. Pierwszy bukiet IPTV to AIO-IPTV TVP. Odtwarzanie wymaga dodatku AIO TVP Live.",
+      "summary": "Trzy układy satelitarne, IPTV i kamery. Pierwszy bukiet IPTV to AIO-IPTV TVP. Odtwarzanie tego bukietu wymaga dodatku AIO TVP Live. Pobranie wtyczki tylko dla VIP.",
       "page": "channel-lists.html",
       "channel": "legacy",
       "origin": "legacy",
@@ -2951,7 +2964,7 @@
     }
   ],
   "counts": {
-    "projects": 20,
+    "projects": 21,
     "files": 71,
     "releases": 70,
     "new_publications": 2

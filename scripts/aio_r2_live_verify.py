@@ -105,6 +105,8 @@ except Exception as exc:
 errors=[]
 for item in manifest['objects']:
  key=item['key']
+ if key.startswith('pliki/enigma2-plugin-extensions-aiotvplive_'):
+  key='vip/'+key[6:]
  try:
   # GET is intentional: HEAD alone proves presence/size but not SHA-256.
   response=client.get_object(Bucket=manifest['bucket'],Key=key)

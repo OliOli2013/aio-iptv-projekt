@@ -1,3 +1,4 @@
+import {isVipOnly,isRetired,vipAllowed} from '../_aio_private_files.js';
 import {recordDelivery} from '../_aio_delivery_audit_v2.js';
 import {coreAdmitDownload} from '../_aio_security_core_v1.js';
 /* AIO Access V5: verified post links with active membership for protected materials.
@@ -63,6 +64,10 @@ export async function onRequestPost({request,env}){
     const clicked=normalizePostLink(target);
     if(!clicked || /^ftp:/i.test(target||'') || (!hasIndex&&!linksInPost(sourceContent).includes(clicked.href)))
       return result({ok:false,error:'Link nie występuje już w aktualnej treści posta.'},404);
+    if(clicked.origin===new URL(request.url).origin&&isVipOnly(clicked.pathname)){
+      if(isRetired(clicked.pathname))return result({ok:false,retired:true,error:'Wydanie zostało wycofane.'},410);
+      if(!vipAllowed(status))return result({ok:false,vip_required:true,error:'AIO TVP Live wymaga aktywnego VIP.'},403);
+    }
     const classified=classifyPostLink(clicked.href,new URL(request.url).origin);
     if(classified.kind==='invalid')return result({ok:false,error:'Nieprawidłowy link.'},400);
     // AIO_PUBLIC_PANEL_V1: only a verified link in a published post/comment to

@@ -209,7 +209,7 @@
             <div data-aio-registration-rules hidden class="community-side-note">
               <details data-aio-registration-details>
                 <summary style="cursor:pointer;padding:12px 0"><strong>Warunki utworzenia konta</strong></summary>
-                <p>Jedna osoba — jedno konto. Nie obchodź zasad dostępu ani blokad, nie udostępniaj konta i nie korzystaj z VPN, proxy lub Tor w celu uzyskania dostępu wbrew zasadom. Autorskie projekty AIO pobierzesz bez konta i bez limitu. Pozostałe materiały wymagają aktywnego VIP albo dostępu 7 dni.</p>
+                <p>Jedna osoba — jedno konto. Nie obchodź zasad dostępu ani blokad, nie udostępniaj konta i nie korzystaj z VPN, proxy lub Tor w celu uzyskania dostępu wbrew zasadom. Pliki oznaczone FREE pobierzesz bez konta. AIO TVP Live wymaga aktywnego VIP. Inne chronione pliki są dostępne z VIP lub dostępem 7 dni.</p>
                 <p>Naruszenia zasad, potwierdzone multikonta, współdzielenie, obchodzenie zasad dostępu, spam, nadużycia techniczne lub publikowanie zabronionych treści mogą skutkować ograniczeniem lub blokadą. Wykrycie VPN może skutkować odmową połączenia, a wspólna sieć może wymagać weryfikacji. Możesz otrzymać uzasadnienie i wnieść odwołanie.</p>
                 <p>Masz prawo do dostępu do danych, sprostowania, usunięcia i sprzeciwu na zasadach RODO. Szczegóły: <a href="/community-rules.html" target="_blank" rel="noopener noreferrer">regulamin</a>, <a href="/privacy-community.html" target="_blank" rel="noopener noreferrer">prywatność</a>, <a href="/rodo-rights.html" target="_blank" rel="noopener noreferrer">Twoje prawa</a>.</p>
               </details>
