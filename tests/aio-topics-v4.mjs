@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
+import '../scripts/aio_topic_catalog.mjs';
 import './aio-image-install.mjs';
 const root=resolve(process.argv[2]||'.');
 const get=p=>readFileSync(resolve(root,p),'utf8');

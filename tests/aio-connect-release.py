@@ -12,14 +12,20 @@ root=p.parents[1]
 src=json.loads((root/'data/aio-release-sources-v1.json').read_text())
 worker=(root/'functions/api/aio-connect-v1.js').read_text()
 assert json.loads(re.search(r'const RELEASE_SOURCES=Object.freeze\((.*?)\);',worker).group(1))==src
-assert set(src) <= {p['id'] for p in json.loads((root/'data/aio-catalog-v1.json').read_text())['projects']}
+versions={p['id']:p['version'] for p in json.loads((root/'data/aio-catalog-v1.json').read_text())['projects']}
+assert set(src) <= set(versions)
+known=versions['simple-iptv-epg']
+assert known and src['simple-iptv-epg']=='SimpleIPTV_EPG'
 seen=[]
 def fake(repo):
     seen.append(repo)
-    return [row('4.0.3')] if repo=='SimpleIPTV_EPG' else []
+    return [row(known)] if repo=='SimpleIPTV_EPG' else []
 report=m.scan(fake)
 assert set(seen)==set(src.values())
 assert m.normal('4.0.1 Stable')==m.normal('v4.0.1')
 assert m.normal('4.0.1-r1')!=m.normal('4.0.1-r2')
 assert report['candidates']==[] and report['errors']==[]
+changed=m.scan(lambda repo: [row(known+'-test.9999')] if repo=='SimpleIPTV_EPG' else [])
+assert not changed['errors']
+assert [(c['project'],c['tag']) for c in changed['candidates']]==[('simple-iptv-epg',known+'-test.9999')]
 print('Release discovery: filtering, test channel, no invented digest PASS')
