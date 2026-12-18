@@ -48,6 +48,9 @@ export function warsawDay(date=new Date()){
   const m=Object.fromEntries(parts.map(x=>[x.type,x.value]));return `${m.year}-${m.month}-${m.day}`;
 }
 export async function sessionUser(request,env){
+  // A missing session cookie can only select the guest path. Presence alone
+  // never grants anything. Avoid schema setup for cookie-less traffic.
+  if(!(request.headers.get('Cookie')||'').split(';').some(x=>x.trim().startsWith('aio_community_session=')))return null;
   const s=await getSession(request,env,{touch:false,allowUnverified:true});
   return s && !s.blocked && !s.banned ? s.user : null;
 }

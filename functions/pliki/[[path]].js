@@ -5,8 +5,7 @@ import {initAccess,sessionUser,getStatus} from '../_aio_account_access.js';
 import {queueIssuedFileAudit} from '../_aio_owner_downloads.js';
 import {activeSharedHold,logSecurity,reviewPaidSessionSharing} from '../_aio_security_journal.js';
 import {monitorDownload} from '../_aio_security_v6.js';
-import {checkAnonymousFileBurst,anonymousDeniedResponse} from '../_aio_anon_shield_v1.js';
-import {recordDistributedAnonymousDenied} from '../_aio_distributed_monitor_v1.js';
+import {guestDownloadResponse} from '../_aio_guest_download_v1.js';
 import {privateStorageEnabled,readPrivateFile,isVipOnly,isRetired,vipAllowed} from '../_aio_private_files.js';
 import {isAioPanelIpkAlias,PUBLIC_IPK_PATH} from '../_aio_panel_public_v1.js';
 import {authorizeRange} from '../_aio_range_issue_v1.js'; // AIO_PUBLIC_PANEL_V1
@@ -48,21 +47,12 @@ async function handle(context){
   if(!protectedFile(request))return context.next();
   let speedAsset=null, handedOff=false;
   try{
-    await initAccess(env);
     const user=await sessionUser(request,env);
     if(!user){
-      // Rate-limit only unauthorized /pliki/ requests; never globally ban a shared IP.
-      // A DB failure does NOT fall back to handing out the protected file.
-      const anon=await checkAnonymousFileBurst(env,request);
-      if(anon.blocked)return anonymousDeniedResponse(anon,request.method);
-      // Brak "próbnego" pobrania dla gości, także po wejściu bezpośrednio w URL.
-      if(request.method==='HEAD')return accessDenied('Pobieranie wymaga zalogowania w AIO.',401);
-      // Best-effort distributed telemetry; a write failure never grants the file.
-      await recordDistributedAnonymousDenied(env,request)
-        .catch(e=>console.error('[AIO distributed monitor]',String(e?.message||e).slice(0,150)));
-      await logSecurity(env,request,"download_denied",null,"Bez sesji");
-      return redirectToInformation(request,'aio_login');
+      const response=await guestDownloadResponse(context,'file');
+      return response||redirectToInformation(request,'aio_login');
     }
+    await initAccess(env);
     // V6: konto właściciela zawsze wyłączone; decyzje tylko po uwierzytelnionym ID konta.
     if(request.method==='GET'){
       const burst=await monitorDownload(env,request,user.id);

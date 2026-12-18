@@ -1,3 +1,4 @@
+import {guestDownloadResponse} from '../_aio_guest_download_v1.js';
 import {trackDelivery} from '../_aio_delivery_audit_v2.js';
 import {HEADERS,deny,fixedTarget,listRows,EDIT_IDS,protectedCatalogGate,catalogDeny,recordCatalogHandoff,fetchWithDeadline} from '../_aio_catalog_downloads_v2.js';
 import {queuePublicPackageHandoff} from '../_aio_owner_downloads.js';
@@ -16,7 +17,13 @@ async function handle(context){
   }
   try{
     const gate=await protectedCatalogGate(context);
-    if(!gate.user)return catalogDeny(request,gate,{inline:editor,label:list?'Lista kanałów':id.startsWith('multi-')?'System Multi-Click':'Skórka AIOHD NEXT'});
+    if(!gate.user){
+      if(gate.http===401){
+        const response=await guestDownloadResponse(context,'catalog');
+        if(response)return response;
+      }
+      return catalogDeny(request,gate,{inline:editor,label:list?'Lista kanałów':id.startsWith('multi-')?'System Multi-Click':'Skórka AIOHD NEXT'});
+    }
     if(request.method==='HEAD')return new Response(null,{status:204,headers:HEADERS});
     if(fixed){
       await recordCatalogHandoff(context,gate,id.startsWith('multi-')?'System Multi-Click':'Skórka AIOHD NEXT',id);

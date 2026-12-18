@@ -22,12 +22,12 @@ button.sec-small{min-height:34px;padding:5px 9px}#sec-status,#sec-feedback{min-h
 </head><body class="aio-orbit-site">
 <main class="sec-shell"><nav class="sec-nav" aria-label="Nawigacja Centrum"><a href="/owner-hub">← Centrum Właściciela</a><a href="/aio-ip-policy.html">Polityka IP</a><a href="/aio-security-v6.html">Blokady V6</a><a href="/aio-vpn-guard.html">VPN Guard</a> <!-- AIO_VPN_GUARD_V1_20261115 --><a href="/aio-security-core.html">Security Core V1</a><a href="/aio-security-intelligence.html">Security Intelligence</a></nav>
 <h1>⛨ AIO — Centrum Bezpieczeństwa</h1>
-<p class="sec-muted">Zbiorczy wgląd w incydenty D1. Automatyczne ograniczenia anonimów trwają 15 minut i obejmują wyłącznie pobieranie chronionych plików bez sesji. Wspólny adres IP nie oznacza wspólnej tożsamości.</p>
+<p class="sec-muted">Zbiorczy wgląd w incydenty D1. Automatyczne ograniczenia anonimów trwają 15 minut i obejmują wyłącznie próby pobrania chronionych plików i linków bez sesji. Wspólny adres IP nie oznacza wspólnej tożsamości.</p>
 <div class="sec-nav"><button type="button" id="sec-reload">↻ Odśwież dane</button><a class="sec-link" href="/api/aio-security-center?format=csv" download>↓ Eksport zbiorczy CSV</a></div>
 <p><!-- AIO_SECURITY_EXPORTS_V1_20261115 --><a class="sec-link" href="/aio-security-exports.html">↓ Wszystkie eksporty bezpieczeństwa</a></p>
 <p id="sec-status" role="status" aria-live="polite">Sprawdzam uprawnienia…</p><p id="sec-feedback" role="status" aria-live="polite"></p>
 <div id="aio-sec-center" aria-label="Raport bezpieczeństwa"></div>
 <p class="sec-muted">To dane aplikacyjne D1, bez telemetrii Cloudflare WAF. Jeśli potrzebujesz ochrony jeszcze przed wykonaniem Functions, skonfiguruj oddzielnie regułę rate limiting w Cloudflare.</p>
-</main><script defer src="/assets/js/aio-security-center-v1.js?v=20261218-audit"></script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
+</main><script defer src="/assets/js/aio-security-center-v1.js?v=20261218-guest-guard"></script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 </body></html>

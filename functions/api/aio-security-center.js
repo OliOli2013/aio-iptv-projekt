@@ -14,6 +14,31 @@ const cut=v=>String(v??'').slice(0,160);
 const cell=v=>{let s=String(v??'');if(/^\s*[=+@\-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
 async function ready(env){await Promise.all([ensureAnonymousShield(env),ensureDistributedMonitor(env),ensureV6(env),ensureIpPolicy(env),ensureSecurityJournal(env)]);}
 const sources=(cutoff,now,ownerId)=>({
+  // Compare only explicit guest denials, not orphaned records after deletion.
+  // Count matching network hashes once, even if requests or successes repeat.
+  // Index lookups are bounded to 15 minutes after each individual refusal.
+  guest_activity:{sql:`WITH denied AS (
+    SELECT ip_fingerprint,created_at,detail FROM aio_security_journal
+    WHERE event='download_denied' AND user_id IS NULL AND created_at>=? AND created_at<=?
+      AND (detail GLOB 'Bez sesji*' OR detail LIKE '[AIO:verified-bot] Bez sesji%')
+  ), networks AS (
+    SELECT d.ip_fingerprint,COUNT(*) n,SUM(d.detail GLOB '* • fala 429') limited,
+      SUM(d.detail GLOB '* • HEAD*') heads,
+      MAX(EXISTS(SELECT 1 FROM aio_security_journal j
+        WHERE j.ip_fingerprint=d.ip_fingerprint AND j.event='login_ok'
+        AND j.created_at>d.created_at AND j.created_at<=?
+        AND j.created_at<=strftime('%Y-%m-%dT%H:%M:%fZ',d.created_at,'+15 minutes'))) signed_in,
+      MAX(EXISTS(SELECT 1 FROM aio_security_journal j
+        WHERE j.ip_fingerprint=d.ip_fingerprint
+        AND j.event IN ('download_issued','external_link_handoff','post_link_handoff')
+        AND j.created_at>d.created_at AND j.created_at<=?
+        AND j.created_at<=strftime('%Y-%m-%dT%H:%M:%fZ',d.created_at,'+15 minutes'))) issued
+    FROM denied d GROUP BY d.ip_fingerprint
+  ) SELECT COALESCE(SUM(n),0) denied,COUNT(ip_fingerprint) ips,
+    COALESCE(SUM(CASE WHEN ip_fingerprint IS NULL THEN n ELSE 0 END),0) missing_ip,
+    COALESCE(SUM(limited),0) limited,COALESCE(SUM(heads),0) heads,
+    COALESCE(SUM(signed_in),0) signed_in,COALESCE(SUM(issued),0) issued
+    FROM networks`,args:[new Date(Date.parse(now)-86400000).toISOString(),now,now,now]},
   kinds:{sql:'SELECT event,COUNT(*) n FROM aio_security_journal WHERE created_at>=? GROUP BY event ORDER BY n DESC LIMIT 35',args:[cutoff]},
   network_denials:{sql:`SELECT event,CASE
       WHEN detail IN ('network:vpn','social network:vpn') THEN 'vpn'
@@ -103,6 +128,8 @@ export async function onRequestGet({request,env}){
     if(query.get('format')==='csv'){
       if(unavailable.length)return reply({ok:false,error:'Niepełne dane. Spróbuj ponownie po odświeżeniu panelu.',unavailable},503);
       const all=[['Sekcja','Data','Konto/Źródło','Typ','Status','Informacja']];
+      for(const r of info.guest_activity||[])all.push(['Odmowy bez sesji / 24 h',now,'Goście','Pobrania','Skróty IP w ciągu 15 min',
+        'Odmowy '+r.denied+' • HEAD '+r.heads+' • IP '+r.ips+' • bez IP '+r.missing_ip+' • fala 429 '+r.limited+' • IP z logowaniem '+r.signed_in+' • IP z wydaniem '+r.issued]);
       for(const r of info.network_denials||[])all.push(['Ochrona sieci / 7 dni',now,r.kind,r.event,'ograniczenie','Liczba zdarzeń '+r.n]);
       for(const r of info.v6||[])all.push(['V6',r.created_at,r.name||r.user_id,r.origin,'aktywna',r.reason]);
       for(const r of info.ip||[])all.push(['IP V8.2',r.created_at,r.name||r.user_id,'blokada',r.reviewed?'przejrzana':'do przejrzenia',r.reason]);

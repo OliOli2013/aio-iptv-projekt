@@ -119,3 +119,125 @@ test('Initializing IP policy does not alter holds for former test accounts',asyn
  assert.ok(statements.length>0);
  assert.ok(!statements.some(sql=>/UPDATE aio_ip_policy_holds_v8/i.test(sql)));
 });
+
+// Guest downloads. Test the production route and SQL offline in SQLite.
+const {onRequest:file}=await import('../functions/pliki/[[path]].js');
+const {onRequest:catalog}=await import('../functions/api/aio-member-download.js');
+const {checkAnonymousFileBurst:check}=await import('../functions/_aio_anon_shield_v1.js');
+const {ensureDistributedMonitor}=await import('../functions/_aio_distributed_monitor_v1.js');
+const {ensureSecurityJournal}=await import('../functions/_aio_security_journal.js');
+const guestFixture=async()=>{
+ const raw=new DatabaseSync(':memory:');
+ raw.exec('CREATE TABLE community_profiles(id TEXT PRIMARY KEY)');
+ const calls=[];
+ const db={prepare(sql){
+   calls.push(sql);
+   let args=[];
+   return {bind(...a){args=a;return this;},
+    first(){return raw.prepare(sql).get(...args)||null;},
+    async run(){return {meta:raw.prepare(sql).run(...args)};},
+    rows(){return {results:raw.prepare(sql).all(...args)};}};
+ },async batch(statements){
+   raw.exec('BEGIN');
+   try{const r=statements.map(x=>x.rows());raw.exec('COMMIT');return r;}
+   catch(e){raw.exec('ROLLBACK');throw e;}
+ }};
+ const env={COMMUNITY_DB:db};
+ // Each fixture uses an independent in-memory database.
+ await ensureSecurityJournal(env);
+ if(!raw.prepare("SELECT name FROM sqlite_schema WHERE name='aio_security_journal'").get())
+   raw.exec('CREATE TABLE aio_security_journal(id TEXT PRIMARY KEY,event,user_id,ip_fingerprint,created_at,device,detail)');
+ await ensureDistributedMonitor(env);
+ calls.length=0;
+ return {raw,env,calls};
+};
+const req=(ip,headers={},method='GET',member=false)=>new Request('https://fixture.invalid'+(member?'/api/aio-member-download?id=multi-145':'/pliki/example.zip'),
+ {method,headers:{'CF-Connecting-IP':'192.0.2.'+ip,...headers}});
+function attempt(env,ip,headers={},method='GET',member=false){
+ return (member?catalog:file)({request:req(ip,headers,method,member),env,next(){throw Error('static fallback');}});
+}
+test('rolling single-address windows cross old time boundaries and expire without a profile ban',async t=>{
+ const {env,raw}=await guestFixture();
+ let ms=Date.UTC(2026,0,1,1,1,59,700);
+ t.mock.method(Date,'now',()=>ms);
+ for(let i=0;i<10;i++)assert.equal((await check(env,req(1))).blocked,false);
+ ms+=500;
+ for(let i=0;i<10;i++)assert.equal((await check(env,req(1))).blocked,false);
+ assert.equal((await check(env,req(1))).status,429);
+ assert.equal((await check(env,req(2))).blocked,false);
+ ms+=4000;
+ assert.equal((await check(env,req(1))).retryAfter,896);
+ assert.deepEqual([...raw.prepare('SELECT hits_10s,hits_60s FROM aio_anon_shield_incidents').all()].map(x=>[x.hits_10s,x.hits_60s]),[[21,21]]);
+ ms+=896000;
+ assert.equal((await check(env,req(1))).blocked,false);
+ for(let i=0;i<60;i++){
+   ms+=900;
+   assert.equal((await check(env,req(3))).blocked,false);
+ }
+ ms+=900;
+ assert.equal((await check(env,req(3))).status,429);
+ assert.equal(raw.prepare('SELECT max(hits_60s) n FROM aio_anon_shield_incidents').get().n,61);
+});
+test('parallel attempts result in one incident and one row per second',async t=>{
+ const {raw,env}=await guestFixture();
+ t.mock.method(Date,'now',()=>Date.UTC(2026,1,1));
+ const all=await Promise.all(Array.from({length:25},()=>check(env,req(1))));
+ assert.equal(all.filter(x=>x.blocked).length,5);
+ assert.equal(raw.prepare('SELECT count(*) n FROM aio_anon_shield_incidents').get().n,1);
+ assert.equal(raw.prepare('SELECT count(*) n FROM aio_anon_shield_buckets').get().n,1);
+});
+test('distributed cooldown limits direct guest requests across catalog and files, keeps interactive login and counts denials',async t=>{
+ const {raw,env,calls}=await guestFixture();
+ let ms=Date.UTC(2026,0,1);
+ t.mock.method(Date,'now',()=>ms);
+ for(let i=1;i<=11;i++){
+   const r=await attempt(env,i,{},'GET',i%2===0);
+   assert.equal(r.status,302);assert.match(r.headers.get('Location'),/aio_login/);
+ }
+ const first=await attempt(env,12,{},'GET',true);
+ assert.equal(first.status,429);assert.equal(first.headers.get('Retry-After'),'900');
+ assert.equal(first.headers.get('Location'),null);
+ assert.match(first.headers.get('Cache-Control'),/no-store/);
+ ms+=5000;
+ const sums=()=>calls.filter(x=>x.includes('slow_networks')).length;
+ const baseline=sums();
+ const head=await attempt(env,13,{},'HEAD');
+ assert.equal(head.status,429);assert.equal(head.headers.get('Retry-After'),'895');assert.equal(await head.text(),'');
+ for(const headers of [{'Sec-Fetch-Mode':'navigate'},{Accept:'text/html,application/xhtml+xml'}]){
+   const r=await attempt(env,14,headers);
+   assert.equal(r.status,302);assert.match(r.headers.get('Location'),/aio_login/);
+ }
+ assert.equal(sums(),baseline);
+ assert.equal(raw.prepare('SELECT count(*) n FROM aio_distributed_file_incidents_v1').get().n,1);
+ assert.equal(raw.prepare('SELECT sum(hits) n FROM aio_distributed_file_buckets_v1').get().n,12);
+ assert.equal(raw.prepare("SELECT count(*) n FROM aio_security_journal WHERE event='download_denied'").get().n,15);
+ assert.ok(!calls.some(s=>/community_sessions|aio_access_account_grants|CREATE TABLE IF NOT EXISTS community_auth/.test(s)));
+ assert.equal(raw.prepare('SELECT count(*) n FROM aio_anon_shield_bans').get().n,0);
+ ms+=895000;
+ assert.equal((await attempt(env,13,{},'HEAD')).status,401);
+ assert.equal((await attempt(env,13)).status,302);
+ // An unavailable monitor cannot allow a protected file.
+ raw.exec('DROP TABLE aio_distributed_file_buckets_v1');
+ assert.equal((await attempt(env,17)).status,302);
+ assert.equal((await attempt({},1)).status,503);
+});
+test('owner summary counts unique matching addresses only AFTER the refusal and within 15 minutes',async()=>{
+ const {raw}=await guestFixture();
+ const src=readFileSync(new URL('../functions/api/aio-security-center.js',import.meta.url),'utf8');
+ const sql=src.split('guest_activity:{sql:`')[1].split('`')[0];
+ const base=Date.UTC(2026,1,1),time=ms=>new Date(base+ms).toISOString();
+ const entry=(event,ms,ip='guest',detail='')=>raw.prepare('INSERT INTO aio_security_journal(id,event,created_at,ip_fingerprint,detail) VALUES (?,?,?,?,?)')
+   .run(crypto.randomUUID(),event,time(ms),ip,detail);
+ const summary=()=>({...raw.prepare(sql).get(time(-10000),time(1000000),time(1000000),time(1000000))});
+ entry('download_denied',0,'guest','Bez sesji');
+ entry('download_denied',1,'guest','Bez sesji • katalog • HEAD • fala 429');
+ entry('download_denied',0,'other','[AIO:verified-bot] Bez sesji');
+ entry('download_denied',0,'irrelevant','Wymagany VIP');
+ entry('download_denied',0,null,'Bez sesji');
+ entry('login_ok',-1);entry('login_ok',900002);entry('download_issued',-500);entry('download_issued',900002);
+ entry('external_link_handoff',100,'irrelevant');
+ assert.deepEqual(summary(),{denied:4,ips:2,missing_ip:1,limited:1,heads:1,signed_in:0,issued:0});
+ entry('login_ok',500);entry('login_ok',600);entry('external_link_handoff',900001);
+ entry('post_link_handoff',900000,'other');
+ assert.deepEqual(summary(),{denied:4,ips:2,missing_ip:1,limited:1,heads:1,signed_in:1,issued:2});
+});

@@ -25,11 +25,24 @@
   items.forEach(x=>handler(x));
  }
  function render(data){root.replaceChildren();const d=data.data||{};
+  const guest=block(root,'Próby pobrania bez sesji w ostatnich 24 godzinach');
+  const g=d.guest_activity?.[0];
+  if(g){
+    const summary=make('div','sec-metrics');
+    metricSafe(summary,'Zapisane odmowy',g.denied,'W tym zapytania HEAD o metadane • '+number(g.heads));
+    metricSafe(summary,'Różne adresy IP',g.ips,'Porównanie skrótów z dziennika');
+    metricSafe(summary,'IP z późniejszym logowaniem',g.signed_in,'Do 15 min po odmowie');
+    metricSafe(summary,'IP z późniejszym wydaniem',g.issued,'Plik lub link do 15 min po odmowie');
+    guest.append(summary,make('p','sec-muted','Podczas fal rozproszonych serwer zwrócił kod 429 dla '+number(g.limited)+' z tych żądań. Licznik pomija dalsze próby z IP już objętych indywidualnym limitem.'));
+    if(g.missing_ip)guest.append(make('p','sec-warning','Brak skrótu IP przy części odmów ('+number(g.missing_ip)+'). Porównanie jest niepełne.'));
+    guest.append(make('p','sec-muted','Zbieżność adresu może oznaczać zwykłe logowanie po przekierowaniu lub wspólną sieć. Samo wydanie pliku lub linku nie potwierdza obejścia zabezpieczeń. Dla najnowszych prób pełne 15 minut jeszcze nie minęło.'));
+  }else guest.append(make('p','sec-warning','Nie udało się odczytać odmów z ostatnich 24 godzin.'));
+  title(root,'Podsumowanie ostatnich 7 dni i aktywne ograniczenia');
   const totals=Object.fromEntries((d.kinds||[]).map(x=>[x.event,Number(x.n)]));
   const metrics=make('div','sec-metrics');root.append(metrics);
   metricSafe(metrics,'Odmowy pobrań / 7 dni',sourceReady(d,'kinds')?(totals.download_denied||0):'—','Rejestr zdarzeń D1');
   metricSafe(metrics,'Błędne logowania / 7 dni',sourceReady(d,'kinds')?(totals.login_failed||0):'—','Nie utożsamiać z osobami');
-  metricSafe(metrics,'Blokady anonimów — aktywne',sourceNum(d,'active_anonymous'),'Tylko /pliki/, czasowe 15 min');
+  metricSafe(metrics,'Blokady anonimów — aktywne',sourceNum(d,'active_anonymous'),'Próby pobierania • 15 min');
   metricSafe(metrics,'Fale do zapoznania',sourceNum(d,'unread_anonymous'),'Anonimowe jedno-IP');
   metricSafe(metrics,'Rozproszone fale — do przeglądu',sourceNum(d,'unread_distributed'),'Jedna kategoria w dzwonku');
   metricSafe(metrics,'Aktywne V6',sourceLen(d,'v6'),'Wyniki: maksymalnie 80 kont');
@@ -52,14 +65,14 @@
     }
     risk.append(counts,make('p','sec-muted','Każda próba liczona jest osobno. Wyniki skanów historycznych i odmowy przy rejestracji znajdziesz w VPN Guard.'));
   }else risk.append(make('p','sec-warning','Brak odczytu ograniczeń sieciowych.'));
-  const bursts=block(root,'Anonimowe fale żądań /pliki/');
-  const top=make('div','sec-block-head');top.append(make('span','sec-muted','Zapis jednego incydentu na okres ograniczenia; nie pokazujemy surowych adresów IP.'));
+  const bursts=block(root,'Serie żądań pobrania z jednego IP');
+  const top=make('div','sec-block-head');top.append(make('span','sec-muted','Limit obejmuje ponad 20 prób w 10 s lub ponad 60 w minutę. Jedno ograniczenie daje jeden wpis.'));
   const ack=make('button','','✓ Zapoznaj się ze wszystkimi');ack.type='button';ack.disabled=!Number(d.unread_anonymous?.[0]?.n||0);ack.addEventListener('click',()=>review(null));top.append(ack);bursts.append(top);
   const active=(d.incidents||[]).filter(x=>!x.reviewed_at),closed=(d.incidents||[]).filter(x=>!!x.reviewed_at);
-  collection(bursts,active,x=>{const e=row(bursts,'Sieć '+x.network,'Szczyt w 10 s: '+x.hits_10s+' • licznik w minucie: '+x.hits_60s+' • do: '+fmt(x.blocked_until),x.created_at,'Do zapoznania');const btn=make('button','sec-small','Przejrzano');btn.type='button';btn.addEventListener('click',()=>review(x.id));e.append(btn);},'Brak nowych anonimowych incydentów.');
+  collection(bursts,active,x=>{const e=row(bursts,'Sieć '+x.network,'Próby w 10 s • '+x.hits_10s+' • w 60 s • '+(x.hits_60s||'brak pomiaru')+' • do: '+fmt(x.blocked_until),x.created_at,'Do zapoznania');const btn=make('button','sec-small','Przejrzano');btn.type='button';btn.addEventListener('click',()=>review(x.id));e.append(btn);},'Brak nowych anonimowych incydentów.');
   const hist=make('details','sec-history'),sum=make('summary','','Przejrzane fale — historia ('+closed.length+')');hist.append(sum);collection(hist,closed,x=>row(hist,'Sieć '+x.network,'Ograniczenie czasowe • potwierdzono: '+fmt(x.reviewed_at),x.created_at));bursts.append(hist);
   const spread=block(root,'Rozproszone fale anonimowych żądań — wiele sieci');
-  spread.append(make('p','sec-muted','Alarm pojawia się po co najmniej 20 odmowach z 3 różnych skrótów IP w ciągu 15 s lub 12 odmowach z 8 skrótów w ciągu 120 s. Pierwszy alarm wycisza kolejne na 15 minut. Liczniki pokazują stan w chwili alarmu. Sieci pozostają dostępne.'));
+  spread.append(make('p','sec-muted','Alarm pojawia się po co najmniej 20 odmowach z 3 różnych skrótów IP w ciągu 15 s lub 12 odmowach z 8 skrótów w ciągu 120 s. Przez 15 minut serwer grupuje alarmy i odpowiada kodem 429 na próby pobrania bez sesji poza zwykłą nawigacją. Przeglądarka nadal może przejść do logowania. Liczniki pokazują stan w chwili alarmu.'));
   const spreadTools=make('div','sec-block-head');
   const spreadAck=make('button','','✓ Zapoznaj się ze wszystkimi');spreadAck.type='button';
   spreadAck.disabled=!Number(d.unread_distributed?.[0]?.n||0);

@@ -1,5 +1,5 @@
 /* AIO Anonymous Burst Shield V1.
- * Temporary application-level rate limit of UNAUTHENTICATED /pliki/ requests only.
+ * Temporary application-level rate limit of unauthenticated protected download attempts.
  * Authenticated accounts are governed by Security V6; no site-wide IP bans.
  * IP is retained only as SHA-256 fingerprint, never as raw address in these tables.
  */
@@ -28,13 +28,23 @@ export async function ensureAnonymousShield(env){
   ]);
   initialized.add(env.COMMUNITY_DB);
 }
-async function increment(db,key,period,ms){
-  const start=Math.floor(ms/(period*1000))*(period*1000);
-  const row=await db.prepare(`INSERT INTO aio_anon_shield_buckets(fingerprint,period_s,bucket_start,hits)
-    VALUES(?,?,?,1) ON CONFLICT(fingerprint,period_s,bucket_start)
-    DO UPDATE SET hits=hits+1 RETURNING hits`)
-    .bind(key,period,start).first();
-  return Number(row?.hits||0);
+// One row per active second, using the existing primary key. Count the last
+// ten and sixty seconds together (one-second resolution). Legacy 10/60 s
+// rows expire via normal cleanup. Existing bans keep their original expiry.
+async function countRecent(db,key,ms){
+  const second=Math.floor(ms/1000)*1000;
+  const [,counts]=await db.batch([
+    db.prepare(`INSERT INTO aio_anon_shield_buckets(fingerprint,period_s,bucket_start,hits)
+      VALUES(?,1,?,1) ON CONFLICT(fingerprint,period_s,bucket_start)
+      DO UPDATE SET hits=hits+1`).bind(key,second),
+    db.prepare(`SELECT SUM(CASE WHEN bucket_start>? THEN hits ELSE 0 END) hits10,
+      SUM(hits) hits60 FROM aio_anon_shield_buckets
+      WHERE fingerprint=? AND period_s=1 AND bucket_start>? AND bucket_start<=?`)
+      .bind(second-10000,key,second-60000,second)
+  ]);
+  const {hits10,hits60}=counts.results[0];
+  if(!(hits10>=1 && hits60>=hits10))throw new Error('Niepełny odczyt limitu żądań');
+  return {hits10,hits60};
 }
 /** Called only after session check says no logged-in user. Does NOT count logged-in requests. */
 export async function checkAnonymousFileBurst(env,request){
@@ -44,8 +54,7 @@ export async function checkAnonymousFileBurst(env,request){
   const db=env.COMMUNITY_DB, key=await sha256('aio-anonymous-files-v1:'+ip), ms=Date.now();
   const current=await db.prepare('SELECT blocked_until_ms FROM aio_anon_shield_bans WHERE fingerprint=?').bind(key).first();
   if(Number(current?.blocked_until_ms||0)>ms)return {blocked:true,status:429,retryAfter:Math.max(1,Math.ceil((Number(current.blocked_until_ms)-ms)/1000))};
-  const hits10=await increment(db,key,10,ms);
-  const hits60=hits10>ANON_POLICY.ten_seconds?0:await increment(db,key,60,ms);
+  const {hits10,hits60}=await countRecent(db,key,ms);
   if(hits10<=ANON_POLICY.ten_seconds&&hits60<=ANON_POLICY.minute){
     // Opportunistic cleanup: not per request, and incident history is retained for owner review.
     if(hits10===1&&Math.random()<0.002){
@@ -62,12 +71,12 @@ export async function checkAnonymousFileBurst(env,request){
     VALUES(?,?,?,?) ON CONFLICT(fingerprint) DO UPDATE SET
     blocked_until_ms=excluded.blocked_until_ms,created_at=excluded.created_at,reason=excluded.reason
     WHERE aio_anon_shield_bans.blocked_until_ms<=?`)
-    .bind(key,until,iso(),hits10>20?'Ponad 20 anonimowych żądań / 10 s':'Ponad 60 anonimowych żądań / 60 s',ms).run();
+    .bind(key,until,iso(),hits10>ANON_POLICY.ten_seconds?'Ponad 20 anonimowych żądań / 10 s':'Ponad 60 anonimowych żądań / 60 s',ms).run();
   if(Number(change.meta?.changes||0)>0){
     await db.prepare(`INSERT INTO aio_anon_shield_incidents
       (id,fingerprint,created_at,blocked_until,hits_10s,hits_60s)
       VALUES(?,?,?,?,?,?)`).bind(crypto.randomUUID(),key,iso(),new Date(until).toISOString(),hits10,hits60).run();
-    await logSecurity(env,request,'anonymous_burst_blocked',null,'Ograniczenie anonimowych żądań /pliki/ na 15 min; bez blokady zalogowanych kont');
+    await logSecurity(env,request,'anonymous_burst_blocked',null,'Anonimowe próby pobierania ograniczone na 15 minut. Zalogowani zachowują dostęp.');
   }
   return {blocked:true,status:429,retryAfter:ANON_POLICY.cooldown_seconds};
 }

@@ -70,8 +70,8 @@ export async function listRows(fetcher=fetch){
 }
 export async function protectedCatalogGate(context){
   const {request,env}=context;
-  await initAccess(env);
   const user=await sessionUser(request,env);if(!user)return {http:401};
+  await initAccess(env);
   const state=await getStatus(env,user.id);
   if(!canOpenPostLink(state))return {http:403,verify:state.email_verified===false};
   const permit=await coreAdmitDownload(env,request,user.id,state);

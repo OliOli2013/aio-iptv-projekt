@@ -1,4 +1,4 @@
-/* AIO Distributed Anonymous Wave Monitor V2 — monitoring only. */
+/* AIO Distributed Anonymous Wave Monitor V3 — also signals the guest response policy. */
 import {sha256} from './_community.js';
 import {logSecurity} from './_aio_security_journal.js';
 const POLICY=Object.freeze({bucketMs:5000,alertCooldownMs:15*60*1000});
@@ -33,13 +33,30 @@ export async function ensureDistributedMonitor(env){
 }
 export async function recordDistributedAnonymousDenied(env,request){
   const ip=request.headers.get('CF-Connecting-IP');
-  if(!ip||request.method!=='GET')return;
+  if(!ip||!['GET','HEAD'].includes(request.method))return;
   const db=env.COMMUNITY_DB,ms=Date.now(),start=Math.floor(ms/POLICY.bucketMs)*POLICY.bucketMs;
   const fingerprint=await sha256('aio-distributed-anon-v1:'+ip);
-  const tally=()=>db.prepare(`INSERT INTO aio_distributed_file_buckets_v1(bucket_start,fingerprint,hits)
-    VALUES(?,?,1) ON CONFLICT(bucket_start,fingerprint) DO UPDATE SET hits=hits+1`).bind(start,fingerprint).run();
-  // Existing D1 schema is reused; initialize only if missing. Never cache a D1 promise.
-  try{await tally();}catch(e){if(!/no such table/i.test(String(e?.message||e)))throw e;await ensureDistributedMonitor(env);await tally();}
+  // During the 15 minute alert cooldown, avoid a new aggregation on each
+  // request. Only the final two minutes can contribute to the next window.
+  // Every denial still reaches the security journal at the call site.
+  const cutoff=ms-POLICY.alertCooldownMs;
+  const tally=()=>db.batch([
+    db.prepare(`SELECT created_ms FROM aio_distributed_file_incidents_v1
+      WHERE created_ms>? ORDER BY created_ms DESC LIMIT 1`).bind(cutoff),
+    db.prepare(`INSERT INTO aio_distributed_file_buckets_v1(bucket_start,fingerprint,hits)
+      SELECT ?,?,1 WHERE NOT EXISTS (
+        SELECT 1 FROM aio_distributed_file_incidents_v1 WHERE created_ms>?)
+      ON CONFLICT(bucket_start,fingerprint) DO UPDATE SET hits=hits+1`)
+      .bind(start,fingerprint,cutoff+120000)
+  ]);
+  let prior;
+  try{[prior]=await tally();}catch(e){
+    if(!/no such table/i.test(String(e?.message||e)))throw e;
+    await ensureDistributedMonitor(env);
+    [prior]=await tally();
+  }
+  const last=prior.results[0]?.created_ms;
+  if(last!=null)return {retryAfter:Math.max(1,Math.ceil((last-cutoff)/1000))};
   const totals=await db.prepare(WAVE_SQL).bind(start-10000,start-10000,start-115000,start).first();
   const wave=selectWave(totals);
   if(wave){
@@ -51,5 +68,6 @@ export async function recordDistributedAnonymousDenied(env,request){
     if(Number(r.meta?.changes||0)===1)await logSecurity(env,request,'distributed_anon_wave',null,
       'Zbiorczy sygnał: '+wave.requests+' odmów / maks. '+wave.seconds+' s, '+wave.networks+' skrótów sieci. Bez blokad globalnych.');
   }
+  if(wave)return {retryAfter:POLICY.alertCooldownMs/1000};
   if(Math.random()<0.002)await db.prepare('DELETE FROM aio_distributed_file_buckets_v1 WHERE bucket_start<?').bind(ms-2*86400000).run().catch(()=>{});
 }
