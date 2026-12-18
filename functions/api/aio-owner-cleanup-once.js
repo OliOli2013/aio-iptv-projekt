@@ -40,7 +40,7 @@ async function closeOne(env,session,mode,time,body){
  const guardStatement=db.prepare(`SELECT CASE WHEN EXISTS(${accountSql(mode,true,social)})
    AND EXISTS(SELECT 1 FROM community_profiles p JOIN community_sessions s ON s.user_id=p.id
      WHERE p.id=? AND p.role='admin' AND s.token_hash=? AND datetime(s.expires_at)>datetime('now'))
-   THEN 1 ELSE json_extract('AIO_CLEANUP_STALE','$') END`).bind(owner,item.id,owner,session.tokenHash);
+   THEN 1 ELSE json_extract('AIO_CLEANUP_STALE','$') END AS authorized`).bind(owner,item.id,owner,session.tokenHash);
  const pre=[];
  if(mode!=='empty'){
    const keys=(await db.prepare('SELECT ip_key FROM aio_ip_policy_claims WHERE user_id=?').bind(item.id).all()).results;
@@ -97,7 +97,7 @@ async function signOut(env,session,mode,time,body){
  const [guard,removed]=await db.batch([
     db.prepare(`SELECT CASE WHEN (SELECT count(*) FROM community_sessions WHERE ${filter})=?
      AND EXISTS(SELECT 1 FROM community_sessions s JOIN community_profiles p ON s.user_id=p.id WHERE s.token_hash=? AND p.role='admin' AND p.id=? AND datetime(s.expires_at)>datetime('now'))
-     THEN 1 ELSE json_extract('AIO_STALE_SESSION','$') END`).bind(...args,p.tokens.length,session.tokenHash,session.user.id),
+     THEN 1 ELSE json_extract('AIO_STALE_SESSION','$') END AS authorized`).bind(...args,p.tokens.length,session.tokenHash,session.user.id),
     db.prepare(`DELETE FROM community_sessions WHERE ${filter} RETURNING user_id`).bind(...args),
     db.prepare(`INSERT INTO aio_security_journal(id,event,user_id,created_at,device,detail)
        VALUES(?,'owner_session_reauth',?,?,'',?)`).bind(crypto.randomUUID(),p.uid,new Date().toISOString(),
@@ -106,8 +106,22 @@ async function signOut(env,session,mode,time,body){
  if(!guard.success||removed.results?.length!==p.tokens.length)throw stale();
  return {ok:true,closed:removed.results.length};
 }
+// Only return fixed diagnostic labels. Never include SQL, identifiers, IPs or D1 parameters.
+function failureKind(error){
+ const msg=String(error?.message||'')+' '+String(error?.cause?.message||'');
+ for(const [re,code] of [
+   [/FOREIGN KEY/i,'powiązanie tabel'],[/NOT NULL/i,'wymagane pole'],[/UNIQUE constraint/i,'konflikt wpisów'],
+   [/malformed JSON/i,'zmiana warunków'],[/no such table|no such column/i,'schemat modułów'],
+   [/SQLITE_AUTH|not authorized/i,'uprawnienia bazy'],[/bound|parameter|D1_TYPE|bind/i,'parametry'],
+   [/too many|limit exceeded|too large/i,'limit D1'],[/syntax|parser|incomplete input/i,'składnia'],
+   [/weryfikacji/i,'kontrola wyniku'],[/CHECK constraint/i,'ograniczenie tabeli'],
+   [/D1_ERROR/i,'wykonanie D1'],[/TypeError|undefined|not a function/i,'typ danych']
+ ])if(re.test(msg))return code;
+ return 'błąd przetwarzania';
+}
 export async function onRequestGet(){return reply({ok:false,error:'Użyj podglądu w panelu właściciela.'},405)}
 export async function onRequestPost({request,env}){
+ let stage='autoryzacja';
  try{
    if(request.headers.get('Origin')!==new URL(request.url).origin||request.headers.get('Sec-Fetch-Site')==='cross-site')throw fail(403,'Nieprawidłowe źródło.');
    if(!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||''))throw fail(415,'Wymagane dane JSON.');
@@ -116,14 +130,16 @@ export async function onRequestPost({request,env}){
    let b;try{b=JSON.parse(raw)}catch{throw fail(400,'Nieprawidłowe dane.')}
    const mode=b?.mode,isAccount=cohorts.includes(mode);
    if(!isAccount&&!['network','reauth'].includes(mode))throw fail(400,'Nieznany zakres.');
+   stage='podgląd';
    if(b.action==='preview'){
      const time=Date.now();
      return reply(isAccount?{ok:true,time,items:await accounts(env,session,mode,time)}:(await sessionPlan(env,session,mode,time)).view);
    }
    if(b.action!=='apply'||typeof b.digest!=='string'||!Number.isSafeInteger(b.time)||Date.now()-b.time>600000||b.time>Date.now()+5000)throw stale();
+   stage=isAccount?'konto':'sesja';
    return reply(await (isAccount?closeOne:signOut)(env,session,mode,b.time,b));
  }catch(e){
    if([400,401,403,409,415].includes(e.status))return reply({ok:false,error:e.message},e.status);
-   return reply({ok:false,error:'Operacja wstrzymana. Sprawdź stan w D1 i odśwież listę.'},503);
+   return reply({ok:false,error:'Operacja wstrzymana ('+stage+', '+failureKind(e)+'). Sprawdź stan i odśwież listę.'},503);
  }
 }

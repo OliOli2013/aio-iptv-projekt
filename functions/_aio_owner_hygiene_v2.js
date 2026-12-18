@@ -11,7 +11,8 @@ const protectedTables=[
  ['aio_related_account_review_v1','user_id'],['aio_account_similarity_reviews_v1','user_a','user_b'],
  ['aio_strict_ip_holds_v4','user_id','primary_user_id'],['aio_security_shared_holds','user_id','peer_user_id'],
  ['aio_security_paid_holds','user_id'],['aio_ip_policy_holds_v8','user_id'],['aio_v6_blocks','user_id'],
- ['community_ip_blocks','target_user_id']
+ ['aio_connect_votes_v1','user_id'],['aio_connect_state_v1','user_id'],['aio_connect_reports_v1','user_id'],
+ ['aio_access_free_events','user_id'],['community_ip_blocks','target_user_id','created_by']
 ];
 const exclude=protectedTables.map(([name,...cols])=>
  ' AND NOT EXISTS(SELECT 1 FROM '+name+' x WHERE '+cols.map(c=>'x.'+c+'=p.id').join(' OR ')+')').join('\n');

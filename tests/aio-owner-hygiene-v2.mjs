@@ -55,6 +55,8 @@ test('Old empty account only, excluding later use, benefits, content, owner and 
   "UPDATE aio_security_journal SET event='login_ok'",
   "INSERT INTO aio_vip_grants(user_id) VALUES(?)",
   "INSERT INTO aio_owner_downloads(user_id) VALUES(?)",
+  "INSERT INTO aio_connect_reports_v1(user_id) VALUES(?)",
+  "INSERT INTO aio_access_free_events(user_id) VALUES(?)",
   "INSERT INTO aio_list_inbox(sender_id) VALUES(?)",
   "INSERT INTO community_posts(author_id) VALUES(?)",
   "INSERT INTO aio_multikonta_reviews_v2(peer_user_id,status) VALUES(?,'pending')",
