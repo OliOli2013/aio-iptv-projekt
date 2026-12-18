@@ -21,7 +21,9 @@
     const box=$('config');box.replaceChildren();
     const p=document.createElement('p');p.className=c.ready?'notice':'warning';
     p.textContent=c.ready
-      ?'Dostawca gotowy · Potwierdzone wykrycia VPN, proxy i Tor blokują pełny dostęp. '+(c.mode==='enforce'?'Nowe rejestracje bez oceny wymagają ponowienia.':'Brak oceny nie jest blokadą konta.')
+      ?'Weryfikacja aktywna. VPN, proxy, Tor i przekaźniki ograniczają dostęp. '+(c.login_mode==='enforce'
+        ?'Jeśli sieci nie da się ocenić, logowanie i rejestrację trzeba ponowić.'
+        :c.mode==='enforce'?'Brak oceny wymaga ponowienia rejestracji.':'Brak oceny nie blokuje logowania ani rejestracji.')
       :'Skanowanie nieaktywne. Uzupełnij w Cloudflare sekret AIO_VPN_GUARD_API_KEY oraz AIO_VPN_GUARD_HMAC_SECRET (lub istniejący AIO_MULTIKONTA_HMAC_SECRET).';
     box.append(p);
     const budgetRatio=Number(data.budget_used)/Number(c.daily_budget);
@@ -30,11 +32,20 @@
       warning.textContent=(budgetRatio>=0.95?'PILNE: ':'Uwaga: ')+'wykorzystano '+Math.round(budgetRatio*100)+'% dziennego budżetu VPN Guard. Nie uruchamiaj zbędnych skanów; sprawdź dostępność weryfikacji logowania.';
       box.append(warning);
     }
+    const reviewed=Object.values(data.review_counts).reduce((sum,n)=>sum+Number(n),0);
+    const limits=document.createElement('p');
+    limits.textContent='Wspólny budżet dzienny w UTC. Skanowanie do '+c.scan_limit+', logowanie do '+c.login_limit+', rejestracje do '+c.daily_budget+' zapytań. Trafienia w pamięci podręcznej nie zużywają budżetu.';
+    if(c.scan_limit&&c.login_limit)box.append(limits);
     $('stats').replaceChildren(
-      stat('Konta do kontroli',data.total_accounts),
+      stat('Konta użytkowników',data.total_accounts),
+      stat('Z zapisaną oceną',reviewed),
+      stat('Bez zapisanej oceny',Math.max(0,data.total_accounts-reviewed)),
       stat('VPN',data.review_counts.vpn||0),
       stat('Proxy',data.review_counts.proxy||0),
       stat('Tor',data.review_counts.tor||0),
+      stat('Prywatny przekaźnik / brama',data.review_counts.relay||0),
+      stat('Centrum danych',data.review_counts.datacenter||0),
+      stat('Operator mobilny',data.review_counts.mobile||0),
       stat('Bez sygnałów',data.review_counts.clean||0),
       stat('Wykorzystane zapytania dzisiaj',`${data.budget_used}/${c.daily_budget}`),
       stat('Podejrzane rejestracje dzisiaj',(data.today_signup_flags||[]).reduce((n,r)=>n+Number(r.n||0),0)));
@@ -44,14 +55,16 @@
   function makeButton(label,callback){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',callback);return b;}
   async function action(name,id){
     try{status('Sprawdzam wskazane konto…');const result=await api('POST',{action:name,user_id:id});
-      if(name==='scan-one')status(`Konto ${clean(result.name)}: ${labels[result.kind]||result.kind}. Sprawdzono ${result.samples} adresów.`);
-      else status('Oznaczono wynik jako przejrzany.');
       await refresh();
+      if(name==='scan-one'){
+        const suffix=result.partial?' Wynik częściowy. Nie nadpisano poprzedniej oceny.':!result.samples?' Brak danych do oceny.':'';
+        status(`Konto ${clean(result.name)} • ${labels[result.kind]||result.kind}. Sprawdzono ${result.samples}/${result.known_ips} adresów.`+suffix,!result.samples||result.partial);
+      }else status('Oznaczono wynik jako przejrzany.');
     }catch(e){status('Błąd: '+e.message,true);}
   }
   function appendResult(parent,r,stored=false){
     const row=document.createElement('tr');
-    cell(row,r.name||r.id);const flag=cell(row,labels[r.kind]||r.kind);if(['tor','vpn','proxy'].includes(r.kind))flag.className='flag';else if(r.kind==='clean')flag.className='good';
+    cell(row,r.name||r.id);const flag=cell(row,(labels[r.kind]||r.kind)+(r.partial?' (wynik niepełny)':''));if(['tor','vpn','proxy','relay'].includes(r.kind))flag.className='flag';else if(r.kind==='clean'&&!r.partial)flag.className='good';
     if(stored){cell(row,formatDate(r.checked_at));cell(row,(r.profile_blocked?'Profil już zablokowany · ':'')+(r.reviewed_at?'Sprawdzone: '+formatDate(r.reviewed_at):'Do przeglądu'));}
     else{cell(row,r.samples+'/'+r.known_ips);cell(row,[r.service,...(r.flags||[])].filter(Boolean).join(' · ')||'—');}
     const controls=document.createElement('td');
@@ -79,9 +92,9 @@
     const tbody=$('batch');tbody.replaceChildren();
     if(!result.results.length){const r=document.createElement('tr');cell(r,'Brak nowych kont do skanowania.').colSpan=5;tbody.append(r);}
     for(const r of result.results)appendResult(tbody,r);
-    if(['budget_exhausted','provider_timeout','provider_invalid'].includes(result.provider_status)||result.provider_status.startsWith('provider_http_')){
+    if(result.results.some(r=>r.partial)||!['ok','cache','no_ips'].includes(result.provider_status)){
       state.stopped=true;
-      status('Skanowanie wstrzymane: '+result.provider_status+'. Zachowano bieżącą pozycję; spróbuj później.',true);
+      status('Skanowanie wstrzymane ('+result.provider_status+'). Bieżącą partię można powtórzyć. Wyniki niepełne nie zastąpią zapisanych ocen.',true);
     }else{
       state.offset=result.next_offset;state.cursor=result.next_cursor;
       status(`Sprawdzono do ${result.next_offset} z ${result.total} kont. Zdalne sprawdzenia IP w partii: ${result.remote_lookups}.`);

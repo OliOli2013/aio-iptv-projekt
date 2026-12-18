@@ -88,3 +88,34 @@ test('both registration paths still use shared preflight; old guards remain wire
  assert.match(legacy,/if\(action==='consume'\)return response\(\{ok:false,paid_required:true/);
  assert.doesNotMatch(legacy,/consumeFree\(/);
 });
+test('Cloudflare Tor restricts the current ordinary session before cached decisions',async()=>{
+ const {env,req,calls}=fixture('clean');
+ const session={tokenHash:'fixture',user:{id:'u',is_owner:false}};
+ const request={headers:req.headers,cf:{country:'T1'}};
+ assert.equal((await checkProtectedSessionNetwork(env,request,{...session,user:{is_owner:true}})).allowed,true);
+ const result=await checkProtectedSessionNetwork(env,request,session);
+ assert.equal(result.status,403);assert.equal(result.source,'cloudflare');
+ assert.ok(calls.some(s=>s.includes('DELETE FROM community_sessions WHERE token_hash=? AND user_id=?')));
+ assert.ok(!calls.some(s=>s.includes('UPDATE community_profiles')||s.includes('FROM aio_session_network_checks_v1')));
+});
+test('Anonymous file checks use Cloudflare address only and cache only completed setup',async()=>{
+ const {checkAnonymousFileBurst,ensureAnonymousShield}=await import('../functions/_aio_anon_shield_v1.js');
+ const spoofed=new Request('https://fixture.invalid/',{headers:{'X-Forwarded-For':'192.0.2.1'}});
+ assert.equal((await checkAnonymousFileBurst({},spoofed)).status,503);
+ const {ensureV6}=await import('../functions/_aio_security_v6.js');
+ for(const ensure of [ensureV6,ensureAnonymousShield]){
+   let attempts=0;
+   const db={prepare:sql=>sql,batch:async()=>{if(++attempts===1)throw Error('offline')}};
+   await assert.rejects(ensure({COMMUNITY_DB:db}),/offline/);
+   await ensure({COMMUNITY_DB:db});await ensure({COMMUNITY_DB:db});
+   assert.equal(attempts,2);
+   await ensure({COMMUNITY_DB:{...db}});assert.equal(attempts,3);
+ }
+});
+test('Initializing IP policy does not alter holds for former test accounts',async()=>{
+ const {ensureIpPolicy}=await import('../functions/_aio_ip_one_account_v7.js');
+ const statements=[];
+ await ensureIpPolicy({COMMUNITY_DB:{prepare:sql=>sql,batch:async sql=>statements.push(...sql)}});
+ assert.ok(statements.length>0);
+ assert.ok(!statements.some(sql=>/UPDATE aio_ip_policy_holds_v8/i.test(sql)));
+});

@@ -5,7 +5,7 @@ import {registerHooks} from 'node:module';
 const fake='data:text/javascript,'+encodeURIComponent([
   'export const initAccess=async e=>{e.auth++;},sessionUser=async(r,e)=>e.user,getStatus=async e=>e.stateSequence?.length?e.stateSequence.shift():e.state;',
   'export const coreAdmitDownload=async e=>({allowed:e.admit!==false});',
-  'export const activeSharedHold=async(e)=>e.hold||null,logSecurity=async()=>{},reviewPaidSessionSharing=async(e)=>e.sharing||null;',
+  'export const activeSharedHold=async(e)=>e.hold||null,logSecurity=async(e,r,t,u,d)=>{e.audit?.push([t,u,d])},reviewPaidSessionSharing=async(e)=>e.sharing||null;',
   'export const monitorDownload=async(e)=>({blocked:!!e.blocked}),queueIssuedFileAudit=()=>{},queuePublicPackageHandoff=()=>{};',
   'export const checkAnonymousFileBurst=async()=>({blocked:false}),anonymousDeniedResponse=()=>new Response(null,{status:429}),recordDistributedAnonymousDenied=async()=>{};',
   'export const authorizeRange=async(_e,_r,_u,_k,consume)=>consume();'
@@ -225,6 +225,12 @@ test('DreamosatX preserves the protected storage key but uses the actual control
    assert.equal(res.status,200);
    assert.match(res.headers.get('content-disposition'),/dreamosatxsignal_2\.0%2Bpl1_all\.ipk$/);
  }
+});
+test('VIP-only refusal is counted once for GET and never for HEAD',async()=>{
+ const e={...base(),audit:[]};
+ const url='/pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.deb';
+ for(const method of ['HEAD','GET'])assert.equal((await run(e,method,url)).status,403);
+ assert.deepEqual(e.audit,[['download_denied','fixture','Wymagany VIP — AIO TVP Live']]);
 });
 test('TVP Live requires VIP or owner for both formats including HEAD, encoded names and ranges',async()=>{
  for(const kind of ['ipk','deb']){

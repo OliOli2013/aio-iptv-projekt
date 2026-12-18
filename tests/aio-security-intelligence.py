@@ -76,6 +76,10 @@ CREATE TABLE aio_ip_policy_denials_v10(ip_key TEXT,last_user_id TEXT,last_at TEX
   db.c.execute('INSERT INTO aio_vpn_guard_signups_v1 VALUES (?,?)',('deny',RECENT))
   db.c.executemany('INSERT INTO aio_security_journal VALUES (?,?,?,?,?,?)',[
    ('denial-ok',None,m.fingerprint('192.0.2.1'),'anti_abuse_signup_denied_v2',RECENT,f'peer:{B};event:login_ok;evidence:b'),
+   ('denial-browser',None,'','anti_abuse_signup_denied_v2',RECENT,f'peer:{B};event:registered_browser'),
+   ('denial-alias',None,'','anti_abuse_signup_denied_v2',RECENT,f'peer:{B};event:o2_alias_registration'),
+   ('denial-mail',None,'','anti_abuse_signup_denied_v2',RECENT,f'peer:{B};event:verified_mailbox'),
+   ('denial-owner',None,'','anti_abuse_signup_denied_v2',RECENT,f'peer:{B};event:owner_ban_account_history'),
    ('denial-bad',None,'','anti_abuse_signup_denied_v2',RECENT,'changed format'),
    ('denial-missing',None,'','anti_abuse_signup_denied_v2',RECENT,f'peer:{D};event:login_ok;evidence:missing')])
   db.c.executemany('INSERT INTO aio_ip_policy_claims VALUES(?,?)',[(D,'private1'),(D,'private2'),(A,'live')])
@@ -85,8 +89,8 @@ CREATE TABLE aio_ip_policy_denials_v10(ip_key TEXT,last_user_id TEXT,last_at TEX
   self.assertIn('Liczba przypisań 2. Zachowaj 1. Do ręcznej weryfikacji 1.',orphan['detail'])
   self.assertNotIn('private1',json.dumps(r))
   self.assertEqual(db.query('SELECT COUNT(*) n FROM aio_ip_policy_claims')[0]['n'],3)
-  self.assertEqual(r['metrics']['activity_windows']['30']['anti_abuse_signup_denied_v2'],3)
-  self.assertEqual(r['metrics']['anti_abuse_correlated_30d'],1)
+  self.assertEqual(r['metrics']['activity_windows']['30']['anti_abuse_signup_denied_v2'],7)
+  self.assertEqual(r['metrics']['anti_abuse_correlated_30d'],5)
   self.assertEqual(r['metrics']['anti_abuse_malformed_30d'],1)
   self.assertEqual(r['metrics']['anti_abuse_missing_peer_30d'],1)
   case=next(x for x in r['cases'] if x['kind']=='anti_abuse_denials');self.assertEqual(case['users'][0]['id'],B)
@@ -97,6 +101,9 @@ CREATE TABLE aio_ip_policy_denials_v10(ip_key TEXT,last_user_id TEXT,last_at TEX
   self.assertEqual(r['metrics']['anti_abuse_correlated_30d'],0)
   self.assertEqual(r['metrics']['anti_abuse_malformed_30d'],1)
   self.assertEqual(r['cases'],[]);self.assertTrue(any('korelacja niepełna' in w for w in r['warnings']))
+ def test_profile_ban_does_not_resolve_pending_review(self):
+  r=audit([p(A,ban=FUTURE),p(B)],checks={'multi_pending':[dict(user_id=A,peer_id=B,at=RECENT)]})
+  self.assertEqual([(x['kind'],x['severity']) for x in r['cases']],[('multi_pending','review')])
  def test_blocked_strict_hold(self):
   r=audit([p(A,ban=FUTURE),p(OWNER,role='admin')],checks={'strict_hold':[dict(user_id=A,at=RECENT),dict(user_id=OWNER,at=RECENT)]})
   self.assertEqual(len(r['cases']),1)

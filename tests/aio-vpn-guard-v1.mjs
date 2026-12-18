@@ -132,6 +132,17 @@ try{
   };
   const mock=mockDb(),env={...envConfig,COMMUNITY_DB:mock.db};
   const request={headers:new Headers({'CF-Connecting-IP':'8.8.8.8'})};
+  await check('Trusted Cloudflare Tor signal takes precedence without a paid lookup',async()=>{
+    const m=mockDb(),e={...envConfig,COMMUNITY_DB:m.db,AIO_VPN_LOGIN_MODE:'monitor'};
+    for(const checkNetwork of [vpn.checkVpnAtLogin,vpn.checkVpnAtRegistration]){
+      const r=await checkNetwork(e,{...request,cf:{country:'T1'}});
+      assert.equal(r.deny,true);assert.equal(r.kind,'tor');assert.equal(r.retry,false);
+    }
+    assert.equal(track.calls,0);assert.equal(m.v.budget,0);
+    assert.equal(vpn.cloudflareTor({headers:new Headers({'CF-IPCountry':'T1'})}),false);
+    assert.equal(vpn.cloudflareTor({cf:{country:'XX'}}),false);
+    assert.equal(vpn.verdictForSignup({kind:'invalid'},'enforce'),'retry');
+  });
   await check('Confirmed VPN signup is refused even when an unknown verdict would be allowed',async()=>{
     const r=await vpn.checkVpnAtRegistration(env,request);
     assert.equal(r.deny,true);assert.equal(r.kind,'vpn');assert.equal(track.calls,1);
@@ -183,6 +194,23 @@ try{
       const r=await vpn.checkVpnAtRegistration(e,{headers:new Headers({'CF-Connecting-IP':'9.9.9.10'})});
     assert.equal(r.deny,false);assert.equal(r.retry,true);assert.equal(r.reason,'budget_exhausted');assert.equal(calls,0);
     }finally{globalThis.fetch=f;}
+  });
+  await check('An incomplete scan cannot downgrade a previous review',async()=>{
+    const ips=['8.8.8.8','9.9.9.9'];
+    const a={id:'test-partial',role:'user',first_ip:ips[0],last_ip:ips[1],ips};
+    const m=mockDb([a]),e={...envConfig,COMMUNITY_DB:m.db};
+    m.v.reviews.set(a.id,{verdict:'proxy'});
+    const prior=globalThis.fetch;
+    try{
+      globalThis.fetch=async()=>({ok:true,json:async()=>({[ips[0]]:{is_vpn:false,is_proxy:false,is_tor:false}})});
+      const page=await vpn.scanVpnAccounts(e);
+      assert.equal(page.provider_status,'provider_partial');assert.equal(page.results[0].partial,true);
+      assert.equal(m.v.reviews.get(a.id).verdict,'proxy');
+      m.v.budget=200;
+      const one=await vpn.scanVpnOneAccount(e,a.id);
+      assert.equal(one.provider_status,'budget_exhausted');assert.equal(one.samples,1);assert.equal(one.partial,true);
+      assert.equal(m.v.reviews.get(a.id).verdict,'proxy');
+    }finally{globalThis.fetch=prior;}
   });
   await check('Single-account deeper scan is owner-invoked and non-blocking',async()=>{
     const a={id:'test-user-2222',display_name:'Skanowane konto',role:'user',ips:['8.8.8.8','9.9.9.9']};

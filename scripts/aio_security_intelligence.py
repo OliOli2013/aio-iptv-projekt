@@ -143,13 +143,13 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
         if evidence_event(r): groups[('hash',h)].add(u); covered.add(u)
         elif event=='login_failed': weak_groups[h].add(u)
     if malformed_denials:
-        warnings.append(f'Anti-Abuse V2: {malformed_denials} odmów w 30 dni bez poprawnego identyfikatora peer; korelacja niepełna.')
+        warnings.append(f'Anti-Abuse V2 • Odmowy z 30 dni bez poprawnego identyfikatora peer ({malformed_denials}) — korelacja niepełna.')
     if missing_peer_denials:
-        warnings.append(f'Anti-Abuse V2: {missing_peer_denials} odmów w 30 dni odnosi się do profilu niedostępnego w audycie; korelacja niepełna.')
+        warnings.append(f'Anti-Abuse V2 • Liczba odmów z 30 dni dotyczących profilu niedostępnego w audycie wynosi {missing_peer_denials}. Nie można potwierdzić powiązania.')
     for peer,times in denied_peers.items():
         last=iso(max(times)); count=len(times)
         add('anti_abuse_denials','review',[peer],[peer,last,count],
-            f'Anti-Abuse V2: {count} odmów rejestracji w 30 dni powiązanych z kontem; nie dowodzi to tożsamości osoby wykonującej próbę.',last)
+            f'Anti-Abuse V2 • Odmowy rejestracji powiązane z kontem w ciągu 30 dni ({count}). Nie można na tej podstawie ustalić, kto podjął próbę.',last)
     links,limited_links=registration_links(p,journal,now)
     if limited_links: warnings.append('Korelacja rejestracji: pominięto zatłoczone sieci (>200 kont w oknie 2 h).')
     for (u,peer),(t,reset,failed,prior) in sorted(links.items()):
@@ -191,8 +191,8 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
         for r in rows:
             u=r.get('user_id'); peer=r.get('peer_id'); at=r.get('at')
             if kind=='strict_hold' and u not in p: continue
-            if kind not in ('orphan_claim','banned_session','strict_hold','mobile_collision','ip_activity_after_review') and u not in active: continue
-            if kind in ('mobile_collision','ip_activity_after_review') and u not in p: continue
+            if kind not in ('orphan_claim','banned_session','multi_pending','strict_hold','mobile_collision','ip_activity_after_review') and u not in active: continue
+            if kind in ('multi_pending','mobile_collision','ip_activity_after_review') and u not in p: continue
             if kind=='banned_session' and (u not in p or u in active): continue
             if kind=='orphan_claim':
                 count=int(r.get('claims',1))
@@ -212,7 +212,11 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
               'strict_hold':('review','Aktywna blokada Strict V4; sprawdź status, jeśli wymaga decyzji.'),
               'mobile_collision':('review','Powiązanie Strict V4 i historyczna klasyfikacja sieci mobilnej. Możliwy CGNAT; nie dowodzi multikonta.'),
               'ip_activity_after_review':('review','Nowe odmowy IP po ostatnim przeglądzie. Sprawdź, czy powstało nowe naruszenie.')}
-            severity,detail=labels[kind]; people=[u]+([peer] if peer in p else [])
+            severity,detail=labels[kind]
+            if kind=='multi_pending' and u not in active:
+                severity='review'
+                detail='Multikonta V2 nadal czeka na decyzję. Profil ma już niezależną blokadę.'
+            people=[u]+([peer] if peer in p else [])
             add(kind,severity,people,[u,peer,at,r.get('n'),r.get('source')],detail,at)
     seen=set(seen)
     all_cases=sorted(issues.values(),key=lambda x:(x['key'] in seen,x['severity']!='high',x['kind'],x['key']))
@@ -267,6 +271,16 @@ def orphan_summary(db,tables):
         for row in db.query(query):
             yield dict(row,source=source,incomplete=len(criteria)!=len(checks))
 
+# Keep the peer projection consistent with the owner CSV. Short-form events
+# are created without an evidence ID by registrationPreflight.
+JOURNAL_FIELDS="""t.user_id,t.ip_fingerprint,t.event,t.created_at,
+    CASE WHEN t.event='download_denied' AND lower(t.detail) LIKE 'limit%' THEN 'limit'
+    WHEN t.event='anti_abuse_signup_denied_v2' AND substr(t.detail,1,5)='peer:'
+      AND (substr(t.detail,42) IN (';event:registered_browser',';event:verified_mailbox',
+        ';event:o2_alias_registration',';event:owner_ban_account_history')
+        OR substr(t.detail,42) GLOB ';event:?*;evidence:?*')
+      THEN substr(t.detail,6,36) ELSE '' END AS detail"""
+
 def run(db,owner,target):
     now=dt.datetime.now(UTC); stamp=iso(now)
     if not UUID.fullmatch(owner or ''): raise RuntimeError('Nieprawidlowy identyfikator wlasciciela')
@@ -286,7 +300,7 @@ def run(db,owner,target):
     # Protect configured owner even if the source profile role changes during the scan.
     profiles=[{**r,'role':'admin'} if r['id']==owner else r for r in profiles]
     ips=db.scan('t.user_id,t.ip_address','community_user_ips t',"t.ip_address IS NOT NULL AND t.ip_address<>''")
-    journal=db.scan('t.user_id,t.ip_fingerprint,t.event,t.created_at,CASE WHEN t.event=\'download_denied\' AND lower(t.detail) LIKE \'limit%\' THEN \'limit\' WHEN t.event=\'anti_abuse_signup_denied_v2\' AND t.detail LIKE \'peer:%;event:%;evidence:%\' THEN substr(t.detail,6,instr(t.detail,\';\')-6) ELSE \'\' END AS detail','aio_security_journal t')
+    journal=db.scan(JOURNAL_FIELDS,'aio_security_journal t')
     sql=(ROOT/'scripts/aio-anti-abuse-v2-history-preview.sql').read_text(encoding='utf-8').strip().rstrip(';')
     marker="'__AIO_OWNER_USER_ID__'"; n=sql.count(marker)
     if n<3: raise RuntimeError('Nieoczekiwany wzorzec audytu historycznego')

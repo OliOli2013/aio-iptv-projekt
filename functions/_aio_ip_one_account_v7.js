@@ -66,11 +66,7 @@ export async function ensureIpPolicy(env){
       PRIMARY KEY(user_id,ip_key,hold_created_at))`),
     env.COMMUNITY_DB.prepare(`INSERT OR IGNORE INTO aio_ip_policy_holds_v8
       (user_id,ip_key,status,reason,created_at,released_at,released_by)
-      SELECT user_id,ip_key,status,reason,created_at,released_at,released_by FROM aio_ip_policy_holds`),
-    // Never hold the two fixed owner test accounts for same-IP policy.
-    env.COMMUNITY_DB.prepare(`UPDATE aio_ip_policy_holds_v8
-      SET status='released',released_at=COALESCE(released_at,CURRENT_TIMESTAMP),released_by='AIO_V8_PROTECTED'
-      WHERE status='active' AND user_id IN ('c2847d96-0867-4b6c-a53b-700059b1a403','8ff5c4f0-2742-4a10-b4b0-20c9713d708a')`)
+      SELECT user_id,ip_key,status,reason,created_at,released_at,released_by FROM aio_ip_policy_holds`)
   ]).catch(e=>{schemaReady=null;throw e;});
   await schemaReady;
   __aioCFReady_schemaReady = true; // AIO_CF_PROMISE_LOGIN_FIX_V1_20261119
@@ -125,13 +121,13 @@ async function claimExisting(env,ip,ipKey,users){
   if(!first){
     // V7 could reserve an IP for the owner; protected-only networks are not full.
     const owner=await getOwnerId(env);
-    await db.prepare('DELETE FROM aio_ip_policy_claims WHERE ip_key=? AND user_id IN (?,?,?)')
-      .bind(ipKey,owner,'c2847d96-0867-4b6c-a53b-700059b1a403','8ff5c4f0-2742-4a10-b4b0-20c9713d708a').run();
+    await db.prepare('DELETE FROM aio_ip_policy_claims WHERE ip_key=? AND user_id=?')
+      .bind(ipKey,owner).run();
     return null;
   }
   await db.prepare(`INSERT OR IGNORE INTO aio_ip_policy_claims(ip_key,user_id,created_at,source) VALUES(?,?,?,?)`)
     .bind(ipKey,first.user_id,now(),'history').run();
-  // Keep a deterministic primary ordinary account, never the owner/test accounts.
+  // Keep a deterministic primary ordinary account, never the owner.
   // A previously reserved network is NEVER reassigned to a different account.
   // Keep the first persisted claim, even when new historical peers are discovered.
   return first;

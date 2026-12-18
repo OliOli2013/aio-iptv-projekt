@@ -3,14 +3,16 @@ import {isOwnerId,moderationLog} from './_community.js';
 import {logSecurity,ensureSecurityJournal} from './_aio_security_journal.js';
 const MAX_REQUESTS=80, MAX_DENIALS=18, MAX_RANGE_REQUESTS=180;
 const BLOCK_HOURS=24;
-let ready;
+// Only cache completed initialization for this binding. D1 promises are request-scoped.
+const ready=new WeakSet();
 const iso=()=>new Date().toISOString();
 const safe=(v,n=300)=>String(v??'').replace(/[\x00-\x1f<>]/g,' ').trim().slice(0,n);
 const v6Reason=x=>'[AIO V6] '+safe(x,240);
 export const POLICY={max_requests:MAX_REQUESTS,max_range_requests:MAX_RANGE_REQUESTS,max_denials:MAX_DENIALS,window_seconds:60,auto_block_hours:BLOCK_HOURS};
 export async function ensureV6(env){
   if(!env.COMMUNITY_DB)throw new Error('Brak bazy COMMUNITY_DB');
-  if(!ready)ready=env.COMMUNITY_DB.batch([
+  if(ready.has(env.COMMUNITY_DB))return;
+  await env.COMMUNITY_DB.batch([
     env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_v6_blocks (
       user_id TEXT PRIMARY KEY,reason TEXT NOT NULL,evidence TEXT NOT NULL DEFAULT '',
       origin TEXT NOT NULL CHECK(origin IN ('auto','owner')),
@@ -25,8 +27,8 @@ export async function ensureV6(env){
       first_at TEXT NOT NULL,last_at TEXT NOT NULL,
       PRIMARY KEY(user_id,minute_key))`),
     env.COMMUNITY_DB.prepare('CREATE INDEX IF NOT EXISTS idx_aio_v6_rate_time ON aio_v6_rate(last_at)')
-  ]).catch(e=>{ready=null;throw e;});
-  await ready;
+  ]);
+  ready.add(env.COMMUNITY_DB);
 }
 export async function cleanupV6(env){
   await ensureV6(env);await ensureSecurityJournal(env);const now=iso();

@@ -3,14 +3,16 @@
  * Authenticated accounts are governed by Security V6; no site-wide IP bans.
  * IP is retained only as SHA-256 fingerprint, never as raw address in these tables.
  */
-import {sha256,clientIp} from './_community.js';
+import {sha256} from './_community.js';
 import {logSecurity} from './_aio_security_journal.js';
 export const ANON_POLICY=Object.freeze({ten_seconds:20,minute:60,cooldown_seconds:900});
-let initialized=null;
+// Only cache completed initialization for this binding. D1 promises are request-scoped.
+const initialized=new WeakSet();
 const iso=()=>new Date().toISOString();
 export async function ensureAnonymousShield(env){
   if(!env.COMMUNITY_DB)throw new Error('Brak COMMUNITY_DB');
-  if(!initialized)initialized=env.COMMUNITY_DB.batch([
+  if(initialized.has(env.COMMUNITY_DB))return;
+  await env.COMMUNITY_DB.batch([
     env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_anon_shield_buckets (
       fingerprint TEXT NOT NULL, period_s INTEGER NOT NULL, bucket_start INTEGER NOT NULL,
       hits INTEGER NOT NULL, PRIMARY KEY(fingerprint,period_s,bucket_start))`),
@@ -23,8 +25,8 @@ export async function ensureAnonymousShield(env){
       blocked_until TEXT NOT NULL,hits_10s INTEGER NOT NULL,hits_60s INTEGER NOT NULL,
       reviewed_at TEXT,reviewed_by TEXT)`),
     env.COMMUNITY_DB.prepare('CREATE INDEX IF NOT EXISTS idx_aio_anon_incident_review ON aio_anon_shield_incidents(reviewed_at,created_at DESC)')
-  ]).catch(e=>{initialized=null;throw e;});
-  await initialized;
+  ]);
+  initialized.add(env.COMMUNITY_DB);
 }
 async function increment(db,key,period,ms){
   const start=Math.floor(ms/(period*1000))*(period*1000);
@@ -36,7 +38,7 @@ async function increment(db,key,period,ms){
 }
 /** Called only after session check says no logged-in user. Does NOT count logged-in requests. */
 export async function checkAnonymousFileBurst(env,request){
-  const ip=clientIp(request);
+  const ip=request.headers.get('CF-Connecting-IP');
   if(!ip)return {blocked:true,status:503,retryAfter:60,reason:'Nie można sprawdzić sieci.'};
   await ensureAnonymousShield(env);
   const db=env.COMMUNITY_DB, key=await sha256('aio-anonymous-files-v1:'+ip), ms=Date.now();

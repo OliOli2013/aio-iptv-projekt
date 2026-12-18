@@ -22,6 +22,18 @@ for i in range(2):db.execute('INSERT INTO aio_security_journal VALUES(?,?,?,?,?,
 q=re.search(r"'anti-abuse-correlation':\{.*?sql:`(.*?)`",s,re.S).group(1)
 row=db.execute(q,('2026-11-02T00:00:00Z','2026-12-02T18:00:00Z','2026-12-02T18:00:00Z')).fetchone()
 assert row[0]==u and row[2]==2 and row[5]==2 and row[6]==1,row
+# Browser/mailbox refusals do not include a separate evidence ID.
+for i,detail in enumerate(['peer:'+u+';event:'+kind for kind in ('registered_browser','verified_mailbox','o2_alias_registration','owner_ban_account_history')]+['peer:bad;event:registered_browser','peer:'+u+';event:login_ok']):
+    db.execute('INSERT INTO aio_security_journal VALUES(?,?,?,?,?,?,?)',('extra'+str(i),None,'anti_abuse_signup_denied_v2','2026-12-02T10:00:00Z','net0',detail,'test'))
+data=db.execute(q,('2026-11-02T00:00:00Z','2026-12-02T18:00:00Z','2026-12-02T18:00:00Z')).fetchall()
+assert len(data)==1 and data[0][2]==6 and data[0][5]==2,data
+db.execute("DELETE FROM aio_security_journal WHERE id LIKE 'extra%'")
+center=(root/'functions/api/aio-security-center.js').read_text()
+net_sql=re.search(r'network_denials:\{sql:`(.*?)`',center,re.S).group(1)
+for i,(kind,detail) in enumerate([('login_vpn_restricted','social network:proxy'),('login_vpn_restricted','network:proxy'),('session_vpn_restricted','network:tor'),('login_vpn_restricted','legacy'),('login_ok','network:clean')]):
+    db.execute('INSERT INTO aio_security_journal VALUES(?,?,?,?,?,?,?)',('n'+str(i),u,kind,'2026-12-02T10:00:00Z','net0',detail,'test'))
+assert sorted(db.execute(net_sql,('2026-11-25','2026-12-03')).fetchall())==[('login_vpn_restricted','proxy',2),('login_vpn_restricted','unknown',1),('session_vpn_restricted','tor',1)]
+db.execute("DELETE FROM aio_security_journal WHERE id LIKE 'n%'")
 q=re.search(r"'activity-comparison':\{.*?sql:`(.*?)`",s,re.S).group(1)
 row=db.execute(q,('2026-11-25T18:00:00Z','2026-11-18T18:00:00Z','2026-11-25T18:00:00Z','2026-11-18T18:00:00Z','2026-11-02T18:00:00Z','2026-12-02T18:00:00Z')).fetchone()
 assert row[1:]==(2,0,2,2),row

@@ -36,9 +36,22 @@
   metricSafe(metrics,'Aktywne ograniczenia IP V8.2',sourceLen(d,'ip'),'Wyniki: maksymalnie 80 wpisów');
   metricSafe(metrics,'Multikonta V4 — konta wstrzymane',sourceNum(d,'strict_v4_count'),'Wszystkie aktywne blokady V4');
   metricSafe(metrics,'Konta z ograniczeniami — unikalne',sourceNum(d,'restricted_unique'),'V4, V8.2, V6, starsze, VIP i blokady profilu');
+  metricSafe(metrics,'Odmowy rejestracji V2 / 7 dni',sourceReady(d,'kinds')?(totals.anti_abuse_signup_denied_v2||0):'—','Obejmuje również znaną przeglądarkę');
+  metricSafe(metrics,'Decyzje V2 w toku',sourceNum(d,'pending_reviews'),'Także profile z osobną blokadą');
+  metricSafe(metrics,'Próby po włączeniu limitu / 7 dni',sourceReady(d,'kinds')?(totals.login_throttled||0):'—','Liczba zdarzeń przy logowaniu');
   const bar=make('p','sec-muted','Dane z serwera: '+fmt(data.checked_at)+' • analiza dziennika: 7 dni • '+data.note);
   root.append(bar);
   if(data.unavailable?.length)root.append(make('p','sec-warning','Część źródeł jest niedostępna: '+data.unavailable.join(', ')+'. Liczniki mogą być niepełne.'));
+  const risk=block(root,'Ograniczenia sieciowe w ostatnich 7 dniach');
+  if(sourceReady(d,'network_denials')){
+    const counts=make('div','sec-metrics');
+    for(const [kind,label] of Object.entries({vpn:'VPN',proxy:'Proxy',tor:'Tor',relay:'Prywatny przekaźnik',unknown:'Bez określonego typu'})){
+      const n=event=>Number(d.network_denials.find(r=>r.kind===kind&&r.event===event)?.n||0);
+      const logins=n('login_vpn_restricted'),sessions=n('session_vpn_restricted');
+      metricSafe(counts,label,logins+sessions,'Logowanie '+logins+' • sesja '+sessions);
+    }
+    risk.append(counts,make('p','sec-muted','Każda próba liczona jest osobno. Wyniki skanów historycznych i odmowy przy rejestracji znajdziesz w VPN Guard.'));
+  }else risk.append(make('p','sec-warning','Brak odczytu ograniczeń sieciowych.'));
   const bursts=block(root,'Anonimowe fale żądań /pliki/');
   const top=make('div','sec-block-head');top.append(make('span','sec-muted','Zapis jednego incydentu na okres ograniczenia; nie pokazujemy surowych adresów IP.'));
   const ack=make('button','','✓ Zapoznaj się ze wszystkimi');ack.type='button';ack.disabled=!Number(d.unread_anonymous?.[0]?.n||0);ack.addEventListener('click',()=>review(null));top.append(ack);bursts.append(top);
@@ -46,7 +59,7 @@
   collection(bursts,active,x=>{const e=row(bursts,'Sieć '+x.network,'Szczyt w 10 s: '+x.hits_10s+' • licznik w minucie: '+x.hits_60s+' • do: '+fmt(x.blocked_until),x.created_at,'Do zapoznania');const btn=make('button','sec-small','Przejrzano');btn.type='button';btn.addEventListener('click',()=>review(x.id));e.append(btn);},'Brak nowych anonimowych incydentów.');
   const hist=make('details','sec-history'),sum=make('summary','','Przejrzane fale — historia ('+closed.length+')');hist.append(sum);collection(hist,closed,x=>row(hist,'Sieć '+x.network,'Ograniczenie czasowe • potwierdzono: '+fmt(x.reviewed_at),x.created_at));bursts.append(hist);
   const spread=block(root,'Rozproszone fale anonimowych żądań — wiele sieci');
-  spread.append(make('p','sec-muted','Sygnał: co najmniej 20 odmów z 3 różnych skrótów IP w maksymalnie 15 sekund. Nie jest dowodem wspólnej tożsamości; sam nie blokuje sieci.'));
+  spread.append(make('p','sec-muted','Alarm pojawia się po co najmniej 20 odmowach z 3 różnych skrótów IP w ciągu 15 s lub 12 odmowach z 8 skrótów w ciągu 120 s. Pierwszy alarm wycisza kolejne na 15 minut. Liczniki pokazują stan w chwili alarmu. Sieci pozostają dostępne.'));
   const spreadTools=make('div','sec-block-head');
   const spreadAck=make('button','','✓ Zapoznaj się ze wszystkimi');spreadAck.type='button';
   spreadAck.disabled=!Number(d.unread_distributed?.[0]?.n||0);
@@ -56,7 +69,7 @@
   collection(spread,fresh,x=>{const el=row(spread,'Zbiorcza fala rozproszona',x.requests+' odmów / maks. '+x.window_seconds+' s • skrótów sieci: '+x.networks,x.created_at,'Do przejrzenia');
     const b=make('button','sec-small','Przejrzano');b.type='button';b.addEventListener('click',()=>review(x.id,'distributed'));el.append(b);},'Brak nowych fal rozproszonych.');
   const archive=make('details','sec-history');archive.append(make('summary','','Przejrzane fale rozproszone — historia ('+old.length+')'));
-  collection(archive,old,x=>row(archive,'Zbiorcza fala',x.requests+' odmów • '+x.networks+' skrótów sieci',x.created_at));spread.append(archive);
+  collection(archive,old,x=>row(archive,'Zbiorcza fala',x.requests+' odmów w maks. '+x.window_seconds+' s • '+x.networks+' skrótów sieci',x.created_at));spread.append(archive);
   const auth=block(root,'Blokady kont i dostępu');
   const v6=make('details','sec-history');v6.open=true;v6.append(make('summary','','Security V6 ('+(d.v6||[]).length+')'));
   collection(v6,d.v6,x=>row(v6,x.name||'Konto','Powód: '+x.reason+' • do '+fmt(x.expires_at),x.created_at,x.origin));auth.append(v6);

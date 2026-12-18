@@ -169,8 +169,14 @@ export const SOURCES={
  'anti-abuse-correlation':{
    title:'Anti-Abuse V2 — powiązania odmów z blokadami profili',group:'Weryfikacja',
    columns:['peer_user_id','account','attempts','first_at','last_at','networks','profile_blocked'],
-   sql:`WITH e AS (SELECT substr(detail,6,instr(detail,';')-6) peer_user_id,created_at,ip_fingerprint
-     FROM aio_security_journal WHERE event='anti_abuse_signup_denied_v2' AND detail LIKE 'peer:%;event:%;evidence:%' AND created_at>=? AND created_at<=?)
+   sql:`WITH candidates AS (SELECT substr(detail,6,36) peer_user_id,created_at,ip_fingerprint
+     FROM aio_security_journal WHERE event='anti_abuse_signup_denied_v2' AND created_at>=? AND created_at<=?
+       AND substr(detail,1,5)='peer:' AND (substr(detail,42) IN (';event:registered_browser',';event:verified_mailbox',
+         ';event:o2_alias_registration',';event:owner_ban_account_history')
+         OR (substr(detail,42) LIKE ';event:_%;evidence:_%'))),
+     e AS (SELECT peer_user_id,created_at,ip_fingerprint FROM candidates
+       WHERE peer_user_id LIKE '________-____-____-____-____________'
+       AND length(replace(peer_user_id,'-',''))=32 AND peer_user_id NOT GLOB '*[^0-9a-fA-F-]*')
      SELECT e.peer_user_id,COALESCE(p.display_name,'Brak powiązania') account,COUNT(*) attempts,MIN(e.created_at) first_at,
        MAX(e.created_at) last_at,COUNT(DISTINCT e.ip_fingerprint) networks,
        CASE WHEN datetime(p.banned_until)>datetime(?) THEN 1 ELSE 0 END profile_blocked

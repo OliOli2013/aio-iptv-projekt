@@ -4,7 +4,7 @@
  */
 import {logSecurity} from './_aio_security_journal.js';
 import {sha256} from './_community.js';
-import {publicNetworkIp,checkVpnAtLogin,vpnGuardConfig} from './_aio_vpn_guard_v1.js';
+import {publicNetworkIp,checkVpnAtLogin,vpnGuardConfig,cloudflareTor} from './_aio_vpn_guard_v1.js';
 
 const TTL_MS=5*60*1000;
 const DENIED_MESSAGE='Połączenie rozpoznano jako VPN, proxy, Tor lub prywatny przekaźnik. Wyłącz tę usługę i spróbuj ponownie. Jeśli to pomyłka, skontaktuj się z administracją.';
@@ -12,20 +12,30 @@ const RETRY_MESSAGE='Nie można obecnie zweryfikować sieci. Spróbuj ponownie p
 
 export function accessNetworkDecision(kind){
   if(kind==='vpn'||kind==='proxy'||kind==='tor'||kind==='relay')return {allowed:false,status:403,code:'AIO_VPN_CONNECTION',error:DENIED_MESSAGE};
-  if(kind==='unknown')return {allowed:false,status:503,code:'AIO_NETWORK_RETRY',error:RETRY_MESSAGE};
+  if(!['clean','mobile','datacenter'].includes(kind))return {allowed:false,status:503,code:'AIO_NETWORK_RETRY',error:RETRY_MESSAGE};
   return {allowed:true,status:200,code:'AIO_NETWORK_OK'};
 }
 
 export async function checkProtectedSessionNetwork(env,request,session){
   const config=vpnGuardConfig(env),enforce=config.login_mode==='enforce';
-  if(!config.ready&&!enforce)return {allowed:true,status:200};
   if(!session?.user||session.user.is_owner===true)return {allowed:true,status:200};
   if(!session.tokenHash||session.blocked||session.banned)return {allowed:false,status:403,code:'AIO_ACCESS_RESTRICTED',error:'Dostęp do konta wymaga wyjaśnienia.'};
+  const db=env.COMMUNITY_DB;
+  const rejectSession=async verdict=>{
+    const result=await db.prepare('DELETE FROM community_sessions WHERE token_hash=? AND user_id=?')
+      .bind(session.tokenHash,session.user.id).run();
+    if(result?.meta?.changes)await logSecurity(env,request,'session_vpn_restricted',session.user.id,'network:'+verdict).catch(()=>{});
+  };
+  // Check before both caches, even if the vendor is unavailable. Revoke only this session.
+  if(cloudflareTor(request)){
+    await rejectSession('tor');
+    return {...accessNetworkDecision('tor'),source:'cloudflare'};
+  }
+  if(!config.ready&&!enforce)return {allowed:true,status:200};
   // Use the same trusted Cloudflare header as VPN Guard.
   // Never authorize a protected session using untrusted X-Forwarded-For.
   const ip=publicNetworkIp(request.headers.get('CF-Connecting-IP'));
   if(!ip)return enforce?accessNetworkDecision('unknown'):{allowed:true,status:200};
-  const db=env.COMMUNITY_DB;
   const original=await db.prepare('SELECT ip_address FROM community_sessions WHERE token_hash=? AND user_id=? AND datetime(expires_at)>datetime(\'now\') LIMIT 1')
     .bind(session.tokenHash,session.user.id).first();
   if(!original)return {allowed:false,status:401,code:'AIO_SESSION_EXPIRED',error:'Sesja wygasła. Zaloguj się ponownie.'};
@@ -35,11 +45,6 @@ export async function checkProtectedSessionNetwork(env,request,session){
   const ms=Date.now();
   if(Math.random()<0.02)await db.prepare('DELETE FROM aio_session_network_checks_v1 WHERE expires_ms<?')
     .bind(ms).run().catch(()=>{});
-  const rejectSession=async verdict=>{
-    const result=await db.prepare('DELETE FROM community_sessions WHERE token_hash=? AND user_id=?')
-      .bind(session.tokenHash,session.user.id).run();
-    if(result?.meta?.changes)await logSecurity(env,request,'session_vpn_restricted',session.user.id,'network:'+verdict).catch(()=>{});
-  };
   const lookup=()=>db.prepare(`SELECT verdict FROM aio_session_network_checks_v1
     WHERE session_hash=? AND network_key=? AND expires_ms>? LIMIT 1`)
     .bind(session.tokenHash,networkKey,ms).first();

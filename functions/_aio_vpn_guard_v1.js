@@ -1,5 +1,5 @@
 /* AIO Security Core — VPN Registration Guard V1 (2026-11-15)
- * Live signup: monitor by default; optionally refuse confirmed Tor/proxy/VPN.
+ * Confirmed Tor, proxy, VPN and relay detections deny access. Mode controls unknown results.
  * Old accounts: MANUAL owner-requested scans ONLY; NEVER revoke or ban.
  * No raw IP, email or access token is written to new D1 tables.
  * IPs are sent only to the configured classification service (ipapi.is).
@@ -69,8 +69,12 @@ export function classifyVpnResponse(data){
   const service=txt(data.vpn?.service||data.datacenter?.datacenter||data.company?.name||'',60);
   return {kind,flags,service};
 }
+// Only the platform-provided metadata is authoritative for the Tor signal.
+export const cloudflareTor=request=>request?.cf?.country==='T1';
+const knownKind=kind=>Object.hasOwn(riskOrder,kind)?kind:'unknown';
 export function verdictForSignup(assessment,mode){
-  return highRisk(assessment?.kind)||assessment?.kind==='relay'?'deny':mode==='enforce'&&assessment?.kind==='unknown'?'retry':'allow';
+  const kind=knownKind(assessment?.kind);
+  return highRisk(kind)||kind==='relay'?'deny':mode==='enforce'&&kind==='unknown'?'retry':'allow';
 }
 async function keyFor(ip,secret){
   const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
@@ -115,7 +119,7 @@ function cachedView(row){
   let flags=[];
   try{const p=JSON.parse(row.flags);flags=Array.isArray(p)?p.filter(x=>typeof x==='string').slice(0,8):[];}catch{}
   // Re-evaluate old cached managed-egress rows; never mask explicit high-risk flags.
-  const kind=explicitNetworkRisk(flags)||txt(row.verdict,25);
+  const kind=explicitNetworkRisk(flags)||knownKind(txt(row.verdict,25));
   return {kind,flags,service:txt(row.service,60),cached:true};
 }
 export function budgetCeiling(total,purpose){
@@ -156,7 +160,7 @@ export async function lookupVpnIps(env,ips,{maxRemote=40,purpose='scan'}={}){
       .bind(key,item.kind,JSON.stringify(item.flags),item.service,stamp,until));
   }
   if(records.length)await env.COMMUNITY_DB.batch(records);
-  return {values,remote:missing.length,reason:records.length?'ok':'provider_no_flags'};
+  return {values,remote:missing.length,reason:records.length===missing.length?'ok':records.length?'provider_partial':'provider_no_flags'};
 }
 async function logSignupFlag(env,kind,decision){
   try{await ensureVpnGuard(env);
@@ -196,7 +200,8 @@ async function checkAuthNetwork(env,request,phase){
   const config=vpnGuardConfig(env),ip=publicNetworkIp(request?.headers?.get('CF-Connecting-IP'));
   const mode=phase==='register'&&config.mode==='enforce'?'enforce':config.login_mode;
   let kind='unknown',reason=!config.ready?'not_configured':'no_ip';
-  if(ip&&config.ready){try{
+  if(cloudflareTor(request)){kind='tor';reason='cloudflare_tor';}
+  else if(ip&&config.ready){try{
     const lookup=await lookupVpnIps(env,[ip],{maxRemote:1,purpose:phase});
     kind=lookup.values.get(ip)?.kind||'unknown';reason=lookup.reason;
   }catch{reason='internal_error';}}
@@ -225,7 +230,7 @@ async function storeReview(env,userId,record,samples){
   await db.prepare(sql).bind(userId,record.kind,JSON.stringify(record.flags),record.service,samples,now).run();
 }
 function aggregate(rows,lookup){
-  const found=rows.map(ip=>lookup.values.get(ip)).filter(Boolean);
+  const found=rows.map(ip=>lookup.values.get(ip)).filter(x=>x&&x.kind!=='unknown');
   if(!found.length)return {kind:'unknown',flags:[],service:'',samples:0};
   const best=found.sort((a,b)=>score(b.kind)-score(a.kind))[0];
   const flags=[...new Set(found.flatMap(x=>x.flags))].slice(0,8).sort();
@@ -261,8 +266,11 @@ export async function scanVpnAccounts(env,{cursor=null,processed=0}={}){
   const output=[];
   for(const a of accounts){
     const record=aggregate(byUser.get(a.id)||[],lookup);
-    if(record.samples>0)await storeReview(env,a.id,record,record.samples);
-    output.push({id:a.id,name:txt(a.display_name,70),kind:record.kind,
+    // A cached subset must never replace a complete review during an outage.
+    const expected=byUser.get(a.id).length;
+    const partial=record.samples<expected;
+    if(record.samples>0&&!partial)await storeReview(env,a.id,record,record.samples);
+    output.push({id:a.id,name:txt(a.display_name,70),kind:record.kind,partial,
       flags:record.flags,samples:record.samples,known_ips:(byUser.get(a.id)||[]).length,
       service:record.service});
   }
@@ -287,8 +295,9 @@ export async function scanVpnOneAccount(env,userId){
   const ips=[...new Set([...(oldest.results||[]),...(newest.results||[])]
     .map(x=>publicNetworkIp(x.ip_address)).filter(Boolean))];
   const lookup=await lookupVpnIps(env,ips,{maxRemote:8}),record=aggregate(ips,lookup);
-  if(record.samples>0)await storeReview(env,user.id,record,record.samples);
-  return {ok:true,id:user.id,name:txt(user.display_name,70),kind:record.kind,
+  const partial=record.samples<ips.length;
+  if(record.samples>0&&!partial)await storeReview(env,user.id,record,record.samples);
+  return {ok:true,id:user.id,name:txt(user.display_name,70),kind:record.kind,partial,
     flags:record.flags,samples:record.samples,known_ips:ips.length,
     provider_status:lookup.reason,remote_lookups:lookup.remote,service:record.service};
 }
@@ -313,7 +322,7 @@ export async function vpnGuardDashboard(env){
   const [budget,total,summary,rows,signups]=await Promise.all([
     db.prepare('SELECT used FROM aio_vpn_guard_budget_v1 WHERE day=?').bind(day).first(),
     db.prepare("SELECT COUNT(*) n FROM community_profiles WHERE role='user'").first(),
-    db.prepare(`SELECT verdict,COUNT(*) n FROM aio_vpn_guard_reviews_v1 GROUP BY verdict`).all(),
+    db.prepare(`SELECT verdict,COUNT(*) n FROM aio_vpn_guard_reviews_v1 v JOIN community_profiles p ON p.id=v.user_id WHERE p.role='user' GROUP BY verdict`).all(),
     db.prepare(`SELECT r.user_id,r.verdict,r.flags,r.service,r.samples,r.checked_at,r.reviewed_at,
          p.display_name,p.banned_until FROM aio_vpn_guard_reviews_v1 r JOIN community_profiles p ON p.id=r.user_id AND p.role='user'
        WHERE r.verdict IN ('vpn','proxy','tor','datacenter','relay')
@@ -321,7 +330,8 @@ export async function vpnGuardDashboard(env){
     db.prepare('SELECT kind,decision,COUNT(*) n FROM aio_vpn_guard_signups_v1 WHERE created_at>=? GROUP BY kind,decision')
       .bind(day+'T00:00:00.000Z').all()
   ]);
-  return {ok:true,version:VPN_GUARD_VERSION,config:{mode:conf.mode,ready:conf.ready,
+  return {ok:true,version:VPN_GUARD_VERSION,config:{mode:conf.mode,login_mode:conf.login_mode,ready:conf.ready,
+    scan_limit:budgetCeiling(conf.daily_budget,'scan'),login_limit:budgetCeiling(conf.daily_budget,'login'),
     provider_ready:conf.provider_ready,hash_ready:conf.hash_ready,daily_budget:conf.daily_budget},
     budget_used:Number(budget?.used||0),total_accounts:Number(total?.n||0),
     review_counts:Object.fromEntries((summary.results||[]).map(x=>[x.verdict,Number(x.n||0)])),

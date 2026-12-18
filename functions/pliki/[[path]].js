@@ -78,8 +78,10 @@ async function handle(context){
       return accessDenied('Dostęp do pobierania jest obecnie ograniczony. Skontaktuj się z nami.',403);
     }
     const state=await getStatus(env,user.id);
-    if(vipOnly && state.email_verified!==false && !vipAllowed(state))
+    if(vipOnly && state.email_verified!==false && !vipAllowed(state)){
+      if(request.method==='GET')await logSecurity(env,request,'download_denied',user.id,'Wymagany VIP — AIO TVP Live');
       return accessDenied('AIO TVP Live wymaga aktywnego VIP. Dostęp 7 dni nie obejmuje tej wtyczki.',403);
+    }
     if(state.email_verified!==false && !canOpenPostLink(state)){
       if(request.method==='HEAD')return accessDenied('Ten plik wymaga aktywnego VIP lub dostępu 7 dni.',403);
       await logSecurity(env,request,'download_denied',user.id,'Wymagany VIP lub dostęp 7 dni');

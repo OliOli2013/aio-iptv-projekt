@@ -15,6 +15,15 @@ const cell=v=>{let s=String(v??'');if(/^\s*[=+@\-]/.test(s))s="'"+s;return '"'+s
 async function ready(env){await Promise.all([ensureAnonymousShield(env),ensureDistributedMonitor(env),ensureV6(env),ensureIpPolicy(env),ensureSecurityJournal(env)]);}
 const sources=(cutoff,now,ownerId)=>({
   kinds:{sql:'SELECT event,COUNT(*) n FROM aio_security_journal WHERE created_at>=? GROUP BY event ORDER BY n DESC LIMIT 35',args:[cutoff]},
+  network_denials:{sql:`SELECT event,CASE
+      WHEN detail IN ('network:vpn','social network:vpn') THEN 'vpn'
+      WHEN detail IN ('network:proxy','social network:proxy') THEN 'proxy'
+      WHEN detail IN ('network:tor','social network:tor') THEN 'tor'
+      WHEN detail IN ('network:relay','social network:relay') THEN 'relay'
+      ELSE 'unknown' END kind,COUNT(*) n
+    FROM aio_security_journal WHERE event IN ('login_vpn_restricted','session_vpn_restricted')
+      AND created_at>=? AND created_at<=? GROUP BY event,kind`,args:[cutoff,now]},
+  pending_reviews:{sql:`SELECT COUNT(*) n FROM aio_multikonta_reviews_v2 WHERE status='pending'`,args:[]},
   fingerprint_patterns:{sql:`SELECT substr(j.ip_fingerprint,1,12) network,COUNT(*) requests,
       COUNT(DISTINCT j.user_id) accounts,
       SUM(CASE WHEN j.event='download_denied' THEN 1 ELSE 0 END) denied,
@@ -22,9 +31,9 @@ const sources=(cutoff,now,ownerId)=>({
       SUM(CASE WHEN j.event='login_throttled' THEN 1 ELSE 0 END) throttled,
       MIN(j.created_at) first_seen,MAX(j.created_at) last_seen
       FROM aio_security_journal j WHERE j.created_at>=? AND j.ip_fingerprint IS NOT NULL
-      AND (j.user_id IS NULL OR j.user_id NOT IN (?, ?, ?))
-      GROUP BY j.ip_fingerprint HAVING COUNT(*)>=12
-      ORDER BY requests DESC LIMIT 25`,args:[cutoff,ownerId,'c2847d96-0867-4b6c-a53b-700059b1a403','8ff5c4f0-2742-4a10-b4b0-20c9713d708a']},
+      AND (j.user_id IS NULL OR j.user_id<>?)
+      GROUP BY j.ip_fingerprint HAVING COUNT(*)>=12 OR failed>=5 OR throttled>=1
+      ORDER BY requests DESC LIMIT 25`,args:[cutoff,ownerId]},
   incidents:{sql:`SELECT id,substr(fingerprint,1,12) network,created_at,blocked_until,hits_10s,hits_60s,reviewed_at
       FROM aio_anon_shield_incidents ORDER BY created_at DESC LIMIT 100`,args:[]},
   v6:{sql:`SELECT b.user_id,p.display_name name,b.origin,b.reason,b.created_at,b.expires_at,b.reviewed_at
@@ -34,7 +43,7 @@ const sources=(cutoff,now,ownerId)=>({
       CASE WHEN r.user_id IS NULL THEN 0 ELSE 1 END reviewed
       FROM aio_ip_policy_holds_v8 h LEFT JOIN community_profiles p ON p.id=h.user_id
       LEFT JOIN aio_ip_policy_hold_reviews_v9 r ON r.user_id=h.user_id AND r.ip_key=h.ip_key AND r.hold_created_at=h.created_at
-      WHERE h.status='active' AND h.user_id NOT IN (?,?,?) ORDER BY h.created_at DESC LIMIT 80`,args:[ownerId,'c2847d96-0867-4b6c-a53b-700059b1a403','8ff5c4f0-2742-4a10-b4b0-20c9713d708a']},
+      WHERE h.status='active' AND h.user_id<>? ORDER BY h.created_at DESC LIMIT 80`,args:[ownerId]},
   shared_holds:{sql:`SELECT h.user_id,p.display_name name,h.created_at,h.expires_at
       FROM aio_security_shared_holds h LEFT JOIN community_profiles p ON p.id=h.user_id
       WHERE h.status='active' AND h.expires_at>? ORDER BY h.created_at DESC LIMIT 80`,args:[now]},
@@ -92,7 +101,9 @@ export async function onRequestGet({request,env}){
     }
 
     if(query.get('format')==='csv'){
+      if(unavailable.length)return reply({ok:false,error:'Niepełne dane. Spróbuj ponownie po odświeżeniu panelu.',unavailable},503);
       const all=[['Sekcja','Data','Konto/Źródło','Typ','Status','Informacja']];
+      for(const r of info.network_denials||[])all.push(['Ochrona sieci / 7 dni',now,r.kind,r.event,'ograniczenie','Liczba zdarzeń '+r.n]);
       for(const r of info.v6||[])all.push(['V6',r.created_at,r.name||r.user_id,r.origin,'aktywna',r.reason]);
       for(const r of info.ip||[])all.push(['IP V8.2',r.created_at,r.name||r.user_id,'blokada',r.reviewed?'przejrzana':'do przejrzenia',r.reason]);
       for(const r of info.shared_holds||[])all.push(['Starsze: wspólne IP',r.created_at,r.name||r.user_id,'czasowe','aktywna','Ważność: '+r.expires_at]);
