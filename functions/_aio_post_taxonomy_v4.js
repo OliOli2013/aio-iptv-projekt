@@ -1,28 +1,16 @@
 /* AIO TOPICS V4 — additive taxonomy, never rewrites legacy community_posts.
-   Keep taxonomies synchronised with data/community_config.json. */
-const SUBCATEGORIES = {
-  pomoc:['awarie','sieci','glowice','inne-problemy'],
-  'aio-panel':['wydania','konfiguracja','bledy','hdsatelit'],
-  iptv:['m3u','xtream','odtwarzacze'],
-  kanaly:['sat','dvbt','iptv','aktualizacje','udostepnianie'],
-  picony:['picony','epg-sat','xmltv'], oscam:['wydania','instalacja','diagnostyka','pliki'],
-  systemy:['openatv','openpli','openvix','hdsatelit','inne'],
-  backupy:['gotowy-backup','czysty-image','multiclick','aktualizacja'],
-  wtyczki:['wydania','iptv','multimedia','narzedzia','problemy'],
-  skorki:['wydania','konfiguracja','bootlogo','problemy'],
-  aplikacje:['android','windows','pilot'], testy:['recenzje','kompatybilnosc','nowosci'],
-  porady:['instalacja','konfiguracja','ratowanie','krok-po-kroku'],
-  gielda:['sprzedam','kupie','zamienie','oddam'],
-  inne:['dyskusja','sugestie','ogloszenia','konto','bezpieczenstwo','wsparcie']
-};
-const MODELS = {
-  zgemma:['H7S','H8.2H','H8.2H SE','H9 Twin','H9 Twin SE','H9S','H11S','H17 Combo'],
-  octagon:['SF8008','SF8008 Supreme','SX V2 WL 4K'],
-  vuplus:['Zero 4K','Uno 4K SE','Duo 4K SE'],
-  ustym:['4K Pro','4K Combo'], gigablue:['UHD Quad 4K','UHD Trio 4K'],
-  nbox:['BSKA','BZZB'], gtmedia:['GT Combo','GTX Combo'], pulse:['4K'], inne:[]
-};
-const STATUSES=['dostepne','zarezerwowane','sprzedane'];
+   The UI and Pages Functions share the same versioned catalogue.
+   The JSON is bundled at deploy time, never read from a request. */
+import config from '../data/community_config.json' with {type:'json'};
+
+const {brands,subcategories,listingStatuses}=config.topicHierarchy;
+const SUBCATEGORIES=Object.fromEntries(Object.entries(subcategories).map(
+  ([category,rows])=>[category,rows.map(row=>row.id)]
+));
+const MODELS=Object.fromEntries(Object.entries(brands).map(
+  ([id,brand])=>[id,brand.models]
+));
+const STATUSES=listingStatuses.map(row=>row.id);
 const fail = message => {throw Object.assign(new Error(message),{status:400});};
 export const taxonomyColumns = `,
   COALESCE(t.subcategory,'') AS subcategory,
@@ -69,11 +57,15 @@ export function topicWriteV4(db,postId,category,body){
     listing_status=excluded.listing_status,updated_at=excluded.updated_at`)
     .bind(postId,t.subcategory,t.brand,t.model,t.listing,new Date().toISOString());
 }
-export function validTopicFilterV4(category,key,value){
+export function validTopicFilterV4(category,key,value,brand=''){
   if(!value)return '';
   if(key==='subcategory')return Object.hasOwn(SUBCATEGORIES,category)&&SUBCATEGORIES[category].includes(value)?value:null;
   if(key==='brand')return (category==='backupy'||category==='systemy')&&Object.hasOwn(MODELS,value)?value:null;
-  if(key==='model')return (category==='backupy'||category==='systemy')&&Object.values(MODELS).some(a=>a.includes(value))?value:null;
+  if(key==='model'){
+    if(category!=='backupy'&&category!=='systemy')return null;
+    if(brand)return Object.hasOwn(MODELS,brand)&&MODELS[brand].includes(value)?value:null;
+    return Object.values(MODELS).some(a=>a.includes(value))?value:null;
+  }
   if(key==='listingStatus')return category==='gielda'&&STATUSES.includes(value)?value:null;
   return null;
 }

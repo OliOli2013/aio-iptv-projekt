@@ -86,7 +86,11 @@
 
   async function populateTunerSelect(select, selectedValue) {
     if (!select) return;
-    const tuners = await loadTuners();
+    let tuners = await loadTuners();
+    try {
+      const {profileOptions}=await import('./aio-receivers.mjs?v=20261218-modele');
+      tuners=await profileOptions(tuners);
+    } catch { /* The hardware list remains available offline. */ }
     const groups = new Map();
     tuners.forEach(tuner => {
       const brand = tuner.brand || 'Inne';

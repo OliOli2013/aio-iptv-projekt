@@ -1,0 +1,661 @@
+[
+  {
+    "brand": "edision",
+    "models": [
+      "OS mio 4K"
+    ],
+    "folder": "osmio4k",
+    "start": "Gdy na telewizorze pojawi się prośba o potwierdzenie, przytrzymaj OK na pilocie. Obserwuj postęp na ekranie.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Edision%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Edision%20OS%20mio%20by%20USB.pdf"
+  },
+  {
+    "brand": "edision",
+    "models": [
+      "OS mega"
+    ],
+    "folder": "osmega",
+    "start": "Gdy na telewizorze pojawi się prośba o potwierdzenie, przytrzymaj OK na pilocie. Obserwuj postęp na ekranie.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Edision%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Edision%20OS%20mega%20by%20USB.pdf"
+  },
+  {
+    "brand": "edision",
+    "models": [
+      "OS nino"
+    ],
+    "folder": "osnino",
+    "start": "Gdy na telewizorze pojawi się prośba o potwierdzenie, przytrzymaj OK na pilocie. Obserwuj postęp na ekranie.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Edision%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Edision%20OS-nino%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "edision",
+    "models": [
+      "OS nino Pro"
+    ],
+    "folder": "osninopro",
+    "start": "Gdy na telewizorze pojawi się prośba o potwierdzenie, przytrzymaj OK na pilocie. Obserwuj postęp na ekranie.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Edision%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Edision%20OS-nino%20Pro%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "edision",
+    "models": [
+      "OS mini"
+    ],
+    "folder": "osmini",
+    "start": "Gdy na telewizorze pojawi się prośba o potwierdzenie, przytrzymaj OK na pilocie. Obserwuj postęp na ekranie.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Edision%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Edision%20OS-mini%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "spycat",
+    "models": [
+      "Spycat"
+    ],
+    "folder": "spycat",
+    "start": "Gdy na telewizorze pojawi się prośba o potwierdzenie, przytrzymaj OK na pilocie. Obserwuj postęp na ekranie.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Spycat%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Spycat%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "formuler",
+    "models": [
+      "F4 Turbo"
+    ],
+    "folder": "formuler4turbo",
+    "start": "Kiedy na wyświetlaczu pojawi się USB, naciśnij Power po prawej stronie odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Formuler%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Formuler%20F4%20Turbo.pdf"
+  },
+  {
+    "brand": "formuler",
+    "models": [
+      "F1"
+    ],
+    "folder": "formuler1",
+    "start": "Po wyświetleniu pytania o aktualizację naciśnij Power po lewej stronie odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Formuler%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Formuler%20F1.pdf"
+  },
+  {
+    "brand": "tiviar",
+    "models": [
+      "Alpha+"
+    ],
+    "folder": "tiviaraplus",
+    "start": "Na wezwanie wyświetlacza naciśnij Power z przodu odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Tiviar%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Tiviar%20Alpha%2B.pdf"
+  },
+  {
+    "brand": "goldeninterstar",
+    "models": [
+      "Xpeed LX1"
+    ],
+    "folder": "xpeedlx",
+    "start": "Gdy wyświetlacz zapyta o aktualizację, naciśnij VOL+ na panelu odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Golden%20Interstar%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Golden%20Interstar%20Xpeed%20Lx1%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "goldeninterstar",
+    "models": [
+      "Xpeed LX2"
+    ],
+    "folder": "xpeedlx",
+    "start": "Gdy wyświetlacz zapyta o aktualizację, naciśnij VOL+ na panelu odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Golden%20Interstar%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Golden%20Interstar%20Xpeed%20Lx2%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "goldeninterstar",
+    "models": [
+      "Xpeed LX3"
+    ],
+    "folder": "xpeedlx3",
+    "start": "Gdy wyświetlacz zapyta o aktualizację, naciśnij VOL+ na panelu odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Golden%20Interstar%20USB%20Flashing%20Guides/How%20to%20flash%20a%20GI%20Xpeed%20Lx3.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "UHD UE 4K"
+    ],
+    "folder": "gigablue",
+    "start": "Gdy pojawi się pytanie o wgranie obrazu, naciśnij Power na przednim panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20UHD%20UE%204K.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "UHD Quad 4K"
+    ],
+    "folder": "gigablue",
+    "start": "Gdy pojawi się pytanie o wgranie obrazu, naciśnij Power na przednim panelu. Możesz też użyć OK pod klapką.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20UHD%20Quad%204K.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD X3 H"
+    ],
+    "folder": "gigablue",
+    "start": "Gdy niebieska dioda zacznie migać, naciśnij Standby z przodu odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20X3.H.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD X3"
+    ],
+    "folder": "gigablue",
+    "start": "Gdy niebieska dioda zacznie migać, naciśnij Standby z przodu odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20X3.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD X2"
+    ],
+    "folder": "gigablue",
+    "start": "Gdy niebieska dioda zacznie migać, naciśnij Standby z przodu odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20X2.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD X1"
+    ],
+    "folder": "gigablue",
+    "start": "Gdy niebieska dioda zacznie migać, naciśnij Standby z przodu odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20X1.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD Ultra UE"
+    ],
+    "folder": "gigablue",
+    "start": "Po wyświetleniu prośby o potwierdzenie naciśnij OK pod przednią klapką.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20ULTRA%20UE.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD Quad Plus"
+    ],
+    "folder": "gigablue",
+    "start": "Po wyświetleniu prośby o potwierdzenie naciśnij OK pod przednią klapką.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20Quad%20PLUS.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD Quad"
+    ],
+    "folder": "gigablue",
+    "start": "Po wyświetleniu prośby o potwierdzenie naciśnij OK pod przednią klapką.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20Quad.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD 800 UE Plus"
+    ],
+    "folder": "gigablue",
+    "start": "Po wyświetleniu prośby o potwierdzenie naciśnij OK pod przednią klapką.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20800%20UE%20PLUS.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD 800 UE"
+    ],
+    "folder": "gigablue",
+    "start": "Po wyświetleniu prośby o potwierdzenie naciśnij OK pod przednią klapką.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20800%20UE.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD 800 Solo"
+    ],
+    "folder": "gigablue",
+    "start": "Na komunikat CONF odpowiedz przyciskiem OK pod klapką czytnika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20800%20SOLO.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD 800 SE Plus"
+    ],
+    "folder": "gigablue",
+    "start": "Na komunikat CONF odpowiedz przyciskiem OK pod klapką czytnika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20800%20SE%20PLUS.pdf"
+  },
+  {
+    "brand": "gigablue",
+    "models": [
+      "HD 800 SE"
+    ],
+    "folder": "gigablue",
+    "start": "Na komunikat CONF odpowiedz przyciskiem OK pod klapką czytnika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/GiGaBlue%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Gigablue%20HD%20800%20SE.pdf"
+  },
+  {
+    "brand": "miraclebox",
+    "models": [
+      "Premium Twin HD"
+    ],
+    "folder": "miraclebox",
+    "start": "Gdy pojawi się „press ok to upgrade”, dotknij OK na odbiorniku.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Miraclebox%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Miraclebox%20Premium%20Twin%20HD..pdf"
+  },
+  {
+    "brand": "miraclebox",
+    "models": [
+      "Premium Ultra HD"
+    ],
+    "folder": "miraclebox",
+    "start": "Po pytaniu o aktualizację dotknij VOL+ na przednim panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Miraclebox%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Miraclebox%20Premium%20Ultra%20series%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "miraclebox",
+    "models": [
+      "Premium Twin Plus"
+    ],
+    "folder": "miraclebox",
+    "start": "Po pytaniu o aktualizację dotknij lewego przycisku Power na przednim panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Miraclebox%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Miraclebox%20Premium%20Twin%2B%20PLUS%20series%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "miraclebox",
+    "models": [
+      "Premium Mini HD"
+    ],
+    "folder": "miraclebox",
+    "start": "Na prośbę o aktualizację naciśnij strzałkę w górę na przednim panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Miraclebox%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Miraclebox%20Premium%20Mini%20HD.pdf"
+  },
+  {
+    "brand": "miraclebox",
+    "models": [
+      "Premium Mini Plus HD"
+    ],
+    "folder": "miraclebox",
+    "start": "Na prośbę o aktualizację naciśnij strzałkę w górę na przednim panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Miraclebox%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Miraclebox%20Mini%2B%20Plus%20series%20receiver%20by%20USB.pdf",
+    "finish": "Po komunikacie o zakończeniu i prośbie o wyjęcie USB odłącz nośnik i naciśnij Standby na odbiorniku."
+  },
+  {
+    "brand": "miraclebox",
+    "models": [
+      "Premium Mini Hybrid"
+    ],
+    "folder": "miraclebox",
+    "start": "Na prośbę o aktualizację naciśnij strzałkę w górę na przednim panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Miraclebox%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Miraclebox%20Mini%2B%20Hybrid%20series%20receiver%20by%20USB.pdf",
+    "finish": "Po komunikacie o zakończeniu i prośbie o wyjęcie USB odłącz nośnik i naciśnij Standby na odbiorniku."
+  },
+  {
+    "brand": "miraclebox",
+    "models": [
+      "Premium Micro"
+    ],
+    "folder": "miraclebox",
+    "start": "Gdy niebieska dioda przycisku Standby zacznie migać, naciśnij ten przycisk. W trakcie zapisu świeci na czerwono.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Miraclebox%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Miraclebox%20Micro%20series%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "mutant",
+    "models": [
+      "HD51"
+    ],
+    "folder": "hd51",
+    "start": "Zaraz po włączeniu przytrzymaj przedni przycisk Power do pojawienia się „flashing”.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Mutant%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Mutant%20HD51%20by%20USB.pdf"
+  },
+  {
+    "brand": "mutant",
+    "models": [
+      "HD2400"
+    ],
+    "folder": "hd2400",
+    "start": "Gdy ekran OLED wyświetli „Image Found”, naciśnij strzałkę w górę na odbiorniku.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Mutant%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Mut%40nt%20HD2400.pdf ; rewritten summary of https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Mutant%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Mut@nt%20HD2400.pdf"
+  },
+  {
+    "brand": "mutant",
+    "models": [
+      "HD1500"
+    ],
+    "folder": "hd1500",
+    "start": "Gdy na wyświetlaczu pojawi się USB, wciśnij Standby na panelu odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Mutant%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Mutant%20HD1500%20series%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "mutant",
+    "models": [
+      "HD1200"
+    ],
+    "folder": "hd1200",
+    "start": "Gdy na wyświetlaczu pojawi się USB, wciśnij Standby na panelu odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Mutant%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Mutant%20HD1200%20series%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "mutant",
+    "models": [
+      "HD500C"
+    ],
+    "folder": "hd500c",
+    "start": "Gdy na wyświetlaczu pojawi się USB, wciśnij Standby na panelu odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Mutant%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Mutant%20HD500C%20series%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "mutant",
+    "models": [
+      "HD11"
+    ],
+    "folder": "hd11",
+    "start": "Gdy zaświecą się jednocześnie żółta i czerwona dioda, naciśnij przycisk Power po prawej stronie.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Mutant%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Mutant%20HD11%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "octagon",
+    "models": [
+      "XP1000 Plus"
+    ],
+    "folder": "XP1000",
+    "start": "Kiedy obie kontrolki, nagrywania i Standby, zaświecą na czerwono, naciśnij CH+ pod klapką.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Octagon%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Octagon%20XP1000%20PLUS.pdf"
+  },
+  {
+    "brand": "octagon",
+    "models": [
+      "SF228 E2 HD"
+    ],
+    "folder": "sf228",
+    "start": "Gdy wyświetlacz poprosi o UP, naciśnij CH+ na górnej krawędzi przedniego panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Octagon%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Octagon%20SF228.pdf"
+  },
+  {
+    "brand": "octagon",
+    "models": [
+      "SF138 E2 HD"
+    ],
+    "folder": "sf138",
+    "start": "Gdy pojawi się P000, naciśnij Power z przodu tunera.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Octagon%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Octagon%20SF138.pdf"
+  },
+  {
+    "brand": "octagon",
+    "models": [
+      "SF128 E2 HD"
+    ],
+    "folder": "sf128",
+    "start": "Gdy pojawi się P000, naciśnij Power z przodu tunera.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Octagon%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Octagon%20SF128.pdf"
+  },
+  {
+    "brand": "octagon",
+    "models": [
+      "SF8 HD"
+    ],
+    "folder": "XP1000",
+    "start": "Po sygnale gotowości do aktualizacji (USB lub dwie czerwone diody, zależnie od panelu) wciśnij CH+ pod klapką.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Octagon%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Octagon%20SF8.pdf"
+  },
+  {
+    "brand": "octagon",
+    "models": [
+      "SF4008 4K"
+    ],
+    "folder": "sf4008",
+    "start": "Na prośbę o potwierdzenie dotknij lewego przycisku Power na przednim panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Octagon%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Octagon%20SF4008.pdf"
+  },
+  {
+    "brand": "technomate",
+    "models": [
+      "TM-Twin 4K"
+    ],
+    "folder": "update",
+    "start": "Gdy wyświetlacz poprosi o potwierdzenie aktualizacji, naciśnij Standby na przednim panelu tunera.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Technomate%20USB%20Flashing%20Guides/How%20to%20flash%20a%20TM-Twin%204K.pdf"
+  },
+  {
+    "brand": "technomate",
+    "models": [
+      "TM-Twin OE"
+    ],
+    "folder": "update",
+    "start": "Gdy wyświetlacz poprosi o potwierdzenie aktualizacji, naciśnij OK na przednim panelu tunera.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Technomate%20USB%20Flashing%20Guides/How%20to%20flash%20a%20TM-Twin-OE.pdf"
+  },
+  {
+    "brand": "technomate",
+    "models": [
+      "TM-Single OE"
+    ],
+    "folder": "update",
+    "start": "Gdy wyświetlacz poprosi o potwierdzenie aktualizacji, naciśnij OK na przednim panelu tunera.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Technomate%20USB%20Flashing%20Guides/How%20to%20flash%20a%20TM-Single-OE.pdf"
+  },
+  {
+    "brand": "technomate",
+    "models": [
+      "TM-Nano 2 Super"
+    ],
+    "folder": "update",
+    "start": "Gdy wyświetlacz poprosi o potwierdzenie aktualizacji, naciśnij OK na przednim panelu tunera.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Technomate%20USB%20Flashing%20Guides/How%20to%20flash%20a%20TM-Nano%202%20Super.pdf"
+  },
+  {
+    "brand": "technomate",
+    "models": [
+      "TM-Nano SE"
+    ],
+    "folder": "update",
+    "start": "Gdy wyświetlacz poprosi o potwierdzenie aktualizacji, naciśnij Power na przednim panelu tunera.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Technomate%20USB%20Flashing%20Guides/How%20to%20flash%20a%20TM-Nano-SE.pdf"
+  },
+  {
+    "brand": "technomate",
+    "models": [
+      "TM-Nano OE"
+    ],
+    "folder": "update",
+    "start": "Gdy wyświetlacz poprosi o potwierdzenie aktualizacji, naciśnij OK na przednim panelu tunera.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Technomate%20USB%20Flashing%20Guides/How%20to%20flash%20a%20TM-Nano-OE.pdf"
+  },
+  {
+    "brand": "technomate",
+    "models": [
+      "TM-Nano 3T"
+    ],
+    "folder": "update",
+    "start": "Gdy wyświetlacz poprosi o potwierdzenie aktualizacji, naciśnij CH− na przednim panelu tunera.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Technomate%20USB%20Flashing%20Guides/How%20to%20flash%20a%20TM-Nano-3T%20COMBO.pdf"
+  },
+  {
+    "brand": "technomate",
+    "models": [
+      "TM-Nano 2T"
+    ],
+    "folder": "update",
+    "start": "Gdy wyświetlacz poprosi o potwierdzenie aktualizacji, naciśnij CH− na przednim panelu tunera.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Technomate%20USB%20Flashing%20Guides/How%20to%20flash%20a%20TM-Nano-2T.pdf"
+  },
+  {
+    "brand": "technomate",
+    "models": [
+      "TM-2T OE"
+    ],
+    "folder": "update",
+    "start": "Gdy wyświetlacz poprosi o potwierdzenie aktualizacji, naciśnij OK na przednim panelu tunera.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Technomate%20USB%20Flashing%20Guides/How%20to%20flash%20a%20TM-2T-OE.pdf"
+  },
+  {
+    "brand": "xtrend",
+    "models": [
+      "ET9000",
+      "ET9100",
+      "ET9200",
+      "ET9500"
+    ],
+    "folder": "et9x00",
+    "start": "Po wykryciu paczki i wyświetleniu pytania o aktualizację naciśnij OK pod klapką odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Xtrend%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Xtrend%20ET9x00.pdf"
+  },
+  {
+    "brand": "xtrend",
+    "models": [
+      "ET6000",
+      "ET6500"
+    ],
+    "folder": "et6x00",
+    "start": "Po zapaleniu pomarańczowej i żółtej diody naciśnij UP na odbiorniku.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Xtrend%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Xtrend%20ET6x00.pdf"
+  },
+  {
+    "brand": "xtrend",
+    "models": [
+      "ET5000"
+    ],
+    "folder": "et5x00",
+    "start": "Po zapaleniu pomarańczowej i żółtej diody naciśnij UP na odbiorniku.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Xtrend%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Xtrend%20ET5x00.pdf"
+  },
+  {
+    "brand": "xtrend",
+    "models": [
+      "ET4000"
+    ],
+    "folder": "et4x00",
+    "start": "Po zapaleniu pomarańczowej i żółtej diody naciśnij górny przycisk pod klapką.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Xtrend%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Xtrend%20ET4x00.pdf"
+  },
+  {
+    "brand": "xtrend",
+    "models": [
+      "ET10000"
+    ],
+    "folder": "et10000",
+    "start": "Po wykryciu paczki i wyświetleniu pytania o aktualizację naciśnij OK pod klapką odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Xtrend%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Xtrend%20ET10000%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "xtrend",
+    "models": [
+      "ET8500"
+    ],
+    "folder": "et8500",
+    "start": "Gdy zacznie migać podświetlenie dwukolorowego Power, dotknij go na przednim panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Xtrend%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Xtrend%20ET8500%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "xtrend",
+    "models": [
+      "ET8000"
+    ],
+    "folder": "et8000",
+    "start": "Po wykryciu paczki i wyświetleniu pytania o aktualizację naciśnij OK pod klapką odbiornika.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Xtrend%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Xtrend%20ET8000%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "xtrend",
+    "models": [
+      "ET7500"
+    ],
+    "folder": "et7x00",
+    "start": "Gdy Standby świeci na czerwono, dotknij tego przycisku po lewej stronie panelu. W czasie zapisu podświetlenie zmieni się na niebieskie.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Xtrend%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Xtrend%20ET7500%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "xtrend",
+    "models": [
+      "ET7000"
+    ],
+    "folder": "et7x00",
+    "start": "Kiedy zacznie migać czerwona dioda, naciśnij przedni Standby. Zapali się także zielona dioda.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Xtrend%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Xtrend%20ET7000%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "venton",
+    "models": [
+      "HDx"
+    ],
+    "folder": "venton-hdx",
+    "start": "Po komunikacie na wyświetlaczu VFD naciśnij strzałkę w górę na odbiorniku.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Venton%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Venton%20HDx.pdf"
+  },
+  {
+    "brand": "venton",
+    "models": [
+      "UniBox ECO+"
+    ],
+    "folder": "unibox",
+    "start": "Po komunikacie na wyświetlaczu naciśnij Power na przednim panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Venton%20USB%20Flashing%20Guides/How%20to%20Flash%20a%20Venton%20UniBox%20ECO%2B%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "odin",
+    "models": [
+      "Mara M9"
+    ],
+    "folder": "odinm9",
+    "start": "Po wykryciu plików podczas rozruchu naciśnij OK na górze przedniego panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Odin%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Odin%20M9%20MARA.pdf"
+  },
+  {
+    "brand": "amiko",
+    "models": [
+      "Viper Twin E2"
+    ],
+    "folder": "e2",
+    "start": "Zaraz po włączeniu naciskaj zielony przycisk na pilocie do pojawienia się postępu na ekranie.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Amiko%20USB%20Flashing%20Guides/How%20to%20USB%20flash%20a%20Amiko%20Viper%20Twin%20E2.pdf",
+    "warning": "Ograniczenie tej instrukcji OpenViX – wymaga wcześniejszej aktualizacji odbiornika do OpenATV 7.0. Jeżeli nie znasz historii urządzenia, przerwij i sprawdź wersję programu rozruchowego u dostawcy."
+  },
+  {
+    "brand": "amiko",
+    "models": [
+      "Viper 4K V40"
+    ],
+    "folder": "e2",
+    "start": "Gdy zobaczysz MENU na wyświetlaczu tunera, naciśnij zielony przycisk na pilocie. Poczekaj na UPDT i pasek postępu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Amiko%20USB%20Flashing%20Guides/How%20to%20USB%20flash%20a%20Amiko%20Viper%204k%20v40.pdf",
+    "warning": "Ograniczenie tej instrukcji OpenViX – wymaga wcześniejszej aktualizacji odbiornika do OpenATV 7.0. Jeżeli nie znasz historii urządzenia, przerwij i sprawdź wersję programu rozruchowego u dostawcy."
+  },
+  {
+    "brand": "amiko",
+    "models": [
+      "Viper 4K V20"
+    ],
+    "folder": "e2",
+    "start": "Gdy zobaczysz MENU na wyświetlaczu tunera, naciśnij zielony przycisk na pilocie. Poczekaj na UPDT i pasek postępu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Amiko%20USB%20Flashing%20Guides/How%20to%20USB%20flash%20a%20Amiko%20Viper%204k%20v20.pdf",
+    "warning": "Ograniczenie tej instrukcji OpenViX – wymaga wcześniejszej aktualizacji odbiornika do OpenATV 7.0. Jeżeli nie znasz historii urządzenia, przerwij i sprawdź wersję programu rozruchowego u dostawcy."
+  },
+  {
+    "brand": "amiko",
+    "models": [
+      "Viper 4K51"
+    ],
+    "folder": "et1x000",
+    "start": "Gdy pojawi się PRES, wciśnij Power po lewej stronie przedniego panelu.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Amiko%20USB%20Flashing%20Guides/How%20to%20USB%20flash%20a%20Amiko%204K51.pdf"
+  },
+  {
+    "brand": "amiko",
+    "models": [
+      "Viper Combo HDD"
+    ],
+    "folder": "vipercombohdd",
+    "start": "Po komunikacie EnUP naciśnij Standby na obudowie. Pojawi się F300.",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Amiko%20USB%20Flashing%20Guides/How%20to%20Flash%20Amiko%20Viper%20Combo%20HDD%20receiver%20by%20USB.pdf"
+  },
+  {
+    "brand": "zgemma",
+    "models": [
+      "H7S",
+      "H7C"
+    ],
+    "folder": "zgemma",
+    "start": "Zaraz po włączeniu przytrzymaj przycisk pod przednią klapką. Zwolnij go po pojawieniu się komunikatu o flashowaniu (FLSH lub flashing).",
+    "source": "https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Zgemma%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Zgemma%20H7%20by%20USB.pdf",
+    "warning": "Dotyczy paczki USB dla serii H7. Zachowaj podkatalog dostarczony przez wydawcę. Paczka do multibootu wymaga innej procedury."
+  }
+]

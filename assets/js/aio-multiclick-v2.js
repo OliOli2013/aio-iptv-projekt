@@ -41,7 +41,8 @@
       if(!href.startsWith(location.origin)){download.target='_blank';download.rel='noopener noreferrer';}
       actions.append(download);
     }
-    const detail=el('a','aio-ia-action secondary','Opis / instalacja');detail.href='systems.html#multi-click';actions.append(detail);
+    const detail=el('a','aio-ia-action secondary','Opis / instalacja');const id=/^\/api\/aio-member-download\?id=multi-(\d+)$/.exec(item.href||'');
+    detail.href=id?'systems.html#mc-'+id[1]:'systems.html#multi-click';actions.append(detail);
     body.append(actions);article.append(body);
     return article;
   }

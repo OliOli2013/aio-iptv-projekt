@@ -1,5 +1,12 @@
 [
   {
+    "title": "Instalacja image według modelu",
+    "summary": "Wybierz dokładny wariant tunera i rodzaj obrazu przed przygotowaniem pendrive’a. Niektóre paczki pozostawia się w ZIP. Recovery może nadpisać wszystkie sloty.",
+    "tags": ["image", "tuner", "model", "usb", "multiboot", "instalacja", "kopia"],
+    "commands": [],
+    "link": "guide-instalacja-image.html"
+  },
+  {
     "title": "AIO Panel — instalacja",
     "summary": "Podstawowe polecenie instalacji AIO Panel.",
     "tags": [

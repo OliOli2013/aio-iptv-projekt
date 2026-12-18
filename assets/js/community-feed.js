@@ -307,7 +307,7 @@
       information:['inne','information','Temat informacji:\n\nNajważniejsze szczegóły:\n'],
       'system-update':['systemy','update','Nazwa systemu i wersja:\nModel tunera:\n\nNajważniejsze elementy konfiguracji:\n✅ \n✅ \n✅ \n']
     };
-    const x=map[type];if(!x)return;if(content.value.trim()&&!confirm('Zastąpić obecną treść szablonem?'))return;cat.value=x[0];if(pt)pt.value=x[1];content.value=x[2];content.dispatchEvent(new Event('input'));
+    const x=map[type];if(!x)return;if(content.value.trim()&&!confirm('Zastąpić obecną treść szablonem?'))return;cat.value=x[0];cat.dispatchEvent(new Event('change',{bubbles:true}));if(pt)pt.value=x[1];content.value=x[2];content.dispatchEvent(new Event('input'));
   }
   async function loadStats(){
     try{const d=await AIOCommunity.apiGet('stats');Object.entries(d.stats||{}).forEach(([k,v])=>qa(`[data-community-stat="${k}"]`).forEach(el=>el.textContent=Number(v||0).toLocaleString('pl-PL')));}catch(_){}

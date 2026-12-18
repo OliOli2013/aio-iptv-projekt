@@ -1,0 +1,534 @@
+{
+  "openatv": {
+    "zgemma": {
+      "H10 Combo": "zgemmah10combo",
+      "H11S": "zgemmah11s",
+      "H17 Combo": "zgemmah17combo",
+      "H17 Twin": "zgemmah17twin",
+      "H2H": "zgemmah2h",
+      "H2S": "zgemmah2s",
+      "H2S Plus": "zgemmah2splus",
+      "H3 AC": "zgemmah3ac",
+      "H3.2TC": "zgemmah32tc",
+      "H4": "zgemmah4",
+      "H5": "zgemmah5",
+      "H5 AC": "zgemmah5ac",
+      "H5.2TC": "zgemmah52tc",
+      "H5.2S": "zgemmah52s",
+      "H5.2S Plus": "zgemmah52splus",
+      "H6": "zgemmah6",
+      "H7 AC": "zgemmah7",
+      "H7C": "zgemmah7",
+      "H7S": "zgemmah7",
+      "H8.2H": "zgemmah82h",
+      "H8.2H Plus": "zgemmah82hplus",
+      "H8.2H SE": "zgemmah8se",
+      "H9.2H": "zgemmah92h",
+      "H9.2S": "zgemmah92s",
+      "H9 Combo": "zgemmah9combo",
+      "H9 Twin": "zgemmah9twin",
+      "H9 Twin SE": "zgemmah9twinse",
+      "H9.2H SE": "zgemmah92hse",
+      "H9S": "zgemmah9s",
+      "H9S SE": "zgemmah9sse",
+      "H9T": "zgemmah9t",
+      "HS": "zgemmahs",
+      "i55": "zgemmai55",
+      "i55 Plus": "zgemmai55plus",
+      "Star 2S": "zgemmas2s",
+      "Star H1": "zgemmash1",
+      "Star H2": "zgemmash2",
+      "Star LC": "zgemmaslc",
+      "Star S": "zgemmass"
+    },
+    "amiko": {
+      "Viper 4K": "viper4k",
+      "Viper 4K V20": "viper4kv20",
+      "Viper 4K V30": "viper4kv30",
+      "Viper 4K V40": "viper4kv40",
+      "Viper 4K51": "viper4k51",
+      "Viper Combo": "vipercombo",
+      "Viper Combo HDD": "vipercombohdd",
+      "Viper Single": "vipersingle",
+      "Viper Slim": "viperslim",
+      "Viper T2/C": "vipert2c",
+      "Viper Twin E2": "vipertwin"
+    },
+    "anadol": {
+      "4K": "anadol4k",
+      "4K COMBO": "anadol4kcombo",
+      "4K V2": "anadol4kv2",
+      "IP8 4K": "ip8",
+      "MULTIBOX Combo": "anadolmulti",
+      "MULTIBOX SE": "anadolmultiboxse",
+      "MULTIBOX Twin": "anadolmultitwin"
+    },
+    "atemio": {
+      "AM 5200": "atemio5x00",
+      "AM 6000": "atemio6000",
+      "AM 6100": "atemio6100",
+      "AM 6200": "atemio6200",
+      "NEMESIS": "atemionemesis"
+    },
+    "atto": {
+      "turing": "turing"
+    },
+    "ax": {
+      "HD51": "ax51",
+      "HD60": "ax60",
+      "HD61 4K": "ax61",
+      "Multibox Combo": "axmulticombo",
+      "Multibox SE": "axmultiboxse",
+      "Multibox Twin": "axmultitwin",
+      "Quadbox HD 2400": "quadbox2400",
+      "Triplex": "triplex"
+    },
+    "axas": {
+      "CLASS M": "classm",
+      "E3HD": "axase3",
+      "E3HD DVB-C": "axase3c",
+      "E4HD": "e4hd",
+      "E4HD COMBO": "e4hdcombo",
+      "E4HD HYBRID": "e4hdhybrid",
+      "E4HD ULTRA": "e4hdultra",
+      "HIS C 4K": "axashisc4k",
+      "HIS TWIN": "axashistwin",
+      "HIS TWIN +": "axashistwinplus",
+      "HIS4K Combo": "axashis4kcombo",
+      "HIS4K Combo +": "axashis4kcomboplus"
+    },
+    "beyonwiz": {
+      "T2": "beyonwizt2",
+      "T3": "beyonwizt3",
+      "T4": "beyonwizt4",
+      "U4": "beyonwizu4",
+      "V2": "beyonwizv2"
+    },
+    "dinobot": {
+      "4K": "dinobot4k",
+      "4K mini": "dinobot4kmini",
+      "4K plus": "dinobot4kplus",
+      "4K pro": "dinobot4kpro",
+      "4K SE": "dinobot4kse",
+      "4K TWIN": "dinobot4ktwin"
+    },
+    "dreambox": {
+      "DM500 HD": "dm500hd",
+      "DM500 HD V2": "dm500hdv2",
+      "DM520": "dm520",
+      "DM520 Mini": "dm520",
+      "DM525": "dm520",
+      "DM7020 HD": "dm7020hd",
+      "DM7020 HD V2": "dm7020hdv2",
+      "DM7080 HD": "dm7080",
+      "DM8000 HD": "dm8000",
+      "DM800 SE": "dm800se",
+      "DM800 SE V2": "dm800sev2",
+      "DM820 HD": "dm820",
+      "DM900 UHD": "dm900",
+      "DM920 UHD": "dm920",
+      "One Ultra HD": "dreamone",
+      "Two Ultra HD": "dreamtwo"
+    },
+    "edision": {
+      "Optimuss OS1": "optimussos1",
+      "Optimuss OS1 Plus": "optimussos1plus",
+      "Optimuss OS2": "optimussos2",
+      "Optimuss OS2 Plus": "optimussos2plus",
+      "Optimuss OS3 Plus": "optimussos3plus",
+      "OS mega": "osmega",
+      "OS mini": "osmini",
+      "OS mini Plus": "osminiplus",
+      "OS mini 4K": "osmini4k",
+      "OS mio+ 4K": "osmio4kplus",
+      "OS mio 4K": "osmio4k",
+      "OS nino": "osnino",
+      "OS nino Plus": "osninoplus",
+      "OS nino Pro": "osninopro"
+    },
+    "evo": {
+      "ENfinity": "enfinity",
+      "ENfinity mini": "evomini",
+      "ENfinity T2/CABLE": "t2cable",
+      "ENfinity X Combo": "xcombo",
+      "ENfinity X1 +": "x1plus",
+      "ENfinity X2 +": "x2plus",
+      "NOVA COMBO": "novacombo",
+      "NOVA IP": "novaip",
+      "NOVA TWIN": "novatwin",
+      "SLIM": "evoslim",
+      "SLIM SE": "evoslimse",
+      "SLIM T2/C": "evoslimt2c"
+    },
+    "ferguson": {
+      "Ariva Combo": "arivacombo",
+      "Ariva Twin": "arivatwin",
+      "U5 PVR": "ferguson4k"
+    },
+    "formuler": {
+      "F1": "formuler1",
+      "F1 Transcoding": "formuler1tc",
+      "F3": "formuler3",
+      "F3 IPTV Improved": "formuler3ip",
+      "F4": "formuler4",
+      "F4 IPTV Improved": "formuler4ip",
+      "F4 Turbo": "formuler4turbo"
+    },
+    "galaxyinnovations": {
+      "Genius": "genius",
+      "Genius E3HD": "geniuse3hd",
+      "ET11000": "gi11000",
+      "ET7000 Mini": "et7x00mini"
+    },
+    "gigablue": {
+      "UHD IP 4K": "gbip4k",
+      "IP Box": "gbipbox",
+      "UHD Quad 4K": "gbquad4k",
+      "UHD Quad 4K Pro": "gbquad4kpro",
+      "UHD Trio 4K": "gbtrio4k",
+      "UHD Trio 4K Pro": "gbtrio4kpro",
+      "UHD UE 4K": "gbue4k",
+      "HD Ultra UE": "gbultraue",
+      "HD X1": "gbx1",
+      "HD X2": "gbx2",
+      "HD X3": "gbx3",
+      "UHD X3 4K": "gbx34k",
+      "HD X3 H": "gbx3h",
+      "HD 800 SE": "gb800se",
+      "HD 800 SE Plus": "gb800seplus",
+      "HD 800 Solo": "gb800solo",
+      "HD 800 UE": "gb800ue",
+      "HD 800 UE Plus": "gb800ueplus",
+      "HD Quad": "gbquad",
+      "HD Quad Plus": "gbquadplus"
+    },
+    "gtmedia": {
+      "GT Combo": "gtcombo",
+      "GTX Combo": "gtxcombo"
+    },
+    "goldeninterstar": {
+      "Xpeed LX Class C": "xpeedlxcc",
+      "Xpeed LX Class S2": "xpeedlxcs2",
+      "Xpeed LX3": "xpeedlx3"
+    },
+    "hdbox": {
+      "ENIBOX": "enibox"
+    },
+    "hitube": {
+      "4K combo": "hitube4k",
+      "4K Combo Plus": "hitube4kplus",
+      "4K PRO": "hitube4kpro"
+    },
+    "jamesdonkey": {
+      "HD Duo": "jdhdduo"
+    },
+    "iqon": {
+      "Force 1": "force1",
+      "Force 1 Plus": "force1plus",
+      "Force 2": "force2",
+      "Force 2 nano": "force2nano",
+      "Force 2 Plus": "force2plus",
+      "Force 2 SE": "force2se",
+      "Force 3 UHD": "force3uhd",
+      "Force 3 UHD Plus": "force3uhdplus",
+      "IQON100HD": "iqonios100hd",
+      "IQON200HD": "iqonios200hd",
+      "IQON300HD": "iqonios300hd",
+      "IQON300HD V2": "iqonios300hdv2"
+    },
+    "izibox": {
+      "ECO TWIN HD": "iziboxecohd",
+      "Elite 4K": "iziboxelite4k",
+      "ONE 4K": "iziboxone4k",
+      "ONE 4K Plus": "iziboxone4kplus",
+      "X3": "iziboxx3",
+      "X4": "iziboxx4"
+    },
+    "jepssen": {
+      "Mediabox HD LX": "mediabox"
+    },
+    "maxdigital": {
+      "XP1000": "xp1000max"
+    },
+    "maxytec": {
+      "Multi 4K": "maxytecmulti",
+      "Multi SE 4K": "maxytecmultise"
+    },
+    "mediaart": {
+      "200 HD": "mediaart200hd"
+    },
+    "megasat": {
+      "Force 1 +": "megaforce1plus",
+      "Force 2": "megaforce2"
+    },
+    "miraclebox": {
+      "Premium Micro": "mbmicro",
+      "Premium Micro V2": "mbmicrov2",
+      "Premium Mini HD": "mbmini",
+      "Premium Mini Hybrid": "mbhybrid",
+      "Premium Mini Plus HD": "mbminiplus",
+      "Premium Twin HD": "mbtwin",
+      "Premium Twin Plus": "mbtwinplus",
+      "Premium Ultra HD": "mbultra"
+    },
+    "mkdigital": {
+      "XP1000": "xp1000mk"
+    },
+    "mutant": {
+      "HD11": "mutant11",
+      "HD1100": "mutant1100",
+      "HD1200": "mutant1200",
+      "HD1265": "mutant1265",
+      "HD1500": "mutant1500",
+      "HD2400": "mutant2400",
+      "HD500C": "mutant500c",
+      "HD51": "mutant51",
+      "HD530C": "mutant530c",
+      "HD60": "mutant60",
+      "HD66 SE": "mutant66se"
+    },
+    "novaler": {
+      "Multibox 4K": "novaler4k",
+      "Multibox 4K PRO": "novaler4kpro",
+      "Multibox 4K SE": "novaler4kse"
+    },
+    "octagon": {
+      "F1": "formuler1",
+      "SF108 E2 HD": "sf108",
+      "SF128 E2 HD": "sf128",
+      "SF138 E2 HD": "sf138",
+      "SF208 E2 HD": "sf208",
+      "SF228 E2 HD": "sf228",
+      "SF3038": "sf3038",
+      "SF4008 4K": "sf4008",
+      "SF8 HD": "sf8",
+      "SF8008": "sf8008",
+      "SF8008 Mini": "sf8008m",
+      "SF98 E2 HD": "sf98",
+      "SFX6008 HD": "sfx6008",
+      "SFX6018 HD": "sfx6008",
+      "SX88 4K V2": "sx88v2",
+      "SX988 4K UHD": "sx988",
+      "XP1000 Plus": "xp1000plus"
+    },
+    "odin": {
+      "Mara M9": "maram9"
+    },
+    "optibox": {
+      "E3 HD": "evoe3hd",
+      "EVO": "evo"
+    },
+    "opticum": {
+      "AX ODIN Hybrid DVB-C-T2": "odin2hybrid",
+      "AX ODIN Plus": "odinplus",
+      "AX-Odin": "axodin",
+      "AX-Odin Cable": "axodinc",
+      "Odin Twin": "opticumtt"
+    },
+    "protek": {
+      "9900 LX": "9900lx",
+      "9910 LX": "9910lx",
+      "9911 LX": "9911lx",
+      "9920 LX": "9920lx",
+      "4K": "protek4k",
+      "4K X1": "protek4kx1",
+      "4K X2": "protek4kx2"
+    },
+    "pulse": {
+      "4K": "pulse4k",
+      "4K Mini": "pulse4kmini"
+    },
+    "qviart": {
+      "Dual 4K": "dual",
+      "Lunix": "lunix",
+      "Lunix 4K": "lunix4k",
+      "Lunix CO": "lunixco",
+      "Lunix3 4K": "lunix34k",
+      "OG2 OTT 4K": "og2ott4k",
+      "OG2 S 4K": "og2s4k"
+    },
+    "redeagle": {
+      "SINGLE Box LCD": "singleboxlcd",
+      "Twin Box LCD": "twinboxlcd"
+    },
+    "relook": {
+      "MAGO": "mago"
+    },
+    "roxxs": {
+      "200 HD": "roxxs200hd"
+    },
+    "sab": {
+      "Alpha Triple": "alphatriple"
+    },
+    "sezam": {
+      "1000HD": "sezam1000hd",
+      "5000HD": "sezam5000hd",
+      "Marvel": "sezammarvel"
+    },
+    "sogno": {
+      "8800HD": "sogno8800hd"
+    },
+    "space": {
+      "Black Widow-X": "bwidowx"
+    },
+    "spycat": {
+      "Spycat": "spycat",
+      "Mini": "spycatmini",
+      "Mini Plus": "spycatminiplus",
+      "Mini V2": "spycatminiv2"
+    },
+    "technomate": {
+      "TM-2T OE": "tm2t",
+      "TM-Nano OE": "tmnano",
+      "TM-Nano M3": "tmnanom3",
+      "TM-Nano 2 Super": "tmnano2super",
+      "TM-Nano 2T": "tmnano2t",
+      "TM-Nano 3T": "tmnano3t",
+      "TM-Nano SE": "tmnanose",
+      "TM-Nano SE Combo": "tmnanosecombo",
+      "TM-Nano SE M2": "tmnanosem2",
+      "TM-Nano SE M2 Plus": "tmnanosem2plus",
+      "TM-Single OE": "tmsingle",
+      "TM-Twin OE": "tmtwin",
+      "TM-Twin 4K": "tmtwin4k"
+    },
+    "telestar": {
+      "STARSAT LX": "starsatlx"
+    },
+    "tiviar": {
+      "Alpha+": "tiviaraplus",
+      "Mini Plus": "tiviarmin"
+    },
+    "trex": {
+      "GalaxyM6": "galaxym6"
+    },
+    "ustym": {
+      "4K OTT Premium": "ustym4kottpremium",
+      "4K S2 OTT X": "ustym4ks2ottx",
+      "4K Pro": "ustym4kpro"
+    },
+    "venton": {
+      "UniBox ECO": "uniboxhde",
+      "HDx": "ventonhdx"
+    },
+    "vimastec": {
+      "VS1000": "vimastec1000",
+      "VS1500": "vimastec1500"
+    },
+    "visionnet": {
+      "Marvel 1": "marvel1"
+    },
+    "vuplus": {
+      "Duo 4K": "vuduo4k",
+      "Duo 4K SE": "vuduo4kse",
+      "Solo 4K": "vusolo4k",
+      "Ultimo 4K": "vuultimo4k",
+      "Uno 4K": "vuuno4k",
+      "Uno 4K SE": "vuuno4kse",
+      "Zero": "vuzero",
+      "Zero 4K": "vuzero4k",
+      "Duo 4K Lite": "vuduo4klite",
+      "Duo": "vuduo",
+      "Duo 2": "vuduo2",
+      "Solo": "vusolo",
+      "Solo SE": "vusolose",
+      "Solo SE V2": "vusolose",
+      "Solo 2": "vusolo2",
+      "Ultimo": "vuultimo",
+      "Uno": "vuuno"
+    },
+    "worldvision": {
+      "force 1": "worldvisionf1",
+      "force 1 Plus": "worldvisionf1plus"
+    },
+    "vizyon": {
+      "Vita": "vizyonvita"
+    },
+    "wwio": {
+      "bre2ze": "bre2ze",
+      "bre2ze 4K": "bre2ze4k",
+      "bre2ze T2/C": "bre2zet2c"
+    },
+    "xsarius": {
+      "FUSION HD": "fusionhd",
+      "FUSION HD SE": "fusionhdse",
+      "GALAXY 4K": "galaxy4k",
+      "PURE HD": "purehd",
+      "PURE HD SE": "purehdse",
+      "REVO 4K": "revo4k"
+    },
+    "xtrend": {
+      "ET10000": "et10000",
+      "ET4000": "et4x00",
+      "ET5000": "et5x00",
+      "ET6000": "et6x00",
+      "ET6500": "et6x00",
+      "ET7000": "et7x00",
+      "ET7100 V2": "et7x00",
+      "ET7500": "et7x00",
+      "ET8000": "et8000",
+      "ET8500": "et8500",
+      "ET9000": "et9x00",
+      "ET9100": "et9x00",
+      "ET9200": "et9x00",
+      "ET9500": "et9x00"
+    },
+    "wetek": {
+      "Play 2": "wetekplay2"
+    }
+  },
+  "hdsatelit": {
+    "PULSe 4K": "ab-com-pulse-4k",
+    "PULSe 4K Mini": "ab-com-pulse-4k-mini",
+    "Amiko Viper 4K V20": "amiko-viper-4k-v20",
+    "Amiko Viper 4K V30": "amiko-viper-4k-v30",
+    "Amiko Viper 4K V40": "amiko-viper-4k-v40",
+    "Amiko Viper 4K V10": "amiko-viper-4k-v10",
+    "AX HD51": "ax-hd51",
+    "Dreambox DM520": "dreambox-dm520",
+    "Dreambox DM900 UHD": "dreambox-dm900",
+    "Dreambox DM920 UHD": "dreambox-dm920",
+    "Dreambox One Ultra HD": "dreambox-dreamone",
+    "Dreambox Two Ultra HD": "dreambox-dreamtwo",
+    "Galaxy Innovations ET11000": "galaxy-innovations-et11000",
+    "GigaBlue UHD Trio 4K": "gigablue-uhd-trio-4k",
+    "GigaBlue UHD Quad 4K Pro": "gigablue-uhd-quad-4k-pro",
+    "GigaBlue UHD X3 4K": "gigablue-uhd-x3-4k",
+    "Novaler Multibox 4K": "novaler-multibox-4k",
+    "Novaler Multibox 4K PRO": "novaler-multibox-4k-pro",
+    "Novaler Multibox 4K SE": "novaler-multibox-4k-se",
+    "Octagon SF8008": "octagon-sf8008-4k-uhd",
+    "Octagon SF8008 Mini": "octagon-sf8008-mini-4k",
+    "Protek 4K X2": "protek-4k-x2",
+    "Qviart Dual 4K": "qviart-dual-4k-uhd",
+    "uClan Ustym 4K Pro": "uclan-ustym-4k-pro",
+    "Vu+ Zero 4K": "vu-zero4k",
+    "Vu+ Duo 4K": "vu-duo4k",
+    "Vu+ Duo 4K SE": "vu-duo4k-se",
+    "Vu+ Duo 4K Lite": "vu-duo4klite",
+    "Vu+ Duo 2": "vu-duo2",
+    "Vu+ Solo SE": "vu-solo-se",
+    "Vu+ Solo 4K": "vu-solo4k",
+    "Vu+ Solo 2": "vu-solo2",
+    "Vu+ Ultimo 4K": "vu-ultimo4k",
+    "Vu+ Uno 4K": "vu-uno4k",
+    "Vu+ Uno 4K SE": "vu-uno4k-se",
+    "Vu+ Zero": "vu-zero",
+    "Zgemma H9 Combo": "zgemma-h9-combo",
+    "Zgemma H9 Twin SE": "zgemma-h9-twin-se",
+    "Zgemma H9.2H SE": "zgemma-h9-2h-se",
+    "Zgemma H17 Combo": "zgemma-h17-combo",
+    "Zgemma H8.2H Plus": "zgemma-h8-2h-plus",
+    "Zgemma H8.2H SE": "zgemma-h8-2h-se",
+    "Dreambox DM500 HD": "dreambox-dm500hd",
+    "Dreambox DM800 HD": "dreambox-dm800hd",
+    "Dreambox DM800 SE": "dreambox-dm800se",
+    "Dreambox DM800 SE V2": "dreambox-dm800sev2",
+    "Galaxy Innovations S 8120": "galaxy-innovations-s-8120",
+    "Mut@nt HD51": "mut-nt-hd51",
+    "Vu+ Solo": "vu-solo",
+    "Zgemma H9 Combo SE": "zgemma-h9-combo-se",
+    "Zgemma H9 Twin": "zgemma-h9-twin",
+    "Zgemma H9S SE": "zgemma-h9s-se"
+  }
+}

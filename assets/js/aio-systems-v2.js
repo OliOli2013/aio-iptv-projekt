@@ -100,5 +100,16 @@ $$('[data-sv2-clean]').forEach(b=>b.addEventListener('click',()=>{
 }));
 
 legacy.addEventListener('input',refresh);
+function revealBackup(){
+  if(!/^#(?:mc-\d+|zgemma-h9s-h92s)$/.test(location.hash))return;
+  const card=document.getElementById(location.hash.slice(1))?.closest('[data-system-card]');
+  if(!card)return;
+  if(card.hidden)clearAll();
+  for(const item of cards)item.classList.toggle('ig-highlight',item===card);
+  const detail=card.querySelector('details');
+  if(detail)detail.open=true;
+}
+window.addEventListener('hashchange',revealBackup);
+revealBackup();
 mirror();
 })();

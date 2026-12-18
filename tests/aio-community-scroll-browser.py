@@ -92,7 +92,7 @@ def intercept(route):
         return route.abort()
     if req.resource_type == 'script' and req.url.split('?')[0].rsplit('/', 1)[-1] not in {
          'community-post.js', 'community-feed.js', 'aio-latest-posts-v11.js',
-        'aio-community-topics-v4.js', 'aio-experience.js'
+        'aio-community-topics-v4.js', 'aio-experience.js', 'aio-receivers.mjs'
     } and not (
         req.url.split('?')[0].endswith('/community-core.js') and 'fixture=photo' in req.headers.get('referer','')
     ):
@@ -198,6 +198,31 @@ def check_latest(p):
     expect(cards).to_have_count(6)
     assert cards.first.evaluate('(n)=>n===window.firstLatestCard')
 
+def check_receivers(p):
+    p.goto(base+'/community.html?fixture=receivers',wait_until='domcontentloaded')
+    form=p.locator('[data-compose-form]')
+    category=form.locator('[data-compose-category]')
+    brand=form.locator('[data-tx-field="deviceBrand"]')
+    model=form.locator('[data-tx-field="deviceModel"]')
+    category.select_option('systemy')
+    brand.select_option('vuplus')
+    model.select_option('Duo 4K SE')
+    expect(form.locator('.aio-receiver-tools a')).to_have_attribute('href','guide-instalacja-image.html?brand=vuplus&model=Duo+4K+SE')
+    brand.select_option('zgemma')
+    expect(model).to_have_value('')
+    category.select_option('backupy')
+    form.locator('.aio-receiver-find').fill('SF8008 V3 Supreme Twin')
+    form.locator('.aio-receiver-options button').click()
+    expect(brand).to_have_value('octagon')
+    expect(model).to_have_value('SF8008 V3 Supreme Twin')
+    form.get_by_text('Zgłoś brakujący model',exact=True).click()
+    expect(p.locator('dialog.aio-receiver-report input').first).to_have_value('Octagon')
+    p.keyboard.press('Escape')
+    expect(model).to_have_value('SF8008 V3 Supreme Twin')
+    category.select_option('picony')
+    expect(form.locator('.aio-receiver-tools')).to_be_hidden()
+    expect(model).to_have_value('')
+
 with sync_playwright() as pw:
     executable = os.environ.get('CHROMIUM_BIN')
     browser = pw.chromium.launch(headless=True, **({'executable_path':executable} if executable else {}),
@@ -205,12 +230,14 @@ with sync_playwright() as pw:
     for width,height in [(1366,800),(412,915)]:
         page=browser.new_page(viewport={'width':width,'height':height})
         page.route('**/*', intercept)
-        page.add_init_script(fixture)
+        page.add_init_script(fixture+"\nif(location.search.includes('fixture=receivers'))AIOCommunity.config="+
+                             (root/'data/community_config.json').read_text('utf-8')+';')
         check_post(page)
         check_feed(page)
         check_latest(page)
         check_no_late_topic_jump(page)
         check_photo_dialog(browser,width,height)
+        check_receivers(page)
         page.close()
         print(f'{width} × {height}: zdjęcia, szkic i pozycja komentarza, reakcje oraz kolejne posty OK')
     browser.close()

@@ -1,0 +1,191 @@
+import {getHierarchy,receivers,readReceiver,searchKey,reportReceiver} from './aio-receivers.mjs?v=20261218-modele';
+import {deviceMethod,runningATV,backupMethod,packageFor,cardLink} from './aio-image-methods.mjs?v=20261218-modele';
+import {mountCompare} from './aio-image-compare.mjs?v=20261218-modele';
+
+const $=id=>document.getElementById('ig-'+id);
+const brand=$('brand'),model=$('model'),search=$('search'),results=$('results');
+const title=$('title').textContent,intro=$('intro').textContent;
+const el=(tag,text,cl)=>{
+  const node=document.createElement(tag);
+  if(text)node.textContent=text;
+  if(cl)node.className=cl;
+  return node;
+};
+const action=(text,fn,cl='ig-action')=>{
+  const button=el('button',text,cl);button.type='button';button.onclick=fn;return button;
+};
+const link=(text,url)=>{
+  const a=el('a',text);a.href=url;
+  if(url.startsWith('https://')){a.target='_blank';a.rel='noopener noreferrer';}
+  return a;
+};
+const notice=text=>{$('notice').textContent=text;$('notice').hidden=!text;};
+async function json(path,fallback){
+  try{
+    const response=await fetch('/data/'+path+'.json?v=20261218-modele',{cache:'no-cache'});
+    if(response.ok)return await response.json();
+  }catch{ /* Each unavailable catalogue is isolated. */ }
+  return fallback;
+}
+let hierarchy,rows=[],sources={},usb=[],packages=[],redraw;
+function showView(){
+  const compare=new URLSearchParams(location.search).get('widok')==='porownanie';
+  $('install').hidden=compare;$('compare').hidden=!compare;
+  $('title').textContent=compare?'Porównaj systemy Enigma2':title;
+  $('intro').textContent=compare?'Porównaj obsługę kopii, narzędzia i wymagania dodatków. Sprawdź, co zmienia się przy przejściu na inny image.':intro;
+  for(const [a,selected] of [[$('install-link'),!compare],[$('compare-link'),compare]]){
+    if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  }
+  if(compare)redraw?.();
+}
+for(const [id,compare] of [['install-link',false],['compare-link',true]]){
+  $(id).onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+    e.preventDefault();
+    const u=new URL(location.href);
+    if(compare)u.searchParams.set('widok','porownanie');else u.searchParams.delete('widok');
+    if(u.href!==location.href)history.pushState(null,'',u);
+    showView();
+  };
+}
+function saveQuery(method){
+  const u=new URL(location.href);
+  for(const [key,value] of Object.entries({brand:brand.value,model:model.value,metoda:method,profil:''})){
+    if(value)u.searchParams.set(key,value);else u.searchParams.delete(key);
+  }
+  history.replaceState(history.state,'',u);
+}
+function checklist(row,method){
+  const pane=$('steps');
+  const check=el('div','','ig-list'),counter=el('span'),bar=el('progress');
+  const key='aio:flash:v1:'+JSON.stringify([row.brand,row.model,method.id]);
+  let done=[],persistent=true;
+  try{
+    const value=JSON.parse(localStorage.getItem(key)||'[]');
+    if(Array.isArray(value))done=method.steps.filter(step=>value.includes(step));
+  }catch{persistent=false;}
+  const note=el('small','','ig-note');
+  function refresh(write){
+    if(write)try{
+      if(done.length)localStorage.setItem(key,JSON.stringify(done));else localStorage.removeItem(key);
+    }catch{persistent=false;}
+    bar.max=method.steps.length;bar.value=done.length;
+    counter.textContent=done.length+' z '+method.steps.length+' kroków';
+    note.textContent=persistent?'Postęp zapisuje się na tym urządzeniu osobno dla modelu i metody.':'Postęp jest dostępny tylko do zamknięcia tego widoku.';
+  }
+  const header=el('div','','ig-row'),track=el('div','','ig-progress');
+  counter.setAttribute('aria-live','polite');bar.setAttribute('aria-label','Postęp instalacji');
+  header.append(el('h3',method.title),link(method.reference+' ↗',method.source));
+  const reset=action('Odznacz wszystko',()=>{
+    for(const input of check.querySelectorAll('input'))input.checked=false;
+    done=[];refresh(true);
+  },'ig-link');
+  track.append(bar,counter,reset);
+  method.steps.forEach((text,i)=>{
+    const label=el('label'),input=el('input');input.type='checkbox';input.checked=done.includes(text);
+    input.onchange=()=>{done=done.filter(x=>x!==text);if(input.checked)done.push(text);refresh(true);};
+    label.append(input,el('b',String(i+1).padStart(2,'0')),el('span',text));check.append(label);
+  });
+  pane.replaceChildren(header,el('p',method.warning,'ig-notice'),
+    el('p','Najpierw wykonaj kopię poza tunerem. Podczas zapisu nie odłączaj zasilania ani USB.','ig-note'),track,check,note);
+  refresh(false);
+}
+function renderReceiver(row,requested){
+  const device=deviceMethod(row,usb),backup=packageFor(row);
+  const entry=backup&&packages?.find(item=>item.href==='/api/aio-member-download?id='+backup.id&&item.category==='Systemy');
+  const links=$('links'),refs=$('sources'),choice=$('choice'),steps=$('steps');
+  $('name').textContent=row.name;
+  links.replaceChildren();refs.replaceChildren();choice.replaceChildren();steps.replaceChildren();
+  const args=new URLSearchParams({brand:row.brand,model:row.model});
+  if(entry)links.append(link('Kopia Multi-Click · '+entry.title,cardLink(backup.id)));
+  else links.append(el('small',packages?'Brak kopii Multi-Click z jednoznacznym oznaczeniem tego modelu.':'Katalog kopii jest chwilowo niedostępny.'));
+  links.append(link('Kopie społeczności','community.html?category=backupy&'+args),link('Wpisy o systemach','community.html?category=systemy&'+args));
+  const box=sources.openatv?.[row.brand]?.[row.model],hd=sources.hdsatelit?.[row.name];
+  if(box)refs.append(link('Katalog OpenATV · '+box+' ↗','https://images.mynonpublic.com/openatv/index.php?open='+encodeURIComponent(box)+'&v=current'));
+  if(hd)refs.append(link('Karta modelu w HD Satelit ↗','https://stb.hdsatelit.com/en/receptoare/'+hd+'/'));
+  refs.append(link('Czyste image','systems.html#czyste-systemy'),
+    action('Zgłoś brak instrukcji',()=>reportReceiver(row.label,row.model),'ig-link'));
+  const methods=[device,entry&&backupMethod(backup),runningATV].filter(Boolean);
+  function choose(method){
+    saveQuery(method?.id);
+    for(const button of choice.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.method===method?.id));
+    if(method)checklist(row,method);
+    else{
+      steps.replaceChildren(el('h3','Brak potwierdzonej procedury startowej dla tego wariantu'),
+        el('p','Jeśli odbiornik uruchamia OpenATV i udostępnia menedżer obrazów, możesz sprawdzić metodę z menu. Gdy tuner nie startuje, skorzystaj z dokumentacji swojej wersji sprzętu lub zgłoś brak instrukcji.','ig-notice'));
+    }
+  }
+  for(const method of methods){
+    const button=action(method.title,()=>choose(method));button.dataset.method=method.id;choice.append(button);
+  }
+  choose(methods.find(m=>m.id===requested)||device||(entry?methods[0]:null));
+}
+function select(make,variant,method){
+  search.value='';results.replaceChildren();notice('');
+  const list=rows.filter(x=>x.brand===make);
+  brand.value=list.length?make:'';
+  model.replaceChildren(new Option(list.length?'Wybierz dokładny model':'Najpierw wybierz markę',''));
+  for(const row of list)model.add(new Option(row.model,row.model));
+  model.disabled=!list.length;
+  const row=list.find(x=>x.model===variant);
+  $('receiver').hidden=!row;$('suggestions').hidden=!!make&&list.length>0;
+  if(row){model.value=row.model;renderReceiver(row,method);}
+  else{
+    saveQuery('');
+    if(variant||make&&!list.length)notice('Nie znaleziono takiej pary marki i modelu. Wybierz tuner z katalogu.');
+  }
+}
+function useProfile(){
+  const row=readReceiver(hierarchy,rows);
+  if(row)select(row.brand,row.model);
+  else{
+    select('','');notice('Brak dokładnego dopasowania w zapisanym profilu. Wybierz model ręcznie lub uzupełnij ');
+    $('notice').append(link('Mój tuner','my-tuner.html'),'.');
+  }
+}
+function fromURL(){
+  if(!hierarchy)return;
+  const q=new URLSearchParams(location.search);
+  if(q.get('profil')==='1'&&!q.has('brand'))useProfile();
+  else select(q.get('brand')||'',q.get('model')||'',q.get('metoda')||'');
+}
+function suggest(){
+  results.replaceChildren();
+  const term=searchKey(search.value);
+  if(!term)return;
+  const hits=rows.filter(row=>searchKey(row.name).includes(term)||searchKey(sources.openatv?.[row.brand]?.[row.model]).includes(term));
+  hits.sort((a,b)=>Number(searchKey(b.model)===term)-Number(searchKey(a.model)===term));
+  for(const row of hits.slice(0,10))results.append(action(row.name,()=>{select(row.brand,row.model);model.focus({preventScroll:true});}));
+  if(!hits.length)results.append(el('small','Brak wyników. Sprawdź symbol lub zgłoś brakujący model.'));
+  if(hits.length>10)results.append(el('small','Widoczne 10 z '+hits.length+'. Dopisz kolejny znak, aby zawęzić wyniki.'));
+}
+showView();
+window.addEventListener('popstate',()=>{showView();fromURL();});
+redraw=mountCompare(await json('academy-system-branding',{}));
+try{
+  [hierarchy,sources,usb,packages]=await Promise.all([getHierarchy(),json('receiver-sources',{}),json('receiver-usb',[]),json('downloads',null)]);
+  rows=receivers(hierarchy);
+  const brands=Object.entries(hierarchy.brands).filter(([,b])=>b.models.length);
+  for(const [id,b] of brands)brand.add(new Option(b.label,id));
+  $('stats').textContent=brands.length+' marek · '+rows.length+' modeli i wariantów';
+  for(const control of [search,brand,$('report'),$('profile')])control.disabled=false;
+  $('report').onclick=()=>reportReceiver(hierarchy.brands[brand.value]?.label);
+  $('profile').onclick=useProfile;
+  brand.onchange=()=>select(brand.value,'');model.onchange=()=>select(brand.value,model.value);
+  $('clear').onclick=()=>{select('','');search.focus();};
+  search.oninput=()=>{
+    if(search.value&&brand.value){const value=search.value;select('','');search.value=value;}
+    suggest();
+  };
+  search.onkeydown=e=>{if(e.key==='Escape'){search.value='';suggest();}else if(e.key==='Enter')results.querySelector('button')?.focus();};
+  for(const [id,variant] of [['octagon','SF8008 V3 Supreme Twin'],['zgemma','H9S SE'],['vuplus','Duo 4K'],['gigablue','UHD Quad 4K']]){
+    const row=rows.find(x=>x.brand===id&&x.model===variant);
+    if(row)$('suggestions').append(action(row.name,()=>select(id,variant)));
+  }
+  fromURL();
+}catch(error){
+  $('stats').textContent='Nie udało się otworzyć katalogu.';
+  notice('Odśwież stronę lub sprawdź ');
+  $('notice').append(link('instrukcje pod kopiami Multi-Click','systems.html#multi-click'),'.');
+  console.error(error);
+}

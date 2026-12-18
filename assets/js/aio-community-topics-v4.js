@@ -16,6 +16,64 @@
     rows.forEach(r=>option(node,r.id,r.label));
     node.value=rows.some(r=>r.id===current)?current:'';
   }
+  function receiverTools(root,cat,brand,model,filterMode){
+    const active=cat==='backupy'||cat==='systemy';
+    let tools=$('.aio-receiver-tools',root);
+    if(!tools){
+      if(!active)return;
+      tools=E('div','aio-receiver-tools');
+      const search=E('input','aio-receiver-find'),options=E('div','aio-receiver-options');
+      search.type='search';search.placeholder='Szukaj w katalogu, np. H9S';search.autocomplete='off';
+      search.setAttribute('aria-label','Szukaj tunera we wszystkich markach');
+      search.maxLength=60;
+      const report=E('button','','Zgłoś brakujący model'),guide=E('a','','Instrukcja instalacji');
+      report.type='button';guide.target='_blank';guide.rel='noopener';
+      report.onclick=async()=>{
+        const label=brand.value&&brand.value!=='inne'?brands()[brand.value].label:'';
+        try{
+          const {reportReceiver}=await import('./aio-receivers.mjs?v=20261218-modele');
+          reportReceiver(label);
+        }catch{location.href='mailto:aio-iptv@wp.pl?subject=Brak%20modelu%20w%20AIO';}
+      };
+      search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
+      search.oninput=async()=>{
+        const value=search.value.trim();
+        options.replaceChildren();
+        if(!value)return;
+        try{
+          const {receivers,searchKey}=await import('./aio-receivers.mjs?v=20261218-modele');
+          if(value!==search.value.trim())return;
+          const term=searchKey(value);
+          const results=receivers(def()).filter(r=>term&&searchKey(r.name).includes(term));
+          for(const row of results.slice(0,8)){
+            const button=E('button','',row.name);button.type='button';
+            button.onclick=()=>{
+              if(filterMode)publishFilter({deviceBrand:row.brand,deviceModel:row.model});
+              else updateSelectGroup(root,$('[data-compose-category],[data-edit-category]',root.closest('form')).value,
+                {...fields(root),deviceBrand:row.brand,deviceModel:row.model});
+              model.focus({preventScroll:true});
+            };
+            options.append(button);
+          }
+          if(!results.length)options.textContent='Brak w katalogu. Możesz zgłosić model właścicielowi.';
+          if(results.length>8)options.append(E('small','', 'Zawęź wyszukiwanie, aby zobaczyć pozostałe modele.'));
+        }catch{options.textContent='Skorzystaj z listy marek i modeli.';}
+      };
+      options.setAttribute('aria-live','polite');
+      tools.append(search,report,guide,options);
+      ($('.aio-topic-fields',root)||root).append(tools);
+      model.addEventListener('change',()=>syncReceiverLink(tools,brand,model));
+    }
+    tools.hidden=!active;
+    $('input',tools).value='';
+    $('.aio-receiver-options',tools).replaceChildren();
+    syncReceiverLink(tools,brand,model);
+  }
+  function syncReceiverLink(tools,brand,model){
+    const link=$('a',tools);
+    link.hidden=!brand.value||!model.value;
+    link.href='guide-instalacja-image.html?'+new URLSearchParams({brand:brand.value,model:model.value});
+  }
   function updateSelectGroup(root,cat,values={},filterMode=false){
     const sub=$('[data-tx-field="subcategory"]',root);
     const brand=$('[data-tx-field="deviceBrand"]',root);
@@ -28,7 +86,7 @@
       sub.closest('.aio-topic-field').hidden=!cat;
     }
     if(brand){
-      fillSelect(brand,Object.entries(brands()).map(([id,b])=>({id,label:b.label})),filterMode?'Wszystkie marki':'Wybierz markę (opcjonalnie)',values.deviceBrand||'');
+      fillSelect(brand,Object.entries(brands()).filter(([id,b])=>b.models.length||filterMode||id===values.deviceBrand).map(([id,b])=>({id,label:b.label})),filterMode?'Wszystkie marki':'Wybierz markę (opcjonalnie)',values.deviceBrand||'');
       brand.closest('.aio-topic-field').hidden=!hasDevices;
     }
     if(model){
@@ -40,6 +98,7 @@
       fillSelect(listing,statuses(),filterMode?'Wszystkie statusy':'Dostępne',values.listingStatus||'');
       listing.closest('.aio-topic-field').hidden=!hasMarket;
     }
+    if(brand&&model)receiverTools(root,cat,brand,model,filterMode);
     const warning=$('.aio-topic-market-warning',root);
     if(warning)warning.hidden=!hasMarket;
   }
@@ -47,11 +106,11 @@
     let holder=$('[data-aio-topic-fields]',form);
     if(holder)return holder;
     holder=E('div','aio-topic-fields');holder.dataset.aioTopicFields='';
-    const fields=[
+    const definitions=[
       ['subcategory','Podkategoria'],['deviceBrand','Marka tunera'],
       ['deviceModel','Model tunera'],['listingStatus','Status ogłoszenia']
     ];
-    fields.forEach(([key,title])=>{
+    definitions.forEach(([key,title])=>{
       const wrap=E('label','aio-topic-field');const text=E('span','',title);
       const select=E('select');select.dataset.txField=key;
       wrap.append(text,select);holder.append(wrap);
@@ -62,12 +121,9 @@
     if(parent)parent.insertAdjacentElement('afterend',holder);else form.append(holder);
     categorySelector.addEventListener('change',()=>updateSelectGroup(holder,categorySelector.value));
     $('[data-tx-field="deviceBrand"]',holder).addEventListener('change',()=>{
-      const m=$('[data-tx-field="deviceModel"]',holder);
-      const brand=$('[data-tx-field="deviceBrand"]',holder).value;
-      const rows=brands()[brand]?.models||[];
-      fillSelect(m,rows.map(x=>({id:x,label:x})),'Wybierz model (opcjonalnie)');
-      m.closest('.aio-topic-field').hidden=!brand||!rows.length;
+      updateSelectGroup(holder,categorySelector.value,{...fields(holder),deviceModel:''});
     });
+    categorySelector.form?.addEventListener('reset',()=>queueMicrotask(()=>updateSelectGroup(holder,categorySelector.value)));
     return holder;
   }
   function bindForm(form,post={}){
@@ -99,7 +155,10 @@
     };
     let html=showCategory&&category?topicLink(category.label):'';
     if(sub&&category)html+=topicLink(sub.label,{subcategory:sub.id});
-    if(brand)html+=`<span class="aio-topic-pill">${escape(brand.label)}${model?' • '+escape(model):''}</span>`;
+    if(brand?.models?.includes(model)){
+      const query=new URLSearchParams({brand:post.device_brand,model});
+      html+='<a class="aio-topic-pill" title="Instrukcja instalacji" href="guide-instalacja-image.html?'+escape(query.toString())+'">'+escape(brand.label+' • '+model)+'</a>';
+    }else if(brand?.label)html+='<span class="aio-topic-pill">'+escape(brand.label)+'</span>';
     if(listing)html+=`<span class="aio-topic-pill aio-topic-market">${escape(listing.label)}</span>`;
     return html;
   }

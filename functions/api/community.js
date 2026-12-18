@@ -250,7 +250,7 @@ export async function onRequestGet({request, env}) {
         ['model',model,'model'],['listingStatus',listingStatus,'listing_status']
       ]){
         if(!value)continue;
-        if(!category || validTopicFilterV4(category,key,value)!==value)
+        if(!category || validTopicFilterV4(category,key,value,brand)!==value)
           return json({ok:false,error:'Nieprawidłowy filtr działu.'},400);
         where.push(`t.${column}=?`);params.push(value);
       }

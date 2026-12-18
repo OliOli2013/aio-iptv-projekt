@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-catalog-visual.css?v=20261205-kolory">
 <link rel="stylesheet" href="/assets/css/aio-academy-v1.css?v=20261213-v1">
+<link rel="stylesheet" href="/assets/css/aio-image-install.css?v=20261218-modele">
 </head>
 <body data-aio-catalog-visual="systems" class="aio-orbit-site aio-systems-v2 aio-header-v2 aio-header-v3 aio-header-v4 site-final-v1">
   <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -75,22 +76,27 @@
       <aside class="side-panel">
         <h2>Pomoc użytkownika</h2>
         <nav><a href="plugins.html">Wtyczki</a><a href="android-apps.html">Aplikacje Android</a><a href="guides.html">Poradniki</a><a href="one-liner.html">One‑Liner / FTP</a><a href="channel-lists.html">Listy kanałów</a><a class="active" href="systems.html">Multi‑Click i systemy</a><a href="ai-chat.html">AI Chat</a><a href="contact.html">Kontakt i wsparcie</a></nav>
-        <div class="side-help"><strong>Szybka pomoc</strong><a href="#multi-click">Gotowe systemy</a><a href="#czyste-systemy">Czyste image</a><a href="guide-instalacja-image.html">Ogólny poradnik image</a><a href="guide-terminal-openwebif.html">Terminal / OpenWebif</a><a href="help-restart-gui.html">Restart GUI</a></div>
+        <div class="side-help"><strong>Szybka pomoc</strong><a href="#multi-click">Gotowe systemy</a><a href="#czyste-systemy">Czyste image</a><a href="guide-instalacja-image.html">Instalacja według modelu</a><a href="guide-terminal-openwebif.html">Terminal / OpenWebif</a><a href="help-restart-gui.html">Restart GUI</a></div>
       </aside>
 
       <main class="content-main" id="main-content">
+<nav class="ig-nav" aria-label="Systemy Enigma2">
+    <a aria-current="page" href="systems.html">Systemy i kopie</a>
+    <a href="guide-instalacja-image.html">Instalacja według modelu</a>
+    <a href="guide-instalacja-image.html?widok=porownanie">Porównaj image</a>
+  </nav>
 <section class="systems-v2-hero">
   <div class="aio-art-intro" data-aio-art="catalog">
     <div class="aio-art-copy"><p class="systems-v2-kicker">SYSTEMY ENIGMA2 • AIO TunerHub</p>
   <h1>Wybierz właściwy system dla swojego tunera.</h1>
-  <p class="systems-v2-lead">Najpierw wybierz markę i model albo wpisz nazwę tunera. Zobaczysz tylko pasujące gotowe paczki Multi‑Click wraz z właściwą instrukcją instalacji.</p></div>
+  <p class="systems-v2-lead">Tutaj przeszukasz kopie Multi-Click. Pełny katalog tunerów i instrukcje znajdziesz w zakładce „Instalacja według modelu”.</p></div>
     <img class="aio-art-image" src="/assets/img/aio-team/system.webp" width="960" height="640" srcset="/assets/img/aio-team/thumb/system.webp 384w, /assets/img/aio-team/system.webp 960w" sizes="(max-width: 700px) 78vw, (max-width: 1080px) 34vw, 500px" alt="" decoding="async">
   </div>
 
 
   <div class="systems-v2-search">
     <span>⌕</span>
-    <input id="systemsV2Search" type="search" autocomplete="off" placeholder="Np. H7S, H9 Twin, SF8008, Ustym…">
+    <input id="systemsV2Search" aria-label="Szukaj kopii Multi-Click" type="search" autocomplete="off" placeholder="Np. H7S, H9 Twin, SF8008, Ustym…">
     <button id="systemsV2Reset" type="button">Wyczyść</button>
   </div>
 
@@ -123,7 +129,7 @@
     <button class="systems-v2-action primary" id="systemsV2Show" type="button">Pokaż pasujące systemy</button>
     <button class="systems-v2-action" id="systemsV2OpenVisible" type="button">Rozwiń instrukcje pasujących</button>
     <button class="systems-v2-action" id="systemsV2CloseAll" type="button">Zwiń instrukcje</button>
-    <a class="systems-v2-action" href="#czyste-systemy">Nie ma mojego modelu? Czyste image ↓</a>
+    <a class="systems-v2-action" href="#czyste-systemy">Czyste image ↓</a>
   </div>
 
   <div class="systems-v2-result">
@@ -143,7 +149,7 @@
             <p class="eyebrow">Systemy Enigma2</p>
             <h2 class="aio-ux-secondary-title">Multi‑Click i czyste systemy image</h2>
             <p class="lead">Gotowce Multi-Click to wstępnie skonfigurowane systemy z listami kanałów, wybranymi wtyczkami i OSCam, które po instalacji uruchamiają się na 4Fun TV. Niżej znajdziesz też osobno czyste obrazy Enigma2 oraz instrukcje wgrywania.</p>
-            <div class="action-row"><a class="button primary" href="#multi-click">Systemy Multi‑Click</a><a class="button" href="#czyste-systemy">Czyste systemy</a><a class="button" href="guide-instalacja-image.html">Poradnik image</a></div>
+            <div class="action-row"><a class="button primary" href="#multi-click">Systemy Multi‑Click</a><a class="button" href="#czyste-systemy">Czyste systemy</a><a class="button" href="guide-instalacja-image.html">Instalacja według modelu</a></div>
           </div>
           <figure><a href="https://multi-click.pl/" target="_blank" rel="noopener noreferrer"><img src="pliki/multi-click-banner.webp" alt="Multi‑Click — gotowe systemy Enigma2"></a><figcaption>Multi‑Click • gotowe systemy</figcaption></figure>
         </section>
@@ -151,7 +157,7 @@
         <section class="module">
           <h2>Jak bezpiecznie zacząć</h2>
           <div class="detail-grid">
-            <div class="notice-box success"><strong>Przed instalacją</strong><br>Sprawdź dokładny model tunera, pobierz wyłącznie właściwą paczkę i przygotuj pendrive w formacie FAT32. Najlepiej użyć prostego nośnika do 8 GB.</div>
+            <div class="notice-box success"><strong>Przed instalacją</strong><br>Sprawdź dokładny model tunera, pobierz wyłącznie właściwą paczkę i przygotuj pendrive w formacie FAT32. Przed potwierdzeniem zapisu sprawdź, które sloty zostaną nadpisane. Recovery może usunąć wszystkie obrazy.</div>
             <div class="notice-box warning"><strong>Ważne</strong><br>Wgrywanie image usuwa lub nadpisuje bieżący system. Zrób kopię ustawień, list kanałów i danych OSCam, ale nie przywracaj automatycznie starej konfiguracji, jeśli instrukcja danego modelu tego zabrania.</div>
           </div>
         </section>
@@ -168,65 +174,77 @@
           <p class="system-count" id="systemCount">Dostępne systemy: 12</p>
 
           <div class="system-grid">
-            <article class="system-card" data-system-card data-search="Zgemma H11s OpenATV 8.0.1 boot menu flash local image Linux1">
+            <article id="mc-152" class="system-card" data-system-card data-search="Zgemma H11s OpenATV 8.0.1 boot menu flash local image Linux1">
               <div class="system-card-head"><div class="system-card-title"><h3>Zgemma H11s — OpenATV 8.0.1</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 8.0.1</span><span class="badge green">Boot Menu</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-152" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
-              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz plik i skopiuj go na pendrive — <strong>nie wypakowuj archiwum</strong>.</li><li>Włóż pendrive do tunera.</li><li>Podłącz tuner do prądu, jednocześnie trzymając dowolny przycisk na pilocie skierowanym w stronę dekodera.</li><li>Wybierz <strong>Boot Menu → Flash local image</strong>, wskaż pobrany plik i wybierz partycję <strong>Linux1</strong>.</li><li>Poczekaj na komunikat <strong>Flashing Complete</strong> i powrót do Boot Menu.</li><li>Wybierz drugą pozycję od góry, czyli OpenATV, i zatwierdź przyciskiem OK.</li></ol></details>
+              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz plik i skopiuj go na pendrive — <strong>nie wypakowuj archiwum</strong>.</li><li>Włóż pendrive do tunera.</li><li>Podłącz tuner do prądu, jednocześnie trzymając dowolny przycisk na pilocie skierowanym w stronę dekodera.</li><li>Wybierz <strong>Boot Menu → Flash local image</strong>, wskaż pobrany plik i wybierz wolny lub świadomie wybrany do nadpisania slot Linux.</li><li>Poczekaj na komunikat <strong>Flashing Complete</strong> i powrót do Boot Menu.</li><li>Wybierz OpenATV z właśnie zapisanego slotu i zatwierdź OK.</li></ol></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=zgemma&amp;model=H11S&amp;metoda=multi-152">Lista kontrolna · H11S</a></div>
             </article>
 
-            <article class="system-card" data-system-card data-search="Zgemma H8.2H H82H OpenATV 8.0.1 IPTV katalog h8 dioda gotowiec 09.11.2026 4Fun TV">
+            <article id="mc-160" class="system-card" data-system-card data-search="Zgemma H8.2H H82H OpenATV 8.0.1 IPTV katalog h8 dioda gotowiec 09.11.2026 4Fun TV">
               <div class="system-card-head"><div class="system-card-title"><h3>Zgemma H8.2H — OpenATV 8.0.1</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 8.0.1</span><span class="badge">09.11.2026</span><span class="badge green">Obsługa IPTV</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-160" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
               <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz paczkę i wypakuj ją bezpośrednio na pendrive.</li><li>W katalogu głównym pendrive’a powinien znajdować się folder <strong>h8</strong> oraz dodatkowy plik z paczki.</li><li>Włóż pendrive do dekodera.</li><li>Podłącz tuner do prądu, jednocześnie trzymając dowolny przycisk na pilocie skierowanym w jego stronę.</li><li>Trzymaj przycisk do chwili, gdy dioda na dekoderze zacznie migać.</li><li>Poczekaj na zakończenie instalacji — po wgraniu systemu dekoder uruchomi się ponownie.</li></ol></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=zgemma&amp;model=H8.2H&amp;metoda=multi-160">Lista kontrolna · H8.2H</a></div>
             </article>
 
-            <article class="system-card" data-system-card data-search="Zgemma H8.2H SE H82H SE h8se OpenATV 7.6 pendrive pilot dioda">
+            <article id="mc-150" class="system-card" data-system-card data-search="Zgemma H8.2H SE H82H SE h8se OpenATV 7.6 pendrive pilot dioda">
               <div class="system-card-head"><div class="system-card-title"><h3>Zgemma H8.2H SE — OpenATV 7.6</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 7.6</span><span class="badge green">Instalacja z pendrive</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-150" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
               <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz plik i wypakuj go na pendrive.</li><li>W katalogu głównym pendrive’a powinien znajdować się katalog <strong>h8se</strong> oraz dodatkowy plik z paczki.</li><li>Włóż pendrive do dekodera.</li><li>Włącz dekoder do prądu, jednocześnie trzymając dowolny przycisk na pilocie skierowanym w kierunku dekodera.</li><li>Trzymaj przycisk na pilocie do momentu, aż dioda na dekoderze zacznie mrugać.</li><li>Poczekaj na zakończenie instalacji. Po wgraniu oprogramowania dekoder uruchomi się ponownie.</li></ol></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=zgemma&amp;model=H8.2H+SE&amp;metoda=multi-150">Lista kontrolna · H8.2H SE</a></div>
             </article>
 
-            <article class="system-card" data-system-card data-search="Zgemma H9 Twin SE OpenATV 8.0.1 boot menu Linux_1 flashing complete">
+            <article id="mc-156" class="system-card" data-system-card data-search="Zgemma H9 Twin SE OpenATV 8.0.1 boot menu Linux_1 flashing complete">
               <div class="system-card-head"><div class="system-card-title"><h3>Zgemma H9 Twin SE — OpenATV 8.0.1</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 8.0.1</span><span class="badge green">Boot Menu</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-156" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
-              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz plik i skopiuj go na pendrive — <strong>nie wypakowuj</strong>.</li><li>Włóż pendrive do dekodera i podłącz zasilanie, trzymając dowolny przycisk na pilocie.</li><li>Wybierz <strong>Boot Menu → Flash local image</strong>.</li><li>Wskaż pobrany plik, zatwierdź i wybierz domyślną partycję <strong>Linux_1</strong>.</li><li>Poczekaj na komunikat <strong>Flashing Complete</strong> oraz powrót do Boot Menu.</li><li>Wybierz drugą pozycję od góry — OpenATV — i zatwierdź OK.</li></ol></details>
+              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz plik i skopiuj go na pendrive — <strong>nie wypakowuj</strong>.</li><li>Włóż pendrive do dekodera i podłącz zasilanie, trzymając dowolny przycisk na pilocie.</li><li>Wybierz <strong>Boot Menu → Flash local image</strong>.</li><li>Wskaż pobrany plik, zatwierdź i wskaż slot, który można nadpisać.</li><li>Poczekaj na komunikat <strong>Flashing Complete</strong> oraz powrót do Boot Menu.</li><li>Wybierz OpenATV z właśnie zapisanego slotu i zatwierdź OK.</li></ol></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=zgemma&amp;model=H9+Twin+SE&amp;metoda=multi-156">Lista kontrolna · H9 Twin SE</a></div>
             </article>
 
-            <article class="system-card" data-system-card data-search="Zgemma H7s OpenATV 8.0.1 USB FLSH przycisk pod klapką zgemma h7s">
+            <article id="mc-155" class="system-card" data-system-card data-search="Zgemma H7s OpenATV 8.0.1 USB FLSH przycisk pod klapką zgemma h7s">
               <div class="system-card-head"><div class="system-card-title"><h3>Zgemma H7s — OpenATV 8.0.1</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 8.0.1</span><span class="badge green">USB FLSH</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-155" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
               <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Wypakuj paczkę na pendrive.</li><li>Sprawdź, czy na nośniku znajduje się katalog <strong>zgemma</strong>, a w nim folder <strong>h7s</strong>.</li><li>Podłącz pendrive do dekodera.</li><li>Wciśnij przycisk odpowiedzialny za wgrywanie oprogramowania — znajduje się z przodu, pod klapką czytnika karty.</li><li>Trzymając przycisk, podłącz dekoder do prądu.</li><li>Gdy na wyświetlaczu pojawi się <strong>USB – FLSH</strong>, zwolnij przycisk i poczekaj kilka minut na automatyczny restart.</li></ol></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=zgemma&amp;model=H7S&amp;metoda=multi-155">Lista kontrolna · H7S</a></div>
             </article>
 
-            <article class="system-card" data-system-card data-search="Zgemma H17 Combo OpenATV 8.0.1 16.10.2026 niebieski przycisk wgrywanie oprogramowania backup">
+            <article id="mc-157" class="system-card" data-system-card data-search="Zgemma H17 Combo OpenATV 8.0.1 16.10.2026 niebieski przycisk wgrywanie oprogramowania backup">
               <div class="system-card-head"><div class="system-card-title"><h3>Zgemma H17 Combo — OpenATV 8.0.1</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 8.0.1</span><span class="badge green">Instalacja z menu</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-157" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
               <p class="system-backup-date"><strong>Data wydania backupu:</strong> <time datetime="2026-10-16">16.10.2026</time></p>
-              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz plik i skopiuj go w całości na pendrive.</li><li>Włóż pendrive do dekodera i uruchom obecny system.</li><li>Naciśnij <strong>niebieski przycisk</strong> na pilocie i wybierz funkcję wgrywania oprogramowania.</li><li>Otwórz folder <strong>backup</strong>, wskaż pobrany plik i zatwierdź instalację.</li><li>Gdy system zapyta o kopię ustawień, wybierz instalację <strong>bez wykonywania kopii ustawień</strong>.</li></ol><p class="install-note">Nie przywracaj starej kopii automatycznie, jeśli może zawierać ustawienia niezgodne z nową wersją systemu.</p></details>
+              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz plik i skopiuj go w całości na pendrive.</li><li>Włóż pendrive do dekodera i uruchom obecny system.</li><li>Naciśnij <strong>niebieski przycisk</strong> na pilocie i wybierz funkcję wgrywania oprogramowania.</li><li>Otwórz folder <strong>backup</strong>, wskaż pobrany plik i zatwierdź instalację.</li><li>Zabezpiecz wcześniej ustawienia poza tunerem. Sprawdź wybrany slot i opcje przywracania przed potwierdzeniem.</li></ol><p class="install-note">Nie przywracaj starej kopii automatycznie, jeśli może zawierać ustawienia niezgodne z nową wersją systemu.</p></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=zgemma&amp;model=H17+Combo&amp;metoda=multi-157">Lista kontrolna · H17 Combo</a></div>
             </article>
 
-            <article class="system-card" data-system-card data-search="Zgemma H9s SE OpenATV 7.6 boot menu Linux_1">
+            <article id="mc-145" class="system-card" data-system-card data-search="Zgemma H9s SE OpenATV 7.6 boot menu Linux_1">
               <div class="system-card-head"><div class="system-card-title"><h3>Zgemma H9s SE — OpenATV 7.6</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 7.6</span><span class="badge green">Boot Menu</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-145" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
-              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz plik i skopiuj go na pendrive — <strong>nie wypakowuj</strong>.</li><li>Włóż pendrive do dekodera i podłącz zasilanie, trzymając dowolny przycisk na pilocie.</li><li>W Boot Menu wybierz <strong>Flash local image</strong> i wskaż pobrany plik.</li><li>Domyślnie zainstaluj system na partycji <strong>Linux_1</strong>.</li><li>Po zakończeniu instalacji wybierz OpenATV i zatwierdź OK.</li></ol></details>
+              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz plik i skopiuj go na pendrive — <strong>nie wypakowuj</strong>.</li><li>Włóż pendrive do dekodera i podłącz zasilanie, trzymając dowolny przycisk na pilocie.</li><li>W Boot Menu wybierz <strong>Flash local image</strong> i wskaż pobrany plik.</li><li>Wskaż slot, który można nadpisać.</li><li>Po zakończeniu instalacji wybierz OpenATV i zatwierdź OK.</li></ol></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=zgemma&amp;model=H9S+SE&amp;metoda=multi-145">Lista kontrolna · H9S SE</a></div>
             </article>
 
             <article id="zgemma-h9s-h92s" class="system-card" data-system-card data-search="Zgemma H9s H9.2s H92s OpenATV 8.0.1 02.12.2026 bootargs fastboot reset logo A czerwone">
-              <div class="system-card-head"><div class="system-card-title"><h3>Zgemma H9s / Zgemma H9.2s — OpenATV 8.0.1</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 8.0.1</span><time class="badge" datetime="2026-12-02">02.12.2026</time><span class="badge green">Przycisk Reset</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-161" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
+              <div id="mc-161" class="system-card-head"><div class="system-card-title"><h3>Zgemma H9s / Zgemma H9.2s — OpenATV 8.0.1</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 8.0.1</span><time class="badge" datetime="2026-12-02">02.12.2026</time><span class="badge green">Przycisk Reset</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-161" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
               <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Rozpakuj pobraną paczkę.</li><li>Skopiuj na pendrive katalog <strong>h9</strong> oraz pliki <strong>bootargs</strong> i <strong>fastboot</strong> znajdujące się w paczce.</li><li>Odłącz dekoder od prądu i włóż pendrive.</li><li>Wciśnij czarny przycisk <strong>Reset</strong> z tyłu obudowy.</li><li>Trzymając Reset, podłącz zasilanie i czekaj, aż logo „A” zacznie migać na czerwono.</li><li>Zwolnij przycisk i poczekaj, aż tuner zakończy instalację oraz uruchomi nowy system.</li></ol></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=zgemma&amp;model=H9S&amp;metoda=multi-161">Lista kontrolna · H9S</a> <a href="guide-instalacja-image.html?brand=zgemma&amp;model=H9.2S&amp;metoda=multi-161">Lista kontrolna · H9.2S</a></div>
             </article>
 
-            <article class="system-card" data-system-card data-search="Zgemma H9 Twin OpenATV 7.6 boot menu Linux_1 flashing complete">
+            <article id="mc-123" class="system-card" data-system-card data-search="Zgemma H9 Twin OpenATV 7.6 boot menu Linux_1 flashing complete">
               <div class="system-card-head"><div class="system-card-title"><h3>Zgemma H9 Twin — OpenATV 7.6</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 7.6</span><span class="badge green">Boot Menu</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-123" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
-              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz plik i skopiuj go na pendrive — <strong>nie wypakowuj</strong>.</li><li>Włóż pendrive do dekodera i podłącz zasilanie, jednocześnie trzymając dowolny przycisk na pilocie.</li><li>Wybierz <strong>Boot Menu → Flash local image</strong>, wskaż plik i zatwierdź.</li><li>Wybierz domyślną partycję <strong>Linux_1</strong>.</li><li>Poczekaj na komunikat <strong>Flashing Complete</strong> i powrót do Boot Menu.</li><li>Wybierz drugą pozycję od góry — OpenATV — i zatwierdź OK.</li></ol></details>
+              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Pobierz plik i skopiuj go na pendrive — <strong>nie wypakowuj</strong>.</li><li>Włóż pendrive do dekodera i podłącz zasilanie, jednocześnie trzymając dowolny przycisk na pilocie.</li><li>Wybierz <strong>Boot Menu → Flash local image</strong>, wskaż plik i zatwierdź.</li><li>Wskaż slot, który można nadpisać.</li><li>Poczekaj na komunikat <strong>Flashing Complete</strong> i powrót do Boot Menu.</li><li>Wybierz OpenATV z właśnie zapisanego slotu i zatwierdź OK.</li></ol></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=zgemma&amp;model=H9+Twin&amp;metoda=multi-123">Lista kontrolna · H9 Twin</a></div>
             </article>
 
-            <article class="system-card" data-system-card data-search="Octagon SF8008 4K Combo Twin Supreme OpenATV 8.0.1 boot NECO Power przedni USB tył">
+            <article id="mc-158" class="system-card" data-system-card data-search="Octagon SF8008 4K Combo Twin Supreme OpenATV 8.0.1 boot NECO Power przedni USB tył">
               <div class="system-card-head"><div class="system-card-title"><h3>Octagon SF8008 4K Combo / Twin / Supreme — OpenATV 8.0.1</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 8.0.1</span><span class="badge green">Combo • Twin • Supreme</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-158" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
-              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Wypakuj zawartość paczki <strong>bezpośrednio na pendrive</strong> — pliki nie mogą znajdować się w dodatkowym katalogu.</li><li>Włóż pendrive do tylnego portu USB dekodera.</li><li>Podłącz dekoder do prądu, jednocześnie trzymając przycisk <strong>Power</strong> z przodu urządzenia.</li><li>Poczekaj, aż na wyświetlaczu pojawi się napis <strong>boot – NECO</strong>, a na ekranie telewizora menu.</li><li>Wybierz drugą opcję od góry i naciśnij dwa razy OK.</li><li>Instalacja systemu rozpocznie się automatycznie.</li></ol></details>
+              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Wypakuj zawartość paczki <strong>bezpośrednio na pendrive</strong> — pliki nie mogą znajdować się w dodatkowym katalogu.</li><li>Użyj portu USB wskazanego przez autora paczki dla Twojej rewizji odbiornika.</li><li>Tylko w wersji z przednim Power przytrzymaj go podczas włączania. Jeśli masz inny układ przycisków, sprawdź instrukcję swojej rewizji.</li><li>Zaczekaj na menu startowe swojego odbiornika.</li><li>Sprawdź nazwę pozycji USB i przeznaczenie paczki. Nie wybieraj po numerze. Recovery może usunąć wszystkie sloty. Jeśli opis nie wskazuje jednoznacznie trybu i zakresu zapisu, przerwij.</li><li>Po potwierdzeniu zgodności i rozpoczęciu zapisu nie odłączaj zasilania do zakończenia instalacji.</li></ol></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=octagon&amp;model=SF8008+Combo&amp;metoda=multi-158">Lista kontrolna · SF8008 Combo</a> <a href="guide-instalacja-image.html?brand=octagon&amp;model=SF8008+Twin&amp;metoda=multi-158">Lista kontrolna · SF8008 Twin</a> <a href="guide-instalacja-image.html?brand=octagon&amp;model=SF8008+Supreme&amp;metoda=multi-158">Lista kontrolna · SF8008 Supreme</a></div>
             </article>
 
-            <article class="system-card" data-system-card data-search="Octagon SX V2 WL 4K OpenATV 7.6 boot NECO pilot USB tył">
+            <article id="mc-132" class="system-card" data-system-card data-search="Octagon SX V2 WL 4K OpenATV 7.6 boot NECO pilot USB tył">
               <div class="system-card-head"><div class="system-card-title"><h3>Octagon SX V2 WL 4K — OpenATV 7.6</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 7.6</span><span class="badge green">Boot NECO</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-132" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
-              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Wypakuj zawartość paczki bezpośrednio na pendrive, bez dodatkowego katalogu.</li><li>Włóż pendrive do tylnego portu USB dekodera.</li><li>Podłącz dekoder do prądu, jednocześnie trzymając dowolny przycisk na pilocie skierowanym w stronę tunera.</li><li>Poczekaj na napis <strong>boot – NECO</strong> i pojawienie się menu na ekranie telewizora.</li><li>Wybierz drugą opcję od góry i naciśnij dwa razy OK.</li></ol></details>
+              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Wypakuj zawartość paczki bezpośrednio na pendrive, bez dodatkowego katalogu.</li><li>Użyj portu USB wskazanego przez autora paczki dla Twojej rewizji odbiornika.</li><li>Podłącz dekoder do prądu, jednocześnie trzymając dowolny przycisk na pilocie skierowanym w stronę tunera.</li><li>Poczekaj na napis <strong>boot – NECO</strong> i pojawienie się menu na ekranie telewizora.</li><li>Sprawdź nazwę pozycji USB i przeznaczenie paczki. Nie wybieraj po numerze. Recovery może usunąć wszystkie sloty. Jeśli opis nie wskazuje jednoznacznie trybu i zakresu zapisu, przerwij.</li></ol></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=octagon&amp;model=SX+V2+WL+4K&amp;metoda=multi-132">Lista kontrolna · SX V2 WL 4K</a></div>
             </article>
 
-            <article class="system-card" data-system-card data-search="Ustym 4K Pro Combo OpenATV 8.0.1 boot NECO Power USB tył">
+            <article id="mc-159" class="system-card" data-system-card data-search="Ustym 4K Pro Combo OpenATV 8.0.1 boot NECO Power USB tył">
               <div class="system-card-head"><div class="system-card-title"><h3>Ustym 4K Pro / Combo — OpenATV 8.0.1</h3><div class="system-badges"><span class="badge aio-vc-image-source">Gotowy obraz</span><span class="badge aio-vc-image-version">OpenATV 8.0.1</span><span class="badge green">Pro • Combo</span></div></div><a class="button primary small" href="/api/aio-member-download?id=multi-159" target="_blank" rel="noopener noreferrer">Pobierz obraz</a></div>
-              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Wypakuj zawartość paczki bezpośrednio na pendrive, bez dodatkowego katalogu.</li><li>Włóż pendrive do tylnego portu USB dekodera.</li><li>Podłącz dekoder do prądu, jednocześnie trzymając przycisk <strong>Power</strong> z przodu urządzenia.</li><li>Poczekaj na napis <strong>boot – NECO</strong> i pojawienie się menu na ekranie telewizora.</li><li>Wybierz drugą opcję od góry i naciśnij dwa razy OK.</li></ol></details>
+              <details><summary>Instrukcja instalacji</summary><ol class="install-steps"><li>Wypakuj zawartość paczki bezpośrednio na pendrive, bez dodatkowego katalogu.</li><li>Użyj portu USB wskazanego przez autora paczki dla Twojej rewizji odbiornika.</li><li>Podłącz dekoder do prądu, jednocześnie trzymając przycisk <strong>Power</strong> z przodu urządzenia.</li><li>Poczekaj na napis <strong>boot – NECO</strong> i pojawienie się menu na ekranie telewizora.</li><li>Sprawdź nazwę pozycji USB i przeznaczenie paczki. Nie wybieraj po numerze. Recovery może usunąć wszystkie sloty. Jeśli opis nie wskazuje jednoznacznie trybu i zakresu zapisu, przerwij.</li></ol></details>
+              <div class="ig-backup-links"><a href="guide-instalacja-image.html?brand=ustym&amp;model=4K+Pro&amp;metoda=multi-159">Lista kontrolna · 4K Pro</a> <a href="guide-instalacja-image.html?brand=ustym&amp;model=4K+Combo&amp;metoda=multi-159">Lista kontrolna · 4K Combo</a></div>
             </article>
           </div>
         </section>
@@ -240,7 +258,7 @@
   <button class="systems-v2-clean-pick" type="button" data-sv2-clean="VTI">VTi</button>
   <button class="systems-v2-clean-pick" type="button" data-sv2-clean="Egami">Egami</button>
 </div></div>
-          <p>W tej sekcji znajdują się odnośniki do stron pobierania czystych obrazów. Przed pobraniem wybierz dokładny model tunera.</p>
+          <p>Przed pobraniem wybierz dokładny model tunera na stronie wydawcy. <a href="guide-instalacja-image.html?widok=porownanie">Porównaj funkcje i wymagania dwóch systemów</a>.</p>
           <div class="choice-grid three">
             <a class="choice-card" href="https://www.opena.tv/app.php/atv_images" target="_blank" rel="noopener noreferrer"><span class="card-icon">🌍</span><strong>OpenATV</strong><p>Bardzo rozbudowany system z częstymi aktualizacjami i szeroką obsługą tunerów.</p><em>Oficjalne obrazy</em></a>
             <a class="choice-card" href="https://openpli.org/download" target="_blank" rel="noopener noreferrer"><span class="card-icon">🌍</span><strong>OpenPLi</strong><p>Lekki, szybki i nastawiony na stabilność oraz prostotę.</p><em>Oficjalne obrazy</em></a>
@@ -273,7 +291,7 @@
   </div>
   <script src="assets/js/user-premium.js?v=20261208-visible-minimum" defer></script>
 <script defer src="assets/js/aio-experience.js?v=20261008-cloudflare-clean1"></script>
-<script defer src="assets/js/aio-systems-v2.js?v=20261010-systemsv2"></script>
+<script defer src="assets/js/aio-systems-v2.js?v=20261218-modele"></script>
 <script defer src="assets/js/content-protection.js?v=20261009-protect1"></script>
 <script defer src="assets/js/aio-header-v2.js?v=20261213-academy"></script>
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>

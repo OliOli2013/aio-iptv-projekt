@@ -2,13 +2,15 @@
 /* AIO Topics V4 — offline contract tests, no production D1/R2 requests. */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
+import './aio-image-install.mjs';
 const root=resolve(process.argv[2]||'.');
 const get=p=>readFileSync(resolve(root,p),'utf8');
 const dataModule=source=>'data:text/javascript;base64,'+Buffer.from(source).toString('base64');
-const taxonomyUrl=dataModule(get('functions/_aio_post_taxonomy_v4.js'));
+const taxonomyUrl=pathToFileURL(resolve(root,'functions/_aio_post_taxonomy_v4.js')).href;
 const module=await import(taxonomyUrl);
 const config=JSON.parse(get('data/community_config.json'));
 let checks=0;
@@ -26,6 +28,24 @@ check('Model należy do wybranej marki, nie do dowolnej marki',()=>{
   assert.equal(module.parseTopicV4('backupy',{deviceBrand:'zgemma',deviceModel:'H7S'}).model,'H7S');
   assert.throws(()=>module.parseTopicV4('backupy',{deviceBrand:'octagon',deviceModel:'H7S'}));
   assert.equal(module.parseTopicV4('wtyczki',{deviceBrand:'zgemma',deviceModel:'H7S'}).brand,'');
+});
+check('Cały katalog modeli działa przy tworzeniu, zmianie i filtrowaniu postów',()=>{
+  let total=0;
+  for(const [brand,{models}] of Object.entries(config.topicHierarchy.brands)){
+    assert.equal(new Set(models).size,models.length);
+    for(const model of models){
+      total++;
+      for(const category of ['systemy','backupy']){
+        assert.equal(module.parseTopicV4(category,{deviceBrand:brand,deviceModel:model}).model,model);
+        assert.equal(module.validTopicFilterV4(category,'model',model,brand),model);
+      }
+    }
+  }
+  assert.ok(total>=380);
+  assert.equal(module.validTopicFilterV4('systemy','model','H9S SE','octagon'),null);
+  for(const brand of ['inne','__proto__','zgemma','constructor','']){
+    assert.throws(()=>module.parseTopicV4('backupy',{deviceBrand:brand,deviceModel:'własny model'}));
+  }
 });
 check('Dział ogłoszeń wymaga legalnego statusu',()=>{
   assert.equal(module.parseTopicV4('gielda',{}).listing,'dostepne');

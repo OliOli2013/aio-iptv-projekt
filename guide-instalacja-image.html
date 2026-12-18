@@ -6,7 +6,7 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0d2633" name="theme-color"/>
 <title>Instalacja image na tunerze | AIO TunerHub</title>
-<meta content="Pendrive, struktura plików i typowy przebieg instalacji systemu Enigma2." name="description"/>
+<meta content="Wybierz markę i model tunera. Sprawdź instrukcję USB, multiboot, kopie Multi-Click i porównaj systemy Enigma2." name="description"/>
 <link href="pliki/logo.png?v=20261024-tunerhub-v11" rel="icon"/>
 <link href="manifest.json" rel="manifest"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Caveat:wght@700&amp;display=swap" rel="stylesheet"/>
 <link href="assets/css/user-premium.css?v=20260724-v14" rel="stylesheet"/>
 <link href="assets/css/pro-suite.css?v=20260724-pro3" rel="stylesheet"/><meta content="dark" name="color-scheme"/>
-<meta content="Instalacja image na tunerze | AIO TunerHub" property="og:title"/><meta content="Pendrive, struktura plików i typowy przebieg instalacji systemu Enigma2." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/guide-instalacja-image"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
+<meta content="Instalacja image na tunerze | AIO TunerHub" property="og:title"/><meta content="Wybierz markę i model tunera. Sprawdź instrukcję USB, multiboot, kopie Multi-Click i porównaj systemy Enigma2." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/guide-instalacja-image"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
 <link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
 <link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
 <link rel="canonical" href="https://aio-iptv-projekt.pages.dev/guide-instalacja-image">
@@ -34,6 +34,8 @@
 <link rel="stylesheet" href="/assets/css/aio-team-art.css?v=20261214-art1">
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-reader.css?v=20261204-orbit-palette-v4">
+<link rel="stylesheet" href="/assets/css/aio-receivers.css?v=20261218-modele">
+<link rel="stylesheet" href="/assets/css/aio-image-install.css?v=20261218-modele">
 </head>
 <body class="aio-orbit-site aio-header-v2 aio-header-v3 aio-header-v4 site-final-v1">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -72,7 +74,72 @@
 </header>
 <div class="content-layout">
 <aside class="side-panel"><h2>Pomoc użytkownika</h2><nav><a href="plugins.html">Wtyczki</a><a href="android-apps.html">Aplikacje Android</a><a href="guides.html">Poradniki</a><a href="one-liner.html">One‑Liner / FTP</a><a href="channel-lists.html">Listy kanałów</a><a href="systems.html">Multi‑Click i systemy</a><a href="ai-chat.html">AI Chat</a><a href="contact.html">Kontakt i wsparcie</a></nav><div class="side-help"><strong>Szybka pomoc</strong><a href="guide-terminal-openwebif.html">Terminal / OpenWebif</a><a href="guide-oscam.html">Dane do OSCam</a><a href="guide-xstremity.html">IPTV do Xstremity</a><a href="help-softcam-feed.html">SoftCam feed</a><a href="help-picons-serviceref.html">Picony / ServiceRef</a><a href="help-restart-gui.html">Restart GUI</a></div></aside>
-<main class="content-main" id="main-content"><section class="hero-compact"><div><p class="script-line">Witam na mojej stronie <span>Paweł Pawełek</span></p><p class="eyebrow">Strona</p><h1>Instalacja image na tunerze</h1><p class="lead">Pendrive, struktura plików i typowy przebieg instalacji systemu Enigma2.</p><div class="action-row"><a class="button primary" href="guides.html">Wróć do poradników</a></div></div><figure class="aio-art-figure"><img class="aio-art-image" src="/assets/img/aio-team/system.webp" width="960" height="640" srcset="/assets/img/aio-team/thumb/system.webp 384w, /assets/img/aio-team/system.webp 960w" sizes="(max-width: 700px) 78vw, (max-width: 1080px) 34vw, 500px" alt="" decoding="async"></figure></section><section class="module"><h2>Kiedy użyć</h2><p>Pendrive, struktura plików i typowy przebieg instalacji systemu Enigma2.</p></section><section class="module"><h2>Kroki</h2><ol class="steps-list"><li>Pobierz image dla dokładnego modelu tunera.</li><li>Rozpakuj paczkę na pendrive.</li><li>Włóż pendrive do tunera.</li><li>Uruchom procedurę flashowania zgodnie z modelem.</li></ol></section><section class="module"><h2>Powiązana pomoc</h2><div class="choice-grid three"><a class="choice-card" href="help-softcam-feed.html"><span class="card-icon">🛠️</span><strong>SoftCam feed — instalacja</strong><p>Instalacja feeda i podstawowe kroki po dodaniu softcama.</p></a><a class="choice-card" href="help-oscam-check.html"><span class="card-icon">🛠️</span><strong>OSCam — sprawdzenie działania</strong><p>Proces, logi i port WebIF OSCam.</p></a><a class="choice-card" href="help-picons-serviceref.html"><span class="card-icon">🛠️</span><strong>Picony — ServiceRef i katalogi</strong><p>Nazwy plików piconów i najczęstsze katalogi.</p></a></div></section></main>
+<main class="content-main" id="main-content">
+  <nav class="ig-nav" aria-label="Systemy Enigma2">
+    <a href="systems.html">Systemy i kopie</a>
+    <a href="guide-instalacja-image.html" id="ig-install-link" aria-current="page">Instalacja według modelu</a>
+    <a href="guide-instalacja-image.html?widok=porownanie" id="ig-compare-link">Porównaj image</a>
+  </nav>
+  <div class="ig-app">
+    <header class="ig-heading">
+      <div>
+        <p class="ig-overline">AIO TunerHub · Systemy Enigma2</p>
+        <h1 id="ig-title">Jak wgrać image na tuner?</h1>
+        <p id="ig-intro">Wybierz dokładny model z etykiety. Sprawdź, czy paczka wymaga rozpakowania, jak uruchomić instalację i co zostanie nadpisane.</p>
+      </div>
+      <img class="aio-art-image" src="/assets/img/aio-team/system.webp" width="960" height="640" alt="" decoding="async">
+    </header>
+    <section class="ig-box" id="ig-install" aria-label="Instalacja według modelu">
+      <div class="ig-row"><h2>Wybierz odbiornik</h2><button type="button" class="ig-action" id="ig-profile" disabled>Użyj mojego tunera</button></div>
+      <label class="ig-field ig-search">Wyszukaj w całym katalogu
+        <input type="search" id="ig-search" placeholder="Np. SF8008, H9S SE, Duo 4K…" maxlength="64" autocomplete="off" disabled>
+      </label>
+      <div class="ig-results" id="ig-results" aria-live="polite"></div>
+      <div class="ig-two">
+        <label class="ig-field">Marka<select id="ig-brand" disabled><option value="">Wybierz markę</option></select></label>
+        <label class="ig-field">Model i wariant<select id="ig-model" disabled><option value="">Najpierw wybierz markę</option></select></label>
+      </div>
+      <div class="ig-row ig-tools">
+        <span id="ig-stats" role="status">Wczytuję katalog…</span>
+        <button class="ig-link" type="button" id="ig-report" disabled>Zgłoś brakujący model</button>
+      </div>
+      <div class="ig-suggestions" id="ig-suggestions"></div>
+      <p class="ig-notice" id="ig-notice" role="status" hidden></p>
+      <noscript>Włącz JavaScript, aby skorzystać z wyboru modelu. <a href="systems.html#multi-click">Instrukcje pod kartami Multi-Click</a> są też dostępne bez wyszukiwarki.</noscript>
+      <div id="ig-receiver" hidden>
+        <div class="ig-rule"></div>
+        <div class="ig-row"><h2 id="ig-name" aria-live="polite"></h2><button type="button" class="ig-link" id="ig-clear">Wyczyść wybór</button></div>
+        <div id="ig-links" class="ig-links"></div>
+        <div class="ig-choice" id="ig-choice" role="group" aria-label="Rodzaj obrazu i sposób wgrywania"></div>
+        <div id="ig-steps"></div>
+        <div class="ig-links" id="ig-sources"></div>
+      </div>
+    </section>
+    <section class="ig-box" id="ig-compare" hidden aria-labelledby="ig-compare-title">
+      <h2 id="ig-compare-title">Wybierz dwa systemy</h2>
+      <div class="ig-selects">
+        <label class="ig-field">Pierwszy image<select id="ig-left"></select></label>
+        <button id="ig-swap" class="ig-action" type="button" aria-label="Zamień systemy miejscami">⇄</button>
+        <label class="ig-field">Drugi image<select id="ig-right"></select></label>
+      </div>
+      <div id="ig-comparison" class="ig-compare-grid" aria-live="polite"></div>
+      <p class="ig-note">Porównanie dotyczy funkcji systemów. Dostępność wydania dla Twojej rewizji sprawdź na stronie wydawcy. IPK i DEB to formaty dodatków, a nie obrazy do flashowania.</p>
+    </section>
+    <section class="ig-box ig-info">
+      <h2>Zanim zaczniesz</h2>
+      <p><strong>Czysty image</strong> pochodzi od wydawcy systemu. <strong>Pełna kopia</strong> zawiera system z konfiguracją autora. <strong>Kopia ustawień</strong> zawiera wybrane dane i nie zastąpi instalacji systemu.</p>
+      <p>Porównaj oznaczenie na etykiecie ze stroną wydawcy. Zabezpiecz ustawienia i bukiety poza tunerem. Jeśli wydawca podaje sumę kontrolną, sprawdź ją przed instalacją.</p>
+      <p>Nie przerywaj zasilania w trakcie zapisu. Gdy układ plików lub menu różni się od instrukcji, zatrzymaj się przed zatwierdzeniem. Nie wybieraj opcji według jej numeru.</p>
+      <div class="ig-links">
+        <a href="guide-kopie-i-serwis-enigma2.html#kopia-ustawien">Jak zrobić kopię</a>
+        <a href="guide-enigma2-pierwsze-kroki.html">Pierwszy start</a>
+        <a href="guide-diagnostyka-enigma2.html">Diagnostyka</a>
+        <a href="guides.html#systemy-enigma2">Poradniki do image</a>
+      </div>
+    </section>
+  </div>
+</main>
+
 </div>
 <footer class="site-footer">
 <div><strong>AIO TunerHub</strong><span>Wtyczki, poradniki, listy kanałów, Multi‑Click, One‑Liner i AI Chat.</span></div>
@@ -90,5 +157,6 @@
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit-reader.js?v=20261204-orbit-palette-v4"></script>
+<script type="module" src="/assets/js/aio-image-install.mjs?v=20261218-modele"></script>
 </body>
 </html>

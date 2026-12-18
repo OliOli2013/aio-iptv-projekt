@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-10-23",
+  "updated": "2026-12-18",
   "disclaimer": "Dopasowanie na podstawie deklarowanych wymagań projektów AIO. Nie jest testem instalacji ani potwierdzeniem działania na konkretnym sprzęcie.",
   "rules": {
     "aio-panel": {
@@ -122,13 +122,6 @@
       "rank": 1,
       "needsVerification": true,
       "caution": "Dobierz pozycje satelitarne i sprawdź, czy lista jest aktualna dla Twojego image."
-    },
-    "multi-click": {
-      "group": "systems",
-      "python": [],
-      "rank": 1,
-      "needsVerification": true,
-      "caution": "Nigdy nie wgrywaj obrazu przeznaczonego dla innego modelu. Wykonaj pełny backup."
     },
     "aio-remote": {
       "group": "companion",

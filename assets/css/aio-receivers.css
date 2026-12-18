@@ -1,0 +1,21 @@
+/* Scoped controls shared by post editors, section filters and receiver instructions. */
+.aio-receiver-tools{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;grid-column:1/-1;min-width:0}
+.aio-receiver-tools[hidden],.aio-receiver-tools [hidden],dialog.aio-receiver-report:not([open]),.aio-receiver-report [hidden]{display:none!important}
+.aio-receiver-tools :is(a,button),.aio-receiver-report a{font:inherit;font-weight:650;font-size:.92rem;color:#82e8d0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.aio-receiver-tools button{border:0;background:transparent;padding:5px 0;min-height:40px}
+.aio-receiver-tools .aio-receiver-find{box-sizing:border-box;flex:1 1 180px;max-width:320px;min-width:0;width:100%;border:1px solid #40717c;color:#f5fbff;background:#0d2534;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px}
+.aio-receiver-tools .aio-receiver-options{display:flex;gap:6px;flex-flow:row wrap;flex:1 0 100%;min-width:0}
+.aio-receiver-tools .aio-receiver-options:empty{display:none}
+.aio-receiver-tools .aio-receiver-options button{background:#163b49;color:#edffff;padding:7px 12px;border:1px solid #42737c;border-radius:10px;text-decoration:none}
+.aio-receiver-tools button:hover,.aio-receiver-tools a:hover{color:white}
+dialog.aio-receiver-report[open]{margin:auto!important;position:fixed;inset:0;box-sizing:border-box;width:min(460px,94vw);max-height:92dvh;overflow:auto;background:#102633;color:#f5fdff;padding:22px;border-radius:22px;border:1px solid #436473;box-shadow:0 12px 64px #01081782}
+dialog.aio-receiver-report::backdrop{background:#020910b3}
+dialog.aio-receiver-report form,dialog.aio-receiver-report label{display:grid;grid-template-columns:1fr;min-width:0;gap:9px}
+dialog.aio-receiver-report label{font-size:.94rem;font-weight:650}
+dialog.aio-receiver-report :is(input,textarea){width:100%;box-sizing:border-box;min-width:0;max-width:100%;border:1px solid #497384;background:#081d2a;color:white;padding:10px;border-radius:10px;font:inherit;font-size:16px}
+dialog.aio-receiver-report div{display:flex;gap:10px;flex-wrap:wrap;margin:5px 0}
+dialog.aio-receiver-report button{font:inherit;font-weight:700;min-height:44px;background:#1a4554;color:white;border:0;border-radius:12px;padding:8px 14px;cursor:pointer}
+dialog.aio-receiver-report button[type=submit]{background:#8dedcf;color:#062e32}
+dialog.aio-receiver-report h2{margin:0;font-size:1.32rem}
+dialog.aio-receiver-report p{line-height:1.5;color:#c9e2ec;margin:0 0 6px;font-size:.95rem}
+.aio-receiver-tools :focus-visible,dialog.aio-receiver-report :focus-visible{outline:3px solid #baf9ff;outline-offset:2px}

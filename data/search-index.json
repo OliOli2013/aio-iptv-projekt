@@ -782,9 +782,9 @@
     ]
   },
   {
-    "title": "Instalacja Image",
-    "desc": "Przewodnik instalacji i konfiguracji image.",
-    "url": "image-installation.html",
+    "title": "Porównaj image Enigma2",
+    "desc": "Porównanie systemów, ich narzędzi i wymagań dodatków.",
+    "url": "guide-instalacja-image.html?widok=porownanie",
     "tags": [
       "flash",
       "image"
@@ -1075,9 +1075,15 @@
   },
   {
     "title": "Instalacja image na tunerze",
-    "desc": "Pendrive, struktura plików i typowy przebieg instalacji systemu Enigma2.",
+    "desc": "Instalacja według marki i modelu, USB, multiboot, lista kontrolna oraz kopie Multi-Click.",
     "url": "guide-instalacja-image.html",
     "tags": [
+      "tuner",
+      "model",
+      "usb",
+      "flash",
+      "multiboot",
+      "kopia",
       "guide",
       "instalacja",
       "image"

@@ -12,6 +12,7 @@ server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=s
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 allowed={'aio-tuner-journey.mjs','aio-tuner-journey-core.mjs','aio-guided-start.mjs','aio-guide-solutions.mjs','aio-list-manifest.mjs','aio-guides-v2.js','aio-orbit.js','aio-orbit-atlas.js'}
+allowed.update({'aio-image-install.mjs','aio-receivers.mjs','aio-image-methods.mjs','aio-image-compare.mjs'})
 def route(r):
     path=urlsplit(r.request.url).path
     if not r.request.url.startswith(base+'/') or path.startswith('/api/'):return r.abort()
@@ -21,6 +22,42 @@ def open_page(page,path):
     page.goto(base+path,wait_until='domcontentloaded')
 def scope(page,system,version='8.0.1'):
     page.evaluate("""p=>{localStorage.setItem('aio_tuner_profile_v1',JSON.stringify(p));document.dispatchEvent(new CustomEvent('aio:profile-updated',{detail:p}));}""",{'model':'Fixture tuner','system':system,'systemVersion':version})
+def check_installation(page):
+    page.evaluate("localStorage.setItem('aio_tuner_profile_v1', JSON.stringify({model:'Zgemma H9S SE'}))")
+    open_page(page,'/guide-instalacja-image.html?profil=1')
+    expect(page.locator('#ig-name')).to_have_text('Zgemma H9S SE')
+    expect(page.locator('#ig-links a[href="systems.html#mc-145"]')).to_have_count(1)
+    expect(page.locator('#ig-links a[href="systems.html#mc-161"]')).to_have_count(0)
+    first=page.locator('#ig-steps input').first
+    first.check()
+    page.reload(wait_until='domcontentloaded')
+    expect(first).to_be_checked()
+    page.locator('#ig-choice [data-method="multi-145"]').click()
+    expect(first).not_to_be_checked()
+    page.locator('#ig-model').select_option('H9S')
+    expect(page.locator('#ig-links a[href="systems.html#mc-161"]')).to_have_count(1)
+    expect(first).not_to_be_checked()
+    page.locator('#ig-profile').click()
+    expect(first).to_be_checked()
+    page.locator('#ig-steps button').click()
+    expect(first).not_to_be_checked()
+    page.locator('#ig-compare-link').click()
+    page.locator('#ig-right').select_option('dreamos')
+    page.locator('#ig-swap').click()
+    expect(page.locator('#ig-left')).to_have_value('dreamos')
+    expect(page.locator('#ig-right')).to_have_value('openatv')
+    expect(page.locator('#ig-comparison')).to_contain_text('Rescue Loader')
+    page.locator('#ig-install-link').click()
+    expect(page.locator('#ig-name')).to_have_text('Zgemma H9S SE')
+    page.locator('#ig-search').fill('sf8008 mini')
+    page.locator('#ig-results button').click()
+    expect(page.locator('#ig-links a[href*="#mc-"]')).to_have_count(0)
+    page.locator('#ig-report').click()
+    expect(page.locator('dialog.aio-receiver-report')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(page.locator('dialog.aio-receiver-report')).to_have_count(0)
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth+2')
+
 with sync_playwright() as pw:
     executable=os.environ.get('CHROMIUM_BIN')
     browser=pw.chromium.launch(headless=True,**({'executable_path':executable} if executable else {}),args=['--no-sandbox'])
@@ -91,6 +128,7 @@ with sync_playwright() as pw:
         page.on('dialog',lambda dialog:dialog.accept())
         page.locator('[data-journey-reset]').click()
         expect(page.locator('[data-journey-count]')).to_contain_text('0 / 23')
+        check_installation(page)
         context.close()
         print(f'AIO Tuner Journey {width}x{height}: profile isolation, progress, command guards, diagnosis, system filter, reset PASS')
     browser.close()

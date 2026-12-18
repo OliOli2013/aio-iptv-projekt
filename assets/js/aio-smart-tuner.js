@@ -57,12 +57,16 @@
   function modelRecord(){return tuners.find(t=>`${t.brand||''} ${t.model||''}`.trim()===$('stModel').value);}
   function hardware(){
     const box=$('stHardware'),t=modelRecord();
-    if(!t){box.innerHTML='<p class="st-muted">'+($('stModel').value?'Model nie ma potwierdzonych danych w katalogu AIO. Zweryfikuj oznaczenie urządzenia.':'Wybierz model tunera, aby zobaczyć dane sprzętowe.')+'</p>';return;}
+    if(!t||t.catalogOnly){box.innerHTML='<p class="st-muted">'+($('stModel').value?'Model nie ma potwierdzonych danych w katalogu AIO. Zweryfikuj oznaczenie urządzenia.':'Wybierz model tunera, aby zobaczyć dane sprzętowe.')+'</p>';return;}
     const entries=[['Model',`${t.brand||''} ${t.model||''}`.trim()],['CPU',t.cpu],['RAM',t.ram],['Flash',t.flash],['Rozdzielczość',t.resolution]];
     box.innerHTML=entries.filter(x=>x[1]).map(([name,val])=>`<div class="st-spec"><span>${esc(name)}</span><strong>${esc(val)}</strong></div>`).join('')+
       '<p class="st-muted">Dane informacyjne katalogu AIO. Dokładny model i wersję sprzętową sprawdź przed flashowaniem.</p>';
   }
   function actionLinks(p,r){
+    if(p.id==='installation-guide'){
+      const path=modelRecord()?.guide||'guide-instalacja-image.html?profil=1';
+      return '<a href="'+esc(path)+'">Sprawdź instrukcję i kopie →</a>';
+    }
     const url=String(p.page||'');
     const safe=/^[a-zA-Z0-9][a-zA-Z0-9_.-]*\.html$/.test(url);
     if(!safe)return '';
@@ -141,8 +145,16 @@
         modelNames.add(key);
         return true;
       });
+      try {
+        const {profileOptions}=await import('./aio-receivers.mjs?v=20261218-modele');
+        tuners=await profileOptions(tuners);
+      } catch { /* Keep the local hardware list if the full catalogue is unavailable. */ }
       projects=p.filter(x=>x&&x.id&&x.name);
-      rules=c.rules;
+      // The guide belongs to Systems and has no downloadable project record.
+      projects.push({id:'installation-guide',name:'Instalacja image i kopie Multi-Click',
+        summary:'Sprawdź sposób wgrania image i kopie oznaczone dla wybranego modelu.'});
+      rules={...c.rules,'installation-guide':{group:'systems',python:[],rank:1,needsVerification:true,
+        caution:'Przed wgraniem potwierdź wariant sprzętowy i wykonaj kopię na osobnym nośniku.'}};
       chosen=safeRead();
       populateModels();
       fill(chosen);
