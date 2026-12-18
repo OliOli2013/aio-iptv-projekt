@@ -1,5 +1,6 @@
 import {getHierarchy,receivers,readReceiver,searchKey,reportReceiver} from './aio-receivers.mjs?v=20261218-modele';
-import {deviceMethod,runningATV,backupMethod,packageFor,cardLink} from './aio-image-methods.mjs?v=20261218-2';
+import {guideFor,cardLink} from './aio-image-methods.mjs?v=20261218-3';
+import {inspectZip} from './aio-image-builds.mjs?v=20261218-3';
 import {mountCompare} from './aio-image-compare.mjs?v=20261218-modele';
 
 const $=id=>document.getElementById('ig-'+id);
@@ -22,19 +23,16 @@ const link=(text,url)=>{
 const notice=text=>{$('notice').textContent=text;$('notice').hidden=!text;};
 async function json(path,fallback){
   try{
-    const response=await fetch('/data/'+path+'.json?v=20261218-modele',{cache:'no-cache'});
+    const response=await fetch('/data/'+path+'.json?v=20261218-3',{cache:'no-cache'});
     if(response.ok)return await response.json();
   }catch{ /* Each unavailable catalogue is isolated. */ }
   return fallback;
 }
-let hierarchy,rows=[],visibleRows=[],sources={},usb=[],packages=[],redraw;
+let hierarchy,rows=[],visibleRows=[],sources={},usb=[],builds={},packages=[],redraw;
 const available=new Map();
 function populateScope(){
   const filter=scope.value;
-  visibleRows=rows.filter(row=>{
-    const {device,entry}=available.get(row);
-    return filter==='all'||entry||(filter==='steps'&&device);
-  });
+  visibleRows=rows.filter(row=>available.get(row).filters.has(filter));
   const brands=new Map(visibleRows.map(row=>[row.brand,row.label]));
   brand.replaceChildren(new Option('Wybierz markę',''));
   for(const [id,label] of brands)brand.add(new Option(label,id));
@@ -71,6 +69,25 @@ function saveQuery(method){
   }
   history.replaceState(history.state,'',u);
 }
+function zipCheck(build){
+  const details=el('details','','ig-checkzip'),input=el('input'),status=el('output');
+  input.type='file';input.accept='.zip';input.setAttribute('aria-label','Wskaż archiwum OpenATV do sprawdzenia');
+  status.setAttribute('aria-live','polite');
+  let version=0;
+  input.onchange=async()=>{
+    const current=++version,file=input.files[0];
+    delete status.dataset.match;
+    status.textContent=file?'Sprawdzam spis plików…':'';
+    if(!file)return;
+    const result=await inspectZip(file,build);
+    if(version!==current)return;
+    status.dataset.match=String(result.match);
+    status.textContent=result.text;
+  };
+  details.append(el('summary','Sprawdź swój ZIP OpenATV · '+build.box),
+    el('p','Tylko dla zwykłego ZIP-a z image. Przeglądarka porówna nazwę i spis plików na tym urządzeniu. Plik nie jest wysyłany ani rozpakowywany.','ig-note'),input,status);
+  return details;
+}
 function checklist(row,method){
   const pane=$('steps');
   const check=el('div','','ig-list'),counter=el('span'),bar=el('progress');
@@ -103,11 +120,14 @@ function checklist(row,method){
     label.append(input,el('b',String(i+1).padStart(2,'0')),el('span',text));check.append(label);
   });
   pane.replaceChildren(header,el('p',method.warning,'ig-notice'),
-    el('p','Najpierw wykonaj kopię poza tunerem. Podczas zapisu nie odłączaj zasilania ani USB.','ig-note'),track,check,note);
+    el('p','Najpierw wykonaj kopię poza tunerem. Podczas zapisu nie odłączaj zasilania ani nośnika.','ig-note'));
+  if(method.modelSource)pane.append(link('Dodatkowe informacje o modelu ↗',method.modelSource));
+  if(method.build?.listed)pane.append(zipCheck(method.build));
+  pane.append(track,check,note);
   refresh(false);
 }
 function renderReceiver(row,requested){
-  const {device,backup,entry}=available.get(row);
+  const {methods,build,entry,backup,preset}=available.get(row);
   const links=$('links'),refs=$('sources'),choice=$('choice'),steps=$('steps');
   $('name').textContent=row.name;
   links.replaceChildren();refs.replaceChildren();choice.replaceChildren();steps.replaceChildren();
@@ -117,28 +137,30 @@ function renderReceiver(row,requested){
   links.append(link('Kopie społeczności','community.html?category=backupy&'+args),link('Wpisy o systemach','community.html?category=systemy&'+args));
   const box=sources.openatv?.[row.brand]?.[row.model],hd=sources.hdsatelit?.[row.name];
   if(box)refs.append(link('Katalog OpenATV · '+box+' ↗','https://images.mynonpublic.com/openatv/index.php?open='+encodeURIComponent(box)+'&v=current'));
+  if(build)refs.append(link('Układ paczki OE-Alliance · '+build.box+' ↗',build.source));
   if(hd)refs.append(link('Karta modelu w HD Satelit ↗','https://stb.hdsatelit.com/en/receptoare/'+hd+'/'));
   refs.append(link('Czyste image','systems.html#czyste-systemy'),
     action('Zgłoś brak instrukcji',()=>reportReceiver(row.label,row.model),'ig-link'));
-  const copy=entry&&backupMethod(backup);
-  const methods=[device,copy,runningATV].filter(Boolean);
   function choose(method){
     saveQuery(method?.id);
     for(const button of choice.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.method===method?.id));
     if(method)checklist(row,method);
-    else if(device?.manualChoice){
+    else if(methods.length){
       steps.replaceChildren(el('h3','Wybierz rodzaj instalacji'),
-        el('p',device.warning,'ig-notice'),
-        el('p','Instrukcję dla wskazanego wydania otworzysz przyciskiem „'+device.title+'”. Jeśli korzystasz z innego wydania, sprawdź jego dokumentację.','ig-note'));
+        el('p',row.brand==='nbox'?'Najpierw ustal, który bootloader jest już zainstalowany. UPDT używa pliku update bez rozszerzenia, a PROG wymaga update.img. Nie zamieniaj tych plików ani nie testuj obu metod po kolei.':methods[0].warning,'ig-notice'),
+        el('p','Otwórz przyciskiem wyłącznie instrukcję dla dokładnie rozpoznanego sprzętu i wydania.','ig-note'));
     }else{
-      steps.replaceChildren(el('h3','Brak potwierdzonej procedury startowej dla tego wariantu'),
-        el('p','Jeśli odbiornik uruchamia OpenATV i udostępnia menedżer obrazów, możesz sprawdzić metodę z menu. Gdy tuner nie startuje, skorzystaj z dokumentacji swojej wersji sprzętu lub zgłoś brak instrukcji.','ig-notice'));
+      steps.replaceChildren(el('h3','Brak potwierdzonej procedury dla tego wariantu'),
+        el('p','Sprawdź dokumentację wydawcy lub zgłoś brak instrukcji. Nie wybieraj paczki innego modelu.','ig-notice'));
     }
   }
   for(const method of methods){
     const button=action(method.title,()=>choose(method));button.dataset.method=method.id;choice.append(button);
   }
-  choose(methods.find(m=>m.id===requested)||(device?.manualChoice?copy:device||copy));
+  const preferred=['menu','zip'].includes(scope.value)?'openatv':scope.value==='pli'?'openpli-local':scope.value==='copy'?backup?.id:
+    scope.value==='hardware'&&['openatv','openpli-local'].includes(requested)?null:requested;
+  choose(methods.find(m=>m.id===preferred)||preset);
+  if(scope.value==='zip'&&steps.querySelector('.ig-checkzip'))steps.querySelector('.ig-checkzip').open=true;
 }
 function select(make,variant,method){
   search.value='';results.replaceChildren();notice('');
@@ -176,7 +198,7 @@ function suggest(){
   const term=searchKey(search.value);
   $('suggestions').hidden=!!term||!!brand.value;
   if(!term)return;
-  const hits=visibleRows.filter(row=>searchKey(row.name).includes(term)||searchKey(sources.openatv?.[row.brand]?.[row.model]).includes(term));
+  const hits=visibleRows.filter(row=>searchKey(row.name).includes(term)||searchKey(available.get(row).build?.box||sources.openatv?.[row.brand]?.[row.model]).includes(term));
   hits.sort((a,b)=>Number(searchKey(b.model)===term)-Number(searchKey(a.model)===term));
   for(const row of hits.slice(0,10))results.append(action(row.name,()=>{select(row.brand,row.model);model.focus({preventScroll:true});}));
   if(!hits.length)results.append(el('small',scope.value==='all'?'Brak wyników. Sprawdź symbol lub zgłoś brakujący model.':'Brak wyników w tym filtrze. Wybierz „Wszystkie modele”.'));
@@ -186,16 +208,19 @@ showView();
 window.addEventListener('popstate',()=>{showView();fromURL();});
 redraw=mountCompare(await json('academy-system-branding',{}));
 try{
-  [hierarchy,sources,usb,packages]=await Promise.all([getHierarchy(),json('receiver-sources',{}),json('receiver-usb',[]),json('downloads',null)]);
+  [hierarchy,sources,usb,packages,builds]=await Promise.all([getHierarchy(),json('receiver-sources',{}),json('receiver-usb',[]),json('downloads',null),json('receiver-builds',{})]);
   rows=receivers(hierarchy);
   if(!Array.isArray(packages))packages=null;
   if(!Array.isArray(usb))usb=[];
   for(const row of rows){
-    const backup=packageFor(row),device=deviceMethod(row,usb);
-    const entry=backup&&packages?.find(item=>item.href==='/api/aio-member-download?id='+backup.id&&item.category==='Systemy');
-    available.set(row,{device,backup,entry});
+    available.set(row,guideFor(row,{usb,sources,builds,packages}));
   }
-  scope.options[2].disabled=!packages;
+  for(const option of scope.options){
+    const count=rows.filter(row=>available.get(row).filters.has(option.value)).length;
+    option.disabled=!count;
+    option.hidden=!count;
+    if(option.value!=='all')option.textContent+=' ('+count+')';
+  }
   for(const control of [search,scope,brand,$('report'),$('profile')])control.disabled=false;
   scope.onchange=()=>{
     const make=brand.value,variant=model.value,value=search.value;

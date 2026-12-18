@@ -44,6 +44,14 @@
 .ig-app .ig-notice{margin:14px 0;padding:13px 15px;border:1px solid #816441;border-left:4px solid #efbc73;border-radius:12px;background:#312b21;color:#ffe4b2}
 .ig-app .ig-note,.ig-app small.ig-note{display:block;font-size:.92rem;margin:14px 0 0;color:#d6cadb}
 .ig-app #ig-steps{margin:20px 0 12px;border-top:1px solid var(--ig-line);padding-top:18px}
+.ig-app .ig-checkzip{padding:10px 14px;margin-top:12px;border:1px solid var(--ig-line);background:#191623;border-radius:12px}
+.ig-app .ig-checkzip summary{cursor:pointer;font-weight:650;color:var(--ig-accent);padding:4px 0}
+.ig-app .ig-checkzip input{display:block;width:100%;margin:12px 0 5px;color:var(--ig-ink);font:inherit;font-size:.92rem}
+.ig-app .ig-checkzip input::file-selector-button{border:1px solid var(--ig-line);border-radius:8px;cursor:pointer;background:var(--ig-light);color:var(--ig-ink);padding:10px 13px}
+.ig-app .ig-checkzip output{display:block;color:#ffcc90}
+.ig-app .ig-checkzip output[data-match=true]{color:#a7e4dc}
+.ig-app .ig-checkzip output:empty{display:none}
+.ig-app .ig-checkzip .ig-note{margin-top:5px}
 .ig-app .ig-progress{margin:14px 0 10px;color:var(--ig-muted);font-size:.93rem;gap:8px 14px}
 .ig-app progress{flex:1 1 90px;height:10px;accent-color:var(--ig-accent);border:none;overflow:hidden;border-radius:5px;background:#51485d}
 .ig-app progress::-webkit-progress-bar{background:#51485d}
@@ -86,7 +94,7 @@
  .ig-app .ig-list b{display:none}
 }
 @media print{
- .ig-nav,.ig-app .ig-heading img,.ig-app .ig-tools,.ig-app .ig-search,.ig-app .ig-choice,.ig-app .ig-link,.ig-app .ig-progress,.ig-app #ig-profile{display:none!important}
+ .ig-nav,.ig-app .ig-heading img,.ig-app .ig-tools,.ig-app .ig-search,.ig-app .ig-choice,.ig-app .ig-link,.ig-app .ig-progress,.ig-app #ig-profile,.ig-app .ig-checkzip{display:none!important}
  .ig-app *{color:black!important;background:white!important;box-shadow:none!important}
  .ig-app .ig-list label{break-inside:avoid}
 }

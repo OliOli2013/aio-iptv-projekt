@@ -1,3 +1,6 @@
+import {receiverBuild,menuMethod} from './aio-image-builds.mjs?v=20261218-3';
+import {extraMethods} from './aio-image-hardware.mjs?v=20261218-3';
+
 /* Only explicit model lists select a hardware procedure or a Multi-Click card.
    A build identifier, processor, brand or partial name is never a compatibility rule. */
 export const backups=[
@@ -113,6 +116,8 @@ function hdBeta(row){
 }
 function oldDream(model){
   const sources={
+    'DM500 HD V2':'https://www.linuxsat-support.com/thread/17165-dm500hd-mini-usb-help/?postID=64562',
+    'DM7020 HD V2':'https://ww.dmm-tv.com/dreambox/DM7020HD/Manual/dm7020hd_user_manual.pdf#page=81',
     'DM500 HD':'https://www.linuxsat-support.com/cms/article/10-how-to-flash-a-dreambox-dm500-hd-via-a-browser/',
     'DM800 HD':'https://stb.hdsatelit.com/en/receptoare/dreambox-dm800hd/',
     'DM800 SE':'https://dreambox.de/board/index.php?postID=249217&thread%2F26974-dm800-hd-se-original-software-installieren%2F=',
@@ -121,12 +126,13 @@ function oldDream(model){
     'DM8000 HD':'https://openpli.org/docs/boxtype/dm7025/installation-on-dm7025-dm800-or-dm8000/'
   };
   if(!Object.hasOwn(sources,model))return;
-  const start=model==='DM500 HD'
+  const start=model.startsWith('DM500 HD')
     ?'Przytrzymaj przedni Power i włącz zasilanie. Gdy dioda zmieni kolor, zwolnij przycisk. Odczytaj adres przydzielony tunerowi w routerze.'
     :'Przytrzymaj na panelu '+(model==='DM8000 HD'?'przycisk strzałki w dół obok wyświetlacza':'Power')+' i włącz zasilanie. Po komunikacie STOP zwolnij przycisk. Odczytaj przydzielony adres IP z wyświetlacza.';
   return {id:'secondstage',title:'Plik NFI przez LAN',reference:'Wejście do bootloadera · '+model,source:sources[model],
+    ...(model.endsWith(' V2')?{modelSource:'https://www.dreambox-blog.com/index.php/7908/merlin3-fuer-die-ueberarbeiteten-v2-dreamboxen-veroeffentlicht'}:{}),
     warning:'Tylko dla oryginalnego Dreambox '+model+' z obsługą plików NFI. Sprawdź rewizję i wersję Secondstage Loader. Wgranie obrazu zastąpi obecny system. Plik startowy dla systemu na USB nie jest pełnym image.',
-    steps:['Zapisz na komputerze pełny obraz .nfi dla tego modelu. Połącz tuner przewodem z routerem z DHCP. Komputer musi być w tej samej sieci. Całkowicie wyłącz tuner.',
+    steps:['Zapisz na komputerze pełny obraz .nfi dla '+model+'. '+(model.endsWith(' V2')?'Sprawdź, czy paczka jest przeznaczona dla rewizji V2. ':'')+'Połącz tuner przewodem z routerem z DHCP. Komputer musi być w tej samej sieci. Całkowicie wyłącz tuner.',
       start,'Otwórz w przeglądarce adres IP odbiornika. Sprawdź, czy bootloader rozpoznał właściwy model i udostępnia opcję Firmware upgrade.',
       'Wybierz Firmware upgrade, wskaż plik .nfi i zatwierdź przez Flash. Jeśli przesyłanie się nie zacznie, sprawdź zgodność przeglądarki z bootloaderem.',
       'Poczekaj na potwierdzenie zakończenia. Uruchom tuner ponownie przyciskiem Reboot i sprawdź wersję image.']};
@@ -161,10 +167,13 @@ function zgemmaUSB(model){
 }
 function dream(model){
   const front=['DM820 HD','DM7080 HD'].includes(model);
-  if(!front&&!['DM520','DM525','DM900 UHD','DM920 UHD','One Ultra HD','Two Ultra HD'].includes(model))return;
+  const mini=model==='DM520 Mini';
+  if(!front&&!mini&&!['DM520','DM525','DM900 UHD','DM920 UHD','One Ultra HD','Two Ultra HD'].includes(model))return;
   return {id:'dream',title:'Rescue Loader przez LAN',reference:'Gemini Wiki · Rescue Loader',source:'https://wiki.blue-panel.com/index.php/Rescue_Loader',
+    ...(mini?{modelSource:'https://digitalne.ellano.sk/recenzie-a-testy-3/digitalne-prijimace/dvb-s2-hdtv-prijimae/item/preview-dreambox-dm520-mini-hd'}:{}),
     warning:'Dotyczy Dreambox z Rescue Loaderem. Potrzebujesz routera z DHCP oraz komputera w tej samej sieci.',
     steps:['Podłącz tuner przewodem do routera. Pobierz na komputer obraz dla dokładnego modelu w formacie akceptowanym przez Rescue Loader.',
+    mini?'Na DM520 Mini z fabrycznym systemem wybierz Wyłącz / Restart → Tryb serwisowy (Rescue Mode) i potwierdź. Zaczekaj na czerwoną diodę i adres na ekranie telewizora. Jeśli brakuje tej opcji, sprawdź instrukcję Mini.':
     front?'Przytrzymaj Power na panelu i włącz tylny wyłącznik. Poczekaj na „Enter setup?” i wejście w Rescue.':
       'Włącz odbiornik tylnym wyłącznikiem. Gdy LED zaświeci na czerwono, przytrzymaj Power na obudowie. Puść, gdy po pulsowaniu znów stale świeci na czerwono.',
     'Otwórz w przeglądarce adres pokazany przez tuner. Sprawdź, czy widzisz Rescue Loader i prawidłowy model.',
@@ -215,9 +224,31 @@ export function deviceMethod(row,usb){
   if(brand==='ustym'&&model==='4K S2 OTT X')return {id:'ustymx',title:'Multiboot · dodatkowy slot',reference:'DMTrade · instrukcja PL',source:'https://www.dmtrade.pl/download/multiboot-ustym_4K-S2-OTT-X_PL.pdf',warning:noRecovery+' Pierwsza instalacja recovery usuwa fabryczny Denys_OS.',
     steps:['Skopiuj właściwy ZIP multiboot do katalogu głównego USB. Nie rozpakowuj go.','Przytrzymaj OK na pilocie i podłącz zasilanie. Puść przycisk po pojawieniu się obrazu rozruchowego.',
     'Podłącz USB. Wybierz USB Multiboot Image Upgrade i wskaż plik w Image Select.',slot,'Sprawdź Slot Select. Wybierz Start Upgrade. Po zakończeniu w Multiboot Selector wskaż zapisany system.']};
-  if(brand==='gigablue'&&model==='UHD Trio 4K Pro')return {id:'trio-recovery',title:'Pełne recovery przez USB',source:'https://www.gigablue-support.org/gigablueforum/forum/index.php?postID=144252&thread%2F15757-how-to-flash-einer-gigablue-uhd-trio-4k-pro%2F=',reference:'Forum GigaBlue · Trio 4K Pro',warning:'Tylko przy świadomej odbudowie pamięci. Recovery może skasować wszystkie sloty. Aby zachować inne systemy, przerwij i wybierz instalację z działającego image.',
+  if(brand==='gigablue'&&model==='UHD Trio 4K Pro')return {id:'trio-recovery',manualChoice:true,title:'Pełne recovery przez USB',source:'https://www.gigablue-support.org/gigablueforum/forum/index.php?postID=144252&thread%2F15757-how-to-flash-einer-gigablue-uhd-trio-4k-pro%2F=',reference:'Forum GigaBlue · Trio 4K Pro',warning:'Tylko przy świadomej odbudowie pamięci. Recovery może skasować wszystkie sloty. Aby zachować inne systemy, przerwij i wybierz instalację z działającego image.',
     steps:[fat,'Wypakuj dedykowane recovery_emmc.zip dla wersji Pro wprost na pendrive. Sprawdź pliki według dokumentacji paczki.',
       'Wyłącz odbiornik i włóż nośnik do tylnego USB 2.0. Trzymaj przedni Standby i włącz tuner z tyłu. Puść przy UPDT.',
       'Dopiero po potwierdzeniu zakresu kasowania wybierz w menu telewizora wgranie Recovery z USB i zatwierdź OK.',wait]};
   return hdBeta(row);
+}
+
+export function guideFor(row,{usb,sources,builds,packages}){
+  const backup=packageFor(row);
+  const entry=backup&&packages?.find(item=>item.href==='/api/aio-member-download?id='+backup.id&&item.category==='Systemy');
+  const copy=entry&&backupMethod(backup);
+  const devices=[deviceMethod(row,usb),...extraMethods(row)].filter(Boolean);
+  const build=receiverBuild(row,sources,builds);
+  const menu=menuMethod(row,build,runningATV);
+  const methods=[...devices,copy,menu].filter(Boolean);
+  const filters=new Set(['all']);
+  if(copy)filters.add('copy');
+  if(methods.length)filters.add('steps');
+  else filters.add('verify');
+  if(copy||devices.some(item=>!item.kind))filters.add('hardware');
+  if(menu)filters.add('menu');
+  if(build?.listed)filters.add('zip');
+  if(devices.some(item=>item.kind==='pli'))filters.add('pli');
+  if(devices.some(item=>item.kind==='factory'))filters.add('factory');
+  const preset=devices.find(method=>!method.manualChoice&&method.kind!=='pli')||copy||
+    (build?.listed&&menu)||devices.find(method=>!method.manualChoice)||menu;
+  return {methods,build,entry,backup,filters,preset};
 }

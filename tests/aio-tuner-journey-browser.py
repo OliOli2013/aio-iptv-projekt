@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Chromium test of the actual local journey UI. No external API or production writes."""
-import functools, json, os, threading
+import functools, io, json, os, threading, zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -12,7 +12,8 @@ server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=s
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 allowed={'aio-tuner-journey.mjs','aio-tuner-journey-core.mjs','aio-guided-start.mjs','aio-guide-solutions.mjs','aio-list-manifest.mjs','aio-guides-v2.js','aio-orbit.js','aio-orbit-atlas.js'}
-allowed.update({'aio-image-install.mjs','aio-receivers.mjs','aio-image-methods.mjs','aio-image-compare.mjs'})
+allowed.update({'aio-image-install.mjs','aio-receivers.mjs','aio-image-methods.mjs','aio-image-compare.mjs',
+                'aio-image-builds.mjs','aio-image-hardware.mjs'})
 def route(r):
     path=urlsplit(r.request.url).path
     if not r.request.url.startswith(base+'/') or path.startswith('/api/'):return r.abort()
@@ -63,6 +64,46 @@ def check_installation(page):
     expect(page.locator('dialog.aio-receiver-report')).to_be_visible()
     page.keyboard.press('Escape')
     expect(page.locator('dialog.aio-receiver-report')).to_have_count(0)
+    page.locator('#ig-scope').select_option('menu')
+    page.locator('#ig-brand').select_option('zgemma')
+    page.locator('#ig-model').select_option('H3.2TC')
+    expect(page.locator('#ig-steps')).to_contain_text('zgemmah32tc')
+    page.locator('.ig-checkzip summary').click()
+    buf=io.BytesIO()
+    with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as fixture:
+        fixture.writestr('zgemma/h3/kernel.bin',b'test')
+        fixture.writestr('zgemma/h3/rootfs.bin',b'test')
+    def select_zip(target):
+        page.locator('.ig-checkzip input').set_input_files({
+            'name':f'openatv-8.0.1-{target}-20261217_usb.zip','mimeType':'application/zip','buffer':buf.getvalue()})
+    select_zip('zgemmah32tc')
+    expect(page.locator('.ig-checkzip output')).to_have_attribute('data-match','true')
+    select_zip('zgemmah3ac')
+    expect(page.locator('.ig-checkzip output')).to_have_attribute('data-match','false')
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth+2')
+    page.locator('#ig-scope').select_option('pli')
+    page.locator('#ig-brand').select_option('zgemma')
+    page.locator('#ig-model').select_option('H9.2S SE')
+    expect(page.locator('#ig-steps')).to_contain_text('h9se')
+    expect(page.locator('.ig-checkzip')).to_have_count(0)
+    expect(page.locator('#ig-links a[href*="#mc-"]')).to_have_count(0)
+    page.locator('#ig-scope').select_option('all')
+    page.locator('#ig-brand').select_option('nbox')
+    page.locator('#ig-model').select_option('BSKA')
+    expect(page.locator('#ig-steps')).to_contain_text('bootloader')
+    expect(page.locator('#ig-steps input')).to_have_count(0)
+    page.locator('[data-method="b4team"]').click()
+    page.locator('#ig-steps input').first.check()
+    page.locator('[data-method="prog"]').click()
+    expect(page.locator('#ig-steps input').first).not_to_be_checked()
+    expect(page.locator('#ig-steps')).to_contain_text('update.img')
+    page.locator('[data-method="b4team"]').click()
+    expect(page.locator('#ig-steps input').first).to_be_checked()
+    page.locator('#ig-brand').select_option('gigablue')
+    page.locator('#ig-model').select_option('UHD Trio 4K')
+    expect(page.locator('#ig-choice [aria-pressed="true"]')).to_have_attribute('data-method','openatv')
+    page.locator('[data-method="gb-restore"]').click()
+    expect(page.locator('#ig-steps')).to_contain_text('przedniego USB')
     assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth+2')
 
 with sync_playwright() as pw:
