@@ -17,20 +17,27 @@ async function ownerSession(request,env){
 async function stamp(session,mode,time,record){
  return sha256(JSON.stringify(['aio-owner-maintenance:v2',session.tokenHash,session.user.id,mode,time,record]));
 }
-async function accounts(env,session,mode,time,id){
- const stmt=env.COMMUNITY_DB.prepare(accountSql(mode,!!id)+' ORDER BY p.created_at,p.id LIMIT 51');
+async function socialTable(db){
+ const row=await db.prepare("SELECT count(*) n FROM sqlite_master WHERE name='aio_social_identities_v1' COLLATE NOCASE").first();
+ if(!row||![0,1].includes(row.n))throw fail(503,'Brak schematu.');
+ return row.n===1;
+}
+async function accounts(env,session,mode,time,id,social){
+ if(social===undefined)social=await socialTable(env.COMMUNITY_DB);
+ const stmt=env.COMMUNITY_DB.prepare(accountSql(mode,!!id,social)+' ORDER BY p.created_at,p.id LIMIT 51');
  const rows=(await stmt.bind(session.user.id,...(id?[id]:[])).all()).results;
  if(rows.length>50)throw fail(409,'Przekroczono bezpieczną wielkość podglądu.');
  return Promise.all(rows.map(async row=>({id:row.id,name:cleanName(row),registered:row.created_at,live:row.live,
   verified:row.verified_at?'potwierdzone':mode==='empty'?'brak starszego wpisu':'niepotwierdzone',
-  reason:archiveReason(mode,row),digest:await stamp(session,mode,time,row)})));
+  reason:archiveReason(mode,row),digest:await stamp(session,mode,time,[social,row])})));
 }
 async function closeOne(env,session,mode,time,body){
  if(!/^[a-f0-9-]{36}$/i.test(body.id||'')||body.confirm!=='USUN KONTA')throw fail(400,'Wymagane potwierdzenie.');
- const [item]=await accounts(env,session,mode,time,body.id);
+ const social=await socialTable(env.COMMUNITY_DB);
+ const [item]=await accounts(env,session,mode,time,body.id,social);
  if(!item||item.digest!==body.digest)throw stale();
  const db=env.COMMUNITY_DB,owner=session.user.id;
- const guardStatement=db.prepare(`SELECT CASE WHEN EXISTS(${accountSql(mode,true)})
+ const guardStatement=db.prepare(`SELECT CASE WHEN EXISTS(${accountSql(mode,true,social)})
    AND EXISTS(SELECT 1 FROM community_profiles p JOIN community_sessions s ON s.user_id=p.id
      WHERE p.id=? AND p.role='admin' AND s.token_hash=? AND datetime(s.expires_at)>datetime('now'))
    THEN 1 ELSE json_extract('AIO_CLEANUP_STALE','$') END`).bind(owner,item.id,owner,session.tokenHash);

@@ -64,6 +64,16 @@ test('Old empty account only, excluding later use, benefits, content, owner and 
   assert.equal(rowset('empty').length,0,sql);db.exec('ROLLBACK TO t; RELEASE t');
  }
 });
+test('Absent social module cannot silently bypass a newly added identity table',()=>{
+ db.exec('SAVEPOINT social; DROP TABLE aio_social_identities_v1');
+ const without=accountSql('empty',false,false);
+ assert.equal(db.prepare(without).all(owner).length,1);
+ db.exec('CREATE TABLE aio_social_identities_v1(user_id)');
+ assert.equal(db.prepare(without).all(owner).length,0);
+ db.prepare('INSERT INTO aio_social_identities_v1 VALUES(?)').run(id);
+ assert.equal(rowset('empty').length,0);
+ db.exec('ROLLBACK TO social; RELEASE social');
+});
 test('Unconfirmed requires a pending record. A resend closes the 7-day path',()=>{
  db.exec('SAVEPOINT u; UPDATE aio_email_verifications SET verified_at=NULL');
  assert.equal(rowset('pending').length,1);

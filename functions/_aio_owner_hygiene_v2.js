@@ -7,7 +7,8 @@ const protectedTables=[
  ['aio_owner_downloads','user_id'],['aio_vip_grants','user_id'],['aio_access_account_grants','user_id'],
  ['aio_access_approval_requests','user_id'],['aio_support_intents','user_id'],['community_reports','reporter_id','reviewed_by'],
  ['community_moderation_log','actor_id','target_user_id','target_id'],['aio_owner_messages','sender_user_id','recipient_user_id'],
- ['community_password_reset_requests','user_id'],['aio_social_identities_v1','user_id'],
+ ['community_password_reset_requests','user_id'],['aio_appeal_sessions_v2','user_id'],
+ ['aio_related_account_review_v1','user_id'],['aio_account_similarity_reviews_v1','user_a','user_b'],
  ['aio_strict_ip_holds_v4','user_id','primary_user_id'],['aio_security_shared_holds','user_id','peer_user_id'],
  ['aio_security_paid_holds','user_id'],['aio_ip_policy_holds_v8','user_id'],['aio_v6_blocks','user_id'],
  ['community_ip_blocks','target_user_id']
@@ -15,7 +16,10 @@ const protectedTables=[
 const exclude=protectedTables.map(([name,...cols])=>
  ' AND NOT EXISTS(SELECT 1 FROM '+name+' x WHERE '+cols.map(c=>'x.'+c+'=p.id').join(' OR ')+')').join('\n');
 export const cohorts=['empty','pending','recent'];
-export function accountSql(mode,one=false){
+export function accountSql(mode,one=false,hasSocial=true){
+ // Social sign-in creates its table lazily. A change of schema invalidates the guard.
+ const social=hasSocial?'AND NOT EXISTS(SELECT 1 FROM aio_social_identities_v1 x WHERE x.user_id=p.id)':
+   "AND NOT EXISTS(SELECT 1 FROM sqlite_master WHERE name='aio_social_identities_v1' COLLATE NOCASE)";
  if(!cohorts.includes(mode))throw new Error('scope');
  const empty=mode==='empty';
  const gate=empty?`
@@ -43,7 +47,7 @@ export function accountSql(mode,one=false){
     AND trim(coalesce(p.avatar_key,'')||coalesce(p.avatar_url,'')||coalesce(p.bio,'')||
      coalesce(p.tuner_model,'')||coalesce(p.system_name,'')||coalesce(p.system_version,'')||coalesce(p.python_version,''))=''
     AND NOT EXISTS(SELECT 1 FROM aio_multikonta_reviews_v2 x WHERE (x.user_id=p.id OR x.peer_user_id=p.id) AND x.status IN ('pending','released'))
-    ${gate} ${exclude}`;
+    ${gate} ${social} ${exclude}`;
 }
 export const risk=['vpn','proxy','tor','relay'];
 export const sessionsSql=`SELECT s.token_hash,s.user_id,s.created_at,s.ip_address,p.display_name,r.verdict AS history,
