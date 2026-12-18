@@ -179,3 +179,60 @@ test('Verification, concurrent use and a failed archive stop the pending-account
  assert.equal(db.prepare('SELECT count(*) n FROM aio_ip_policy_cleanup_cooldowns_v1').get().n,1);
  assert.equal(db.prepare("SELECT count(*) n FROM aio_account_deletions_v2 WHERE reason LIKE 'Niepotwierdzone%'").get().n,1);
 });
+test('Session-only IP checks use a frozen missing set and exclude admins, known IPs, expired sessions and duplicate requests',async()=>{
+ const api=readFileSync(new URL('../functions/api/aio-owner-cleanup-once.js',import.meta.url),'utf8');
+ const user2='00000000-0000-4000-8000-000000000003', user3='00000000-0000-4000-8000-000000000004';
+ db.exec(`DELETE FROM aio_vpn_guard_reviews_v1;DELETE FROM community_sessions WHERE user_id<>'${owner}';
+ INSERT INTO community_profiles(id,display_name,role) VALUES ('${id}','History','user'),('${user2}','Other','user'),('${user3}','Relay','user');
+ INSERT INTO aio_vpn_guard_reviews_v1 VALUES ('${id}','relay');`);
+ const add=(uid,t,ip,life='+1 hour')=>db.prepare("INSERT INTO community_sessions VALUES(?,?,?,datetime('now'),datetime('now',?))").run(uid,t,'192.0.2.'+ip,life);
+ add(id,'token1',1);add(id,'token2',2);add(user2,'token3',1);add(user2,'token4',3);
+ add(user2,'token5',4,'-1 day');add(user2,'token6',5);add(user3,'token7',6);
+ db.exec("INSERT INTO aio_session_network_checks_v1 VALUES('token6','clean',(unixepoch('now')+50)*1000,datetime('now'))");
+ const cache=new Map([['192.0.2.2',{kind:'mobile'}]]);
+ const requests=[];
+ const deps={accountSql,sessionSignals,archiveReason,sessionsSql,cohorts,deleteAccountSafely,
+  publicNetworkIp:x=>x,getOwnerId:async()=>owner,requireAdmin:async()=>({tokenHash:'owner_fixture',user:{role:'admin',id:owner,is_owner:true}}),
+  sha256:async s=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).toString('base64url'),
+  lookupVpnIps:async(e,ips,opts)=>{
+   if(opts.maxRemote){
+    assert.equal(opts.purpose,'scan');assert.ok(ips.length<=20);requests.push(ips);
+    for(const ip of ips)cache.set(ip,{kind:ip.endsWith('.1')?'vpn':ip.endsWith('.6')?'relay':'clean'});
+   }
+   return {values:new Map(ips.filter(ip=>cache.has(ip)).map(ip=>[ip,cache.get(ip)])),reason:'ok',remote:opts.maxRemote?ips.length:0};
+  }};
+ const call=new Function(...Object.keys(deps),api.replace(/^import .+;$/gm,'').replaceAll('export async function','async function')+'\nreturn onRequestPost;')(...Object.values(deps));
+ const post=async(b,origin='https://owner.example')=>{const res=await call({env:{COMMUNITY_DB:d1},request:new Request('https://owner.example/api/aio-owner-cleanup-once',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(b)})});return {status:res.status,...await res.json()};};
+ const preview=mode=>post({action:'preview',mode});
+ const before=await preview('missing');
+ assert.equal(before.unknown,4);assert.equal(before.historical,1);assert.equal(before.keys.length,3);
+ assert.doesNotMatch(JSON.stringify(before),/192\.0\.2\.|token[0-9]|owner_fixture|History/);
+ const task={mode:'missing',action:'scan',confirm:'SPRAWDZ',time:before.time,keys:before.keys};
+ assert.equal((await post(task,'https://other.example')).status,403);
+ assert.equal((await post({...task,confirm:'WYLOGUJ'})).status,400);
+ assert.equal((await post({...task,time:0})).status,409);
+ assert.equal((await post({...task,keys:['192.0.2.1']})).status,409);
+ assert.equal((await post({...task,keys:before.keys.concat(before.keys)})).status,400);
+ add(user2,'newer',1);
+ assert.equal((await post(task)).status,409);
+ db.exec("DELETE FROM community_sessions WHERE token_hash='newer'");
+ assert.equal(requests.length,0);
+ const scanned=await post(task);
+ assert.deepEqual(requests,[['192.0.2.1','192.0.2.3','192.0.2.6']]);
+ assert.equal(scanned.remote,3);
+ assert.equal(scanned.counts.vpn,2);assert.equal(scanned.counts.relay,1);assert.equal(scanned.counts.clean,1);assert.equal(scanned.extra,1);
+ assert.equal((await post(task)).status,409);
+ assert.equal(requests.length,1);assert.equal((await preview('missing')).unknown,0);
+ const apply=(p,mode)=>post({action:'apply',mode,time:p.time,...p.items[0],confirm:'WYLOGUJ'});
+ const history=await preview('history');
+ assert.equal(history.items.length,1);assert.equal(history.items[0].live,2);
+ assert.equal((await apply(history,'strict')).status,409);
+ assert.equal((await apply(history,'history')).closed,2);
+ const strict=await preview('strict');
+ assert.equal(strict.items.length,1);assert.equal(strict.items[0].id,user2);
+ assert.equal((await apply(strict,'strict')).closed,1);
+ assert.equal((await preview('strict')).items.length,0);
+ assert.equal((await preview('network')).items[0].id,user3);
+ assert.equal(db.prepare("SELECT count(*) n FROM community_sessions WHERE user_id=?").get(owner).n,1);
+ assert.equal(db.prepare("SELECT count(*) n FROM community_profiles WHERE role='user'").get().n,3);
+});

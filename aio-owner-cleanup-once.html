@@ -10,18 +10,22 @@
 <h1>Sesje i porządkowanie kont</h1>
 <p>Wybierz zakres, aby zobaczyć listę. Sam podgląd niczego nie usuwa. Każda lista wygasa po 10 minutach.</p>
 <section class="panel"><h2>Sesje użytkowników</h2>
-<p>Sprawdzenie korzysta z ostatniej ważnej kontroli sesji lub aktualnej oceny adresu logowania w pamięci AIO. Nie wysyła adresów do zewnętrznych usług. Pomija właściciela, operatorów mobilnych i samą klasyfikację centrum danych.</p>
-<div class="menu"><button data-mode="network">Tylko wykryte połączenia</button><button data-mode="reauth">Uwzględnij historię VPN, proxy, Tor i przekaźników</button></div></section>
+<p>Podgląd korzysta z ostatniej ważnej kontroli sesji lub aktualnej oceny adresu logowania w AIO. Adres zapisany przy logowaniu może różnić się od obecnego. Wszystkie podglądy pomijają administratorów.</p>
+<div class="menu"><button data-mode="strict">VPN, proxy lub Tor</button><button data-mode="network">Tylko wykryte połączenia</button><button data-mode="history">Tylko konta z historycznym wykryciem</button></div>
+<p class="muted">Drugi filtr uwzględnia też przekaźniki. Filtr historyczny obejmuje wszystkie ważne sesje kont z dawnym oznaczeniem VPN, proxy, Tor lub przekaźnika.</p>
+<h2>Brakujące oceny sesji</h2>
+<p>Podgląd ustala liczbę braków. Dopiero po potwierdzeniu AIO wysyła do ipapi.is unikalne, nieocenione adresy IP logowania. Zapisuje wynik w pamięci podręcznej D1 na 24 godziny. Skan nie wylogowuje użytkowników ani nie zmienia historii kont.</p>
+<div class="menu"><button data-mode="missing">Sprawdź zakres brakujących ocen</button></div></section>
 <section class="panel"><h2>Porządkowanie profili</h2>
 <p>Stare puste konta mają ponad 30 dni, najwyżej jedno wejście w pierwszej minucie i brak późniejszych logowań. Oddzielnie sprawdzisz konta bez potwierdzenia e-maila. Konto z aktywnością społeczną, uprawnieniami, sprawą moderacyjną lub kontaktem z administracją nie kwalifikuje się do tej operacji.</p>
 <div class="menu"><button data-mode="empty">Stare puste profile</button><button data-mode="pending">Niepotwierdzone po 7 dniach</button></div>
 <p class="muted">Po usunięciu w historii pozostaną wpisy dziennika oraz rejestr usunięć przez 90 dni z nazwą, identyfikatorem i powodem. Dane logowania, powiązania IP i sesje zostaną usunięte. Dla niepotwierdzonych kont pozostaje 7-dniowy okres ochronny sieci.</p></section>
 <p id="status" role="status" aria-live="polite">Wybierz rodzaj podglądu.</p>
 <section id="preview" class="panel" hidden><h2 id="title"></h2><p id="details" class="note"></p>
-<div class="scroll"><table><thead><tr><th>Profil</th><th>Sesje</th><th id="kind"></th><th id="why"></th></tr></thead><tbody id="items"></tbody></table></div>
+<div id="profileRows" class="scroll"><table><thead><tr><th>Profil</th><th>Sesje</th><th id="kind"></th><th id="why"></th></tr></thead><tbody id="items"></tbody></table></div>
 <label id="label" for="approval"></label><input id="approval" autocomplete="off" spellcheck="false">
 <button id="execute" class="danger" disabled>Wykonaj</button></section>
 <p id="result" class="success" role="status" aria-live="polite"></p>
-</main><script defer src="/assets/js/aio-owner-hygiene-v2.js?v=20261218b"></script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
+</main><script defer src="/assets/js/aio-owner-hygiene-v2.js?v=20261218c"></script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 </body></html>

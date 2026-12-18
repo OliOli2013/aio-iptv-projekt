@@ -56,7 +56,7 @@ async function closeOne(env,session,mode,time,body){
  await deleteAccountSafely(env,item.id,{guardStatement,preDeleteStatements:pre,auditSource:'owner_bulk',ownerAuditReason:item.reason});
  return {ok:true,closed:1};
 }
-async function sessionPlan(env,session,mode,time){
+async function sessionInventory(env,session){
  const db=env.COMMUNITY_DB;
  const rows=(await db.prepare(sessionsSql).bind(session.user.id).all()).results;
  if(rows.length>1500)throw fail(409,'Lista sesji wymaga podziału.');
@@ -66,14 +66,61 @@ async function sessionPlan(env,session,mode,time){
    const data=await lookupVpnIps(env,unique.slice(i,i+75),{maxRemote:0});
    for(const [key,value] of data.values)cache.set(key,value);
  }
+ return rows.map(row=>{
+   const ip=publicNetworkIp(row.ip_address);
+   return {row,ip,flags:sessionSignals(row,cache.get(ip))};
+ });
+}
+// Only the authenticated owner's preview produces network handles. Bind them to
+// this exact set of unevaluated live sessions: no client-supplied IP or token.
+async function scanMissing(env,session,body){
+ const preview=body.action==='preview',time=preview?Date.now():body.time;
+ if(!preview){
+   if(body.action!=='scan'||body.confirm!=='SPRAWDZ'||!Array.isArray(body.keys)||
+      !body.keys.length||body.keys.length>20||new Set(body.keys).size!==body.keys.length||
+      body.keys.some(k=>typeof k!=='string'||k.length>64))throw fail(400,'Wymagany podgląd sieci.');
+   if(!Number.isSafeInteger(time)||Date.now()-time>600000||time>Date.now()+5000)throw stale();
+ }
+ const rows=await sessionInventory(env,session);
+ const groups=new Map();
+ let unknown=0,unavailable=0,historical=0;
+ for(const {row,ip,flags} of rows){
+   if(flags.active!=='unknown')continue;
+   unknown++;
+   if(flags.flagged)historical++;
+   if(!ip){unavailable++;continue;}
+   if(!groups.has(ip))groups.set(ip,[]);
+   groups.get(ip).push([row.user_id,row.token_hash,flags.flagged]);
+ }
+ const handles=await Promise.all([...groups].map(async([ip,tokens])=>[
+   await stamp(session,'missing',time,[ip,tokens]),{ip,n:tokens.length,history:tokens.filter(t=>t[2]).length}
+ ]));
+ if(preview)return {ok:true,time,unknown,historical,unavailable,checked:rows.length,keys:handles.map(([key])=>key)};
+ const allowed=new Map(handles);
+ if(!body.keys.every(key=>allowed.has(key)))throw stale();
+ const selected=body.keys.map(key=>allowed.get(key));
+ // The shared scan budget, provider, HMAC, TTL and deduplication are enforced in VPN Guard.
+ const result=await lookupVpnIps(env,selected.map(g=>g.ip),{maxRemote:20,purpose:'scan'});
+ const counts={clean:0,mobile:0,datacenter:0,relay:0,tor:0,proxy:0,vpn:0,unknown:0};
+ let extra=0;
+ for(const {ip,n,history} of selected){
+   const kind=result.values.get(ip)?.kind;
+   counts[Object.hasOwn(counts,kind)?kind:'unknown']+=n;
+   if(['vpn','proxy','tor'].includes(kind))extra+=n-history;
+ }
+ return {ok:true,counts,extra,remote:result.remote,reason:result.reason};
+}
+async function sessionPlan(env,session,mode,time){
+ const rows=await sessionInventory(env,session);
  const groups=new Map();
  let evaluated=0,confirmed=0,historical=0;
- for(const row of rows){
-   const flags=sessionSignals(row,cache.get(publicNetworkIp(row.ip_address)));
+ for(const {row,flags} of rows){
    if(flags.active!=='unknown')evaluated++;
    if(flags.confirmed)confirmed++;
    if(flags.flagged)historical++;
-   if(!flags.confirmed&&!(mode==='reauth'&&flags.flagged))continue;
+   const match=mode==='history'?flags.flagged:mode==='strict'?['vpn','proxy','tor'].includes(flags.active):
+     flags.confirmed||(mode==='reauth'&&flags.flagged);
+   if(!match)continue;
    if(!groups.has(row.user_id))groups.set(row.user_id,{uid:row.user_id,name:cleanName(row),history:row.history,tokens:[],hits:0});
    const group=groups.get(row.user_id);
    group.tokens.push(row.token_hash);if(flags.confirmed)group.hits++;
@@ -132,7 +179,11 @@ export async function onRequestPost({request,env}){
    const raw=await request.text();if(raw.length>1500)throw fail(400,'Nieprawidłowe dane.');
    let b;try{b=JSON.parse(raw)}catch{throw fail(400,'Nieprawidłowe dane.')}
    const mode=b?.mode,isAccount=cohorts.includes(mode);
-   if(!isAccount&&!['network','reauth'].includes(mode))throw fail(400,'Nieznany zakres.');
+   if(mode==='missing'){
+     stage='ocena sesji';
+     return reply(await scanMissing(env,session,b));
+   }
+   if(!isAccount&&!['network','reauth','history','strict'].includes(mode))throw fail(400,'Nieznany zakres.');
    stage='podgląd';
    if(b.action==='preview'){
      const time=Date.now();
