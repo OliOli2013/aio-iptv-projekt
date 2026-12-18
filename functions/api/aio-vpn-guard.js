@@ -26,7 +26,7 @@ export async function onRequestPost({request,env}){
     if(raw.length>2048)return reply({ok:false,error:'Za duże żądanie.'},413);
     let body;try{body=JSON.parse(raw);}catch{return reply({ok:false,error:'Nieprawidłowe dane.'},400);}
     if(!body||typeof body!=='object')return reply({ok:false,error:'Nieprawidłowe dane.'},400);
-    if(body.action==='scan'){
+    if(body.action==='scan'||body.action==='scan-missing'){
       if(!Number.isInteger(body.processed)||body.processed<0||body.processed>200000)
         return reply({ok:false,error:'Nieprawidłowa pozycja skanowania.'},400);
       const c=body.cursor;
@@ -34,6 +34,13 @@ export async function onRequestPost({request,env}){
         !/^[0-9TtZz:. +\-]{10,45}$/.test(String(c.created_at||''))||
         !/^[a-zA-Z0-9-]{8,80}$/.test(String(c.id||''))))
         return reply({ok:false,error:'Nieprawidłowy kursor skanowania.'},400);
+      if(body.action==='scan-missing'){
+        const {before,cap}=body;
+        if(!Number.isInteger(cap)||cap<1||cap>200000||body.processed>=cap||
+           typeof before!=='string'||!Number.isFinite(Date.parse(before))||new Date(before).toISOString()!==before||
+           Date.parse(before)>Date.now()+60000)return reply({ok:false,error:'Sprawdź datę i maksymalną liczbę kont.'},400);
+        return reply(await scanVpnAccounts(env,{cursor:c,processed:body.processed,missingBefore:before,cap}));
+      }
       return reply(await scanVpnAccounts(env,{cursor:c,processed:body.processed}));
     }
     if(body.action==='scan-one'){

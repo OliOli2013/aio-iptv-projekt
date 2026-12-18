@@ -218,10 +218,11 @@ async function checkAuthNetwork(env,request,phase){
 export const checkVpnAtRegistration=(env,request)=>checkAuthNetwork(env,request,'register');
 export const checkVpnAtLogin=(env,request)=>checkAuthNetwork(env,request,'login');
 const score=kind=>riskOrder[kind]??-1;
-async function storeReview(env,userId,record,samples){
+async function storeReview(env,userId,record,samples,missingOnly=false){
   const now=nowIso(),db=env.COMMUNITY_DB;
-  const sql=`INSERT INTO aio_vpn_guard_reviews_v1(user_id,verdict,flags,service,samples,checked_at,reviewed_at,reviewed_by)
-    VALUES(?,?,?,?,?,?,NULL,NULL) ON CONFLICT(user_id) DO UPDATE SET verdict=excluded.verdict,
+  const insert=`INSERT INTO aio_vpn_guard_reviews_v1(user_id,verdict,flags,service,samples,checked_at,reviewed_at,reviewed_by)
+    VALUES(?,?,?,?,?,?,NULL,NULL) ON CONFLICT(user_id) DO`;
+  const sql=missingOnly?insert+' NOTHING':insert+` UPDATE SET verdict=excluded.verdict,
     flags=excluded.flags,service=excluded.service,samples=excluded.samples,checked_at=excluded.checked_at,
     reviewed_at=CASE WHEN aio_vpn_guard_reviews_v1.verdict=excluded.verdict AND aio_vpn_guard_reviews_v1.flags=excluded.flags AND aio_vpn_guard_reviews_v1.service=excluded.service
       THEN aio_vpn_guard_reviews_v1.reviewed_at ELSE NULL END,
@@ -236,11 +237,21 @@ function aggregate(rows,lookup){
   const flags=[...new Set(found.flatMap(x=>x.flags))].slice(0,8).sort();
   return {kind:best.kind,flags,service:best.service,samples:found.length};
 }
-async function batchAccounts(env,cursor){
+async function batchAccounts(env,cursor,missingBefore,limit){
   const select=`SELECT p.id,p.display_name,p.created_at,
      (SELECT ui.ip_address FROM community_user_ips ui WHERE ui.user_id=p.id ORDER BY ui.first_seen_at ASC LIMIT 1) AS first_ip,
      (SELECT ui.ip_address FROM community_user_ips ui WHERE ui.user_id=p.id ORDER BY ui.last_seen_at DESC LIMIT 1) AS last_ip
     FROM community_profiles p WHERE p.role='user'`;
+  if(missingBefore){
+    // Filter in D1 before addresses enter the lookup. Never page by offset:
+    // each successful write removes that user from the next candidate set.
+    const sql=select+` AND p.created_at<=?
+      AND NOT EXISTS (SELECT 1 FROM aio_vpn_guard_reviews_v1 v WHERE v.user_id=p.id)`
+      +(cursor?' AND (p.created_at,p.id)>(?,?)':'')
+      +' ORDER BY p.created_at ASC,p.id ASC LIMIT ?';
+    const args=cursor?[missingBefore,cursor.created_at,cursor.id,limit]:[missingBefore,limit];
+    return (await env.COMMUNITY_DB.prepare(sql).bind(...args).all()).results||[];
+  }
   const order=' ORDER BY p.created_at DESC,p.id DESC LIMIT ?';
   if(cursor){
     return (await env.COMMUNITY_DB.prepare(select+' AND (p.created_at<? OR (p.created_at=? AND p.id<?))'+order)
@@ -249,13 +260,14 @@ async function batchAccounts(env,cursor){
   return (await env.COMMUNITY_DB.prepare(select+order).bind(LIMIT_BATCH).all()).results||[];
 }
 /** Owner initiated. Keyset pagination won't skip accounts if new ones register mid-scan. */
-export async function scanVpnAccounts(env,{cursor=null,processed=0}={}){
+export async function scanVpnAccounts(env,{cursor=null,processed=0,missingBefore=null,cap=null}={}){
   const config=vpnGuardConfig(env);
   if(!config.ready)throw fail('Najpierw skonfiguruj klucz ipapi.is i sekret HMAC w Cloudflare.',409);
   await ensureVpnGuard(env);
   const page=Math.min(200000,Math.max(0,Math.floor(number(processed,0))));
-  const total=Number((await env.COMMUNITY_DB.prepare("SELECT COUNT(*) n FROM community_profiles WHERE role='user'").first())?.n||0);
-  const accounts=await batchAccounts(env,cursor);
+  const total=missingBefore?cap:Number((await env.COMMUNITY_DB.prepare("SELECT COUNT(*) n FROM community_profiles WHERE role='user'").first())?.n||0);
+  const limit=missingBefore?Math.min(LIMIT_BATCH,Math.max(0,total-page)):LIMIT_BATCH;
+  const accounts=await batchAccounts(env,cursor,missingBefore,limit);
   const byUser=new Map();
   const ips=[];
   for(const a of accounts){
@@ -269,7 +281,7 @@ export async function scanVpnAccounts(env,{cursor=null,processed=0}={}){
     // A cached subset must never replace a complete review during an outage.
     const expected=byUser.get(a.id).length;
     const partial=record.samples<expected;
-    if(record.samples>0&&!partial)await storeReview(env,a.id,record,record.samples);
+    if(record.samples>0&&!partial)await storeReview(env,a.id,record,record.samples,Boolean(missingBefore));
     output.push({id:a.id,name:txt(a.display_name,70),kind:record.kind,partial,
       flags:record.flags,samples:record.samples,known_ips:(byUser.get(a.id)||[]).length,
       service:record.service});

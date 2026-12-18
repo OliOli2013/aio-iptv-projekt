@@ -243,4 +243,40 @@ await check('Owner catalog, simplified navigation and privacy notice installed',
 await check('On-demand scan endpoint, page and helper JS exist',()=>{
   for(const p of ['aio-vpn-guard.html','assets/js/aio-vpn-guard-v1.js','functions/api/aio-vpn-guard.js'])assert.ok(existsSync(resolve(root,p)),p);
 });
+await check('Missing-only SQLite paging excludes prior reviews before lookup, honors cutoff, cap and roles',async()=>{
+  const {DatabaseSync}=await import('node:sqlite');
+  const db=new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE community_profiles(id TEXT PRIMARY KEY,display_name TEXT,role TEXT,created_at TEXT);
+    CREATE TABLE community_user_ips(user_id TEXT,ip_address TEXT,first_seen_at TEXT,last_seen_at TEXT);
+    CREATE TABLE aio_vpn_guard_reviews_v1(user_id TEXT PRIMARY KEY,verdict TEXT,flags TEXT,service TEXT,samples INTEGER,checked_at TEXT,reviewed_at TEXT,reviewed_by TEXT);
+    CREATE TABLE aio_vpn_guard_cache_v1(ip_key TEXT PRIMARY KEY,verdict TEXT,flags TEXT,service TEXT,checked_at TEXT,expires_ms INTEGER);
+    CREATE TABLE aio_vpn_guard_budget_v1(day TEXT PRIMARY KEY,used INTEGER);`);
+  const earlier='2026-01-01T00:00:00.000Z',later='2026-01-02T00:00:00.000Z';
+  for(let i=1;i<=27;i++){
+    const id='fixture-'+String(i).padStart(2,'0');
+    db.prepare('INSERT INTO community_profiles VALUES (?,?,?,?)').run(id,id,i===1?'admin':'user',i===4?later:earlier);
+    db.prepare('INSERT INTO community_user_ips VALUES (?,?,?,?)').run(id,'192.0.2.'+i,earlier,earlier);
+  }
+  db.exec("INSERT INTO aio_vpn_guard_reviews_v1(user_id,verdict) VALUES('fixture-03','proxy')");
+  const d1={prepare(sql){
+    const q=db.prepare(sql);return {bind(...args){this.args=args;return this},args:[],
+      run(){return {meta:q.run(...this.args)}},first(){return q.get(...this.args)},all(){return {results:q.all(...this.args)}}};
+  },batch(queries){return Promise.all(queries.map(q=>q.run()))}};
+  const env={...envConfig,COMMUNITY_DB:d1};
+  const contacted=[],previous=globalThis.fetch;
+  try{
+    globalThis.fetch=async(_url,{body})=>{
+      const {ips}=JSON.parse(body);
+      contacted.push(...ips);
+      if(!contacted.includes('192.0.2.27'))db.exec("INSERT OR IGNORE INTO aio_vpn_guard_reviews_v1(user_id,verdict) VALUES('fixture-02','tor')");
+      return {ok:true,json:async()=>Object.fromEntries(ips.map(ip=>[ip,{is_vpn:false,is_proxy:false,is_tor:false}]))};
+    };
+    const scope={missingBefore:earlier,cap:22};
+    const first=await vpn.scanVpnAccounts(env,scope);
+    const second=await vpn.scanVpnAccounts(env,{...scope,processed:first.next_offset,cursor:first.next_cursor});
+    assert.equal(first.processed,20);assert.equal(second.processed,2);assert.equal(second.complete,true);
+    assert.deepEqual(contacted,[2,...Array.from({length:21},(_,i)=>i+5)].map(i=>'192.0.2.'+i));
+    assert.deepEqual(db.prepare("SELECT verdict FROM aio_vpn_guard_reviews_v1 WHERE user_id IN ('fixture-02','fixture-03') ORDER BY user_id").all().map(r=>r.verdict),['tor','proxy']);
+  }finally{globalThis.fetch=previous;db.close()}
+});
 console.log(`AIO VPN Guard V1: ${n}/${n} testów OK`);

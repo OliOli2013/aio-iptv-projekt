@@ -17,7 +17,7 @@
   }
   function stat(label,value){const el=document.createElement('div');const txt=document.createElement('span');txt.textContent=label;const bold=document.createElement('strong');bold.textContent=String(value);el.append(txt,bold);return el;}
   function renderConfig(data){
-    const c=data.config;state.ok=c.ready;state.total=data.total_accounts;
+    const c=data.config;state.ok=c.ready;if(!$('missing').checked)state.total=data.total_accounts;
     const box=$('config');box.replaceChildren();
     const p=document.createElement('p');p.className=c.ready?'notice':'warning';
     p.textContent=c.ready
@@ -33,6 +33,8 @@
       box.append(warning);
     }
     const reviewed=Object.values(data.review_counts).reduce((sum,n)=>sum+Number(n),0);
+    state.missing=Math.max(0,data.total_accounts-reviewed);
+    if(!$('missing').checked)$('cap').value=String(state.missing);
     const limits=document.createElement('p');
     limits.textContent='Wspólny budżet dzienny w UTC. Skanowanie do '+c.scan_limit+', logowanie do '+c.login_limit+', rejestracje do '+c.daily_budget+' zapytań. Trafienia w pamięci podręcznej nie zużywają budżetu.';
     if(c.scan_limit&&c.login_limit)box.append(limits);
@@ -86,9 +88,14 @@
     $('scan-all').disabled=active||!state.ok;
     $('stop').disabled=!active;
     $('reset-cursor').disabled=active;
+    $('missing').disabled=active;
+    $('before').disabled=$('cap').disabled=active||!$('missing').checked;
+    $('refresh').disabled=active;
   }
   async function scanBatch(){
-    const result=await api('POST',{action:'scan',processed:state.offset,cursor:state.cursor});
+    const scope=$('missing').checked?{action:'scan-missing',before:state.before,cap:state.cap}:{action:'scan'};
+    const result=await api('POST',{...scope,processed:state.offset,cursor:state.cursor});
+    state.remote+=result.remote_lookups;
     const tbody=$('batch');tbody.replaceChildren();
     if(!result.results.length){const r=document.createElement('tr');cell(r,'Brak nowych kont do skanowania.').colSpan=5;tbody.append(r);}
     for(const r of result.results)appendResult(tbody,r);
@@ -105,13 +112,20 @@
   }
   async function run(all){
     if(state.working||!state.ok)return;
-    state.stopped=false;controls(true);
+    if($('missing').checked){
+      const cap=Number($('cap').value),stamp=Date.parse($('before').value+'Z');
+      if(!Number.isInteger(cap)||cap<1||cap>200000||!Number.isFinite(stamp)||stamp>Date.now())
+        return status('Sprawdź datę w UTC i limit kont. Jeśli nie ma brakujących ocen, skan jest zbędny.',true);
+      if(state.offset>=cap)return status('Osiągnięto wybrany limit kont.');
+      state.before=new Date(stamp).toISOString();state.cap=cap;
+    }
+    state.stopped=false;state.remote=0;controls(true);
     try{
       do{await scanBatch();if(state.stopped||!all)break;
         // Sequential owner-triggered batches: no background scheduler and no runaway concurrency.
         await new Promise(resolve=>setTimeout(resolve,300));
       }while(!state.stopped);
-      const progress=$('progress');progress.textContent=`Pozycja: ${state.offset} / ${state.total}. ${state.stopped?'Zakończono albo wstrzymano.':'Możesz uruchomić kolejną partię.'}`;
+      const progress=$('progress');progress.textContent=`Pozycja: ${state.offset} / ${state.total}. Zdalne sprawdzenia w tej serii: ${state.remote}. ${state.stopped?'Zakończono albo wstrzymano.':'Możesz uruchomić kolejną partię.'}`;
     }catch(e){state.stopped=true;status('Skanowanie przerwane: '+e.message,true);}
     finally{controls(false);try{const d=await api('GET');renderConfig(d);}catch(_){}}
   }
@@ -119,6 +133,17 @@
   $('scan').addEventListener('click',()=>run(false));
   $('scan-all').addEventListener('click',()=>run(true));
   $('stop').addEventListener('click',()=>{state.stopped=true;status('Zatrzymywanie po bieżącej partii.');});
-  $('reset-cursor').addEventListener('click',()=>{state.offset=0;state.cursor=null;state.stopped=false;updateProgress();$('progress').textContent='Wrócono do pierwszego konta.';});
+  function reset(){
+    state.offset=0;state.cursor=null;state.stopped=false;updateProgress();
+    $('progress').textContent='Wrócono do pierwszego konta.';
+  }
+  $('missing').addEventListener('change',()=>{
+    reset();controls(false);
+    $('before').value=new Date().toISOString().slice(0,16);
+    $('cap').value=String(state.missing||0);
+    $('batch').replaceChildren();
+  });
+  for(const id of ['before','cap'])$(id).addEventListener('input',reset);
+  $('reset-cursor').addEventListener('click',reset);
   refresh().catch(e=>{status('Brak dostępu lub błąd API: '+e.message,true);$('scan').disabled=true;$('scan-all').disabled=true;});
 })();

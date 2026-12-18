@@ -14,10 +14,16 @@
 <p class="notice">Audyt starszych kont <strong>niczego nie blokuje ani nie usuwa</strong>. Porównuje zapisane IP z aktualną bazą dostawcy. Wynik nie dowodzi, że podczas rejestracji używano VPN, ani że kilka kont należy do jednej osoby.</p>
 <section class="box"><div class="section-label"><h2>Stan zabezpieczenia</h2><button id="refresh" type="button">Odśwież</button></div><p id="status" class="live" role="status" aria-live="polite">Sprawdzam uprawnienia właściciela…</p><div id="config"></div><div id="stats" class="stats"></div><p class="muted tiny">Klucz usługi nie jest ujawniany stronie ani zapisywany w repozytorium. Wyniki w D1 nie zawierają nowych jawnych adresów IP.</p></section>
 <section class="box"><h2>Sprawdź istniejące konta — na żądanie</h2><p class="muted">Jedna partia obejmuje maksymalnie 20 kont; sprawdzany jest najwcześniejszy oraz ostatni zapisany adres IP konta. Dla wybranego konta można uruchomić dokładniejszy przegląd maksymalnie ośmiu adresów (4 najstarsze i 4 najnowsze).</p>
+<fieldset style="border:1px solid #477386;border-radius:12px;padding:14px;margin:12px 0">
+<legend><label><input id="missing" type="checkbox"> Tylko konta bez zapisanej oceny</label></legend>
+<p class="muted">Ten tryb pomija wszystkie konta z oceną. Zaczyna od najstarszych i zachowuje wcześniejsze wyniki. Serwis ipapi.is otrzyma do dwóch adresów IP na konto. Wyniki zostaną zapisane w D1.</p>
+<div class="controls"><label>Utworzone do (UTC) <input id="before" type="datetime-local" disabled></label>
+<label>Maksymalna liczba kont <input type="number" id="cap" min="1" max="200000" disabled style="width:7em"></label></div>
+</fieldset>
 <div class="controls"><button id="scan" type="button">Skanuj następne 20</button><button id="scan-all" type="button">Skanuj kolejne partie automatycznie</button><button id="stop" type="button" disabled>Zatrzymaj skanowanie</button><button id="reset-cursor" type="button">Od pierwszego konta</button></div>
 <div class="meter"><div id="bar"></div></div><p id="progress" class="live" role="status" aria-live="polite">Nie rozpoczęto skanowania.</p><div class="table-wrap"><table><thead><tr><th>Konto</th><th>Ocena</th><th>Sprawdzone IP</th><th>Dostawca / sygnały</th><th>Działanie</th></tr></thead><tbody id="batch"><tr><td colspan="5">Wyniki pojawią się po rozpoczęciu.</td></tr></tbody></table></div>
 </section>
 <section class="box"><h2>Wcześniej wykryte sygnały wymagające oceny</h2><p class="muted">Oznaczenie „sprawdzone” potwierdza wyłącznie zapoznanie się z wynikiem. Nie odblokowuje ani nie blokuje konta.</p><div class="table-wrap"><table><thead><tr><th>Konto</th><th>Ocena</th><th>Data sprawdzenia</th><th>Status</th><th>Działanie</th></tr></thead><tbody id="flagged"><tr><td colspan="5">Wczytywanie danych…</td></tr></tbody></table></div></section>
-</main><script defer src="/assets/js/aio-vpn-guard-v1.js?v=20261218-audit"></script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
+</main><script defer src="/assets/js/aio-vpn-guard-v1.js?v=20261218-missing"></script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 </body></html>
