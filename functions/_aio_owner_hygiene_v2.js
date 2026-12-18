@@ -23,7 +23,7 @@ function allOf(terms){
 }
 const exclude='AND '+allOf(protectedTables.map(([name,...cols])=>
  'NOT EXISTS(SELECT 1 FROM '+name+' x WHERE '+cols.map(c=>'x.'+c+'=p.id').join(' OR ')+')'));
-export const cohorts=['empty','pending','recent'];
+export const cohorts=['empty','pending'];
 export function accountSql(mode,one=false,hasSocial=true){
  // Social sign-in creates its table lazily. A change of schema invalidates the guard.
  const social=hasSocial?'AND NOT EXISTS(SELECT 1 FROM aio_social_identities_v1 x WHERE x.user_id=p.id)':
@@ -40,10 +40,9 @@ export function accountSql(mode,one=false,hasSocial=true){
    AND NOT EXISTS(SELECT 1 FROM community_user_ips u WHERE u.user_id=p.id AND
     (datetime(u.last_seen_at) IS NULL OR datetime(u.last_seen_at)>datetime(p.created_at,'+1 minute')))
    AND NOT EXISTS(SELECT 1 FROM aio_security_journal j WHERE j.user_id=p.id AND j.event<>'register_ok')`:`
-   ${mode==='recent'?"AND datetime('now')<datetime('2026-12-19') AND datetime(p.created_at)<datetime('2026-12-18')":''}
    AND v.user_id IS NOT NULL AND v.verified_at IS NULL AND datetime(v.sent_at) IS NOT NULL
    AND datetime(p.created_at) IS NOT NULL
-   AND max(datetime(v.sent_at),datetime(p.created_at)) ${mode==='recent'?'>=':'<'} datetime('now','-7 days')
+   AND max(datetime(v.sent_at),datetime(p.created_at)) < datetime('now','-7 days')
    AND NOT EXISTS(SELECT 1 FROM aio_security_journal j WHERE j.user_id=p.id AND j.event NOT IN ('register_ok','login_ok','login_failed','logout'))`;
  return `SELECT p.id,p.display_name,p.created_at,p.updated_at,v.verified_at,v.sent_at,
     a.last_login_at, r.verdict,(SELECT count(*) FROM community_sessions s WHERE s.user_id=p.id AND datetime(s.expires_at)>datetime('now')) AS live
@@ -70,7 +69,7 @@ export function sessionSignals(row,cached){
  return {active,confirmed:risk.includes(active),flagged:risk.includes(row.history)};
 }
 export function archiveReason(mode,row){
- const base={empty:'Puste konto ponad 30 dni',pending:'Niepotwierdzone po 7 dniach',recent:'Niepotwierdzone przed upływem 7 dni'}[mode];
+ const base={empty:'Puste konto ponad 30 dni',pending:'Niepotwierdzone po 7 dniach'}[mode];
  const status=row.verified_at?'potwierdzone':mode==='empty'?'starsza rejestracja':'brak potwierdzenia';
  const verdict=['clean','mobile','datacenter',...risk].includes(row.verdict)?row.verdict:'unknown';
  return base+' • rejestracja '+String(row.created_at).slice(0,10)+' • '+status+' • sieć '+verdict;

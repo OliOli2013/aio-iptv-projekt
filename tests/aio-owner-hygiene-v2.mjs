@@ -2,7 +2,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {accountSql,sessionSignals,archiveReason,sessionsSql} from '../functions/_aio_owner_hygiene_v2.js';
+import {cohorts,accountSql,sessionSignals,archiveReason,sessionsSql} from '../functions/_aio_owner_hygiene_v2.js';
 import {deleteAccountSafely} from '../functions/_aio_delete_account_v1.js';
 
 const owner='00000000-0000-4000-8000-000000000001',id='00000000-0000-4000-8000-000000000002';
@@ -42,7 +42,7 @@ test('Old empty account only, excluding later use, benefits, content, owner and 
  assert.equal(rowset('empty').length,1);
  assert.equal(db.prepare(accountSql('empty')).all(id).length,0);
  assert.equal(rowset('pending').length,0);
- assert.equal(rowset('recent').length,0);
+ assert.throws(()=>rowset('recent'));
  assert.throws(()=>accountSql('delete'));
  for(const sql of [
   "UPDATE community_auth SET last_login_at=datetime('now')",
@@ -97,7 +97,7 @@ test('Unconfirmed requires a pending record. A resend closes the 7-day path',()=
  db.exec("UPDATE aio_email_verifications SET sent_at=datetime('now')");
  assert.equal(rowset('pending').length,0);
  db.exec("DELETE FROM aio_email_verifications");
- assert.equal(rowset('pending').length,0);assert.equal(rowset('recent').length,0);
+ assert.equal(rowset('pending').length,0);assert.throws(()=>rowset('recent'));
  db.exec('ROLLBACK TO u; RELEASE u');
 });
 test('Live signal, historic flag and stale verdicts remain separate',()=>{
@@ -109,7 +109,7 @@ test('Live signal, historic flag and stale verdicts remain separate',()=>{
 });
 test('Server endpoint enforces origin, scope, signature, TTL, user role and exact session list',async()=>{
  const api=readFileSync(new URL('../functions/api/aio-owner-cleanup-once.js',import.meta.url),'utf8');
- const deps={accountSql,sessionSignals,archiveReason,sessionsSql,cohorts:['empty','recent','pending'],deleteAccountSafely,
+ const deps={accountSql,sessionSignals,archiveReason,sessionsSql,cohorts,deleteAccountSafely,
   publicNetworkIp:x=>x,getOwnerId:async()=>owner,requireAdmin:async()=>({tokenHash:'owner_fixture',user:{role:'admin',id:owner,is_owner:true}}),
   sha256:async s=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).toString('base64url'),
   lookupVpnIps:async(e,ips,opts)=>{assert.equal(opts.maxRemote,0);return {values:new Map()};}};
@@ -118,6 +118,7 @@ test('Server endpoint enforces origin, scope, signature, TTL, user role and exac
  const preview=mode=>post({action:'preview',mode});
  assert.equal((await post({action:'preview',mode:'empty'},'https://cross.example')).status,403);
  assert.equal((await post({action:'delete'})).status,400);
+ assert.equal((await preview('recent')).status,400);
  db.exec(`INSERT INTO community_sessions VALUES('${id}','fixture','192.0.2.20','2026-01-01',datetime('now','+1 day'));
  INSERT INTO aio_vpn_guard_reviews_v1 VALUES('${id}','relay');`);
  const net=await preview('network');assert.equal(net.items.length,0);
@@ -134,8 +135,47 @@ test('Server endpoint enforces origin, scope, signature, TTL, user role and exac
  db.exec("UPDATE community_auth SET last_login_at=datetime('now')");
  assert.equal((await post(remove)).status,409);
  db.exec("UPDATE community_auth SET last_login_at=NULL");
+ // A last-second change after preview and after the API recheck must roll back
+ // the archive insert and all deletes, even if the request has a valid digest.
+ const savedBatch=d1.batch;
+ d1.batch=statements=>{
+   db.prepare('INSERT INTO aio_vip_grants(user_id) VALUES(?)').run(id);
+   return savedBatch(statements);
+ };
+ assert.equal((await post(remove)).ok,false);
+ assert.equal(db.prepare('SELECT count(*) n FROM community_profiles WHERE id=?').get(id).n,1);
+ assert.equal(db.prepare('SELECT count(*) n FROM aio_account_deletions_v2').get().n,0);
+ assert.equal(db.prepare("SELECT count(*) n FROM aio_security_journal WHERE event='account_deleted'").get().n,0);
+ d1.batch=savedBatch;
+ db.prepare('DELETE FROM aio_vip_grants WHERE user_id=?').run(id);
  assert.equal((await post(remove)).closed,1);
  assert.equal(db.prepare('SELECT count(*) n FROM community_profiles').get().n,1);
  assert.match(db.prepare('SELECT reason FROM aio_account_deletions_v2').get().reason,/Puste konto/);
  assert.equal(db.prepare("SELECT count(*) n FROM aio_security_journal WHERE user_id IS NULL").get().n,2);
+});
+test('Verification, concurrent use and a failed archive stop the pending-account flow',async()=>{
+ db.exec(`INSERT INTO community_profiles(id,display_name,role,created_at) VALUES('${id}','Fixture2','user',datetime('now','-9 days'));
+ INSERT INTO community_auth VALUES('${id}',NULL);
+ DELETE FROM aio_email_verifications WHERE user_id='${id}';
+ INSERT INTO aio_email_verifications VALUES('${id}',NULL,datetime('now','-9 days'));
+ INSERT INTO community_sessions VALUES('${id}','test_session','192.0.2.9',datetime('now'),datetime('now','+1 day'));`);
+ const guardStatement=d1.prepare("SELECT CASE WHEN EXISTS("+accountSql('pending',true)+") THEN 1 ELSE json_extract('STALE','$') END AS authorized").bind(owner,id);
+ const preDeleteStatements=[d1.prepare("INSERT INTO aio_ip_policy_cleanup_cooldowns_v1 VALUES('test_key',datetime('now'),datetime('now','+7 days'),'unverified_account_deleted')")];
+ const opts={guardStatement,preDeleteStatements,auditSource:'owner_bulk',ownerAuditReason:archiveReason('pending',rowset('pending')[0])};
+ const remove=()=>deleteAccountSafely({COMMUNITY_DB:d1},id,opts);
+ for(const sql of [
+  "UPDATE aio_email_verifications SET verified_at=datetime('now')",
+  "INSERT INTO community_posts(author_id) VALUES('"+id+"')",
+  "CREATE TRIGGER broken_history BEFORE INSERT ON aio_account_deletions_v2 BEGIN SELECT RAISE(ABORT,'archive unavailable'); END"
+ ]){
+  db.exec(sql);
+  await assert.rejects(remove);
+  assert.equal(db.prepare('SELECT count(*) n FROM community_sessions WHERE user_id=?').get(id).n,1);
+  assert.equal(db.prepare('SELECT count(*) n FROM aio_ip_policy_cleanup_cooldowns_v1').get().n,0);
+  db.exec("UPDATE aio_email_verifications SET verified_at=NULL; DELETE FROM community_posts; DROP TRIGGER IF EXISTS broken_history");
+ }
+ assert.equal((await remove()).deleted,true);
+ assert.equal(db.prepare('SELECT count(*) n FROM community_sessions WHERE user_id=?').get(id).n,0);
+ assert.equal(db.prepare('SELECT count(*) n FROM aio_ip_policy_cleanup_cooldowns_v1').get().n,1);
+ assert.equal(db.prepare("SELECT count(*) n FROM aio_account_deletions_v2 WHERE reason LIKE 'Niepotwierdzone%'").get().n,1);
 });

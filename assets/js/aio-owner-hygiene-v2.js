@@ -13,7 +13,6 @@
  }
  const status=(msg,err=false)=>{$('status').textContent=msg;$('status').className=err?'failed':'';};
  for(const b of buttons){
-   if(b.dataset.mode==='recent')b.hidden=Date.now()>=Date.parse('2026-12-19T00:00:00Z');
    b.addEventListener('click',async()=>{
      if(busy)return;
      const mode=b.dataset.mode,account=!['network','reauth'].includes(mode);
@@ -31,7 +30,7 @@
        $('title').textContent=b.textContent;
        $('kind').textContent=account?'Data rejestracji (UTC)':'Ocena historyczna';
        $('why').textContent=account?'E-mail':'Sesje z wykryciem';
-       $('details').textContent=account?(mode==='recent'?'Wyjątek dla niepotwierdzonych rejestracji sprzed 18 grudnia. Termin 7 dni jeszcze nie upłynął. ':'')+
+       $('details').textContent=account?
          'Trwałe usunięcie wszystkich profili z tej listy. Historia usunięć nie pozwala przywrócić konta.':
          (mode==='reauth'?'Wylogowanie obejmie również konta z dawnym oznaczeniem. Historia nie przesądza o używaniu takiej sieci teraz. ':'')+'Użytkownicy mogą zalogować się ponownie. Blokady i dostęp VIP pozostaną bez zmian.';
        for(const item of r.items){
