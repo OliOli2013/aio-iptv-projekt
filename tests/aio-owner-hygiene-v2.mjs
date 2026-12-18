@@ -1,0 +1,114 @@
+import {DatabaseSync} from 'node:sqlite';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {accountSql,sessionSignals,archiveReason,sessionsSql} from '../functions/_aio_owner_hygiene_v2.js';
+import {deleteAccountSafely} from '../functions/_aio_delete_account_v1.js';
+
+const owner='00000000-0000-4000-8000-000000000001',id='00000000-0000-4000-8000-000000000002';
+const db=new DatabaseSync(':memory:');
+db.exec(`PRAGMA foreign_keys=ON;
+CREATE TABLE community_profiles(id TEXT PRIMARY KEY,display_name,role,created_at,updated_at,avatar_key,avatar_url,bio,tuner_model,system_name,system_version,python_version,banned_until,trusted);
+CREATE TABLE community_auth(user_id,last_login_at);
+CREATE TABLE community_sessions(user_id,token_hash,ip_address,created_at,expires_at);
+CREATE TABLE aio_email_verifications(user_id,verified_at,sent_at);
+CREATE TABLE aio_vpn_guard_reviews_v1(user_id,verdict);
+CREATE TABLE aio_session_network_checks_v1(session_hash,verdict,expires_ms,checked_at);
+CREATE TABLE community_user_ips(user_id,event_count,last_seen_at);
+CREATE TABLE aio_security_journal(id,event,user_id REFERENCES community_profiles(id) ON DELETE SET NULL,created_at,device,detail);
+CREATE TABLE aio_multikonta_reviews_v2(user_id,peer_user_id,status);
+CREATE TABLE community_ip_blocks(target_user_id,created_by);
+CREATE TABLE aio_ip_policy_cleanup_cooldowns_v1(ip_key TEXT PRIMARY KEY,created_at,expires_at,reason);
+CREATE TABLE aio_ip_policy_claims(user_id,ip_key);
+INSERT INTO community_profiles(id,display_name,role,created_at) VALUES('${owner}','Admin','admin',datetime('now','-50 days')),('${id}','Fixture','user',datetime('now','-40 days'));
+INSERT INTO community_sessions VALUES('${owner}','owner_fixture','192.0.2.10',datetime('now'),datetime('now','+1 day'));
+INSERT INTO community_auth VALUES('${id}',NULL);
+INSERT INTO aio_email_verifications VALUES('${id}',datetime('now','-40 days'),datetime('now','-40 days'));
+INSERT INTO community_user_ips VALUES('${id}',1,datetime('now','-40 days'));
+INSERT INTO aio_security_journal VALUES('1','register_ok','${id}',datetime('now','-40 days'),'','');`);
+for(const match of accountSql('empty').matchAll(/FROM (\w+) x WHERE ([^)]+)/g)){
+ const columns=Array.from(match[2].matchAll(/x\.(\w+)=p.id/g),m=>m[1]);
+ db.exec('CREATE TABLE IF NOT EXISTS '+match[1]+'('+columns.join(',')+')');
+}
+const rowset=mode=>db.prepare(accountSql(mode)).all(owner);
+const d1={
+ prepare(sql){
+  let args=[];const q=db.prepare(sql);
+  return {bind(...values){args=values;return this;},all(){return {success:true,results:q.all(...args)};},first(){return q.get(...args);},run(){return q.run(...args);}};
+ },
+ batch(stmts){db.exec('BEGIN');try{const results=stmts.map(s=>s.all());db.exec('COMMIT');return results;}catch(e){db.exec('ROLLBACK');throw e;}}
+};
+test('Old empty account only, excluding later use, benefits, content, owner and re-verification',()=>{
+ assert.equal(rowset('empty').length,1);
+ assert.equal(db.prepare(accountSql('empty')).all(id).length,0);
+ assert.equal(rowset('pending').length,0);
+ assert.equal(rowset('recent').length,0);
+ assert.throws(()=>accountSql('delete'));
+ for(const sql of [
+  "UPDATE community_auth SET last_login_at=datetime('now')",
+  "UPDATE community_profiles SET role='admin'",
+  "UPDATE community_profiles SET banned_until='2099-12-31'",
+  "UPDATE community_user_ips SET event_count=2",
+  "UPDATE community_user_ips SET last_seen_at=datetime('now')",
+  "UPDATE community_profiles SET created_at=datetime('now','-25 days')",
+  "UPDATE aio_email_verifications SET verified_at=NULL",
+  "UPDATE aio_security_journal SET event='login_ok'",
+  "INSERT INTO aio_vip_grants(user_id) VALUES(?)",
+  "INSERT INTO aio_owner_downloads(user_id) VALUES(?)",
+  "INSERT INTO aio_list_inbox(sender_id) VALUES(?)",
+  "INSERT INTO community_posts(author_id) VALUES(?)",
+  "INSERT INTO aio_multikonta_reviews_v2(peer_user_id,status) VALUES(?,'pending')",
+  "INSERT INTO community_sessions(user_id,expires_at) VALUES(?,datetime('now','+1 day'))"
+ ]){
+  db.exec('SAVEPOINT t');db.prepare(sql).run(...(sql.includes('?')?[id]:[]));
+  assert.equal(rowset('empty').length,0,sql);db.exec('ROLLBACK TO t; RELEASE t');
+ }
+});
+test('Unconfirmed requires a pending record. A resend closes the 7-day path',()=>{
+ db.exec('SAVEPOINT u; UPDATE aio_email_verifications SET verified_at=NULL');
+ assert.equal(rowset('pending').length,1);
+ db.exec("UPDATE aio_email_verifications SET sent_at=datetime('now')");
+ assert.equal(rowset('pending').length,0);
+ db.exec("DELETE FROM aio_email_verifications");
+ assert.equal(rowset('pending').length,0);assert.equal(rowset('recent').length,0);
+ db.exec('ROLLBACK TO u; RELEASE u');
+});
+test('Live signal, historic flag and stale verdicts remain separate',()=>{
+ assert.equal(db.prepare(sessionsSql).all(owner).length,0);
+ assert.deepEqual(sessionSignals({history:'proxy',current_kind:'clean'},{kind:'vpn'}),{active:'clean',confirmed:false,flagged:true});
+ for(const v of ['vpn','tor','proxy','relay'])assert.equal(sessionSignals({},{kind:v}).confirmed,true);
+ for(const v of ['datacenter','mobile','unknown','clean'])assert.equal(sessionSignals({history:v},{kind:v}).flagged,false);
+ assert.equal(sessionSignals({history:'vpn'}).confirmed,false);
+});
+test('Server endpoint enforces origin, scope, signature, TTL, user role and exact session list',async()=>{
+ const api=readFileSync(new URL('../functions/api/aio-owner-cleanup-once.js',import.meta.url),'utf8');
+ const deps={accountSql,sessionSignals,archiveReason,sessionsSql,cohorts:['empty','recent','pending'],deleteAccountSafely,
+  publicNetworkIp:x=>x,getOwnerId:async()=>owner,requireAdmin:async()=>({tokenHash:'owner_fixture',user:{role:'admin',id:owner,is_owner:true}}),
+  sha256:async s=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).toString('base64url'),
+  lookupVpnIps:async(e,ips,opts)=>{assert.equal(opts.maxRemote,0);return {values:new Map()};}};
+ const call=new Function(...Object.keys(deps),api.replace(/^import .+;$/gm,'').replaceAll('export async function','async function')+'\nreturn onRequestPost;')(...Object.values(deps));
+ const post=async(b,origin='https://owner.example')=>{const res=await call({env:{COMMUNITY_DB:d1},request:new Request('https://owner.example/api/aio-owner-cleanup-once',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(b)})});return {status:res.status,...await res.json()};};
+ const preview=mode=>post({action:'preview',mode});
+ assert.equal((await post({action:'preview',mode:'empty'},'https://cross.example')).status,403);
+ assert.equal((await post({action:'delete'})).status,400);
+ db.exec(`INSERT INTO community_sessions VALUES('${id}','fixture','192.0.2.20','2026-01-01',datetime('now','+1 day'));
+ INSERT INTO aio_vpn_guard_reviews_v1 VALUES('${id}','relay');`);
+ const net=await preview('network');assert.equal(net.items.length,0);
+ const reauth=await preview('reauth');assert.equal(reauth.items.length,1);assert.ok(!JSON.stringify(reauth).includes('192.0.2.'));
+ const act={...reauth.items[0],time:reauth.time,mode:'reauth',confirm:'WYLOGUJ',action:'apply'};
+ assert.equal((await post({...act,digest:'fake'})).status,409);
+ assert.equal((await post({...act,time:1})).status,409);
+ assert.equal((await post(act)).closed,1);
+ assert.equal((await post(act)).status,409);
+ assert.equal(db.prepare('SELECT count(*) n FROM community_sessions WHERE user_id=?').get(owner).n,1);
+ db.exec("DELETE FROM aio_security_journal WHERE event='owner_session_reauth'");
+ const data=await preview('empty');assert.equal(data.items.length,1);
+ const remove={...data.items[0],action:'apply',mode:'empty',time:data.time,confirm:'USUN KONTA'};
+ db.exec("UPDATE community_auth SET last_login_at=datetime('now')");
+ assert.equal((await post(remove)).status,409);
+ db.exec("UPDATE community_auth SET last_login_at=NULL");
+ assert.equal((await post(remove)).closed,1);
+ assert.equal(db.prepare('SELECT count(*) n FROM community_profiles').get().n,1);
+ assert.match(db.prepare('SELECT reason FROM aio_account_deletions_v2').get().reason,/Puste konto/);
+ assert.equal(db.prepare("SELECT count(*) n FROM aio_security_journal WHERE user_id IS NULL").get().n,2);
+});

@@ -13,6 +13,12 @@ on:
       - 'privacy-community.html'
       - 'tests/aio-vpn-guard-v1.mjs'
       - '.github/workflows/aio-vpn-guard-v1.yml'
+      - 'functions/_aio_owner_hygiene_v2.js'
+      - 'functions/api/aio-owner-cleanup-once.js'
+      - 'functions/_aio_delete_account_v1.js'
+      - 'assets/js/aio-owner-hygiene-v2.js'
+      - 'aio-owner-cleanup-once.html'
+      - 'tests/aio-owner-hygiene-v2.mjs'
   pull_request:
 permissions:
   contents: read
@@ -35,6 +41,11 @@ jobs:
           node --check assets/js/aio-owner-layout-v4.js
       - name: VPN registration and owner scans — mocked D1 and provider
         run: node tests/aio-vpn-guard-v1.mjs .
+      - name: Owner cleanup guards and session revocation
+        run: |
+          node --check functions/api/aio-owner-cleanup-once.js
+          node --check assets/js/aio-owner-hygiene-v2.js
+          node --experimental-sqlite --test tests/aio-owner-hygiene-v2.mjs
       - name: Cloudflare public output
         run: |
           python3 scripts/aio_pages_public_build_v1.py

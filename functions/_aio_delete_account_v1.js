@@ -55,7 +55,7 @@ export async function deleteAccountSafely(env, userId, options = {}) {
   const reason={
     owner_request:'Wniosek użytkownika zatwierdzony przez właściciela',
     owner_cleanup:'Brak weryfikacji e-maila po 7 dniach',
-    owner_bulk:'Zatwierdzone zbiorcze porządkowanie kont',
+    owner_bulk:String(options.ownerAuditReason||'Zatwierdzone zbiorcze porządkowanie kont').slice(0,180),
     owner_direct:directReasons.get(options.reasonCode)||'Ręczna decyzja właściciela'
   }[source]||'Brak informacji o przyczynie';
   const at=new Date().toISOString();
