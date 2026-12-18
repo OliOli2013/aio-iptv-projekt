@@ -55,5 +55,5 @@
   .aio-orbit-site main .aio-tile-action{margin-top:auto!important;padding-top:.85rem;color:#ffcba7!important;font-weight:650}
   .aio-orbit-site main .aio-catalog-more{margin-top:1.35rem!important}
   .aio-orbit-site main .aio-catalog-intro .aio-art-image{max-height:12rem!important;width:auto!important;max-width:100%!important;object-fit:contain!important}
-  @media(max-width:46rem){.aio-orbit-site main .aio-catalog-intro .aio-art-image{display:none!important}.aio-orbit-site main .aio-catalog-intro .aio-art-intro{grid-template-columns:1fr!important}}
+  @media(max-width:46rem){.aio-orbit-site main .aio-catalog-intro .aio-art-image{display:block!important;width:min(100%,9rem)!important;height:auto!important;max-height:6rem!important;margin-inline:auto!important}.aio-orbit-site main .aio-catalog-intro .aio-art-intro{grid-template-columns:1fr!important}}
 }

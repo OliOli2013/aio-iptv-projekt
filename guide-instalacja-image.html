@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-reader.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-receivers.css?v=20261218-modele">
-<link rel="stylesheet" href="/assets/css/aio-image-install.css?v=20261218-modele">
+<link rel="stylesheet" href="/assets/css/aio-image-install.css?v=20261218-2">
 </head>
 <body class="aio-orbit-site aio-header-v2 aio-header-v3 aio-header-v4 site-final-v1">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -91,9 +91,18 @@
     </header>
     <section class="ig-box" id="ig-install" aria-label="Instalacja według modelu">
       <div class="ig-row"><h2>Wybierz odbiornik</h2><button type="button" class="ig-action" id="ig-profile" disabled>Użyj mojego tunera</button></div>
-      <label class="ig-field ig-search">Wyszukaj w całym katalogu
-        <input type="search" id="ig-search" placeholder="Np. SF8008, H9S SE, Duo 4K…" maxlength="64" autocomplete="off" disabled>
-      </label>
+      <div class="ig-two ig-search">
+        <label class="ig-field">Wyszukaj tuner
+          <input type="search" id="ig-search" placeholder="Np. SF8008, H9S SE, Duo 4K…" maxlength="64" autocomplete="off" disabled>
+        </label>
+        <label class="ig-field">Pokaż modele
+          <select id="ig-scope" disabled>
+            <option value="all">Wszystkie modele</option>
+            <option value="steps">Z instrukcją dla modelu lub kopii</option>
+            <option value="copy">Z kopią Multi-Click</option>
+          </select>
+        </label>
+      </div>
       <div class="ig-results" id="ig-results" aria-live="polite"></div>
       <div class="ig-two">
         <label class="ig-field">Marka<select id="ig-brand" disabled><option value="">Wybierz markę</option></select></label>
@@ -157,6 +166,6 @@
 <script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit-reader.js?v=20261204-orbit-palette-v4"></script>
-<script type="module" src="/assets/js/aio-image-install.mjs?v=20261218-modele"></script>
+<script type="module" src="/assets/js/aio-image-install.mjs?v=20261218-2"></script>
 </body>
 </html>

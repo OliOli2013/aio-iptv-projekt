@@ -57,7 +57,19 @@ for(const r of rows){
     if(!method.id.startsWith('multi-'))assert.equal(new URL(method.source).protocol,'https:');
   }
 }
-assert.ok(coverage>=130);
+assert.ok(coverage>=150);
+for(const r of rows){
+  const d=deviceMethod(r,usb);
+  if(d?.id==='hd-080'){
+    assert.equal(d.manualChoice,true,r.name);
+    assert.ok(d.source.endsWith('/'+sources.hdsatelit[r.name]+'/'),r.name);
+  }
+}
+assert.equal(deviceMethod(row('octagon','SF8008 Mini'),usb).id,'mini-spa');
+assert.equal(deviceMethod(row('dreambox','DM800 SE V2'),usb).id,'secondstage');
+assert.equal(deviceMethod(row('dreambox','DM920 UHD'),usb).id,'dream');
+assert.equal(deviceMethod(row('zgemma','H8.2H Plus'),usb).id,'hd-080');
+assert.equal(deviceMethod(row('zgemma','H8.2H SE'),usb).id,'atv-recovery');
 assert.equal(packageFor(row('zgemma','H9S')).id,'multi-161');
 assert.equal(packageFor(row('zgemma','H9S SE')).id,'multi-145');
 assert.equal(packageFor(row('zgemma','H9.2S SE')),undefined);

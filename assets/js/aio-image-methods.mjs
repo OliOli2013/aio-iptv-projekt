@@ -83,6 +83,82 @@ function vu(model){
       'Wyłącz odbiornik i odłącz inne nośniki. Włóż pendrive do '+port+' i włącz tuner.',start,
       led||classic?'Zaczekaj na sygnał zakończenia. Wyjmij USB i uruchom odbiornik ponownie.':wait]};
 }
+// An HD Satelit beta must be selected explicitly. These filenames and slot constraints
+// belong to the referenced 0.8.0 package, never to a different distribution or release.
+const hdMulti={
+  'AX HD51':['ax-hd51','ax51-20261127.zip'],
+  'Novaler Multibox 4K':['novaler-multibox-4k','novaler4k-20261205_multi.zip'],
+  'Novaler Multibox 4K PRO':['novaler-multibox-4k-pro','novaler4kpro-20261205_multi.zip'],
+  'Novaler Multibox 4K SE':['novaler-multibox-4k-se','novaler4kse-20261205_multi.zip'],
+  'PULSe 4K':['ab-com-pulse-4k','pulse4k-20261207_mmc.zip'],
+  'Qviart Dual 4K':['qviart-dual-4k-uhd','dual-20261205_mmc.zip'],
+  'Zgemma H9.2H SE':['zgemma-h9-2h-se','zgemmah92hse-20261205_multi.zip']
+};
+function hdBeta(row){
+  const single=row.brand==='zgemma'&&row.model==='H8.2H Plus';
+  if(!single&&!Object.hasOwn(hdMulti,row.name))return;
+  const [slug,file]=single?['zgemma-h8-2h-plus','zgemmah82hplus-20261128.zip']:hdMulti[row.name];
+  const check='Na stronie HD Satelit sprawdź model i sumę SHA-256 paczki hdsatelit-0.8.0-'+file+'. Jeżeli masz inną wersję lub suma się różni, przerwij.';
+  return {id:'hd-080',title:'HD Satelit 0.8.0 · beta',manualChoice:true,
+    reference:'HD Satelit · '+row.name,source:'https://stb.hdsatelit.com/en/receptoare/'+slug+'/',
+    warning:'Wydanie testowe. Przygotuj pełną kopię i sprawdź, jak wrócić do poprzedniego systemu. '+
+      (single?'Procedura zastąpi obecny system na H8.2H Plus.':'Wymagany działający multiboot i wolny slot Linux od 2 do 4. Nie wybieraj pełnego recovery.'),
+    steps:single?[check,
+      'Skopiuj spakowany ZIP do głównego katalogu pendrive’a FAT32. Podłącz go do uruchomionego tunera z fabrycznym image.',
+      'Otwórz Menu → Ustawienia → Zarządzanie oprogramowaniem → Flash Online → Downloaded images. Wybierz wskazany ZIP i opcję Flash Image.',
+      'Po zabezpieczeniu danych poza tunerem pomiń kolejną kopię ustawień. Wybierz Clean, aby uruchomić system bez przywracania konfiguracji.',wait]:[check,
+      'Pozostaw ZIP w całości. Skopiuj go na USB lub dysk do folderu używanego przez menedżer obrazów, zwykle images.',
+      'W działającym systemie przejdź do Flash image → Downloaded images. Wybierz sprawdzony plik. Jeśli go nie widać, nie wymuszaj instalacji.',
+      'Sprawdź, który slot jest aktywny. Wskaż pusty, nieaktywny slot 2, 3 albo 4. Jeżeli nie ma takiego miejsca, przerwij.',boot]};
+}
+function oldDream(model){
+  const sources={
+    'DM500 HD':'https://www.linuxsat-support.com/cms/article/10-how-to-flash-a-dreambox-dm500-hd-via-a-browser/',
+    'DM800 HD':'https://stb.hdsatelit.com/en/receptoare/dreambox-dm800hd/',
+    'DM800 SE':'https://dreambox.de/board/index.php?postID=249217&thread%2F26974-dm800-hd-se-original-software-installieren%2F=',
+    'DM800 SE V2':'https://stb.hdsatelit.com/en/receptoare/dreambox-dm800sev2/',
+    'DM7020 HD':'https://ww.dmm-tv.com/dreambox/DM7020HD/Manual/dm7020hd_user_manual.pdf#page=81',
+    'DM8000 HD':'https://openpli.org/docs/boxtype/dm7025/installation-on-dm7025-dm800-or-dm8000/'
+  };
+  if(!Object.hasOwn(sources,model))return;
+  const start=model==='DM500 HD'
+    ?'Przytrzymaj przedni Power i włącz zasilanie. Gdy dioda zmieni kolor, zwolnij przycisk. Odczytaj adres przydzielony tunerowi w routerze.'
+    :'Przytrzymaj na panelu '+(model==='DM8000 HD'?'przycisk strzałki w dół obok wyświetlacza':'Power')+' i włącz zasilanie. Po komunikacie STOP zwolnij przycisk. Odczytaj przydzielony adres IP z wyświetlacza.';
+  return {id:'secondstage',title:'Plik NFI przez LAN',reference:'Wejście do bootloadera · '+model,source:sources[model],
+    warning:'Tylko dla oryginalnego Dreambox '+model+' z obsługą plików NFI. Sprawdź rewizję i wersję Secondstage Loader. Wgranie obrazu zastąpi obecny system. Plik startowy dla systemu na USB nie jest pełnym image.',
+    steps:['Zapisz na komputerze pełny obraz .nfi dla tego modelu. Połącz tuner przewodem z routerem z DHCP. Komputer musi być w tej samej sieci. Całkowicie wyłącz tuner.',
+      start,'Otwórz w przeglądarce adres IP odbiornika. Sprawdź, czy bootloader rozpoznał właściwy model i udostępnia opcję Firmware upgrade.',
+      'Wybierz Firmware upgrade, wskaż plik .nfi i zatwierdź przez Flash. Jeśli przesyłanie się nie zacznie, sprawdź zgodność przeglądarki z bootloaderem.',
+      'Poczekaj na potwierdzenie zakończenia. Uruchom tuner ponownie przyciskiem Reboot i sprawdź wersję image.']};
+}
+function zgemmaUSB(model){
+  const sources={
+    'H2H':'https://www.zgemma.org/uploads/3/4/8/7/34872893/zgemma_h.2h_manual.pdf#page=27',
+    'H2S':'https://sat-mar.com.pl/pliki/ZGEMMA_H2S_Polish.pdf#page=27',
+    'H5':'https://sat-mar.com.pl/pliki/ZGEMMA_H5_Polish.pdf#page=27',
+    'H5.2S':'https://manualsplanet.com/manualPdf/zgemma-h52s.pdf#page=28',
+    'H5.2S Plus':'https://ww.zgemma.org/uploads/3/4/8/7/34872893/zgemma_h5.2s_.pdf#page=28',
+    'H8.2H':'https://zgemma.org/wp-content/uploads/2026/11/H8.2H-flash-openATV.pdf',
+    'H8.2H SE':'https://zgemma.org/wp-content/uploads/2026/11/H8.2H-SE-reflash-way-for-openATV.pdf'
+  };
+  if(!Object.hasOwn(sources,model))return;
+  const ref={reference:'Instrukcja Zgemma · '+model,source:sources[model]};
+  if(model==='H8.2H'||model==='H8.2H SE'){
+    const symbol=model==='H8.2H'?'zgemmah82h':'zgemmah8se';
+    return {...ref,id:'atv-recovery',manualChoice:true,title:'OpenATV · recovery USB',
+      warning:'Pełna instalacja dla '+model+'. Może usunąć bieżący system i dane. Ta metoda wymaga paczki recovery_usb.zip.',
+      steps:[fat,'Pobierz plik z oznaczeniem '+symbol+' i zakończeniem _recovery_usb.zip. Pomiń paczkę _nand.zip.',
+        unzip,standby,button+' Puść przycisk, gdy logo na obudowie zacznie migać.',wait]};
+  }
+  const front=model==='H2S'||model==='H5';
+  const folder=model==='H5'?'katalog zgemma z niezmienioną zawartością':model==='H2H'||model==='H2S'?'zgemma/h3/':'zgemma/h5/';
+  return {...ref,id:'zgemma-usb',title:'Instalacja z tylnego USB',
+    warning:'Dotyczy paczki USB dla '+model+'. Różne modele mogą mieć taki sam układ katalogów. Nie zmieniaj nazw folderów ani plików force i noforce.',
+    steps:[fat,'Rozpakuj obraz do katalogu głównego USB. Sprawdź, czy na nośniku jest '+folder+'.',
+      'Wyłącz zasilanie odbiornika i włóż nośnik do tylnego USB.',
+      front?'Przytrzymaj Standby na obudowie i włącz zasilanie. Obserwuj FLSH. Zwolnij przycisk po pojawieniu się BOOT.':
+      'Włącz odbiornik. Po pojawieniu się USB na wyświetlaczu naciśnij Power. Jeśli zapis już ruszył, niczego nie naciskaj.',wait]};
+}
 function dream(model){
   const front=['DM820 HD','DM7080 HD'].includes(model);
   if(!front&&!['DM520','DM525','DM900 UHD','DM920 UHD','One Ultra HD','Two Ultra HD'].includes(model))return;
@@ -104,8 +180,10 @@ export function deviceMethod(row,usb){
      standby+' Włącz zasilanie.',entry.start,entry.finish||wait],
     entry.warning||'Instrukcja dla klasycznego wydania USB opisanego w poradniku OpenViX. Sprawdź rewizję i układ plików. Nowsze wydania mogą wymagać innej metody.');
   if(brand==='vuplus')return vu(model);
-  if(brand==='dreambox')return dream(model);
+  if(brand==='dreambox')return dream(model)||oldDream(model);
   if(brand==='zgemma'){
+    const usbMethod=zgemmaUSB(model);
+    if(usbMethod)return usbMethod;
     if(['H9S','H9.2S','H9.2H','H9T','i55 Plus'].includes(model))
       return vix('vix-reset','OpenViX z USB i przycisk Reset',model==='i55 Plus'?'https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Zgemma%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Zgemma%20i55%20plus%20by%20USB.pdf':'https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Zgemma%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Zgemma%20H9%20Series%20by%20USB.pdf',h9,'Wyłącznie klasyczna paczka USB dla '+model+'. Jeśli w paczce brakuje któregoś pliku, przerwij. Nie dokładaj plików z innego wydania.');
     if(model==='H9S SE')return vix('vix-mmc','OpenViX · Boot Menu','https://www.openvix.co.uk/openvix-builds/Guides%20and%20Tutorials/Flashing%20Guides/Zgemma%20USB%20Flashing%20Guides/How%20to%20flash%20a%20Zgemma%20H9S%20SE%20by%20USB.pdf',
@@ -114,6 +192,12 @@ export function deviceMethod(row,usb){
     if(model==='H9 Combo')return {id:'h9combo',title:'Boot Menu · multiboot',warning:noRecovery,reference:'Zgemma · instrukcja PDF',source:'https://zgemma.org/uploads/3/4/8/7/34872893/how_to_use__zgemma_multiboot.pdf',
       steps:['Na USB FAT32 skopiuj obraz H9 Combo _mmc.zip w całości. Otwórz już zainstalowane Boot Menu. Jeśli go nie masz, sprawdź oddzielną instrukcję recovery producenta.',menu,slot,boot]};
   }
+  if(brand==='octagon'&&model==='SF8008 Mini')
+    return {id:'mini-spa',title:'OpenSPA · USB dla Mini',reference:'OpenSPA · SF8008 Mini',source:'https://openspa.info/threads/instalar-openspa-en-octagon-sf8008-mini-por-usb.52720/',
+      warning:'Tylko dla pakietu OpenSPA dla Mini opisanego w instrukcji. Sprawdź sposób przygotowania paczki w swoim wydaniu. '+noRecovery,
+      steps:[fat,'Wybierz wariant _mmc.zip dla Mini. W wydaniu z tej instrukcji rozpakuj zawartość wprost na USB. Jeżeli wydawca wymaga zapisu ZIP w całości, stosuj jego instrukcję.',
+      'Odłącz zasilanie i podłącz nośnik do prawego portu USB. Przytrzymaj boczny Recovery i włącz zasilanie. Zwolnij przy UPDT.',
+      'Wybierz USB Multiboot Image Upgrade. Jeśli masz tylko Flash Recovery Image, przerwij.',slot,boot]};
   if(brand==='octagon'&&['SF8008','SF8008 Single','SF8008 Twin','SF8008 Combo'].includes(model))
     return {id:'sf8008',title:'OpenBH · USB Multiboot',reference:'OpenBH · SF8008',source:'https://board.openbh.net/threads/howto-flash-the-octagon-sf8008.248/',
       warning:noRecovery,steps:['Zostaw paczkę sf8008 … _mmc.zip spakowaną. Skopiuj do katalogu głównego pendrive’a FAT32.',
@@ -135,4 +219,5 @@ export function deviceMethod(row,usb){
     steps:[fat,'Wypakuj dedykowane recovery_emmc.zip dla wersji Pro wprost na pendrive. Sprawdź pliki według dokumentacji paczki.',
       'Wyłącz odbiornik i włóż nośnik do tylnego USB 2.0. Trzymaj przedni Standby i włącz tuner z tyłu. Puść przy UPDT.',
       'Dopiero po potwierdzeniu zakresu kasowania wybierz w menu telewizora wgranie Recovery z USB i zatwierdź OK.',wait]};
+  return hdBeta(row);
 }

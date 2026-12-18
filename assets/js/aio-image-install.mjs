@@ -1,9 +1,9 @@
 import {getHierarchy,receivers,readReceiver,searchKey,reportReceiver} from './aio-receivers.mjs?v=20261218-modele';
-import {deviceMethod,runningATV,backupMethod,packageFor,cardLink} from './aio-image-methods.mjs?v=20261218-modele';
+import {deviceMethod,runningATV,backupMethod,packageFor,cardLink} from './aio-image-methods.mjs?v=20261218-2';
 import {mountCompare} from './aio-image-compare.mjs?v=20261218-modele';
 
 const $=id=>document.getElementById('ig-'+id);
-const brand=$('brand'),model=$('model'),search=$('search'),results=$('results');
+const brand=$('brand'),model=$('model'),search=$('search'),results=$('results'),scope=$('scope');
 const title=$('title').textContent,intro=$('intro').textContent;
 const el=(tag,text,cl)=>{
   const node=document.createElement(tag);
@@ -27,7 +27,23 @@ async function json(path,fallback){
   }catch{ /* Each unavailable catalogue is isolated. */ }
   return fallback;
 }
-let hierarchy,rows=[],sources={},usb=[],packages=[],redraw;
+let hierarchy,rows=[],visibleRows=[],sources={},usb=[],packages=[],redraw;
+const available=new Map();
+function populateScope(){
+  const filter=scope.value;
+  visibleRows=rows.filter(row=>{
+    const {device,entry}=available.get(row);
+    return filter==='all'||entry||(filter==='steps'&&device);
+  });
+  const brands=new Map(visibleRows.map(row=>[row.brand,row.label]));
+  brand.replaceChildren(new Option('Wybierz markę',''));
+  for(const [id,label] of brands)brand.add(new Option(label,id));
+  $('stats').textContent=filter==='all'?brands.size+' marek · '+rows.length+' modeli i wariantów':
+    'Modele w filtrze: '+visibleRows.length+' z '+rows.length;
+  for(const button of $('suggestions').querySelectorAll('button')){
+    button.hidden=!visibleRows.some(row=>row.name===button.textContent);
+  }
+}
 function showView(){
   const compare=new URLSearchParams(location.search).get('widok')==='porownanie';
   $('install').hidden=compare;$('compare').hidden=!compare;
@@ -91,8 +107,7 @@ function checklist(row,method){
   refresh(false);
 }
 function renderReceiver(row,requested){
-  const device=deviceMethod(row,usb),backup=packageFor(row);
-  const entry=backup&&packages?.find(item=>item.href==='/api/aio-member-download?id='+backup.id&&item.category==='Systemy');
+  const {device,backup,entry}=available.get(row);
   const links=$('links'),refs=$('sources'),choice=$('choice'),steps=$('steps');
   $('name').textContent=row.name;
   links.replaceChildren();refs.replaceChildren();choice.replaceChildren();steps.replaceChildren();
@@ -105,12 +120,17 @@ function renderReceiver(row,requested){
   if(hd)refs.append(link('Karta modelu w HD Satelit ↗','https://stb.hdsatelit.com/en/receptoare/'+hd+'/'));
   refs.append(link('Czyste image','systems.html#czyste-systemy'),
     action('Zgłoś brak instrukcji',()=>reportReceiver(row.label,row.model),'ig-link'));
-  const methods=[device,entry&&backupMethod(backup),runningATV].filter(Boolean);
+  const copy=entry&&backupMethod(backup);
+  const methods=[device,copy,runningATV].filter(Boolean);
   function choose(method){
     saveQuery(method?.id);
     for(const button of choice.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.method===method?.id));
     if(method)checklist(row,method);
-    else{
+    else if(device?.manualChoice){
+      steps.replaceChildren(el('h3','Wybierz rodzaj instalacji'),
+        el('p',device.warning,'ig-notice'),
+        el('p','Instrukcję dla wskazanego wydania otworzysz przyciskiem „'+device.title+'”. Jeśli korzystasz z innego wydania, sprawdź jego dokumentację.','ig-note'));
+    }else{
       steps.replaceChildren(el('h3','Brak potwierdzonej procedury startowej dla tego wariantu'),
         el('p','Jeśli odbiornik uruchamia OpenATV i udostępnia menedżer obrazów, możesz sprawdzić metodę z menu. Gdy tuner nie startuje, skorzystaj z dokumentacji swojej wersji sprzętu lub zgłoś brak instrukcji.','ig-notice'));
     }
@@ -118,11 +138,11 @@ function renderReceiver(row,requested){
   for(const method of methods){
     const button=action(method.title,()=>choose(method));button.dataset.method=method.id;choice.append(button);
   }
-  choose(methods.find(m=>m.id===requested)||device||(entry?methods[0]:null));
+  choose(methods.find(m=>m.id===requested)||(device?.manualChoice?copy:device||copy));
 }
 function select(make,variant,method){
   search.value='';results.replaceChildren();notice('');
-  const list=rows.filter(x=>x.brand===make);
+  const list=visibleRows.filter(x=>x.brand===make);
   brand.value=list.length?make:'';
   model.replaceChildren(new Option(list.length?'Wybierz dokładny model':'Najpierw wybierz markę',''));
   for(const row of list)model.add(new Option(row.model,row.model));
@@ -136,6 +156,7 @@ function select(make,variant,method){
   }
 }
 function useProfile(){
+  if(scope.value!=='all'){scope.value='all';populateScope();}
   const row=readReceiver(hierarchy,rows);
   if(row)select(row.brand,row.model);
   else{
@@ -145,6 +166,7 @@ function useProfile(){
 }
 function fromURL(){
   if(!hierarchy)return;
+  if(scope.value!=='all'){scope.value='all';populateScope();}
   const q=new URLSearchParams(location.search);
   if(q.get('profil')==='1'&&!q.has('brand'))useProfile();
   else select(q.get('brand')||'',q.get('model')||'',q.get('metoda')||'');
@@ -152,11 +174,12 @@ function fromURL(){
 function suggest(){
   results.replaceChildren();
   const term=searchKey(search.value);
+  $('suggestions').hidden=!!term||!!brand.value;
   if(!term)return;
-  const hits=rows.filter(row=>searchKey(row.name).includes(term)||searchKey(sources.openatv?.[row.brand]?.[row.model]).includes(term));
+  const hits=visibleRows.filter(row=>searchKey(row.name).includes(term)||searchKey(sources.openatv?.[row.brand]?.[row.model]).includes(term));
   hits.sort((a,b)=>Number(searchKey(b.model)===term)-Number(searchKey(a.model)===term));
   for(const row of hits.slice(0,10))results.append(action(row.name,()=>{select(row.brand,row.model);model.focus({preventScroll:true});}));
-  if(!hits.length)results.append(el('small','Brak wyników. Sprawdź symbol lub zgłoś brakujący model.'));
+  if(!hits.length)results.append(el('small',scope.value==='all'?'Brak wyników. Sprawdź symbol lub zgłoś brakujący model.':'Brak wyników w tym filtrze. Wybierz „Wszystkie modele”.'));
   if(hits.length>10)results.append(el('small','Widoczne 10 z '+hits.length+'. Dopisz kolejny znak, aby zawęzić wyniki.'));
 }
 showView();
@@ -165,10 +188,22 @@ redraw=mountCompare(await json('academy-system-branding',{}));
 try{
   [hierarchy,sources,usb,packages]=await Promise.all([getHierarchy(),json('receiver-sources',{}),json('receiver-usb',[]),json('downloads',null)]);
   rows=receivers(hierarchy);
-  const brands=Object.entries(hierarchy.brands).filter(([,b])=>b.models.length);
-  for(const [id,b] of brands)brand.add(new Option(b.label,id));
-  $('stats').textContent=brands.length+' marek · '+rows.length+' modeli i wariantów';
-  for(const control of [search,brand,$('report'),$('profile')])control.disabled=false;
+  if(!Array.isArray(packages))packages=null;
+  if(!Array.isArray(usb))usb=[];
+  for(const row of rows){
+    const backup=packageFor(row),device=deviceMethod(row,usb);
+    const entry=backup&&packages?.find(item=>item.href==='/api/aio-member-download?id='+backup.id&&item.category==='Systemy');
+    available.set(row,{device,backup,entry});
+  }
+  scope.options[2].disabled=!packages;
+  for(const control of [search,scope,brand,$('report'),$('profile')])control.disabled=false;
+  scope.onchange=()=>{
+    const make=brand.value,variant=model.value,value=search.value;
+    populateScope();
+    const keep=visibleRows.some(row=>row.brand===make&&row.model===variant);
+    select(keep?make:'',keep?variant:'',new URLSearchParams(location.search).get('metoda'));
+    search.value=value;suggest();
+  };
   $('report').onclick=()=>reportReceiver(hierarchy.brands[brand.value]?.label);
   $('profile').onclick=useProfile;
   brand.onchange=()=>select(brand.value,'');model.onchange=()=>select(brand.value,model.value);
@@ -182,7 +217,7 @@ try{
     const row=rows.find(x=>x.brand===id&&x.model===variant);
     if(row)$('suggestions').append(action(row.name,()=>select(id,variant)));
   }
-  fromURL();
+  scope.value='all';populateScope();fromURL();
 }catch(error){
   $('stats').textContent='Nie udało się otworzyć katalogu.';
   notice('Odśwież stronę lub sprawdź ');
