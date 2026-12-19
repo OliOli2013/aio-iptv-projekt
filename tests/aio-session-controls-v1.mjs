@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {sessionSteps,NETWORK_NOTICE_SQL,SESSION_DETAILS_SQL,SESSION_BELL_SQL} from '../functions/_aio_session_controls_v1.js';
+import {sessionSteps,NETWORK_NOTICE_SQL,DELIVERY_BURST_SQL,SESSION_DETAILS_SQL,SESSION_BELL_SQL} from '../functions/_aio_session_controls_v1.js';
 
 function setup(){
  const db=new DatabaseSync(':memory:');
@@ -106,4 +106,25 @@ test('Both sign-in methods and registration include session enforcement before c
   assert.equal(text.match(/INSERT INTO community_sessions/g).length,expected);
   assert.equal(text.match(/INSERT INTO community_sessions[^;]+?\.\.\.await sessionGuard\(/g).length,expected);
  }
+});
+
+test('A delivery burst is scoped to one user, deduplicated for an hour and never revokes sessions',()=>{
+ const {event,db,alerts,insert,current}=setup();
+ const burst=id=>db.prepare(DELIVERY_BURST_SQL).run(crypto.randomUUID(),id).changes;
+ insert('a','keep');
+ event('old','a','download_issued','net-a','-11 minutes');
+ event('denied','a','download_denied');event('different','b','download_issued');
+ for(let i=0;i<11;i++){
+   event('p'+i,'a',i%2?'external_link_handoff':'post_link_handoff');
+   assert.equal(burst('p'+i),0);
+ }
+ assert.equal(alerts().length,0);
+ event('zip','a','download_issued');assert.equal(burst('zip'),1);
+ event('more','a','download_issued');assert.equal(burst('more'),0);
+ assert.equal(burst('denied'),0);assert.equal(alerts()[0].bursts,1);
+ for(let i=0;i<14;i++){event('x'+i,'x','download_issued');assert.equal(burst('x'+i),0);}
+ db.exec("UPDATE aio_security_journal SET created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now','-61 minutes') WHERE event='paid_burst_attention'");
+ event('again','a','post_link_handoff');assert.equal(burst('again'),1);
+ assert.equal(alerts().length,1);assert.equal(alerts()[0].bursts,2);
+ assert.deepEqual(current('a'),['keep']);
 });

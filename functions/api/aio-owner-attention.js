@@ -21,7 +21,7 @@ const response=(data,status=200)=>new Response(JSON.stringify(data),{status,head
 const DEFINITIONS = [
   {
     id:'session-alerts',title:'Sesje i korzystanie z płatnego dostępu',
-    detail:'Zobacz konta z dużą liczbą sesji, częstymi logowaniami lub wydaniami plików z różnych IP.',
+    detail:'Zobacz konta z dużą liczbą sesji, częstymi logowaniami, serią wydań plików lub linków albo zmianą IP przy pobieraniu.',
     href:'/aio-owner-cleanup-once#alerty',icon:'⛨',priority:'high',sql:SESSION_NOTICE_SQL
   },
   {

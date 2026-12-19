@@ -14,7 +14,7 @@ Serwis dla użytkowników Enigma2. W katalogu znajdziesz numer wydania, datę, w
 | [Simple IPTV EPG](https://github.com/OliOli2013/SimpleIPTV_EPG) | [4.0.3-r1](https://aio-iptv-projekt.pages.dev/plugin-simple-iptv-epg) | 14.12.2026 | Przewodnik TV i picony dla list IPTV |
 | [MyUpdater](https://github.com/OliOli2013/MyUpdater-Plugin) | [5.3](https://aio-iptv-projekt.pages.dev/plugin-myupdater) | 17.12.2026 | Aktualizacja list kanałów z kilku źródeł |
 | [E2 Doctor](https://github.com/OliOli2013/E2-Doctor-Plugin) | [3.1.1](https://aio-iptv-projekt.pages.dev/plugin-e2-doctor) | 17.12.2026 | Diagnostyka odbiornika i naprawa indeksów nagrań |
-| [NeoRadio](https://github.com/OliOli2013/NeoRadio) | [3.3.0](https://aio-iptv-projekt.pages.dev/plugin-neoradio) | 12.12.2026 | Radio internetowe, ulubione i wyłącznik czasowy |
+| [NeoRadio](https://github.com/OliOli2013/NeoRadio) | [3.3.1](https://aio-iptv-projekt.pages.dev/plugin-neoradio) | 19.12.2026 | Głośność co 1, wskaźnik wyciszenia i wyszukiwanie stacji |
 | [Picon Updater](https://github.com/OliOli2013/PiconUpdater) | [2.0.2](https://aio-iptv-projekt.pages.dev/plugin-picon-updater) | 13.12.2026 | Pobieranie i wymiana logotypów kanałów |
 | [PP Channel Sync](https://github.com/OliOli2013/PPChannelSync-Plugin) | [2.1.2](https://aio-iptv-projekt.pages.dev/plugin-pp-channel-sync) | 13.12.2026 | Sprawdzanie parametrów kanałów satelitarnych i korekta bukietów |
 | [IPTV Dream](https://github.com/OliOli2013/IPTV-Dream-Plugin) | [9.0.0](https://aio-iptv-projekt.pages.dev/plugin-iptv-dream) | 22.11.2026 | Odtwarzanie IPTV, archiwum i VOD |

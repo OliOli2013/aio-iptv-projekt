@@ -1,3 +1,4 @@
+import {logSecurity} from '../_aio_security_journal.js';
 import {guestDownloadResponse} from '../_aio_guest_download_v1.js';
 import {trackDelivery} from '../_aio_delivery_audit_v2.js';
 import {HEADERS,deny,fixedTarget,listRows,EDIT_IDS,protectedCatalogGate,catalogDeny,recordCatalogHandoff,fetchWithDeadline} from '../_aio_catalog_downloads_v2.js';
@@ -40,7 +41,11 @@ async function handle(context){
         return deny(502,'Nie można odczytać archiwum listy.');
       }
       const res=new Response(upstream.body,{headers:{...HEADERS,'Content-Type':'application/zip','Content-Length':String(size)}});
-      return trackDelivery(context,res,{file:selected.item.filename||id,access:gate.state?.owner?'owner':gate.state?.vip?'vip':'grant'});
+      const access=gate.state?.owner?'owner':gate.state?.vip?'vip':'grant';
+      const intent=[request.headers.get('sec-purpose'),request.headers.get('purpose')].join(' ');
+      if(!/prefetch|prerender/i.test(intent))
+        await logSecurity(context.env,request,'download_issued',gate.user.id,'Edytor list • '+access);
+      return trackDelivery(context,res,{file:selected.item.filename||id,access});
     }
     await recordCatalogHandoff(context,gate,'Lista kanałów',selected.item.filename||id);
     return new Response(null,{status:302,headers:{...HEADERS,Location:selected.item.href}});

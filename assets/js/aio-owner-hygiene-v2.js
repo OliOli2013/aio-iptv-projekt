@@ -49,6 +49,7 @@
      const label=(el,tag,text,cls='')=>{const node=document.createElement(tag);node.textContent=text;node.className=cls;el.append(node);};
      const flags=[];
      if(row.paid)flags.push('Płatne pliki lub linki z różnych IP w '+r.minutes+' min');
+     if(row.bursts)flags.push('Co najmniej '+r.burst+' wydań plików lub linków w '+r.burstMinutes+' min • sprawdź powtórzenia');
      if(row.holds)flags.push('Sygnał współdzielenia płatnego dostępu');
      if(row.rotations)flags.push('Przekroczenia limitu sesji • '+row.rotations);
      if(row.live>=r.warn)flags.push('Wiele ważnych sesji');

@@ -13,7 +13,7 @@ const previews=Object.freeze({
     "Panel AIO Napisy PL"
   ],
   "plugin-neoradio.html": [
-    "assets/img/neoradio-3.3.0/studio-hd.jpg",
+    "assets/img/neoradio-3.3.1/studio-hd.jpg",
     "NeoRadio — motyw Studio"
   ],
   "plugin-e2-doctor.html": [

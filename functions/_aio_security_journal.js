@@ -1,4 +1,4 @@
-import {sessionSteps,DELIVERY_EVENTS,NETWORK_NOTICE_SQL} from './_aio_session_controls_v1.js';
+import {sessionSteps,DELIVERY_EVENTS,NETWORK_NOTICE_SQL,DELIVERY_BURST_SQL} from './_aio_session_controls_v1.js';
 import {duplicateProtected,duplicatePolicyOwner,DUPLICATE_PROTECTED_SQL} from './_aio_duplicate_exemptions.js';
 /* AIO Security Journal V1: server-created immutable activity rows & temporary shared-IP review holds.
  * No passwords, cookies, raw e-mails, user agents or raw IPs in this journal.
@@ -84,6 +84,10 @@ export async function logSecurity(env,request,event,userId=null,detail=''){
     await env.COMMUNITY_DB.prepare(`INSERT INTO aio_security_journal(id,event,user_id,ip_fingerprint,created_at,device,detail)
       VALUES(?,?,?,?,?,?,?)`).bind(id,safe(event,50),userId||null,fingerprint,iso(),deviceClass(request),safe((!userId&&request?.cf?.botManagement?.verifiedBot===true?'[AIO:verified-bot] ':'')+detail)).run();
     // A monitoring outage must not undo the underlying delivery log or grant access.
+    if(userId && DELIVERY_EVENTS.includes(event)){
+      try { await env.COMMUNITY_DB.prepare(DELIVERY_BURST_SQL).bind(crypto.randomUUID(),id).run(); }
+      catch { console.warn('[AIO] Nie zapisano sygnału serii wydań.'); }
+    }
     if(userId && fingerprint && DELIVERY_EVENTS.includes(event)){
       try { await env.COMMUNITY_DB.prepare(NETWORK_NOTICE_SQL).bind(crypto.randomUUID(),id).run(); }
       catch { console.warn('[AIO] Nie zapisano sygnału równoległego pobierania.'); }

@@ -133,3 +133,29 @@
   .aio-home-releases__summary { font-size: .77rem; }
   .aio-home-releases__header { gap: 0 .4rem; }
 }
+
+.aio-home-releases .aio-featured-projects {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+  margin-top:.55rem;
+}
+.aio-home-releases .aio-featured-projects a {
+  display:flex;
+  flex:1 1 17rem;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:.25rem;
+  min-height:2.55rem;
+  border:1px solid #645669;
+  border-radius:.7rem;
+  padding:.4rem .8rem;
+  background:#2b2838;
+  color:#fff;
+  text-decoration:none;
+  font-size:.91rem;
+}
+.aio-home-releases .aio-featured-projects span { color:#ffd09e; font-weight:750; font-size:.82rem }
+.aio-home-releases .aio-featured-projects a+a span { color:#90f3c9 }
+.aio-home-releases .aio-featured-projects a:is(:hover,:focus-visible) { border-color:#ffbf91; text-decoration:underline }

@@ -73,7 +73,12 @@ export async function protectedCatalogGate(context){
   const user=await sessionUser(request,env);if(!user)return {http:401};
   await initAccess(env);
   const state=await getStatus(env,user.id);
-  if(!canOpenPostLink(state))return {http:403,verify:state.email_verified===false};
+  if(!canOpenPostLink(state)){
+    const verify=state.email_verified===false;
+    if(request.method==='GET')await logSecurity(env,request,'download_denied',user.id,
+      verify?'Katalog • niepotwierdzony e-mail':'Katalog • wymagany VIP lub dostęp 7 dni');
+    return {http:403,verify};
+  }
   const permit=await coreAdmitDownload(env,request,user.id,state);
   if(!permit.allowed)return {http:403,blocked:true};
   if(request.method==='GET'){

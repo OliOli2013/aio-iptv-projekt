@@ -6,7 +6,7 @@ const fake='data:text/javascript,'+encodeURIComponent([
   'export const initAccess=async e=>{e.auth++;},sessionUser=async(r,e)=>e.user,getStatus=async e=>e.stateSequence?.length?e.stateSequence.shift():e.state;',
   'export const coreAdmitDownload=async e=>({allowed:e.admit!==false});',
   'export const activeSharedHold=async(e)=>e.hold||null,logSecurity=async(e,r,t,u,d)=>{e.audit?.push([t,u,d])},reviewPaidSessionSharing=async(e)=>e.sharing||null;',
-  'export const monitorDownload=async(e)=>({blocked:!!e.blocked}),queueIssuedFileAudit=()=>{},queuePublicPackageHandoff=()=>{};',
+  'export const monitorDownload=async(e)=>({blocked:!!e.blocked}),queueIssuedFileAudit=(_c,_u,_a,res)=>res,queuePublicPackageHandoff=()=>{};',
   'export const checkAnonymousFileBurst=async()=>({blocked:false}),anonymousDeniedResponse=()=>new Response(null,{status:429}),recordDistributedAnonymousDenied=async()=>{};',
   'export const authorizeRange=async(_e,_r,_u,_k,consume)=>consume();'
 ].join('\n'));
@@ -126,6 +126,23 @@ test('E2 Doctor 3.0.0 IPK and DEB are exact publisher mirrors available without 
 test('NeoRadio 3.3.0 packages are public exact mirrors, not a filename pattern',async()=>{
  const prefix='/pliki/enigma2-plugin-extensions-neoradio_3.3.0_all';
  const origin='https://raw.githubusercontent.com/OliOli2013/NeoRadio/7998b61d4d74fc073edaca255fad99cb35f7e816/releases/';
+ for (const ext of ['ipk','deb']) {
+  const name=prefix+'.'+ext;
+  const env={...base(),user:null};
+  for (const method of ['GET','HEAD']) {
+   const response=await run(env,method,name);
+   assert.equal(response.status,302);
+   assert.equal(response.headers.get('location'),origin+name.split('/').at(-1));
+   assert.equal(response.headers.get('x-aio-download-limit-kbps'),null);
+   assert.equal(env.auth,0);
+  }
+  assert.equal(publicPluginKey(name+'.zip'),null);
+ }
+});
+
+test('NeoRadio 3.3.1 packages are public exact mirrors, not a filename pattern',async()=>{
+ const prefix='/pliki/enigma2-plugin-extensions-neoradio_3.3.1_all';
+ const origin='https://raw.githubusercontent.com/OliOli2013/NeoRadio/dd6de78247ee1c0eaa7ad965fabafef9babcebf4/releases/';
  for (const ext of ['ipk','deb']) {
   const name=prefix+'.'+ext;
   const env={...base(),user:null};
@@ -270,4 +287,47 @@ test('TVP Live requires VIP or owner for both formats including HEAD, encoded na
    }
   }
  }
+});
+
+test('NeoRadio 3.3.1 GET verifies the published digest before returning bytes',async()=>{
+ const file='enigma2-plugin-extensions-neoradio_3.3.1_all.ipk',href='pliki/'+file;
+ const previous=globalThis.fetch;
+ const hash=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('abc'))).toString('hex');
+ const env={...base(),user:null,ASSETS:{fetch:async()=>Response.json([{href,access:'publiczny',sha256:hash}])}};
+ try{
+   for(const body of ['abc','bad']){
+     globalThis.fetch=async()=>new Response(body,{headers:{'Content-Length':'3'}});
+     const res=await run(env,'GET','/'+href);
+     assert.equal(res.status,body==='abc'?200:502);
+     if(res.ok)assert.equal(await res.text(),'abc');
+     assert.equal(res.headers.get('Location'),null);
+     assert.equal(env.auth,0);
+   }
+ }finally{globalThis.fetch=previous;}
+});
+test('Authenticated catalog denials are counted once on GET only and never admit a file',async()=>{
+ for(const verified of [false,true]){
+   const env={...base(),audit:[],state:{active:false,email_verified:verified}};
+   for(const m of ['HEAD','GET'])await run(env,m,'/api/aio-member-download?id=multi-145',{},member);
+   assert.deepEqual(env.audit.map(x=>x.slice(0,2)),[['download_denied','fixture']]);
+ }
+});
+test('Editor ZIP is one security admission only on a successful, intentional authorized GET',async()=>{
+ const original=globalThis.fetch;
+ const mock=[{id:'polska_13e_aio_panel',name:'Polska',author:'AIO Team',url:'https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/main/archives/Polska_13E_AIO_Panel.zip'}];
+ const [row]=await listRows(async()=>Response.json(mock));
+ const p='/api/aio-member-download?editor=1&id='+row.key;
+ const prep=()=>({bind:()=>({run:async()=>({})})});
+ const env={...base(),audit:[],COMMUNITY_DB:{prepare:prep,batch:async()=>{}},state:{...access,vip:true}};
+ let ok=false;
+ try{
+  globalThis.fetch=async url=>String(url).endsWith('.zip')?new Response('zip',{status:ok?200:502,headers:{'Content-Length':'3'}}):Response.json(mock);
+  assert.equal((await run(env,'HEAD',p,{},member)).status,204);
+  assert.equal((await run(env,'GET',p,{},member)).status,502);
+  ok=true;
+  const speculative=await run(env,'GET',p,{purpose:'prefetch'},member);
+  await speculative.text();assert.deepEqual(env.audit,[]);
+  const res=await run(env,'GET',p,{},member);assert.equal(res.status,200);assert.equal(await res.text(),'zip');
+  assert.deepEqual(env.audit,[['download_issued','fixture','Edytor list • vip']]);
+ }finally{globalThis.fetch=original;}
 });

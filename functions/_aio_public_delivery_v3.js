@@ -9,7 +9,7 @@ export async function verifiedPublicPackage(context,url,file){
   if(!env.ASSETS?.fetch || request.method!=='GET'||request.headers.has('Range')||
     /prefetch|prerender/i.test([request.headers.get('Sec-Purpose'),request.headers.get('Purpose')].join(' ')))return null;
   if(!/^[a-z0-9._+-]+\.(ipk|deb)$/i.test(file)||
-    !/^https:\/\/(?:github\.com\/OliOli2013\/[\w.-]+\/releases\/download\/[\w.-]+|raw\.githubusercontent\.com\/OliOli2013\/aio-iptv-projekt\/[a-f0-9]{40}\/pliki|raw\.githubusercontent\.com\/OliOli2013\/PanelAIO-Lists\/57960a4a9837fb2729b48de49f9a4fbf0c4595bd\/addons\/aio-tvp-live\/packages)\//.test(url)||
+    !/^https:\/\/(?:github\.com\/OliOli2013\/[\w.-]+\/releases\/download\/[\w.-]+|raw\.githubusercontent\.com\/OliOli2013\/NeoRadio\/[a-f0-9]{40}\/releases|raw\.githubusercontent\.com\/OliOli2013\/aio-iptv-projekt\/[a-f0-9]{40}\/pliki|raw\.githubusercontent\.com\/OliOli2013\/PanelAIO-Lists\/57960a4a9837fb2729b48de49f9a4fbf0c4595bd\/addons\/aio-tvp-live\/packages)\//.test(url)||
     !url.endsWith('/'+file))return null;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
   try{

@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-19",
+    "ts": 1797638400000,
+    "type": "release",
+    "title": "NeoRadio 3.3.1 | Głośność co 1 i wygodniejsze wyszukiwanie",
+    "desc": "Regulacja głośności co 1, pasek z poziomem dźwięku i wyszukiwanie stacji po kilku słowach. Radio internetowe dla Enigma2 w trzech motywach.",
+    "details": "Jedno naciśnięcie VOL+ zmienia poziom z 20 na 21. VOL− wraca do 20. Studio, Retro i Future pokazują głośność i wyciszenie. Wciśnij 2 i wpisz „radio lodz” lub „Łódź radio”. IPK i DEB pobierzesz bez konta.",
+    "url": "plugin-neoradio.html",
+    "tags": [
+      "NeoRadio",
+      "3.3.1",
+      "FREE",
+      "Enigma2",
+      "Radio",
+      "IPK",
+      "DEB"
+    ]
+  },
+  {
     "date": "2026-12-18",
     "ts": 1797552000000,
     "type": "release",

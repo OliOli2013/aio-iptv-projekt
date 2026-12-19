@@ -54,6 +54,14 @@ with sync_playwright() as pw:
             page.locator('[data-live-release-next]').click()
             expect(position).to_have_text(f'{i} / {total}')
             expect(current).to_contain_text(name)
+        expect(current).to_contain_text('NeoRadio 3.3.1')
+        featured=page.locator('.aio-featured-projects')
+        for target,copy in [('plugin-aio-tvp-live.html','Tylko VIP'),('plugin-neoradio.html','FREE')]:
+            link=featured.locator(f'a[href="{target}"]')
+            expect(link).to_be_visible()
+            expect(link).to_contain_text(copy)
+            box=link.bounding_box()
+            assert box and box['x']>=-2 and box['x']+box['width']<=width+2,(target,width,box)
         tip=page.locator('[data-live-tip-title]');before=tip.text_content()
         page.locator('[data-live-tip-next]').click()
         assert tip.text_content()!=before
