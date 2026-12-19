@@ -417,7 +417,7 @@ export async function onRequestPost({request, env}) {
     await recordIp(env,auth.user_id,ip,"access");
     await logSecurity(env,request,"login_ok",auth.user_id,vpnLogin?'network:'+vpnLogin.kind:'network:owner_exception');
     const securityHold=null; // Replaced by indefinite V7 hold and owner review.
-    // Premium/VIP: distinct live sessions on different networks and device classes.
+    // Paid session overlap warns the owner. Only a pre-existing hold restricts access.
     const paidHold=renameReview?null:await (async()=>{
       const access=await getStatus(env,auth.user_id);
       return reviewPaidSessionSharing(env,request,auth.user_id,access.active===true && access.owner!==true,tokenHash);

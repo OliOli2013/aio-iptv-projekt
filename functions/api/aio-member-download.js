@@ -36,7 +36,7 @@ async function handle(context){
       if(!EDIT_IDS.has(selected.row.id)||selected.row.author!=='AIO Team')return deny(404,'Ta lista nie jest dostępna do edycji.');
       const upstream=await fetchWithDeadline(fetch,selected.item.href,{redirect:'manual',headers:{'User-Agent':'AIO-TunerHub-List-Editor'}},12000);
       const size=Number(upstream.headers.get('Content-Length'));
-      if(!upstream.ok||!upstream.body||!Number.isSafeInteger(size)||size<=0||size>38*1024*1024){
+      if(upstream.status!==200||upstream.headers.has("content-range")||!upstream.body||!Number.isSafeInteger(size)||size<=0||size>38*1024*1024){
         await upstream.body?.cancel().catch(()=>{});
         return deny(502,'Nie można odczytać archiwum listy.');
       }
@@ -45,7 +45,7 @@ async function handle(context){
       const intent=[request.headers.get('sec-purpose'),request.headers.get('purpose')].join(' ');
       if(!/prefetch|prerender/i.test(intent))
         await logSecurity(context.env,request,'download_issued',gate.user.id,'Edytor list • '+access);
-      return trackDelivery(context,res,{file:selected.item.filename||id,access});
+      return trackDelivery(context,res,{file:selected.item.filename||id,access,userId:gate.user.id});
     }
     await recordCatalogHandoff(context,gate,'Lista kanałów',selected.item.filename||id);
     return new Response(null,{status:302,headers:{...HEADERS,Location:selected.item.href}});

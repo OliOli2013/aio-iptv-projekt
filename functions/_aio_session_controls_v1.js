@@ -83,28 +83,31 @@ const signals=`WITH live_rows AS (
    sum(event='login_ok') w, count(distinct CASE WHEN event='login_ok' THEN nullif(device,'') END) classes,
    sum(event='session_trimmed') rotations, sum(event='paid_network_attention') paid,
    sum(event='paid_burst_attention') bursts,
-   sum(event='paid_account_sharing_hold') holds, sum(event='session_attention') warnings,
+   sum(event='paid_activity_attention') overlaps,
+   sum(event='paid_account_sharing_hold') legacy_holds,
+   sum(event='paid_transfer_hold') holds, sum(event='session_attention') warnings,
    max(CASE WHEN event<>'login_ok' THEN created_at END) last_signal,
    max(created_at) last_event
  FROM aio_security_journal WHERE created_at>=${cutoff7} AND event IN
-  ('login_ok','session_attention','session_trimmed','paid_network_attention','paid_burst_attention','paid_account_sharing_hold')
+  ('login_ok','session_attention','session_trimmed','paid_network_attention','paid_burst_attention','paid_account_sharing_hold','paid_activity_attention','paid_transfer_hold')
   AND user_id IS NOT NULL GROUP BY user_id
 ), cases AS (
  SELECT p.id,CASE WHEN instr(p.display_name,'@') THEN 'Nazwa ukryta' ELSE substr(p.display_name,1,60) END name,
   coalesce(l.live,0) live,coalesce(l.active,0) active,coalesce(l.ips,0) ips,
   coalesce(a.d,0) d,coalesce(a.w,0) w,coalesce(a.classes,0) classes,
   coalesce(a.rotations,0) rotations,coalesce(a.paid,0) paid,coalesce(a.holds,0) holds,
+  coalesce(a.overlaps,0) overlaps,coalesce(a.legacy_holds,0) legacy_holds,
   coalesce(a.warnings,0) warnings,coalesce(a.bursts,0) bursts,
   coalesce(a.last_signal,'legacy') signal_at,
   max(coalesce(l.issued,''),coalesce(a.last_event,'')) latest
  FROM community_profiles p LEFT JOIN live_rows l ON l.user_id=p.id
  LEFT JOIN activity a ON a.user_id=p.id
  WHERE p.role='user' AND (l.live>=${warn} OR a.d>=${day} OR a.w>=${week} OR a.rotations>0
-   OR a.paid>0 OR a.bursts>0 OR a.holds>0 OR a.warnings>0)
+   OR a.paid>0 OR a.bursts>0 OR a.holds>0 OR a.overlaps>0 OR a.legacy_holds>0 OR a.warnings>0)
 )`;
 // Use a real signal timestamp for read receipts. An ordinary login after
 // a reset, a changed active count or a page refresh is not a new alert.
 export const SESSION_NOTICE_SQL=signals+' SELECT id ref,latest,signal_at version FROM cases';
 export const SESSION_BELL_SQL=signals+' SELECT count(*) n,max(latest) latest FROM cases';
-export const SESSION_DETAILS_SQL=signals+` SELECT id ref,signal_at version,name,live,active,ips,d,w,classes,rotations,paid,holds,bursts,warnings,latest
- FROM cases ORDER BY paid DESC,holds DESC,bursts DESC,rotations DESC,latest DESC,id LIMIT 501`;
+export const SESSION_DETAILS_SQL=signals+` SELECT id ref,signal_at version,name,live,active,ips,d,w,classes,rotations,paid,holds,overlaps,legacy_holds,bursts,warnings,latest
+ FROM cases ORDER BY holds DESC,paid DESC,bursts DESC,rotations DESC,latest DESC,id LIMIT 501`;

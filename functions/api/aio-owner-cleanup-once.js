@@ -183,6 +183,18 @@ export async function onRequestPost({request,env}){
    if(b?.action==='alerts'){
      stage='alerty sesji';
      const rows=(await env.COMMUNITY_DB.prepare(SESSION_DETAILS_SQL).all()).results;
+     // A journal entry remains after manual release. Fetch the live status
+     // separately so updating a label does not invalidate a read receipt.
+     if(rows.some(row=>row.holds||row.legacy_holds)){
+       const live=await env.COMMUNITY_DB.prepare(`SELECT user_id,expires_at,evidence,status FROM aio_security_paid_holds
+         WHERE created_at>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-7 days') OR (status='active' AND expires_at>?)`).bind(new Date().toISOString()).all();
+       const latest=new Map(live.results.map(r=>[r.user_id,r]));
+       for(const row of rows){
+         const h=latest.get(row.ref);
+         row.paid_until=h?.status==='active'&&Date.parse(h.expires_at)>Date.now()?h.expires_at:null;
+         if(row.holds&&h?.evidence)row.paid_evidence=h.evidence;
+       }
+     }
      const items=await sessionNoticeDetails(env.COMMUNITY_DB,session.user.id,rows.slice(0,500));
      return reply({ok:true,rules:SESSION_RULES,items,more:rows.length>500});
    }

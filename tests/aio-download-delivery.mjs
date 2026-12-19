@@ -5,6 +5,7 @@ import {registerHooks} from 'node:module';
 const fake='data:text/javascript,'+encodeURIComponent([
   'export const initAccess=async e=>{e.auth++;},sessionUser=async(r,e)=>e.user,getStatus=async e=>e.stateSequence?.length?e.stateSequence.shift():e.state;',
   'export const coreAdmitDownload=async e=>({allowed:e.admit!==false});',
+  'export const recordPaidCompletion=async(e,r,u)=>{e.completions?.push(u)};',
   'export const activeSharedHold=async(e)=>e.hold||null,logSecurity=async(e,r,t,u,d)=>{e.audit?.push([t,u,d])},reviewPaidSessionSharing=async(e)=>e.sharing||null;',
   'export const monitorDownload=async(e)=>({blocked:!!e.blocked}),queueIssuedFileAudit=(_c,_u,_a,res)=>res,queuePublicPackageHandoff=()=>{};',
   'export const checkAnonymousFileBurst=async()=>({blocked:false}),anonymousDeniedResponse=()=>new Response(null,{status:429}),recordDistributedAnonymousDenied=async()=>{};',
@@ -318,7 +319,7 @@ test('Editor ZIP is one security admission only on a successful, intentional aut
  const [row]=await listRows(async()=>Response.json(mock));
  const p='/api/aio-member-download?editor=1&id='+row.key;
  const prep=()=>({bind:()=>({run:async()=>({})})});
- const env={...base(),audit:[],COMMUNITY_DB:{prepare:prep,batch:async()=>{}},state:{...access,vip:true}};
+ const env={...base(),audit:[],completions:[],COMMUNITY_DB:{prepare:prep,batch:async()=>{}},state:{...access,vip:true}};
  let ok=false;
  try{
   globalThis.fetch=async url=>String(url).endsWith('.zip')?new Response('zip',{status:ok?200:502,headers:{'Content-Length':'3'}}):Response.json(mock);
@@ -327,7 +328,9 @@ test('Editor ZIP is one security admission only on a successful, intentional aut
   ok=true;
   const speculative=await run(env,'GET',p,{purpose:'prefetch'},member);
   await speculative.text();assert.deepEqual(env.audit,[]);
-  const res=await run(env,'GET',p,{},member);assert.equal(res.status,200);assert.equal(await res.text(),'zip');
+  const res=await run(env,'GET',p,{},member);assert.equal(res.status,200);
+  assert.deepEqual(env.completions,[]);
+  assert.equal(await res.text(),'zip');assert.deepEqual(env.completions,['fixture']);
   assert.deepEqual(env.audit,[['download_issued','fixture','Edytor list • vip']]);
  }finally{globalThis.fetch=original;}
 });

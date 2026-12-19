@@ -4,6 +4,14 @@ on:
     branches: [main]
     paths:
       - 'functions/_aio_security_core_v1.js'
+      - 'functions/_aio_paid_transfer_v1.js'
+      - 'functions/_aio_delivery_audit_v2.js'
+      - 'functions/_aio_security_journal.js'
+      - 'functions/_aio_session_controls_v1.js'
+      - 'functions/_aio_owner_downloads.js'
+      - 'functions/_community.js'
+      - 'functions/api/aio-member-download.js'
+      - 'tests/aio-paid-transfer-v1.mjs'
       - 'functions/_aio_multikonta_guard_v2.js'
       - 'functions/_aio_owner_ban_signup.js'
       - 'tests/aio-owner-ban-signup.mjs'
@@ -70,6 +78,8 @@ jobs:
           node --check assets/js/aio-security-core-v1.js
       - name: Security admission tests
         run: node tests/aio-security-core-v1-regression.mjs .
+      - name: Paid transfer completion, session warnings and owner read receipts
+        run: node --test tests/aio-paid-transfer-v1.mjs tests/aio-download-delivery.mjs tests/aio-delivery-audit-v2.mjs tests/aio-session-controls-v1.mjs tests/aio-owner-notice-reads-v1.mjs
       - name: External download security tests
         run: node --test tests/aio-external-post-speed-v1.mjs
       - name: Duplicate registration and owner ban regression

@@ -1,3 +1,4 @@
+import {deviceClass,observePaidActivity,paidTransferSchema,completedPaidTransfer} from './_aio_paid_transfer_v1.js';
 import {sessionSteps,DELIVERY_EVENTS,NETWORK_NOTICE_SQL,DELIVERY_BURST_SQL} from './_aio_session_controls_v1.js';
 import {duplicateProtected,duplicatePolicyOwner,DUPLICATE_PROTECTED_SQL} from './_aio_duplicate_exemptions.js';
 /* AIO Security Journal V1: server-created immutable activity rows & temporary shared-IP review holds.
@@ -12,12 +13,6 @@ let __aioCFReady_ready = false;
 const HOLD_MS=24*60*60*1000;
 function iso(){return new Date().toISOString();}
 function safe(v,cap=120){return String(v||'').replace(/[\u0000-\u001f<>]/g,' ').slice(0,cap);}
-function deviceClass(request){
-  const ua=String(request.headers.get('user-agent')||'').slice(0,500);
-  const os=/Android/i.test(ua)?'Android':/iPhone|iPad/i.test(ua)?'iOS':/Windows/i.test(ua)?'Windows':/Macintosh|Mac OS/i.test(ua)?'macOS':/Linux/i.test(ua)?'Linux':'Inne';
-  const browser=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Inna przeglądarka';
-  return os+' / '+browser;
-}
 export async function ensureSecurityJournal(env){
   // AIO_CF_PROMISE_LOGIN_FIX_V1_20261119: request-bound D1 Promise is NEVER cached between HTTP requests.
   if (__aioCFReady_ready) return true;
@@ -50,6 +45,7 @@ export async function ensureSecurityJournal(env){
       review_pause_until TEXT,
       FOREIGN KEY(user_id) REFERENCES community_profiles(id) ON DELETE CASCADE)`),
     env.COMMUNITY_DB.prepare('CREATE INDEX IF NOT EXISTS idx_aio_sec_paid_time ON aio_security_paid_holds(created_at DESC)'),
+    ...paidTransferSchema(env.COMMUNITY_DB),
     env.COMMUNITY_DB.prepare(`CREATE TABLE IF NOT EXISTS aio_security_shared_allow (
       user_id TEXT NOT NULL,ip_fingerprint TEXT NOT NULL,
       created_at TEXT NOT NULL,expires_at TEXT NOT NULL,approved_by TEXT NOT NULL,
@@ -169,64 +165,31 @@ export async function reviewSharedIpAtLogin(env,request,userId,role='user'){
 }
 
 
-/** Paid/VIP account-sharing review: two currently used sessions, different
- * public IPs AND different OS/browser classes in <=15 minutes. A simple IP
- * change or two devices behind the same home router do not trigger this rule.
- * Only the owner can release; a 7-day review grace prevents instant re-holds.
- */
+// Session activity can surface a warning. Only an existing restriction can
+// deny access here. Failure of an advisory observation cannot lock out a user.
 export async function reviewPaidSessionSharing(env,request,userId,paidAccess=false,sessionTokenHash=null){
   if(!paidAccess||!userId)return null;
   await ensureSecurityJournal(env);
   if(await isOwnerId(env,userId,'admin'))return null;
   const existing=await activeSharedHold(env,request,userId);
   if(existing)return existing;
-  const db=env.COMMUNITY_DB, now=iso();
-  const previous=await db.prepare('SELECT review_pause_until FROM aio_security_paid_holds WHERE user_id=? LIMIT 1').bind(userId).first();
-  if(previous?.review_pause_until && previous.review_pause_until>now)return null;
-  const ip=clientIp(request),here=deviceClass(request);
-  if(!ip||here==='Inne / Inna przeglądarka')return null;
+  try{
+    const token=cookieValue(request,'aio_community_session');
+    const currentHash=sessionTokenHash||(token?await sha256(token):null);
+    if(!currentHash)return null;
+    const db=env.COMMUNITY_DB;
+    await db.prepare(`UPDATE community_sessions SET last_seen_at=?
+      WHERE token_hash=? AND user_id=? AND datetime(expires_at)>datetime('now')
+        AND (datetime(last_seen_at) IS NULL OR datetime(last_seen_at)<=datetime('now','-5 minutes'))`)
+      .bind(iso(),currentHash,userId).run();
+    await observePaidActivity(db,request,userId,currentHash);
+  }catch{console.warn('[AIO] Nie zapisano ostrzeżenia o sesjach.');}
+  return null;
+}
+
+export async function recordPaidCompletion(env,request,userId,completedMs){
   const token=cookieValue(request,'aio_community_session');
-  const currentHash=sessionTokenHash||(token?await sha256(token):null);
-  if(!currentHash)return null;
-
-  const current=await db.prepare(
-    "SELECT token_hash FROM community_sessions WHERE token_hash=? AND user_id=? AND datetime(expires_at)>datetime('now')"
-  ).bind(currentHash,userId).first();
-
-  if(!current)return null;
-
-  await db.prepare(`UPDATE community_sessions
-    SET last_seen_at=?
-    WHERE token_hash=? AND user_id=?
-    AND (datetime(last_seen_at) IS NULL
-      OR datetime(last_seen_at)<=datetime(?,'-5 minutes'))`)
-    .bind(now,currentHash,userId,now).run();
-
-  const cutoff=new Date(Date.now()-15*60*1000).toISOString();
-  const q=await db.prepare(`SELECT ip_address,user_agent,last_seen_at FROM community_sessions
-    WHERE user_id=? AND datetime(expires_at)>datetime('now')
-      AND datetime(last_seen_at)>=datetime(?)
-      AND token_hash<>?
-    ORDER BY last_seen_at DESC LIMIT 40`).bind(userId,cutoff,currentHash).all();
-  const candidates=(q.results||[]).filter(s=>
-    s.ip_address && s.ip_address!==ip && s.user_agent &&
-    deviceClass({headers:{get:(k)=>k==='user-agent'?s.user_agent:''}})!==here
-  );
-  if(!candidates.length)return null;
-  const until=new Date(Date.now()+24*3600000).toISOString();
-  const reason='Różne sieci i różne urządzenia aktywne w ciągu 15 minut.';
-  const result=await db.prepare(`INSERT INTO aio_security_paid_holds
-      (user_id,id,created_at,expires_at,status,evidence)
-    VALUES(?,?,?,?,'active',?)
-    ON CONFLICT(user_id) DO UPDATE SET
-      id=excluded.id,created_at=excluded.created_at,expires_at=excluded.expires_at,
-      status='active',evidence=excluded.evidence,released_at=NULL,released_by=NULL,
-      review_pause_until=NULL
-    WHERE (aio_security_paid_holds.status='active' AND aio_security_paid_holds.expires_at<=excluded.created_at)
-       OR (aio_security_paid_holds.status='released' AND
-           (aio_security_paid_holds.review_pause_until IS NULL OR aio_security_paid_holds.review_pause_until<=excluded.created_at))`)
-    .bind(userId,crypto.randomUUID(),now,until,reason).run();
-  if(Number(result.meta?.changes||0)>0)
-    await logSecurity(env,request,'paid_account_sharing_hold',userId,reason);
-  return activeSharedHold(env,request,userId);
+  if(!userId||!token)return;
+  await ensureSecurityJournal(env);
+  return completedPaidTransfer(env.COMMUNITY_DB,request,userId,await sha256(token),sha256,completedMs);
 }

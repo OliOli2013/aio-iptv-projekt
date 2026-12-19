@@ -1,5 +1,6 @@
 /* AIO Security V6: account-bound bot burst containment; never auto-block by shared IP. */
 import {isOwnerId,moderationLog} from './_community.js';
+import {purgeTransfers} from './_aio_paid_transfer_v1.js';
 import {logSecurity,ensureSecurityJournal} from './_aio_security_journal.js';
 const MAX_REQUESTS=80, MAX_DENIALS=18, MAX_RANGE_REQUESTS=180;
 const BLOCK_HOURS=24;
@@ -36,6 +37,7 @@ export async function cleanupV6(env){
     env.COMMUNITY_DB.prepare("UPDATE aio_v6_blocks SET status='expired' WHERE status='active' AND expires_at<=?").bind(now),
     env.COMMUNITY_DB.prepare('DELETE FROM aio_v6_rate WHERE last_at<?').bind(new Date(Date.now()-48*3600000).toISOString()),
     env.COMMUNITY_DB.prepare("UPDATE aio_security_shared_holds SET status='released',released_at=? WHERE status='active' AND expires_at<=?").bind(now,now),
+    purgeTransfers(env.COMMUNITY_DB),
     env.COMMUNITY_DB.prepare("UPDATE aio_security_paid_holds SET status='released',released_at=? WHERE status='active' AND expires_at<=?").bind(now,now)
   ]);
 }

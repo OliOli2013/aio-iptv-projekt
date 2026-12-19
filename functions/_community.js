@@ -1,3 +1,4 @@
+import {observePaidActivity} from './_aio_paid_transfer_v1.js';
 import {ensureRelatedReviewV1} from './_aio_related_review_v1.js';
 import {usernameRenameReview} from './_aio_username_policy_v1.js'; // AIO_USERNAME_PROTECTION_V1_20261118
 
@@ -289,7 +290,9 @@ export async function getSession(request, env, {touch=true,allowUnverified=false
       await Promise.allSettled([
         env.COMMUNITY_DB.prepare(`UPDATE community_sessions SET last_seen_at=CURRENT_TIMESTAMP WHERE token_hash=?`)
           .bind(tokenHash).run(),
-        recordIp(env, row.user_id, ip, "access")
+        recordIp(env, row.user_id, ip, "access"),
+        // At most once per touch interval. Ordinary browsing only warns.
+        profile.role==='user'&&observePaidActivity(env.COMMUNITY_DB,request,row.user_id,tokenHash)
       ]);
     }
   };

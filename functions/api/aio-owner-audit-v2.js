@@ -84,7 +84,7 @@ export async function onRequestGet({request,env}){
      WHERE b.active=1 AND (b.permanent=1 OR b.expires_at IS NULL OR datetime(b.expires_at)>datetime('now'))`),
    v6:()=>q(`SELECT h.user_id,p.display_name name,h.reason FROM aio_v6_blocks h JOIN community_profiles p ON p.id=h.user_id WHERE h.status='active' AND h.expires_at>?`,[now]),
    multi:()=>q(`SELECT h.user_id,p.display_name name,'Oczekuje na weryfikację' reason FROM aio_multikonta_reviews_v2 h JOIN community_profiles p ON p.id=h.user_id WHERE h.status='pending'`),
-   paid:()=>q(`SELECT h.user_id,p.display_name name,'Współdzielenie płatnego dostępu' reason FROM aio_security_paid_holds h JOIN community_profiles p ON p.id=h.user_id WHERE h.status='active' AND h.expires_at>?`,[now]),
+   paid:()=>q(`SELECT h.user_id,p.display_name name,'Czasowe ograniczenie płatnych pobrań' reason FROM aio_security_paid_holds h JOIN community_profiles p ON p.id=h.user_id WHERE h.status='active' AND h.expires_at>?`,[now]),
    shared:()=>q(`SELECT h.user_id,p.display_name name,'Wspólna sieć' reason FROM aio_security_shared_holds h JOIN community_profiles p ON p.id=h.user_id WHERE h.status='active' AND h.expires_at>?`,[now]),
    anonymous:()=>q(`SELECT reason,COUNT(*) n FROM aio_anon_shield_bans WHERE blocked_until_ms>? GROUP BY reason`,[Date.now()]),
    vpn:()=>q(`SELECT DISTINCT s.user_id,p.display_name name,n.verdict reason FROM aio_session_network_checks_v1 n

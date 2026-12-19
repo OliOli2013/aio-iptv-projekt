@@ -33,7 +33,7 @@ export function recordDelivery(context,item){
   try{if(typeof context.waitUntil==='function')context.waitUntil(task);}catch{}
   return task;
 }
-export function trackDelivery(context,response,{file,access,rangeChunk=false}){
+export function trackDelivery(context,response,{file,access,rangeChunk=false,userId=null}){
   if(context.request.method!=='GET'||![200,206].includes(response.status)||!response.body||
     /prefetch|prerender/i.test([context.request.headers.get('sec-purpose'),context.request.headers.get('purpose')].join(' ')))return response;
   const source=deliverySource(context.request),isPublic=access==='free',status=response.status;
@@ -49,6 +49,20 @@ export function trackDelivery(context,response,{file,access,rangeChunk=false}){
     ended=true;
     const event=!complete?'download_interrupted':rangeChunk?'download_range_completed':isPublic?'public_download_completed':'protected_download_completed';
     const writes=[recordDelivery(context,{...meta,bytes,event})];
+    // Never pass identity to the analytics table. A 206 is eligible only
+    // when this response alone covers the entire object, including byte 0.
+    if(complete&&userId&&(access==='vip'||access==='grant')&&Number(response.headers.get('content-length'))===bytes){
+      const range=response.headers.get('content-range');
+      const whole=status===200?!rangeChunk&&range===null:range===`bytes 0-${bytes-1}/${bytes}`;
+      if(whole){
+        const completedMs=Date.now();
+        const paid=import('./_aio_security_journal.js')
+          .then(m=>m.recordPaidCompletion(context.env,context.request,userId,completedMs))
+          .catch(()=>console.warn('[AIO] Nie zapisano potwierdzenia płatnego transferu.'));
+        writes.push(paid);
+        try{context.waitUntil?.(paid);}catch{}
+      }
+    }
     // Tuner is a subset of completed packages. Do not duplicate its bytes.
     if(complete&&!rangeChunk&&source==='tuner_client'&&projectVersion(file).version)
       writes.push(recordDelivery(context,{...meta,bytes:0,event:'plugin_update_download'}));

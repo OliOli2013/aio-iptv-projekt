@@ -108,7 +108,7 @@ export function queueIssuedFileAudit(context, userId, audience, response, access
     if (typeof context.waitUntil === 'function') context.waitUntil(task);
     else void task;
   } catch (_) { /* logging must never prevent serving files */ }
-  return trackDelivery(context,response,{file:filename||filePathFromRequest(context.request).split('/').pop(),access:audience==='guest'?'free':accessReason||'protected',rangeChunk});
+  return trackDelivery(context,response,{file:filename||filePathFromRequest(context.request).split('/').pop(),access:audience==='guest'?'free':accessReason||'protected',rangeChunk,userId});
 }
 
 // Called by the exact author-package routes after selecting their fixed destination.

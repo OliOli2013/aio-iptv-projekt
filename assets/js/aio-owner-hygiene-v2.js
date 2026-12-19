@@ -48,9 +48,13 @@
      const li=document.createElement('li'),who=document.createElement('div'),why=document.createElement('div');
      const label=(el,tag,text,cls='')=>{const node=document.createElement(tag);node.textContent=text;node.className=cls;el.append(node);};
      const flags=[];
-     if(row.paid)flags.push('Płatne pliki lub linki z różnych IP w '+r.minutes+' min');
+     if(row.paid_until)flags.push('Płatne pobrania wstrzymane do '+new Date(row.paid_until).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'}));
+     else if(row.holds||row.legacy_holds)flags.push('Brak aktywnej blokady z tej reguły');
+     if(row.holds)flags.push(row.paid_evidence||'Dwa pełne transfery płatnych plików w '+r.minutes+' min z różnych sieci, sesji i systemów');
+     if(row.legacy_holds)flags.push('Historia • poprzednia reguła zareagowała na aktywność sesji. Ten wpis nie potwierdza pobrań.');
+     if(row.overlaps)flags.push('Ostrzeżenie • aktywność różnych sesji w '+r.minutes+' min');
+     if(row.paid)flags.push('Ostrzeżenie • wydanie plików lub linków z różnych IP w '+r.minutes+' min');
      if(row.bursts)flags.push('Co najmniej '+r.burst+' wydań plików lub linków w '+r.burstMinutes+' min • sprawdź powtórzenia');
-     if(row.holds)flags.push('Sygnał współdzielenia płatnego dostępu');
      if(row.rotations)flags.push('Przekroczenia limitu sesji • '+row.rotations);
      if(row.live>=r.warn)flags.push('Wiele ważnych sesji');
      if(row.d>=r.day||row.w>=r.week)flags.push('Częste logowania');
@@ -78,7 +82,7 @@
    try{
      signals=await api({action:'alerts'});
      const r=signals.rules;
-     $('signalRules').textContent='Na koncie użytkownika mogą być jednocześnie '+r.max+' ważne sesje. Gdy kolejne udane logowanie przekroczy limit, AIO wyloguje wszystkie poprzednie sesje i pozostawi tylko nową. Dzwonek zgłosi takie zdarzenie, '+r.day+' logowań w 24 godziny, '+r.week+' w 7 dni lub wydanie płatnego materiału z różnych IP w ciągu '+r.minutes+' minut. Historia zawiera też przejrzane alerty.';
+     $('signalRules').textContent='Na koncie użytkownika mogą być jednocześnie '+r.max+' ważne sesje. Gdy kolejne udane logowanie przekroczy limit, AIO wyloguje wszystkie poprzednie sesje i pozostawi tylko nową. Dzwonek zgłosi takie zdarzenie, '+r.day+' logowań w 24 godziny, '+r.week+' w 7 dni lub wydanie materiałów z różnych IP. Równoległa aktywność i otwarcie linku powodują tylko ostrzeżenie. AIO wstrzyma dalsze płatne pobrania na 24 godziny, jeśli w ciągu '+r.minutes+' minut potwierdzi dwa pełne transfery płatnych plików na jednym koncie. Muszą różnić się sesje, sieci i rozpoznane systemy urządzeń.';
      $('signalTools').hidden=!signals.items.length;
      displaySignals();
    }catch(e){$('signalStatus').textContent='Nie można odczytać alertów. '+e.message;}

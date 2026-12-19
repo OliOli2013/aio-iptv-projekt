@@ -206,7 +206,7 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
                 issues[orphan_key]['orphan_id']=u
                 continue
             labels={'banned_session':('high',f"Zablokowany profil ma {r.get('n')} niewygasłych zwykłych sesji. Nie oznacza to, że sesje mają dostęp."),
-              'paid_hold':('high','Aktywna blokada współdzielenia VIP/7D.'), 'multi_pending':('high','Multikonta V2: oczekuje na decyzję.'),
+              'paid_hold':('high','Czasowo wstrzymane płatne pobrania VIP/7D.'), 'multi_pending':('high','Multikonta V2: oczekuje na decyzję.'),
               'vpn_review':('review','Historyczny wynik VPN/Proxy/Tor/Relay/Datacenter bez przeglądu; nie potwierdza bieżącej sieci ani naruszenia.'),
               'quota_invalid':('high','Niespójna struktura cyklu miesięcznego; nie zmieniono limitu.'),
               'strict_hold':('review','Aktywna blokada Strict V4; sprawdź status, jeśli wymaga decyzji.'),
@@ -227,7 +227,7 @@ def analyse(profiles,ips,journal,archives,historical,checks,now,seen=()):
         'archive_count':archive_valid,'archive_names':archived_names,'archive_with_email_hash':archived_hashes,
         'registrations_24h':metrics['register_ok'],'denied_signups_v2_24h':metrics['anti_abuse_signup_denied_v2'],
         'download_denied_24h':metrics['download_denied'],'failed_logins_24h':metrics['login_failed'],
-        'paid_holds_24h':metrics['paid_account_sharing_hold'],
+        'paid_holds_24h':metrics['paid_account_sharing_hold']+metrics['paid_transfer_hold'],
         'weak_failed_login_groups':weak_count,'closed_network_groups':closed,'total_cases':len(all_cases),
         'activity_windows':{str(days):dict(counts) for days,counts in windows.items()},
         'registration_sequences_30d':len(links),
