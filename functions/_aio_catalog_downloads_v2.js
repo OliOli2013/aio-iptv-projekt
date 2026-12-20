@@ -9,6 +9,12 @@ export const deny=(status,copy)=>new Response(copy,{status,headers:{...HEADERS,'
 const SYSTEM_IDS=new Set(['123','132','145','150','152','155','156','157','158','159','160','161']);
 const MANIFEST='https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/main/manifest.json';
 export const EDIT_IDS=new Set(['polska_13e_aio_panel','polska_13e_19e_aio_panel','polska_13e_19e_16e_23e_aio_panel']);
+// Keep website attribution independent of the legacy tuner menu's author suffix.
+const AIO_TEAM_LIST_FILES=new Map([
+  ['polska_13e_aio_panel','Polska_13E_AIO_Panel.zip'],
+  ['polska_13e_19e_aio_panel','Polska_13E_19E_AIO_Panel.zip'],
+  ['polska_13e_19e_16e_23e_aio_panel','Polska_13E_19E_16E_23E_AIO_Panel.zip']
+]);
 export function fixedTarget(id){
   if(typeof id!=='string')return null;
   if(id.startsWith('multi-')&&SYSTEM_IDS.has(id.slice(6)))
@@ -64,6 +70,7 @@ export async function listRows(fetcher=fetch){
     seen.add(item.href);
     const safeText=(value,n)=>String(value??'').replace(/https?:\/\/[^\s<>]+/gi,'').slice(0,n);
     const row=Object.fromEntries(['id','name','author','version','description','type','kind','bouquet_id','satellite','satellites','positions'].map(k=>[k,Array.isArray(entry[k])?entry[k].slice(0,15).map(y=>safeText(y,100)):safeText(entry[k],k==='description'?700:240)]));
+    if(entry.author===''&&entry.catalog_author==='AIO Team'&&typeof entry.name==='string'&&entry.name.startsWith('AIO Team ')&&AIO_TEAM_LIST_FILES.get(entry.id)===item.filename)row.author='AIO Team';
     rows.push({row,item,key:await keyFor(item.href)});
   }
   return rows;
