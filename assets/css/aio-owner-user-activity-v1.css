@@ -10,3 +10,8 @@
 .aoua-session span{color:rgb(var(--orbit-p4-muted, 184 214 223))}
 .aoua-error{font-size:.82rem;color:#ffb7b7;margin:10px 0}
 @media(max-width:680px){.aoua-sessions{padding:10px}.aoua-session{padding:10px}}
+.aoua-periods{margin:1rem 0;min-width:0}
+.aoua-periods h4{font-size:1.04rem;line-height:1.45;margin:0 0 .4rem}
+.aoua-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:.6rem;line-height:1.5}
+.aoua-grid .aoua-session{align-content:start}
+.aoua-grid .aoua-session strong{font-size:.92rem;color:rgb(var(--orbit-p4-text, 188 238 251))}

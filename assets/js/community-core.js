@@ -320,6 +320,13 @@
             const d=await this.auth(register?'register':'login',{
               email,password,displayName:form.displayName.value.trim(),acceptedRules:register&&rulesCheck.checked,rulesVersion:register?rulesCheck.dataset.rulesVersion:'',turnstileToken:(register&&turnstileWidgetId!==null&&window.turnstile)?window.turnstile.getResponse(turnstileWidgetId):''
             });
+            if(d.message_ack_required===true){
+              form.reset();
+              dialog.close();
+              // Render the private, server-protected dialog before publishing login events.
+              location.replace('/konto');
+              return;
+            }
             this.user=d.user;this.profile=d.user;
             this.emailVerified=!d.email_verification_required;
             this.renderAccountBars();

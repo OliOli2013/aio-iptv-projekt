@@ -20,6 +20,13 @@ const response=(data,status=200)=>new Response(JSON.stringify(data),{status,head
 // Never accept SQL, links, or identity from the browser. All queries are static.
 const DEFINITIONS = [
   {
+    id:'message-ack',title:'Potwierdzono zapoznanie się z ostrzeżeniem',
+    detail:'Sprawdź odbiorcę oraz godzinę potwierdzenia w wiadomościach do użytkowników.',
+    href:'/owner-hub#panel=admin-messages',icon:'✓',priority:'normal',
+    sql:`SELECT message_id ref,confirmed_at latest FROM aio_owner_message_ack_v1
+      WHERE confirmed_at IS NOT NULL AND cancelled_at IS NULL ORDER BY confirmed_at DESC LIMIT 160`
+  },
+  {
     id:'session-alerts',title:'Sesje i korzystanie z płatnego dostępu',
     detail:'Sprawdź ostrzeżenia o sesjach, logowaniach i wydanych linkach oraz ograniczenia po pełnych transferach płatnych plików.',
     href:'/aio-owner-cleanup-once#alerty',icon:'⛨',priority:'high',sql:SESSION_NOTICE_SQL

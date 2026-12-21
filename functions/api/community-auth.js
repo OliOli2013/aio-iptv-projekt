@@ -128,7 +128,7 @@ export async function onRequestGet({request, env}) {
     await session.touch?.();
     const ev=await emailVerificationStatus(env,session.user.id);
     const hold=session.user.is_owner?null:await activeSharedHold(env,request,session.user.id).catch(()=>null);
-    return json({ok:true, authenticated:true, user:session.user, profile:session.user, email_verified:ev.verified, email_verification_required:ev.required, security_warning:hold?'Dostęp do części funkcji jest obecnie ograniczony. Skontaktuj się z nami.':null});
+    return json({ok:true, authenticated:true, user:session.user, profile:session.user, message_ack_required:!!session.pendingMessageId, email_verified:ev.verified, email_verification_required:ev.required, security_warning:hold?'Dostęp do części funkcji jest obecnie ograniczony. Skontaktuj się z nami.':null});
   } catch (e) { return errorResponse(e); }
 }
 
@@ -350,7 +350,8 @@ export async function onRequestPost({request, env}) {
     }
 
     const auth = await db.prepare(`
-      SELECT a.*, p.*
+      SELECT a.*, p.*, EXISTS(SELECT 1 FROM aio_owner_message_ack_v1
+        WHERE user_id=a.user_id AND confirmed_at IS NULL AND cancelled_at IS NULL) AS needs_ack
       FROM community_auth a JOIN community_profiles p ON p.id=a.user_id
       WHERE a.email=? LIMIT 1
     `).bind(email).first();
@@ -427,6 +428,7 @@ export async function onRequestPost({request, env}) {
     const verification=await emailVerificationStatus(env,loginUser.id);
     const success=json(
       {ok:true,authenticated:true,user:loginUser,email_verified:verification.verified,
+        message_ack_required:!!auth.needs_ack&&!loginUser.is_owner&&!renameReview&&!verification.required,
         email_verification_required:verification.required,username_rename_required:!!renameReview,security_warning:[(paidHold||securityHold)?'Dostęp do części funkcji jest obecnie ograniczony. Skontaktuj się z nami.':null,vpnLogin?.warning].filter(Boolean).join(' ')||null},
       200,
       {"Set-Cookie":sessionCookie(token)}

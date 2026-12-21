@@ -12,7 +12,7 @@
   const INBOX='/api/list-inbox?scope=admin';
   const HEALTH='/api/aio-health';
   const FULL='/owner-hub';
-  const SECURITY=new Set(['session-alerts','security-holds','v6-blocks','ip-policy-blocks','ip-denials','ip-history-pending','anonymous-bursts','distributed-anonymous','security-intelligence']);
+  const SECURITY=new Set(['message-ack','session-alerts','security-holds','v6-blocks','ip-policy-blocks','ip-denials','ip-history-pending','anonymous-bursts','distributed-anonymous','security-intelligence']);
   const $=(selector,scope=document)=>scope.querySelector(selector);
   const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=String(txt);return x;};
   const fmt=iso=>{const n=Date.parse(iso||'');return Number.isFinite(n)?new Date(n).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'}):'';};

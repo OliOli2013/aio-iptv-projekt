@@ -35,6 +35,30 @@
    }catch(err){message('Nie udało się wysłać wiadomości: '+err.message,true);}
    finally{busy=false;sendBtn.disabled=false;}
  }
+ const stamp=v=>new Date(v).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'medium',timeStyle:'medium'});
+ function acknowledgement(row,item){
+   if(item.required_at){
+     const label=item.confirmed_at?'✓ Potwierdzono zapoznanie się • '+stamp(item.confirmed_at)
+       :item.cancelled_at?'Wymóg wycofany • '+stamp(item.cancelled_at)
+       :'Oczekuje na potwierdzenie • od '+stamp(item.required_at);
+     const badge=e('p','aom1-receipt',label);
+     badge.dataset.state=item.confirmed_at?'done':item.cancelled_at?'withdrawn':'pending';
+     row.append(badge);
+   }else if(!item.revoked_at&&item.can_require_ack&&item.audience==='user'){
+     const ask=e('button','aom1-button','Wymagaj potwierdzenia');ask.type='button';
+     ask.addEventListener('click',async()=>{
+       if(!confirm('Odbiorca: '+item.recipient_name+' (ID '+item.recipient_user_id+')\n„'+item.subject+'”\n\nWyświetlić tę wiadomość jako obowiązkowe ostrzeżenie? Do czasu potwierdzenia użytkownik nie skorzysta z funkcji konta. Nie zostanie wysłana druga wiadomość.'))return;
+       ask.disabled=true;
+       try{
+         await api(API,{method:'POST',headers:{'content-type':'application/json'},
+           body:JSON.stringify({action:'require_ack',id:item.id,user_id:item.recipient_user_id,confirm:true})});
+         message('Włączono wymagane potwierdzenie dla konta '+item.recipient_name+'.');
+         await loadSent();
+       }catch(err){message('Nie ustawiono wymogu. '+err.message,true);ask.disabled=false;}
+     });
+     row.append(ask);
+   }
+ }
  async function loadSent(){
    sent.replaceChildren(e('p','aom1-muted','Odczytywanie wysłanych wiadomości…'));
    try{const d=await api(API+'?view=sent');sent.replaceChildren();
@@ -44,6 +68,7 @@
        const head=e('div','aom1-item-head');head.append(e('strong','',item.subject),e('time','',fmt(item.created_at)));
        const caption=item.audience==='all'?'Wszyscy użytkownicy (zarejestrowani w chwili wysłania)':item.recipient_name+' • ID '+item.recipient_user_id;
        row.append(head,e('div','aom1-muted',caption+' • przeczytano: '+item.read_count));
+       acknowledgement(row,item);
        if(item.revoked_at)row.append(e('span','aom1-error','Cofnięto '+fmt(item.revoked_at)));
        else{
          const undo=e('button','aom1-button aom1-undo','Cofnij wiadomość');undo.type='button';
@@ -73,7 +98,8 @@
    const bl=e('label','aom1-label','Treść wiadomości');content=e('textarea','aom1-input aom1-textarea');content.rows=6;content.maxLength=4000;content.placeholder='Wpisz wiadomość…';bl.append(content);
    sendBtn=e('button','aom1-button aom1-primary','✉ Wyślij wiadomość');sendBtn.type='button';sendBtn.addEventListener('click',()=>void send());
    status=e('p','aom1-status','');status.setAttribute('role','status');form.append(sl,bl,sendBtn,status);root.append(form);
-   root.append(e('h3','','Ostatnio wysłane wiadomości'));
+   root.append(e('h3','','Ostrzeżenia i ostatnio wysłane wiadomości'),
+     e('p','aom1-muted','Samo otwarcie wiadomości nie potwierdza zapoznania się z ostrzeżeniem. Po potwierdzeniu otrzymasz powiadomienie w dzwonku. Godziny potwierdzeń podajemy według czasu polskiego.'));
    const reload=e('button','aom1-button','↻ Odśwież historię');reload.type='button';reload.addEventListener('click',()=>void loadSent());
    sent=e('div','aom1-sent-list');root.append(reload,sent);
    const before=host.querySelector('.oh-tools');if(before)before.before(root);else host.append(root);

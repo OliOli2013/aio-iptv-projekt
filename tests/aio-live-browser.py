@@ -167,5 +167,53 @@ with sync_playwright() as pw:
     expect(section.locator('[data-live-release-position]')).to_have_text(f'3 / {total}')
     ctx.close()
     print('AIO LIVE: rotation, pause, resume, permanent highlight and stable card height PASS')
+    # Render the actual server dialog offline. Never use a real account or send a receipt.
+    import json,subprocess
+    gate=json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
+      import {acknowledgementGate} from './functions/_aio_message_ack_v1.js';
+      const fixture={id:'fixture-message',subject:'Ważne ostrzeżenie',body:'Wiadomość testowa <b>tekst</b> '.repeat(24)};
+      const db={prepare:()=>({bind:()=>({first:async()=>fixture})})};
+      const r=await acknowledgementGate(new Request('https://example.invalid/konto'),db,
+          {pendingMessageId:fixture.id,user:{id:'fixture-account'}},true);
+      console.log(JSON.stringify({headers:Object.fromEntries(r.headers),body:await r.text()}));
+    """],cwd=ROOT,text=True))
+    for width in [320,1366]:
+        posts=[]
+        def private_route(r):
+            path=urlsplit(r.request.url).path
+            if not r.request.url.startswith(base+'/'):return r.abort()
+            if path=='/fixture-login':
+                return r.fulfill(content_type='text/html',body='<button data-community-login>Login</button><script src="/assets/js/community-core.js"></script>')
+            if path in ['/assets/js/community-core.js','/assets/js/aio-message-ack-v1.js']:return r.continue_()
+            if path=='/api/community-auth' and r.request.method=='POST':
+                return r.fulfill(json={'ok':True,'authenticated':True,'message_ack_required':True})
+            if path=='/konto':return r.fulfill(**gate)
+            if path=='/api/aio-message-ack':
+                posts.append((r.request.headers.get('origin'),parse_qs(r.request.post_data)))
+                return r.fulfill(content_type='text/html',body='<h1>Done</h1>')
+            if path.startswith('/api/'):return r.fulfill(json={'ok':True,'authenticated':False})
+            return r.abort()
+        ctx=browser.new_context(viewport={'width':width,'height':650},service_workers='block')
+        ctx.route('**/*',private_route)
+        page=ctx.new_page()
+        page.goto(base+'/fixture-login')
+        page.wait_for_function('window.AIOCommunity?.ready')
+        page.locator('[data-community-login]').click()
+        page.locator('[data-aio-auth-form] [name=email]').fill('user@example.invalid')
+        page.locator('[data-aio-auth-form] [name=password]').fill('offline-fixture')
+        page.locator('[data-login-submit]').click()
+        expect(page.locator('dialog:modal')).to_be_visible()
+        expect(page.locator('#message-text')).to_contain_text('<b>tekst</b>')
+        page.keyboard.press('Escape')
+        expect(page.locator('dialog:modal')).to_be_visible()
+        assert page.locator('dialog').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        page.locator('button[value=confirm]').click()
+        assert not posts
+        page.locator('input[name=read]').check()
+        page.locator('button[value=confirm]').click()
+        expect(page.locator('h1')).to_have_text('Done')
+        assert posts==[(base,{'message_id':['fixture-message'],'read':['yes'],'action':['confirm']})],posts
+        ctx.close()
+        print(f'AIO {width}px: login, required dialog, Escape, checkbox and same-origin receipt PASS')
     browser.close()
 server.shutdown()

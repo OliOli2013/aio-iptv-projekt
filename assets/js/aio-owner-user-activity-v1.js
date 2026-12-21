@@ -47,6 +47,30 @@
     if (truncated) details.append(node('p', 'aoua-caption', 'Pokazano 20 ostatnio aktywnych sesji.'));
     return details;
   }
+  function historyFor(data) {
+    const section=node('section','aoua-periods');
+    section.append(node('h4','','Logowania i zmiany IP'),
+      node('p','aoua-caption','Ważne sesje • '+data.active_sessions+'   ·   Aktywne w ostatnich 15 min • '+data.recent_sessions+'   ·   IP ważnych sesji • '+data.session_ips));
+    if(!data.periods?.length){
+      section.append(node('p','aoua-error','Porównanie okresów chwilowo niedostępne.'));
+      return section;
+    }
+    const list=node('div','aoua-grid');
+    for(const period of data.periods){
+      const box=node('div','aoua-session');
+      box.append(node('strong','',({1:'Ostatnie 24 godziny',7:'Ostatnie 7 dni',30:'Ostatnie 30 dni',0:'Cała historia'})[period.days]),
+        node('span','','Udane logowania • '+period.logins),
+        node('span','','Różne IP logowania • '+period.login_ips),
+        node('span','','Wszystkie użyte IP • '+period.observed+' (IPv6 • '+period.ipv6+')'),
+        node('span','','Nowe adresy IP • '+period.new_ips),
+        node('span','','Typy systemu i przeglądarki • '+period.clients),
+        node('span','','Przekroczenia limitu sesji • '+period.resets),
+        node('span','','Blokady po pełnych transferach • '+period.transfer_holds));
+      list.append(box);
+    }
+    section.append(list,node('p','aoua-caption','Wszystkie użyte IP obejmują również aktywność po logowaniu. Nowe adresy pojawiły się w historii konta po raz pierwszy w danym okresie. Zmiana IP nie dowodzi zmiany urządzenia ani użytkownika.'));
+    return section;
+  }
   async function augment(panel, stats, card) {
     const login = [...stats.querySelectorAll('.aou-info')].find(x => x.querySelector('span')?.textContent.trim() === 'Ostatnie logowanie');
     if (login) login.querySelector('span').textContent = 'Ostatnie logowanie hasłem';
@@ -71,7 +95,7 @@
         : 'Brak zapisu';
       const sessions = [...stats.querySelectorAll('.aou-info')].find(x => x.querySelector('span')?.textContent.trim() === 'Sesje');
       if (sessions) sessions.querySelector('span').textContent = 'Niewygasłe sesje';
-      sessionBox.replaceChildren(detailsFor(data.sessions || [], data.active_sessions || 0, data.sessions_truncated));
+      sessionBox.replaceChildren(historyFor(data),detailsFor(data.sessions || [], data.active_sessions || 0, data.sessions_truncated));
     } catch (error) {
       if (!stats.isConnected) return;
       lastActivity.querySelector('strong').textContent = 'Nie udało się odczytać';

@@ -28,6 +28,15 @@ export async function ensureSchema(env) {
   const db = env.COMMUNITY_DB;
   if (!db) throw new Error("Brak bindingu COMMUNITY_DB.");
   const sql = [
+    // A mailbox read and an explicit acknowledgement are different events.
+    // One immutable receipt per message, tied to the original private delivery.
+    `CREATE TABLE IF NOT EXISTS aio_owner_message_ack_v1 (
+      message_id TEXT PRIMARY KEY REFERENCES aio_owner_messages(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL, required_at TEXT NOT NULL, confirmed_at TEXT, cancelled_at TEXT
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_owner_ack_pending_v1
+      ON aio_owner_message_ack_v1(user_id,required_at,message_id)
+      WHERE confirmed_at IS NULL AND cancelled_at IS NULL`,
     `CREATE TABLE IF NOT EXISTS community_auth (
       user_id TEXT PRIMARY KEY,
       email TEXT NOT NULL UNIQUE,
@@ -232,6 +241,9 @@ export async function getSession(request, env, {touch=true,allowUnverified=false
   const tokenHash = await sha256(token);
   const row = await env.COMMUNITY_DB.prepare(`
     SELECT s.token_hash, s.user_id, s.expires_at,
+           (SELECT message_id FROM aio_owner_message_ack_v1
+             WHERE user_id=s.user_id AND confirmed_at IS NULL AND cancelled_at IS NULL
+             ORDER BY required_at,message_id LIMIT 1) AS pending_message_id,
            s.last_seen_at AS session_last_seen_at,
            p.id, p.display_name, p.avatar_url, p.avatar_key,
            p.tuner_model, p.system_name, p.system_version, p.python_version,
@@ -297,7 +309,8 @@ export async function getSession(request, env, {touch=true,allowUnverified=false
     }
   };
   if(touch)await touchAcceptedSession();
-  return { tokenHash, user:profile, touch:touchAcceptedSession };
+  return { tokenHash, user:profile, touch:touchAcceptedSession,
+    pendingMessageId:profile.is_owner?null:row.pending_message_id||null };
 }
 
 export function publicProfile(row) {
@@ -347,6 +360,7 @@ export async function requireUser(request, env) {
   if (!session) throw Object.assign(new Error("Zaloguj się do Społeczności AIO."), {status:401});
   if (session.blocked) throw Object.assign(new Error(ACCOUNT_RESTRICTED), {status:403});
   if (session.banned) throw Object.assign(new Error("Konto jest zablokowane."), {status:403});
+  if (session.pendingMessageId) throw Object.assign(new Error("Potwierdź ostrzeżenie w zakładce Moje konto."), {status:428});
   return session;
 }
 export async function requireAdmin(request, env, full = false) {

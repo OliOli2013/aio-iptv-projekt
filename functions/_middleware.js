@@ -5,6 +5,7 @@ import {OWNER_STATIC_PAGES,aioDocumentName,ownerDocumentHeaders,serveOwnerDocume
 import {OWNER_LIST_HINT,OWNER_LIST_PANEL} from './_aio_list_owner_markup.js';
 import {readAppealSession} from './_aio_appeal_session_v2.js';
 import {checkProtectedSessionNetwork} from './_aio_session_network_v1.js';
+import {acknowledgementGate} from './_aio_message_ack_v1.js';
 import {ACCOUNT_RESTRICTED} from './_aio_public_notices_v1.js';
 import {PUBLIC_IPK_PATH,PUBLIC_DEB_PATH,isAioPanelIpkAlias} from './_aio_panel_public_v1.js'; // AIO_PUBLIC_PANEL_V1
 const notice=ACCOUNT_RESTRICTED;
@@ -173,6 +174,9 @@ async function authorizeRequest(context,url){
           '<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kontrola połączenia</title><style>body{background:#151323;color:#f6f1e9;font:1rem/1.6 system-ui;padding:5vw}main{max-width:38rem;margin:10vh auto;border-block-start:3px solid #ffb382}a{color:#ffb382}</style><body><main><h1>Kontrola połączenia AIO</h1><p>'+
           safe(network.error||'Nie można zweryfikować połączenia.')+'</p><a href="/contact.html">Kontakt</a></main></body></html>',
           {status:code,headers:{...headers,'content-type':'text/html; charset=utf-8'}});
+      }
+      if(s.pendingMessageId && path!=='/api/aio-message-ack'){
+        return await acknowledgementGate(request,env.COMMUNITY_DB,s,documentRequest);
       }
     }
   }catch(e){

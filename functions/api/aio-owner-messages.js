@@ -144,10 +144,15 @@ export async function onRequestGet({request,env}){
     if(view==='sent'){
       const q=await db.prepare(`SELECT m.id,m.created_at,m.audience,m.subject,m.revoked_at,
         m.recipient_user_id,COALESCE(p.display_name,'Konto niedostępne') recipient_name,
+        a.required_at,a.confirmed_at,a.cancelled_at,
+        (m.sender_user_id=? AND p.role='user' AND m.audience='user') can_require_ack,
         (SELECT COUNT(*) FROM aio_owner_message_reads r WHERE r.message_id=m.id) read_count
         FROM aio_owner_messages m LEFT JOIN community_profiles p ON p.id=m.recipient_user_id
-        WHERE m.request_id NOT LIKE 'aio-access-expiry:%'
-        ORDER BY m.created_at DESC LIMIT 40`).all();
+        LEFT JOIN aio_owner_message_ack_v1 a ON a.message_id=m.id AND a.user_id=m.recipient_user_id
+        WHERE m.id IN (SELECT id FROM aio_owner_messages WHERE request_id NOT LIKE 'aio-access-expiry:%'
+          ORDER BY created_at DESC LIMIT 40) OR a.message_id IS NOT NULL
+        ORDER BY (a.required_at IS NOT NULL AND m.revoked_at IS NULL) DESC,
+          COALESCE(a.confirmed_at,a.required_at,m.created_at) DESC LIMIT 160`).bind(s.user.id).all();
       return respond({ok:true,rows:q.results||[]});
     }
     if(!['unread','inbox','account_dashboard'].includes(view))fail(400,'Nieznany widok.');
@@ -179,11 +184,24 @@ export async function onRequestPost({request,env}){
     const body=await request.json().catch(()=>null);
     if(!body||typeof body!=='object'||Array.isArray(body))fail(400,'Niepoprawne dane.');
     const action=String(body.action||'');
-    const owner=['send','revoke'].includes(action);
-    if(!['send','revoke','open'].includes(action))fail(400,'Nieznana operacja.');
+    const owner=['send','revoke','require_ack'].includes(action);
+    if(!owner&&action!=='open')fail(400,'Nieznana operacja.');
     const s=owner?await requireAdmin(request,env,true):await requireUser(request,env);
     await schema(env);
     const db=env.COMMUNITY_DB;
+    if(action==='require_ack'){
+      const id=String(body.id||''),target=String(body.user_id||'');
+      if(request.headers.get('origin')!==new URL(request.url).origin)fail(403,'Nieprawidłowe źródło.');
+      if(!validId(id)||!validId(target)||body.confirm!==true)fail(400,'Wybierz wiadomość i jej odbiorcę.');
+      const result=await db.prepare(`INSERT OR IGNORE INTO aio_owner_message_ack_v1(message_id,user_id,required_at)
+        SELECT m.id,p.id,? FROM aio_owner_messages m JOIN community_profiles p ON p.id=m.recipient_user_id
+        WHERE m.id=? AND m.sender_user_id=? AND p.id=? AND p.role='user' AND p.id<>m.sender_user_id
+          AND m.audience='user' AND m.revoked_at IS NULL AND m.request_id NOT LIKE 'aio-access-expiry:%'`)
+        .bind(now(),id,s.user.id,target).run();
+      if(Number(result.meta?.changes)!==1)fail(409,'Sprawdź odbiorcę i aktualny stan wiadomości. Wymóg można ustawić tylko raz.');
+      await audit(env,s.user.id,target,'aio_owner_message_ack_required',{id});
+      return respond({ok:true});
+    }
     if(action==='open'){
       const id=String(body.id||'');if(!validId(id))fail(400,'Nieprawidłowe ID wiadomości.');
       const created=await registeredAt(db,s.user.id);
@@ -245,8 +263,10 @@ export async function onRequestPost({request,env}){
     }
     const id=String(body.id||'');if(!validId(id)||body.confirm!==true)fail(400,'Wymagane ID i potwierdzenie cofnięcia.');
     const stamp=now();
-    const result=await db.prepare('UPDATE aio_owner_messages SET revoked_at=? WHERE id=? AND revoked_at IS NULL')
-      .bind(stamp,id).run();
+    const [result]=await db.batch([
+      db.prepare('UPDATE aio_owner_messages SET revoked_at=? WHERE id=? AND revoked_at IS NULL').bind(stamp,id),
+      db.prepare('UPDATE aio_owner_message_ack_v1 SET cancelled_at=? WHERE message_id=? AND cancelled_at IS NULL AND confirmed_at IS NULL').bind(stamp,id)
+    ]);
     if(Number(result.meta?.changes||0)!==1)fail(409,'Wiadomość jest już cofnięta lub nie istnieje.');
     await audit(env,s.user.id,null,'aio_owner_message_revoked',{id});
     return respond({ok:true,message:'Wiadomość cofnięta. Nie będzie już widoczna u odbiorców.'});

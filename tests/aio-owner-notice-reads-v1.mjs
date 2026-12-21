@@ -1,3 +1,4 @@
+import './aio-message-ack-v1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -8,6 +9,7 @@ import {SESSION_NOTICE_SQL,SESSION_DETAILS_SQL} from '../functions/_aio_session_
 function setup(){
   const db=new DatabaseSync(':memory:');
   db.exec(`CREATE TABLE community_profiles(id,display_name,role);
+    CREATE TABLE aio_owner_message_ack_v1(message_id,user_id,required_at,confirmed_at,cancelled_at);
     CREATE TABLE community_sessions(user_id,created_at,last_seen_at,expires_at,ip_address);
     CREATE TABLE aio_security_journal(user_id,event,created_at,device);
     CREATE TABLE aio_support_intents(id,reported_at,status);
@@ -110,4 +112,18 @@ test('detail view and bell share per-account keys, keeping reviewed rows availab
   const bell=(await call()).items.find(x=>x.id==='session-alerts');
   assert.equal(bell.count,1);
   assert.deepEqual(bell.read_keys,[items[1].read_key]);
+});
+
+test('the owner bell signals explicit confirmation once, never a request, withdrawal or ordinary read',async()=>{
+  const {db,call}=setup();
+  const notice=async()=>(await call()).items.find(x=>x.id==='message-ack');
+  db.exec("INSERT INTO aio_owner_message_ack_v1 VALUES('m1','user-1','2026-01-02',NULL,NULL),('m2','user-2','2026-01-02',NULL,'2026-01-03')");
+  assert.equal(await notice(),undefined);
+  db.exec("UPDATE aio_owner_message_ack_v1 SET confirmed_at='2026-01-03' WHERE message_id='m1'");
+  const item=await notice();
+  assert.equal(item.count,1);
+  assert.equal(item.href,'/owner-hub#panel=admin-messages');
+  assert.equal((await call(item.read_keys)).saved,1);
+  assert.equal(await notice(),undefined);
+  assert.equal(db.prepare("SELECT confirmed_at FROM aio_owner_message_ack_v1 WHERE message_id='m1'").get().confirmed_at,'2026-01-03');
 });

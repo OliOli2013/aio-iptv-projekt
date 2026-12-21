@@ -52,3 +52,7 @@ body.aio-header-v4 .portal-topbar .portal-topbar-links a.aio-topbar-account:focu
  .aio-topbar-messages .aom1-nav-label{display:none}
 }
 @media(max-width:380px){body.aio-header-v4 .portal-topbar .portal-topbar-links{flex-basis:100%!important;justify-content:flex-start}}
+.aom1-sent-row .aom1-receipt{padding:.65rem .85rem;margin:.75rem 0;border-radius:8px;background:#483426;color:#ffcf9f;font-weight:700;line-height:1.55;overflow-wrap:anywhere}
+.aom1-sent-row .aom1-receipt[data-state=done]{background:#123d3a;color:#89f4d0}
+.aom1-sent-row .aom1-receipt[data-state=withdrawn]{background:#323042;color:#dedbe7}
+.aom1-sent-row button.aom1-button{margin:.65rem .65rem 0 0;white-space:normal}
