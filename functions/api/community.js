@@ -268,7 +268,9 @@ export async function onRequestGet({request, env}) {
         params.push(search, search);
       }
       let order=`p.pinned DESC, p.featured DESC, p.created_at DESC, p.id DESC`;
-      // True publication order for Najnowsze Posty. Other feeds keep existing pin priority.
+      // The four home cards are selected by creation time before pagination.
+      // Pins and featured posts retain their priority on the other feeds.
+      if (mode === "home") order=`julianday(p.created_at) DESC, p.id DESC`;
       if (mode === "recent") order=`p.pinned DESC, p.featured DESC, COALESCE(p.published_at,p.created_at) DESC, p.created_at DESC, p.id DESC`;
       if (mode==="popular") order=`p.pinned DESC,p.featured DESC,p.reaction_count DESC,p.comment_count DESC,p.created_at DESC`;
       const sql=`

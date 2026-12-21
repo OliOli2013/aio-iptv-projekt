@@ -19,6 +19,12 @@ def route(r):
         assert r.request.method=='GET',r.request.method
         if path=='/api/community':
             q=parse_qs(urlsplit(url).query)
+            if q.get('action')==['feed'] and q.get('mode')==['home']:
+                assert q.get('pageSize')==['4'] and q.get('page')==['0']
+                return r.fulfill(json={'ok':True,'rows':[{
+                    'id':'created-first','title':'Data dodania','kind':'community','teaser':True,
+                    'created_at':'2026-12-19T13:00:00Z','published_at':'2026-12-21T13:00:00Z'
+                }]})
             p={'id':'fixture-gallery','title':'AIO GALERIA — tuner testowy','category':'skorki','attachments':[{'url':'/api/community-media?key=fixture'}],'teaser':False}
             rows=[p,{**p,'id':'private','title':'AIO GALERIA — ukryty','teaser':True}] if q.get('search')==['AIO GALERIA'] else [{'id':'fixture-post','title':'Nowy wpis testowy','content':'Dyskusja','kind':'official','author':{'display_name':'Fixture'}}]
             return r.fulfill(json={'ok':True,'rows':rows})
@@ -47,6 +53,10 @@ with sync_playwright() as pw:
         total=cards.count()
         assert total>=7,total
         expect(position).to_have_text(f'1 / {total}')
+        expect(page.locator('[data-live-release-toggle]')).to_have_text('Wznów')
+        for control in page.locator('[data-live-release-controls] button').all():
+            box=control.bounding_box()
+            assert box and box['x']>=-2 and box['x']+box['width']<=width+2,(width,box)
         expect(current).to_contain_text('AIO TVP Live 1.1.0')
         expect(current).to_contain_text('TYLKO VIP')
         expect(current.locator('a')).to_have_attribute('href','plugin-aio-tvp-live.html')
@@ -55,6 +65,9 @@ with sync_playwright() as pw:
             expect(position).to_have_text(f'{i} / {total}')
             expect(current).to_contain_text(name)
         expect(current).to_contain_text('NeoRadio 3.3.1')
+        feed=page.locator('[data-aio-community-latest]')
+        feed.scroll_into_view_if_needed()
+        expect(feed.locator('time')).to_have_text('19.12.2026')
         featured=page.locator('.aio-featured-projects')
         for target,copy in [('plugin-aio-tvp-live.html','Tylko VIP'),('plugin-neoradio.html','FREE')]:
             link=featured.locator(f'a[href="{target}"]')
@@ -128,5 +141,31 @@ with sync_playwright() as pw:
         expect(page.locator('#instalacja')).to_contain_text('ServiceApp')
         ctx.close()
         print(f'AIO LIVE {width}px: layout, bounded SVGs, editorial carousel, tip, catalog, gallery privacy and survey draft PASS')
+    # Check unattended rotation in addition to the reduced-motion layout suite.
+    ctx=browser.new_context(viewport={'width':1366,'height':850},service_workers='block',reduced_motion='no-preference')
+    ctx.route('**/*',route)
+    page=ctx.new_page()
+    page.goto(base+'/index.html',wait_until='domcontentloaded')
+    section=page.locator('#najnowsze-wydania')
+    section.scroll_into_view_if_needed()
+    current=section.locator('.aio-home-releases__card[data-current]')
+    total=section.locator('.aio-home-releases__card').count()
+    toggle=section.locator('[data-live-release-toggle]')
+    expect(toggle).to_have_text('Pauza')
+    first_image=current.locator('img').get_attribute('src')
+    first_height=section.bounding_box()['height']
+    expect(current).to_contain_text('AIO Napisy PL',timeout=9500)
+    toggle.click()
+    expect(toggle).to_have_text('Wznów')
+    assert first_image!=current.locator('img').get_attribute('src')
+    assert abs(first_height-section.bounding_box()['height'])<=1
+    expect(section.locator('.aio-featured-projects')).to_contain_text('AIO TVP Live 1.1.0')
+    page.wait_for_timeout(5300)
+    expect(current).to_contain_text('AIO Napisy PL')
+    toggle.click()
+    expect(current).to_contain_text('NeoRadio',timeout=9500)
+    expect(section.locator('[data-live-release-position]')).to_have_text(f'3 / {total}')
+    ctx.close()
+    print('AIO LIVE: rotation, pause, resume, permanent highlight and stable card height PASS')
     browser.close()
 server.shutdown()

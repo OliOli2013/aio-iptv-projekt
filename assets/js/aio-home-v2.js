@@ -86,7 +86,7 @@ async function latestCommunity(){
   const box=$('[data-aio-community-latest]');
   if(!box)return;
   try{
-    const r=await fetch('/api/community?action=feed&mode=latest&pageSize=4&page=0',{cache:'no-store',credentials:'include'});
+    const r=await fetch('/api/community?action=feed&mode=home&pageSize=4&page=0',{cache:'no-store',credentials:'include'});
     const d=await r.json();
     if(!r.ok||!d.ok||!d.rows?.length)throw 0;
 
@@ -99,7 +99,7 @@ async function latestCommunity(){
         : `<div class="aio-v2-post-preview"><span>${esc(type)}</span></div>`;
       return `<a class="aio-v2-post" href="post.html?id=${encodeURIComponent(p.id)}">
         ${preview}
-        <div class="meta"><span>${esc(type)}</span><time>${esc(datePL(p.published_at||p.created_at))}</time></div>
+        <div class="meta"><span>${esc(type)}</span><time>${esc(datePL(p.created_at||p.published_at))}</time></div>
         <h3>${esc(p.title||'Wpis Społeczności AIO')}</h3>
         <p>${p.teaser?'🔒 Pełna treść po bezpłatnej rejestracji.':esc(short(p.content,145))}</p>
         <footer>${p.teaser?'Zobacz podgląd →':esc(p.author?.display_name||'AIO')+' →'}</footer>

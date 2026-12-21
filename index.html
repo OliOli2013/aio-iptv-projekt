@@ -49,8 +49,8 @@
 <link rel="stylesheet" href="/assets/css/aio-orbit-atlas.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-guided-start.css?v=1">
 <link rel="stylesheet" href="/assets/css/aio-home-signal.css?v=20261205-swiezy-sygnal">
-<link rel="stylesheet" href="/assets/css/aio-home-releases.css?v=20261219-featured">
-<script defer src="/assets/js/aio-home-releases.js?v=20261213-live1"></script>
+<link rel="stylesheet" href="/assets/css/aio-home-releases.css?v=20261221-rotate">
+<script defer src="/assets/js/aio-home-releases.js?v=20261221-rotate"></script>
 <link rel="stylesheet" href="/assets/css/aio-new-year.css?v=2027-lampki">
 <link rel="stylesheet" href="/assets/css/aio-academy-v1.css?v=20261213-v1">
 <link rel="stylesheet" href="/assets/css/aio-tuner-journey-v1.css?v=20261213-v1">
@@ -103,8 +103,14 @@
 
 <section id="najnowsze-wydania" class="aio-home-releases" aria-labelledby="aio-home-releases-title">
   <div class="aio-home-releases__header">
-    <div><p class="aio-live-kicker">W CENTRUM UWAGI</p><h2 id="aio-home-releases-title">Najnowsze wydania AIO Team</h2></div><div class="aio-live-release-controls" data-live-release-controls hidden><button type="button" data-live-release-prev aria-label="Poprzednie wydanie">←</button><span data-live-release-position aria-live="polite"></span><button type="button" data-live-release-next aria-label="Następne wydanie">→</button></div>
-      </div>
+    <div><p class="aio-live-kicker">W CENTRUM UWAGI</p><h2 id="aio-home-releases-title">Najnowsze wydania AIO Team</h2></div>
+    <div class="aio-live-release-controls" data-live-release-controls role="group" aria-label="Sterowanie wydaniami" hidden>
+      <button type="button" data-live-release-toggle aria-controls="aio-home-release-items" aria-label="Pauza automatycznej zmiany wydań">Pauza</button>
+      <button type="button" data-live-release-prev aria-label="Poprzednie wydanie" aria-controls="aio-home-release-items">←</button>
+      <span data-live-release-position aria-live="off" aria-atomic="true"></span>
+      <button type="button" data-live-release-next aria-label="Następne wydanie" aria-controls="aio-home-release-items">→</button>
+    </div>
+  </div>
   <!-- Najnowsze wydania autorskie; starsze wpisy są w historii wydań. -->
   <div class="aio-home-releases__frame">
   <ul class="aio-home-releases__list" id="aio-home-release-items" role="list">
@@ -509,7 +515,7 @@
 <script defer src="assets/js/portal-ux3.js?v=20260911-homeux4"></script>
 <script defer src="assets/js/community-home.js?v=20261116-stabil1"></script>
 <script defer src="/assets/js/aio-topic-art.js?v=20261213-art1"></script>
-<script defer src="assets/js/aio-home-v2.js?v=20261213-art1"></script>
+<script defer src="assets/js/aio-home-v2.js?v=20261221-chronology"></script>
 <script defer src="assets/js/content-protection.js?v=20261116-stabil1"></script>
 <script defer src="assets/js/aio-header-v2.js?v=20261213-academy"></script>
 <script defer src="assets/js/aio-share.js?v=20261010-share2"></script>

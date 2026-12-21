@@ -159,3 +159,41 @@
 .aio-home-releases .aio-featured-projects span { color:#ffd09e; font-weight:750; font-size:.82rem }
 .aio-home-releases .aio-featured-projects a+a span { color:#90f3c9 }
 .aio-home-releases .aio-featured-projects a:is(:hover,:focus-visible) { border-color:#ffbf91; text-decoration:underline }
+
+.aio-home-releases .aio-live-release-controls {
+  margin-inline-start: auto;
+  align-self: center;
+  padding-block: .2rem;
+  font-variant-numeric: tabular-nums;
+}
+.aio-home-releases .aio-live-release-controls [data-live-release-toggle] {
+  width: 6rem;
+  gap: .5rem;
+  background: #192936;
+  border-color: #537c80;
+}
+.aio-home-releases [data-live-release-toggle]::before {
+  content: "";
+  width: .22rem;
+  height: .76rem;
+  box-sizing: content-box;
+  border-inline: .18rem solid #9af4df;
+}
+.aio-home-releases [data-live-release-toggle][data-paused]::before {
+  width: 0;
+  height: 0;
+  border: solid transparent;
+  border-width: .4rem 0 .4rem .62rem;
+  border-left-color: #9af4df;
+}
+.aio-home-releases .aio-live-release-controls button:hover { border-color: #9af4df; }
+@media (max-width: 32rem) {
+  .aio-home-releases .aio-live-release-controls { width: 100%; gap: .35rem; margin-block-start: .35rem; }
+  .aio-home-releases [data-live-release-toggle] { margin-inline-end: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aio-home-releases__card[data-current] .aio-home-releases__image {
+    animation: aio-release-appear .32s ease-out;
+  }
+  @keyframes aio-release-appear { from { opacity: .46; } to { opacity: 1; } }
+}
