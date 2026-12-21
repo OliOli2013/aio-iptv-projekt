@@ -55,7 +55,9 @@
      if(row.overlaps)flags.push('Ostrzeżenie • aktywność różnych sesji w '+r.minutes+' min');
      if(row.paid)flags.push('Ostrzeżenie • wydanie plików lub linków z różnych IP w '+r.minutes+' min');
      if(row.bursts)flags.push('Co najmniej '+r.burst+' wydań plików lub linków w '+r.burstMinutes+' min • sprawdź powtórzenia');
-     if(row.rotations)flags.push('Przekroczenia limitu sesji • '+row.rotations);
+     if(row.switches)flags.push('Zmiana sieci i systemu lub przeglądarki w '+r.minutes+' min • '+row.switches);
+     if(row.challenges)flags.push('Wyczerpane próby wpisania kodu logowania • '+row.challenges);
+     if(row.rotations)flags.push('Przekroczenia dawnego limitu sesji • '+row.rotations);
      if(row.live>=r.warn)flags.push('Wiele ważnych sesji');
      if(row.d>=r.day||row.w>=r.week)flags.push('Częste logowania');
      if(!flags.length&&row.warnings)flags.push('Wcześniejsze przekroczenie progu');
@@ -63,7 +65,7 @@
      label(who,'small','Ostatnie zdarzenie • '+new Date(row.latest).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'}));
      label(why,'span',flags.join(' · '),'signal');
      label(why,'small','Ważne sesje '+row.live+' • aktywne w '+r.minutes+' min '+row.active+' • różne IP ważnych sesji '+row.ips);
-     label(why,'small','Logowania w 24 h '+row.d+' • w 7 dni '+row.w+' • typy systemu i przeglądarki w 7 dni '+row.classes);
+     label(why,'small','Logowania w 24 h '+row.d+' • w 7 dni '+row.w+' • różne IP logowania w 7 dni '+row.login_ips+' • typy systemu i przeglądarki w 7 dni '+row.classes);
      if(row.reviewed)label(who,'small','✓ Przejrzano','reviewed');
      else if(row.read_key){
        const mark=document.createElement('button');mark.type='button';mark.textContent='✓ Przejrzano';
@@ -82,7 +84,7 @@
    try{
      signals=await api({action:'alerts'});
      const r=signals.rules;
-     $('signalRules').textContent='Na koncie użytkownika mogą być jednocześnie '+r.max+' ważne sesje. Gdy kolejne udane logowanie przekroczy limit, AIO wyloguje wszystkie poprzednie sesje i pozostawi tylko nową. Dzwonek zgłosi takie zdarzenie, '+r.day+' logowań w 24 godziny, '+r.week+' w 7 dni lub wydanie materiałów z różnych IP. Równoległa aktywność i otwarcie linku powodują tylko ostrzeżenie. AIO wstrzyma dalsze płatne pobrania na 24 godziny, jeśli w ciągu '+r.minutes+' minut potwierdzi dwa pełne transfery płatnych plików na jednym koncie. Muszą różnić się sesje, sieci i rozpoznane systemy urządzeń.';
+     $('signalRules').textContent='Na koncie użytkownika działa jedna sesja. Każde udane logowanie kończy poprzednią. Przy płatnym dostępie logowanie hasłem w niezapamiętanej przeglądarce wymaga kodu z e-maila. Dzwonek zgłasza wyczerpanie prób kodu, zmianę sieci wraz ze zmianą systemu lub przeglądarki w '+r.minutes+' min, '+r.day+' logowań w 24 godziny, '+r.week+' w 7 dni oraz nietypowe wydania materiałów. Zwykłe zastąpienia sesji znajdziesz w statystykach konta. AIO wstrzyma dalsze płatne pobrania na 24 godziny, jeśli w ciągu '+r.minutes+' minut potwierdzi dwa pełne transfery płatnych plików na jednym koncie. Muszą różnić się sesje, sieci i rozpoznane systemy urządzeń.';
      $('signalTools').hidden=!signals.items.length;
      displaySignals();
    }catch(e){$('signalStatus').textContent='Nie można odczytać alertów. '+e.message;}

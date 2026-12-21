@@ -1,8 +1,9 @@
+import './aio-paid-login-v1.mjs';
 import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {sessionSteps,NETWORK_NOTICE_SQL,DELIVERY_BURST_SQL,SESSION_DETAILS_SQL,SESSION_BELL_SQL} from '../functions/_aio_session_controls_v1.js';
+import {singleSessionSchema,sessionSteps,NETWORK_NOTICE_SQL,DELIVERY_BURST_SQL,SESSION_DETAILS_SQL,SESSION_BELL_SQL} from '../functions/_aio_session_controls_v1.js';
 
 function setup(){
  const db=new DatabaseSync(':memory:');
@@ -13,14 +14,15 @@ function setup(){
  CREATE TABLE aio_access_account_grants(user_id,source,issued_at,expires_at);
  INSERT INTO community_profiles VALUES('a','Sample','user'),('b','test@example.org','user'),('x','Owner','admin');
  INSERT INTO aio_vip_grants VALUES('a','active',datetime('now','-3 days'),datetime('now','+1 day'));`);
- const d1={prepare(sql){return {bind(...args){return ()=>db.prepare(sql).run(...args);}}}};
+ for(const sql of singleSessionSchema)db.exec(sql);
+ const d1={prepare(sql){return Object.assign(()=>db.prepare(sql).run(),{bind(...args){return ()=>db.prepare(sql).run(...args);}})}};
  function insert(id,token,when='-1 minute',expiry='+1 day'){
    db.prepare("INSERT INTO community_sessions VALUES(?,?,datetime('now',?),datetime('now',?),datetime('now',?),'192.0.2.1')").run(token,id,expiry,when,when);
  }
- function issue(uid,token,prior=null){
+ function issue(uid,token,context=null){
    db.exec('BEGIN');try{
     insert(uid,token,'0 minutes');
-    for(const stmt of sessionSteps(d1,uid,token,prior))stmt();
+    for(const stmt of sessionSteps(d1,uid,token,context))stmt();
     db.exec('COMMIT');
    }catch(e){db.exec('ROLLBACK');throw e;}
  }
@@ -30,40 +32,54 @@ function setup(){
  const notice=id=>db.prepare(NETWORK_NOTICE_SQL).run(crypto.randomUUID(),id).changes;
  const current=uid=>db.prepare("SELECT token_hash FROM community_sessions WHERE user_id=? AND datetime(expires_at)>datetime('now') ORDER BY token_hash").all(uid).map(x=>x.token_hash);
  const alerts=()=>{const rows=db.prepare(SESSION_DETAILS_SQL).all();assert.equal(db.prepare(SESSION_BELL_SQL).get().n,rows.length);return rows;};
- return {db,issue,insert,current,alerts,notice,event};
+ return {db,d1,issue,insert,current,alerts,notice,event};
 }
-test('Rotation requires a matching account, preserves the new token and never merges equal IPs',()=>{
- const {issue,insert,current,alerts}=setup();
- insert('b','other');issue('a','first','other');issue('a','second','first');issue('a','third');
- assert.deepEqual(current('a'),['second','third']);assert.deepEqual(current('b'),['other']);assert.deepEqual(alerts(),[]);
+test('One-time rollout keeps the latest valid login even if an old tab was active, skips admins and expired records',()=>{
+ const {db,insert,current}=setup();
+ db.exec('DELETE FROM aio_session_policy_v2');
+ insert('a','old','-4 hours');insert('a','new','-2 hours');insert('a','expired','-10 minutes','-1 minute');
+ db.exec("UPDATE community_sessions SET last_seen_at=datetime('now') WHERE token_hash='old'");
+ insert('b','one');insert('b','two');insert('x','owner');insert('x','also-owner');
+ for(let i=0;i<2;i++)for(const sql of singleSessionSchema)db.exec(sql);
+ assert.deepEqual(current('a'),['new']);assert.deepEqual(current('b'),['two']);assert.equal(current('x').length,2);
+ assert.equal(db.prepare('SELECT count(*) n FROM community_sessions').get().n,5);
+ db.exec("DELETE FROM community_sessions WHERE token_hash='new'");
+ assert.deepEqual(current('a'),[]);
 });
-test('Fourth login leaves only that session, even with a matching previous cookie or legacy surplus',()=>{
- for(const prior of [null,'old']){
-  for(const size of [3,4,5,24]){
+test('Every login replaces ALL prior valid sessions, even from the same IP. No spurious sharing alert',()=>{
+ for(const size of [1,2,3,4,24]){
    const {db,issue,insert,current,alerts}=setup();
-   insert('a','old');insert('b','other');insert('a','expired','-2 days','-1 hour');
-   for(let i=1;i<size;i++)insert('a','prior'+i);
-   issue('a','fresh',prior);
+   insert('b','other');insert('a','expired','-2 days','-1 hour');
+   for(let i=0;i<size;i++)insert('a','prior'+i);
+   issue('a','fresh');
    assert.deepEqual(current('a'),['fresh']);assert.deepEqual(current('b'),['other']);
-   const r=alerts()[0];assert.equal(r.live,1);assert.equal(r.rotations,1);
-   const detail=db.prepare("SELECT detail FROM aio_security_journal WHERE event='session_trimmed'").get().detail;
-   assert.ok(detail.includes('Ważne sesje 1 • zakończone '+size+' •'));
+   assert.deepEqual(alerts(),[]);
+   const detail=db.prepare("SELECT detail FROM aio_security_journal WHERE event='session_replaced'").get().detail;
+   assert.equal(detail,'Zakończone poprzednie sesje • '+size);
    assert.equal(db.prepare('SELECT status FROM aio_vip_grants').get().status,'active');
-   assert.doesNotMatch(JSON.stringify(alerts()),/192\.0\.2|fresh|@/);
-  }
+   for(let i=0;i<10;i++){issue('a','next'+i);assert.deepEqual(current('a'),['next'+i]);}
  }
 });
-test('Three are allowed, expired sessions do not count and the limit applies again after a reset',()=>{
- const {issue,insert,current,alerts}=setup();
- insert('a','expired','-2 days','-1 hour');
- for(let i=0;i<3;i++)issue('a','live'+i);
- assert.equal(current('a').length,3);assert.equal(alerts().length,0);
- for(let i=0;i<24;i++){
-   issue('a','next'+i);
-   assert.equal(current('a').length,1+i%3);
-   assert.ok(current('a').includes('next'+i));
- }
- assert.equal(alerts()[0].rotations,8);
+test('Without this exact new live token for this account, no existing session can be revoked',()=>{
+ const {insert,d1,current,alerts}=setup();
+ insert('a','keep');insert('b','another');insert('a','expired','-2 days','-1 minute');
+ for(const t of ['absent','another','expired'])for(const q of sessionSteps(d1,'a',t))q();
+ assert.deepEqual(current('a'),['keep']);assert.deepEqual(current('b'),['another']);assert.deepEqual(alerts(),[]);
+});
+test('Only a combined network and device-class change in 15 min warns, even after logout. No ban or raw keys',()=>{
+ const {db,issue,current,alerts}=setup();
+ const a={device:'iOS / Safari',network:'net_key1',family:6,asn:'as1'};
+ const b={device:'Windows / Chrome',network:'net_key2',family:6,asn:'as1'};
+ issue('a','one',a);issue('a','two',{...a,network:b.network});issue('a','three',b);
+ issue('a','four',{...a,family:4});assert.deepEqual(alerts(),[]);
+ db.exec("DELETE FROM community_sessions WHERE user_id='a'");
+ issue('a','five',{...b,asn:'as2'});
+ assert.equal(alerts().length,1);assert.equal(alerts()[0].switches,1);
+ issue('a','six',a);assert.equal(alerts()[0].switches,1);assert.deepEqual(current('a'),['six']);
+ assert.doesNotMatch(JSON.stringify(alerts()),/net_key|as1|as2|six|192\.0/);
+ db.exec("UPDATE aio_signin_context_v1 SET seen_at=strftime('%Y-%m-%dT%H:%M:%fZ','now','-16 minutes')");
+ db.exec("DELETE FROM aio_security_journal WHERE event='signin_switch_attention'");
+ issue('a','seven',b);assert.deepEqual(alerts(),[]);
 });
 test('Failed audit rolls back rotation as well as insertion, admins are excluded',()=>{
  const {db,insert,issue,current,alerts}=setup();
@@ -71,7 +87,7 @@ test('Failed audit rolls back rotation as well as insertion, admins are excluded
  assert.equal(current('x').length,6);assert.deepEqual(alerts(),[]);
  for(let i=0;i<4;i++)insert('a','prior'+i);
  db.exec("CREATE TRIGGER broken BEFORE INSERT ON aio_security_journal BEGIN SELECT RAISE(ABORT,'no audit'); END");
- assert.throws(()=>issue('a','fresh','prior1'),/no audit/);
+ assert.throws(()=>issue('a','fresh'),/no audit/);
  assert.deepEqual(current('a'),['prior0','prior1','prior2','prior3']);
 });
 test('Frequent logins without active sessions trigger alerts. Count each account only once',()=>{

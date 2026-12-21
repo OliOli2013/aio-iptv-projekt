@@ -1,4 +1,4 @@
-import {deviceClass,observePaidActivity,paidTransferSchema,completedPaidTransfer} from './_aio_paid_transfer_v1.js';
+import {deviceClass,prefix,observePaidActivity,paidTransferSchema,completedPaidTransfer} from './_aio_paid_transfer_v1.js';
 import {sessionSteps,DELIVERY_EVENTS,NETWORK_NOTICE_SQL,DELIVERY_BURST_SQL} from './_aio_session_controls_v1.js';
 import {duplicateProtected,duplicatePolicyOwner,DUPLICATE_PROTECTED_SQL} from './_aio_duplicate_exemptions.js';
 /* AIO Security Journal V1: server-created immutable activity rows & temporary shared-IP review holds.
@@ -64,10 +64,16 @@ export async function ipFingerprint(request){
 export async function sessionGuard(env,request,id,role,tokenHash,isLogin=true){
   if(role!=='user')return [];
   await ensureSecurityJournal(env);
-  let previous=null;
-  try { previous=cookieValue(request,'aio_community_session'); } catch { /* malformed cookie cannot identify an old session */ }
-  const old=previous && /^[a-zA-Z0-9_-]{43}$/.test(previous)?await sha256(previous):null;
-  return sessionSteps(env.COMMUNITY_DB,id,tokenHash,old,isLogin);
+  const net=prefix(request.headers.get('CF-Connecting-IP'));
+  const device=deviceClass(request),asn=Number(request.cf?.asn);
+  const digest=(type,value)=>sha256('aio-login-change-v1:'+id+':'+type+':'+value);
+  const context={device,network:null};
+  if(net&&!device.startsWith('Inne /')){
+    context.network=await digest('net',net);
+    context.family=net.includes(':')?6:4;
+    context.asn=Number.isSafeInteger(asn)&&asn>0?await digest('asn',asn):null;
+  }
+  return sessionSteps(env.COMMUNITY_DB,id,tokenHash,context,isLogin);
 }
 export async function logSecurity(env,request,event,userId=null,detail=''){
   try{

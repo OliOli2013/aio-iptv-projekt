@@ -1,3 +1,4 @@
+import {paidPasswordProof} from '../_aio_paid_login_v1.js';
 import {rememberSignupBrowser} from '../_aio_signup_browser_v1.js';
 import {registrationPreflight,registrationReviewStatement} from '../_aio_multikonta_guard_v2.js';
 import {requireRules,registrationPolicyStatements} from '../_aio_registration_policy_v1.js';
@@ -116,6 +117,15 @@ async function blockedAppealResponse(env,request,db,userId,throttleKey,loginCate
 export async function onRequestGet({request, env}) {
   try {
     await ensureSchema(env);
+    // UI liveness only. No account data, activity touch, network lookup or
+    // cookie mutation. All protected actions still authorize independently.
+    if(new URL(request.url).searchParams.get('session')==='presence'){
+      const token=cookieValue(request,'aio_community_session');
+      const live=token&&await env.COMMUNITY_DB.prepare(
+        "SELECT 1 ok FROM community_sessions WHERE token_hash=? AND datetime(expires_at)>datetime('now')"
+      ).bind(await sha256(token)).first();
+      return json({ok:true,present:!!live});
+    }
     const session = await getSession(request, env, {touch:false,allowUnverified:true});
     if (!session || session.blocked || session.banned) {
       return json({ok:true, authenticated:false});
@@ -376,6 +386,25 @@ export async function onRequestPost({request, env}) {
     if(networkMessage?.body?.code==='AIO_VPN_CONNECTION')
       return blockedAppealResponse(env,request,db,auth.user_id,throttleKey,'connection',networkMessage.body.error,vpnLogin.kind);
     if(networkMessage)return json(networkMessage.body,networkMessage.status);
+    // An IP block must not grant a normal login session either.
+    const activeIpBlock=ip ? await db.prepare(`SELECT id FROM community_ip_blocks
+      WHERE ip_address=? AND active=1 AND
+      (permanent=1 OR expires_at IS NULL OR datetime(expires_at)>datetime('now')) LIMIT 1`)
+      .bind(ip).first() : null;
+    // Resolve existing denials first. A password-only attempt in an unknown
+    // browser must not claim a network for a paid user or trigger new holds.
+    if(activeIpBlock)return blockedAppealResponse(env,request,db,auth.user_id,throttleKey,'connection');
+    if(auth.role==='user' && await strictGlobalHold(env,auth.user_id))
+      return blockedAppealResponse(env,request,db,auth.user_id,throttleKey,'account');
+    // Verify mailbox possession BEFORE issuing a paid password session.
+    // Social login already authenticates a separately linked provider identity.
+    const access=auth.role==='user'?await getStatus(env,auth.user_id):null;
+    const proof=access?.active===true && !access.owner
+      ?await paidPasswordProof(env,request,{...auth,email},body):{steps:[],cookies:[]};
+    if(proof.response){
+      if(proof.exhausted)await logSecurity(env,request,'signin_code_attention',auth.user_id,'Wyczerpano 5 prób potwierdzenia przeglądarki');
+      return proof.response;
+    }
     // V4.2: correct password allows ONLY an appeal session for an IP collision.
     // Rejected signups do not suspend existing accounts; only persisted collisions do.
     const multiIpHold=await strictSessionGate(env,auth.user_id,ip);
@@ -384,11 +413,6 @@ export async function onRequestPost({request, env}) {
     }
     // Executed only after a valid password and the existing V6 ban check.
     const ipRestriction=await checkAfterValidLogin(env,request,auth.user_id,auth.role);
-    // An IP block must not grant a normal login session either.
-    const activeIpBlock=ip ? await db.prepare(`SELECT id FROM community_ip_blocks
-      WHERE ip_address=? AND active=1 AND
-      (permanent=1 OR expires_at IS NULL OR datetime(expires_at)>datetime('now')) LIMIT 1`)
-      .bind(ip).first() : null;
     if(ipRestriction || activeIpBlock){
       const loginCategory=ipRestriction?.global===true?'account':'connection';
       return blockedAppealResponse(env,request,db,auth.user_id,throttleKey,loginCategory);
@@ -403,10 +427,18 @@ export async function onRequestPost({request, env}) {
     if(renameReview) await consumeLegacyLogin(env,auth.user_id); // first-use audit only; never a refusal
     await clearAttempt(env, throttleKey);
     await Promise.all(progressive.filter(x=>!x.key.includes(':network:')).map(x=>clearAttempt(env,x.key)));
+    const loginUser = publicProfile(auth);
+    loginUser.is_owner = await isOwnerId(env, loginUser.id, loginUser.role);
+    const verification=await emailVerificationStatus(env,loginUser.id);
     const token = randomToken();
     const tokenHash = await sha256(token);
     const expires = addDays(30);
     await db.batch([
+      ...proof.steps,
+      // Do not admit a password verified before a concurrent password reset.
+      db.prepare(`SELECT CASE WHEN EXISTS(SELECT 1 FROM community_auth
+        WHERE user_id=? AND email=? AND password_hash=?) THEN 1 ELSE json_extract('AIO_LOGIN_CHANGED','$') END`)
+        .bind(auth.user_id,email,auth.password_hash),
       db.prepare(`
         INSERT INTO community_sessions(token_hash,user_id,expires_at,created_at,last_seen_at,ip_address,user_agent)
         VALUES(?,?,?,?,?,?,?)
@@ -415,17 +447,12 @@ export async function onRequestPost({request, env}) {
       db.prepare(`UPDATE community_auth SET last_login_at=? WHERE user_id=?`).bind(isoNow(),auth.user_id),
       db.prepare(`DELETE FROM community_sessions WHERE datetime(expires_at) <= datetime('now')`)
     ]);
-    await recordIp(env,auth.user_id,ip,"access");
+    await recordIp(env,auth.user_id,ip,"access").catch(()=>console.warn('[AIO] Pominięto wpis IP po logowaniu.'));
     await logSecurity(env,request,"login_ok",auth.user_id,vpnLogin?'network:'+vpnLogin.kind:'network:owner_exception');
     const securityHold=null; // Replaced by indefinite V7 hold and owner review.
     // Paid session overlap warns the owner. Only a pre-existing hold restricts access.
-    const paidHold=renameReview?null:await (async()=>{
-      const access=await getStatus(env,auth.user_id);
-      return reviewPaidSessionSharing(env,request,auth.user_id,access.active===true && access.owner!==true,tokenHash);
-    })().catch(e=>{console.error('AIO paid sharing review',String(e?.message||e));return null;});
-    const loginUser = publicProfile(auth);
-    loginUser.is_owner = await isOwnerId(env, loginUser.id, loginUser.role);
-    const verification=await emailVerificationStatus(env,loginUser.id);
+    const paidHold=renameReview||!access?.active||access.owner?null:
+      await reviewPaidSessionSharing(env,request,auth.user_id,true,tokenHash).catch(e=>{console.error('AIO paid sharing review',String(e?.message||e));return null;});
     const success=json(
       {ok:true,authenticated:true,user:loginUser,email_verified:verification.verified,
         message_ack_required:!!auth.needs_ack&&!loginUser.is_owner&&!renameReview&&!verification.required,
@@ -433,6 +460,8 @@ export async function onRequestPost({request, env}) {
       200,
       {"Set-Cookie":sessionCookie(token)}
     );
+    for(const entry of proof.cookies)success.headers.append('Set-Cookie',entry);
+    if(proof.verified)await logSecurity(env,request,'signin_browser_confirmed',auth.user_id,'Przeglądarka potwierdzona kodem logowania');
     const browserCookie=await rememberSignupBrowser(env,request,auth.user_id,auth.role);
     if(browserCookie)success.headers.append('Set-Cookie',browserCookie);
     return success;

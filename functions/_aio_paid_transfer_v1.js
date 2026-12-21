@@ -52,7 +52,7 @@ export function paidTransferSchema(db){
 export function purgeTransfers(db,ms=Date.now()){
   return db.prepare('DELETE FROM aio_paid_transfers_v1 WHERE completed_at<?').bind(new Date(ms-windowMs).toISOString());
 }
-function prefix(ip){
+export function prefix(ip){
   if(!ip)return null;
   if(ip.includes(':'))return ipv6Prefix(ip,64);
   const parts=ip.split('.');

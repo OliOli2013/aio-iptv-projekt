@@ -1,3 +1,4 @@
+import {singleSessionSchema} from './_aio_session_controls_v1.js';
 import {observePaidActivity} from './_aio_paid_transfer_v1.js';
 import {ensureRelatedReviewV1} from './_aio_related_review_v1.js';
 import {usernameRenameReview} from './_aio_username_policy_v1.js'; // AIO_USERNAME_PROTECTION_V1_20261118
@@ -58,6 +59,7 @@ export async function ensureSchema(env) {
       FOREIGN KEY(user_id) REFERENCES community_profiles(id) ON DELETE CASCADE
     )`,
     `CREATE INDEX IF NOT EXISTS idx_sessions_user ON community_sessions(user_id, expires_at)`,
+    ...singleSessionSchema,
     `CREATE INDEX IF NOT EXISTS idx_auth_email ON community_auth(email)`,
     `CREATE TABLE IF NOT EXISTS community_login_attempts (
       key TEXT PRIMARY KEY,

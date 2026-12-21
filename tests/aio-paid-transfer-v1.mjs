@@ -143,3 +143,14 @@ test('Owner release, grace and session expiry cannot re-arm from old evidence',a
   db.exec("UPDATE community_sessions SET expires_at='2099-01-01'");
   await record(a,now);assert.equal(hold().user_id,'u');assert.equal(rows()[0].holds,2);
 });
+
+test('A complete paid transfer is still counted after the next login replaces the first session',async()=>{
+  db.prepare("DELETE FROM community_sessions WHERE user_id='u' AND token_hash<>?").run(await sha256(a.token));
+  await send(a);assert.equal(count(),1);assert.equal(hold(),undefined);
+  const {sessionSteps}=await import('../functions/_aio_session_controls_v1.js');
+  const hash=await sha256(b.token);
+  await d1.batch([d1.prepare("INSERT INTO community_sessions VALUES(?,?,'2099-01-01',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,?,?)")
+    .bind(hash,b.user,b.ip,b.ua),...sessionSteps(d1,b.user,hash)]);
+  assert.equal(hold(),undefined);assert.equal(db.prepare("SELECT token_hash FROM community_sessions WHERE user_id='u'").get().token_hash,hash);
+  await send(b);assert.equal(hold().user_id,'u');assert.equal(rows()[0].holds,1);
+});

@@ -64,11 +64,14 @@
         node('span','','Wszystkie użyte IP • '+period.observed+' (IPv6 • '+period.ipv6+')'),
         node('span','','Nowe adresy IP • '+period.new_ips),
         node('span','','Typy systemu i przeglądarki • '+period.clients),
-        node('span','','Przekroczenia limitu sesji • '+period.resets),
+        node('span','','Zastąpienia poprzedniej sesji • '+period.replacements),
+        node('span','','Szybkie zmiany sieci i środowiska • '+period.switches),
+        node('span','','Potwierdzenia kodem • '+period.confirmations+' · wyczerpane próby • '+period.exhausted),
+        ...(period.resets?[node('span','','Dawny limit sesji przekroczony • '+period.resets)]:[]),
         node('span','','Blokady po pełnych transferach • '+period.transfer_holds));
       list.append(box);
     }
-    section.append(list,node('p','aoua-caption','Wszystkie użyte IP obejmują również aktywność po logowaniu. Nowe adresy pojawiły się w historii konta po raz pierwszy w danym okresie. Zmiana IP nie dowodzi zmiany urządzenia ani użytkownika.'));
+    section.append(list,node('p','aoua-caption','Wszystkie użyte IP obejmują również aktywność po logowaniu. Nowe adresy pojawiły się w historii konta po raz pierwszy w danym okresie. Szybka zmiana oznacza inną sieć oraz inny system lub przeglądarkę w ciągu 15 minut. Takie zdarzenia grupujemy przez 15 minut. Sama zmiana IP nie dowodzi zmiany użytkownika.'));
     return section;
   }
   async function augment(panel, stats, card) {

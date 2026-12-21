@@ -11,7 +11,7 @@ function setup(){
   db.exec(`CREATE TABLE community_profiles(id,display_name,role);
     CREATE TABLE aio_owner_message_ack_v1(message_id,user_id,required_at,confirmed_at,cancelled_at);
     CREATE TABLE community_sessions(user_id,created_at,last_seen_at,expires_at,ip_address);
-    CREATE TABLE aio_security_journal(user_id,event,created_at,device);
+    CREATE TABLE aio_security_journal(user_id,event,created_at,device,ip_fingerprint);
     CREATE TABLE aio_support_intents(id,reported_at,status);
     CREATE TABLE aio_access_approval_requests(id,created_at,status);
     CREATE TABLE aio_list_inbox(id,created_at,status,subject);
@@ -30,7 +30,7 @@ function setup(){
     CREATE TABLE aio_security_intelligence_seen_v1(case_key);
     CREATE TABLE aio_security_intelligence_report_v1(id PRIMARY KEY,checked_at,payload);
     INSERT INTO community_profiles VALUES('user-1','Name1','user'),('user-2','Name2','user');
-    INSERT INTO aio_security_journal SELECT id,'session_trimmed',strftime('%Y-%m-%dT%H:%M:%fZ','now','-2 hours'),''
+    INSERT INTO aio_security_journal(user_id,event,created_at,device) SELECT id,'session_trimmed',strftime('%Y-%m-%dT%H:%M:%fZ','now','-2 hours'),''
       FROM community_profiles;
     INSERT INTO aio_list_inbox VALUES('msg-1',datetime('now'),'new','Message');
     INSERT INTO community_posts VALUES('post-1',datetime('now'),'pending');
@@ -76,7 +76,8 @@ test('per-signal receipts persist, ignore normal sign-ins and leave new arrivals
   const res=await call([...keys,keys[0],'0'.repeat(64)]);
   assert.equal(res.saved,keys.length);assert.equal((await call(keys)).saved,0);
   report(['B','A'],['case-1']);
-  db.exec("INSERT INTO aio_security_journal VALUES('user-1','login_ok',strftime('%Y-%m-%dT%H:%M:%fZ','now'), '')");
+  db.exec("INSERT INTO aio_security_journal(user_id,event,created_at,device) VALUES('user-1','session_replaced',strftime('%Y-%m-%dT%H:%M:%fZ','now'), '')");
+  db.exec("INSERT INTO aio_security_journal(user_id,event,created_at,device) VALUES('user-1','login_ok',strftime('%Y-%m-%dT%H:%M:%fZ','now'), '')");
   const b=await call();
   assert.deepEqual(b.audit_warnings,[]);assert.deepEqual(b.message_ids,[]);
   assert.deepEqual(b.items.map(x=>[x.id,x.count]),[['posts',1]]);
@@ -85,7 +86,7 @@ test('per-signal receipts persist, ignore normal sign-ins and leave new arrivals
   assert.equal(db.prepare("SELECT count(*) n FROM community_posts WHERE status='pending'").get().n,2);
   assert.equal((await call(null,'second-owner')).total,7);
   report(['B','C'],['case-1','case-2']);
-  db.exec("INSERT INTO aio_security_journal VALUES('user-2','session_trimmed',strftime('%Y-%m-%dT%H:%M:%fZ','now'), '')");
+  db.exec("INSERT INTO aio_security_journal(user_id,event,created_at,device) VALUES('user-2','session_trimmed',strftime('%Y-%m-%dT%H:%M:%fZ','now'), '')");
   const c=await call();
   assert.deepEqual(c.audit_warnings,['C']);
   assert.deepEqual(c.items.map(x=>[x.id,x.count]),[['session-alerts',1],['posts',1],['security-intelligence',1]]);

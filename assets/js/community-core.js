@@ -152,7 +152,37 @@
       return d;
     },
 
+    watchSession(){
+      if(this.sessionWatcher)return;
+      this.sessionWatcher=true;
+      let pending=false,checked=0;
+      const check=async()=>{
+        const current=this.user;
+        if(!current||current.is_owner||current.role==='admin'||document.hidden||
+            pending||Date.now()-checked<15000)return;
+        pending=true;checked=Date.now();
+        try{
+          const r=await fetch('/api/community-auth?session=presence',{credentials:'include',cache:'no-store'});
+          const d=r.ok?await r.json():null;
+          if(d?.ok===true&&d.present===false&&this.user===current){
+            // Never POST logout from a stale tab. A newer cookie might have
+            // arrived while the check was in flight.
+            this.user=null;this.profile=null;this.emailVerified=false;
+            this.renderAccountBars();
+            document.dispatchEvent(new CustomEvent('aio-community-auth',{detail:{user:null,profile:null}}));
+            this.showToast('Sesja zakończona. Mogła wygasnąć lub zostać zastąpiona nowym logowaniem.','warning');
+          }
+        }catch{/* No change of identity on transport errors. */}
+        finally{pending=false;}
+      };
+      document.addEventListener('visibilitychange',check);
+      window.addEventListener('pageshow',check);
+      window.addEventListener('focus',check);
+      window.setInterval(check,60000);
+    },
+
     initGlobalUi(){
+      this.watchSession();
       if(new URLSearchParams(location.search).get('appeal')==='1'&&!this.user){
         setTimeout(()=>this.openAuth('Zaloguj się na zablokowane konto, aby wysłać odwołanie.'),0);
       }
@@ -200,6 +230,17 @@
             <p data-aio-auth-message class="community-side-note">Zaloguj się lub utwórz bezpłatne konto.</p>
             <div class="community-field"><label>E-mail</label><input type="email" name="email" required autocomplete="email"></div>
             <div class="community-field"><label for="aio-auth-password">Hasło</label><input id="aio-auth-password" type="password" name="password" required minlength="10" autocomplete="current-password"><small id="aio-auth-password-rules" class="community-muted" hidden>Minimum 10 znaków.</small></div>
+            <div data-signin-proof hidden style="padding:14px;border:1px solid currentColor;border-radius:12px;margin:12px 0">
+              <strong>Potwierdź przeglądarkę</strong>
+              <p role="status" data-signin-info class="community-side-note"></p>
+              <div class="community-field" data-signin-fields hidden>
+                <label for="aio-login-code">Jednorazowy kod z e-maila</label>
+                <input id="aio-login-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="8 cyfr" disabled>
+                <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-signin-remember style="width:auto"> Zapamiętaj tę przeglądarkę na 30 dni</label>
+                <small>Wybierz tylko na prywatnym urządzeniu. Zapamiętana może być jedna przeglądarka.</small>
+                <button type="button" class="community-auth-forgot" data-signin-resend>Wyślij nowy kod</button>
+              </div>
+            </div>
             <div class="community-auth-recovery-actions">
               <button class="community-auth-forgot" type="button" data-forgot-password>Nie pamiętam hasła</button>
               <button class="community-auth-forgot" type="button" data-have-reset-code>Mam kod resetu</button>
@@ -274,6 +315,30 @@
         });
         let register=false;
         const passwordInput=form.elements.namedItem('password');
+        const proof=form.querySelector('[data-signin-proof]'),codeInput=form.querySelector('#aio-login-code');
+        const remember=form.querySelector('[data-signin-remember]'),sendAgain=form.querySelector('[data-signin-resend]');
+        let stage='';
+        const showStep=(next,message='')=>{
+          stage=next;
+          proof.hidden=!stage;
+          proof.querySelector('[data-signin-info]').textContent=message;
+          proof.querySelector('[data-signin-fields]').hidden=stage!=='verify';
+          codeInput.disabled=stage!=='verify';codeInput.required=!codeInput.disabled;
+          codeInput.value='';
+          if(!stage){remember.checked=false;delete remember.dataset.sent;}
+          submit.textContent=stage==='send'?'Wyślij kod na e-mail':stage==='verify'?'Potwierdź i zaloguj':register?'Utwórz konto':'Zaloguj';
+          if(stage==='verify')codeInput.focus();
+          else if(stage)proof.scrollIntoView({block:'nearest'});
+        };
+        sendAgain.addEventListener('click',()=>{
+          if(submit.disabled)return;
+          showStep('send','Prośba o nowy kod…');form.requestSubmit(submit);
+        });
+        const clearStep=()=>{if(stage)showStep('');};
+        form.email.addEventListener('input',clearStep);
+        passwordInput.addEventListener('input',clearStep);
+        dialog.addEventListener('close',clearStep);
+        form.addEventListener('reset',clearStep);
         const passwordRules=dialog.querySelector('#aio-auth-password-rules');
         passwordInput.addEventListener('input',()=>passwordInput.setCustomValidity(''));
         passwordInput.addEventListener('invalid',()=>{
@@ -282,7 +347,7 @@
           }
         });
         toggle.addEventListener('click',()=>{
-          register=!register;regWrap.hidden=!register;rulesWrap.hidden=!register;rulesCheck.required=register;if(!register)rulesCheck.checked=false;
+          clearStep();register=!register;regWrap.hidden=!register;rulesWrap.hidden=!register;rulesCheck.required=register;if(!register)rulesCheck.checked=false;
           if(!register)rulesWrap.querySelector('details').open=false;
           submit.textContent=register?'Utwórz konto':'Zaloguj';
           toggle.textContent=register?'Mam już konto':'Utwórz konto';
@@ -307,7 +372,7 @@
         });
         form.addEventListener('submit',async e=>{
           e.preventDefault();
-          const button=submit;button.disabled=true;
+          const button=submit;if(button.disabled)return;button.disabled=true;toggle.disabled=true;
           const errorBox=dialog.querySelector('[data-aio-auth-error]');
           errorBox.hidden=true;errorBox.textContent='';
           try{
@@ -318,6 +383,8 @@
               return;
             }
             const d=await this.auth(register?'register':'login',{
+              ...(!register&&stage==='send'?{sendLoginCode:true}:{}),
+              ...(!register&&stage==='verify'?{loginCode:codeInput.value,rememberLogin:remember.checked}:{}),
               email,password,displayName:form.displayName.value.trim(),acceptedRules:register&&rulesCheck.checked,rulesVersion:register?rulesCheck.dataset.rulesVersion:'',turnstileToken:(register&&turnstileWidgetId!==null&&window.turnstile)?window.turnstile.getResponse(turnstileWidgetId):''
             });
             if(d.message_ack_required===true){
@@ -331,7 +398,7 @@
             this.emailVerified=!d.email_verification_required;
             this.renderAccountBars();
             // AIO_SECURITY_AUDIT_20261202: show once per explicit successful authentication, not per page visit.
-            window.alert("AIO TunerHub — zasady bezpieczeństwa\n\nObowiązuje zasada: jeden użytkownik — jedno konto. Obchodzenie zabezpieczeń i limitów, tworzenie lub używanie dodatkowych kont oraz korzystanie z VPN, proxy lub Tor w celu uzyskania dostępu do serwisu jest niedozwolone. W przypadku potwierdzonego naruszenia dostęp do konta zostanie zablokowany do czasu usunięcia naruszenia i wyjaśnienia sprawy z administracją.\n\nJeżeli połączenie zostało błędnie rozpoznane albo potrzebujesz pomocy, skorzystaj z formularza kontaktowego lub odwołania. Nie zakładaj kolejnego konta."+(d.security_warning?"\n\nInformacja o dostępie: "+d.security_warning:""));
+            window.alert("AIO TunerHub — zasady bezpieczeństwa\n\nObowiązuje zasada: jeden użytkownik — jedno konto. Na koncie użytkownika działa jedna sesja. Kolejne udane logowanie kończy poprzednią sesję. Obchodzenie zabezpieczeń i limitów, tworzenie lub używanie dodatkowych kont oraz korzystanie z VPN, proxy lub Tor w celu uzyskania dostępu do serwisu jest niedozwolone. W przypadku potwierdzonego naruszenia dostęp do konta zostanie zablokowany do czasu usunięcia naruszenia i wyjaśnienia sprawy z administracją.\n\nJeżeli połączenie zostało błędnie rozpoznane albo potrzebujesz pomocy, skorzystaj z formularza kontaktowego lub odwołania. Nie zakładaj kolejnego konta."+(d.security_warning?"\n\nInformacja o dostępie: "+d.security_warning:""));
             // AIO_USERNAME_PROTECTION_V1_2_20261118: od razu po zalogowaniu pokaż obowiązkową zmianę nazwy.
             if(d.username_rename_required===true){
               try{dialog.close();}catch(_){/* kolejny modal otworzy skrypt nazw */}
@@ -354,6 +421,16 @@
             this.showToast(d.user?.is_owner?'Zalogowano jako właściciel / administrator AIO.':'Zalogowano.','success');
           }catch(err){
             if(register&&turnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(turnstileWidgetId);
+            if(!register&&err?.code?.startsWith('AIO_LOGIN_CODE_')){
+              const retry=err.code==='AIO_LOGIN_CODE_RETRY'||err.code==='AIO_LOGIN_CODE_SENT';
+              const retain=(err.code==='AIO_LOGIN_CODE_LIMIT'||err.code==='AIO_LOGIN_CODE_UNAVAILABLE')&&remember.dataset.sent==='yes';
+              if(err.code==='AIO_LOGIN_CODE_SENT')remember.dataset.sent='yes';
+              if(err.code==='AIO_LOGIN_CODE_REQUIRED')delete remember.dataset.sent;
+              showStep(retry||retain?'verify':'send',err.code==='AIO_LOGIN_CODE_REQUIRED'
+                ?(err.message.includes('wygasł')?err.message:'Aby chronić płatny dostęp, potwierdź logowanie kodem z e-maila. Poprzednia sesja zakończy się dopiero po udanym logowaniu.')
+                :err.message);
+              return;
+            }
             if(err?.code==='AIO_REVIEW_BLOCK'){
               form.reset();form.hidden=true;form.style.display='none';
               const notice=dialog.querySelector('[data-aio-ip-refused]');
@@ -391,7 +468,7 @@
                errorBox.hidden=false;errorBox.scrollIntoView({block:'nearest',behavior:'auto'});
             }
           }
-          finally{button.disabled=false;}
+          finally{button.disabled=false;toggle.disabled=false;}
         });
       }
       const refused=dialog.querySelector('[data-aio-ip-refused]');

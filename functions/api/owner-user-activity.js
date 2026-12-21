@@ -51,9 +51,14 @@ export const activityPeriodsSQL=`WITH
       count(DISTINCT CASE WHEN j.event='login_ok' THEN nullif(j.ip_fingerprint,'') END) AS login_ips,
       count(DISTINCT CASE WHEN j.event='login_ok' THEN nullif(j.device,'') END) AS clients,
       count(CASE WHEN j.event='session_trimmed' THEN 1 END) AS resets,
+      count(CASE WHEN j.event='session_replaced' THEN 1 END) AS replacements,
+      count(CASE WHEN j.event='signin_switch_attention' THEN 1 END) AS switches,
+      count(CASE WHEN j.event='signin_code_attention' THEN 1 END) AS exhausted,
+      count(CASE WHEN j.event='signin_browser_confirmed' THEN 1 END) AS confirmations,
       count(CASE WHEN j.event='paid_transfer_hold' THEN 1 END) AS transfer_holds
     FROM periods d LEFT JOIN aio_security_journal j ON j.user_id=?
-      AND j.event IN ('login_ok','session_trimmed','paid_transfer_hold') AND julianday(j.created_at)>=d.cutoff
+      AND j.event IN ('login_ok','session_trimmed','session_replaced','paid_transfer_hold',
+        'signin_switch_attention','signin_code_attention','signin_browser_confirmed') AND julianday(j.created_at)>=d.cutoff
     GROUP BY d.days
   ) SELECT * FROM addresses JOIN events USING(days) ORDER BY (days=0),days`;
 

@@ -1,39 +1,68 @@
-/* AIO session limits. All account inputs are from a successful server-side
- * authentication. The insert, rotation, audit and cap share ONE db.batch.
- * No inferred device identity, raw session IDs, network bans or grant changes. */
-export const SESSION_RULES=Object.freeze({warn:4,max:3,day:5,week:10,minutes:15,burst:12,burstMinutes:10});
-const {warn,max,day,week,minutes,burst,burstMinutes}=SESSION_RULES;
+/* Password, linked-provider login and registration issue a new token and run
+ * these statements in one D1 batch. No cookie supplied by a caller can select
+ * the account to revoke. Administrator sessions keep their own policy. */
+export const SESSION_RULES=Object.freeze({warn:2,max:1,day:5,week:10,minutes:15,burst:12,burstMinutes:10});
+const {warn,day,week,minutes,burst,burstMinutes}=SESSION_RULES;
 const live="datetime(expires_at)>datetime('now')";
 const cutoff7="strftime('%Y-%m-%dT%H:%M:%fZ','now','-7 days')";
 const cutoff1="strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 day')";
 const cutoff15="strftime('%Y-%m-%dT%H:%M:%fZ','now','-"+minutes+" minutes')";
-const ordinary="EXISTS(SELECT 1 FROM community_profiles p WHERE p.id=? AND p.role='user')";
+const now="strftime('%Y-%m-%dT%H:%M:%fZ','now')";
+const issued=`EXISTS(SELECT 1 FROM community_sessions s JOIN community_profiles p ON p.id=s.user_id
+ WHERE s.user_id=? AND s.token_hash=? AND p.role='user' AND datetime(s.expires_at)>datetime('now'))`;
 
-// The new session already exists in this transaction. Count it before
-// rotating a previous cookie. With three live sessions any successful
-// reauthentication must end ALL the older sessions for this account.
-export function sessionSteps(db,userId,current,previous,isLogin=true){
- const steps=[],auditId=crypto.randomUUID();
- const rotating=!!previous&&previous!==current;
+// One atomic, repeatable transition for sessions that predate this policy.
+// Session creation time, not a background page refresh, selects the survivor.
+export const singleSessionSchema=[
+ `CREATE TABLE IF NOT EXISTS aio_session_policy_v2(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)`,
+ `DELETE FROM community_sessions WHERE rowid IN (
+    SELECT rid FROM (SELECT s.rowid rid,row_number() OVER (PARTITION BY s.user_id
+      ORDER BY julianday(s.created_at) DESC,s.rowid DESC) pos
+      FROM community_sessions s JOIN community_profiles p ON p.id=s.user_id AND p.role='user'
+      WHERE NOT EXISTS(SELECT 1 FROM aio_session_policy_v2 WHERE version=1)
+      AND datetime(s.expires_at)>datetime('now')) WHERE pos>1)`,
+ `INSERT OR IGNORE INTO aio_session_policy_v2 VALUES(1,${now})`,
+ `CREATE TABLE IF NOT EXISTS aio_signin_context_v1(
+    user_id TEXT PRIMARY KEY REFERENCES community_profiles(id) ON DELETE CASCADE,
+    seen_at TEXT NOT NULL, network_key TEXT NOT NULL, family INTEGER NOT NULL, asn_key TEXT, device TEXT NOT NULL)`,
+ 'CREATE INDEX IF NOT EXISTS idx_signin_ctx_age ON aio_signin_context_v1(seen_at)'
+];
+
+export function sessionSteps(db,userId,current,context=null,isLogin=true){
+ const steps=[],args=[userId,current];
+ // Routine replacements are counted in the profile. They do not revive a
+ // reviewed alert. Only fresh risk signals feed the owner's bell.
  steps.push(db.prepare(`INSERT INTO aio_security_journal(id,event,user_id,created_at,device,detail)
-   SELECT ?,CASE WHEN n>${max} THEN 'session_trimmed' ELSE 'session_attention' END,
-     ?,strftime('%Y-%m-%dT%H:%M:%fZ','now'),'',
-     'Ważne sesje '||(CASE WHEN n>${max} THEN 1 ELSE n-rotated END)
-       ||' • zakończone '||(CASE WHEN n>${max} THEN n-1 ELSE rotated END)
-       ||' • logowania 24 h '||d||' • 7 dni '||w
-   FROM (SELECT (SELECT count(*) FROM community_sessions WHERE user_id=? AND ${live}) AS n,
-     EXISTS(SELECT 1 FROM community_sessions WHERE user_id=? AND token_hash=? AND ${live}) AS rotated,
-     coalesce(sum(created_at>=${cutoff1}),0)+? AS d,count(*)+? AS w
+   SELECT ?,'session_replaced',?,${now},?,'Zakończone poprzednie sesje • '||n
+   FROM (SELECT count(*) n FROM community_sessions WHERE user_id=? AND token_hash<>? AND ${live})
+   WHERE n>0 AND ${issued}`).bind(crypto.randomUUID(),userId,context?.device||'',...args,...args));
+ if(isLogin){
+  steps.push(db.prepare(`INSERT INTO aio_security_journal(id,event,user_id,created_at,device,detail)
+   SELECT ?,'session_attention',?,${now},?,'Logowania w 24 h • '||d||' • w 7 dni • '||w
+   FROM (SELECT coalesce(sum(created_at>=${cutoff1}),0)+1 d,count(*)+1 w
      FROM aio_security_journal WHERE event='login_ok' AND user_id=? AND created_at>=${cutoff7})
-   WHERE (n>${max} OR d>=${day} OR w>=${week}) AND ${ordinary}
-   AND EXISTS(SELECT 1 FROM community_sessions WHERE user_id=? AND token_hash=? AND ${live})`)
-   .bind(auditId,userId,userId,userId,rotating?previous:null,Number(isLogin),Number(isLogin),userId,userId,userId,current));
- // The audit row is private to this operation. An error rolls back insertion,
- // audit and removal together. Never act on a different account's cookie.
+   WHERE (d>=${day} OR w>=${week}) AND ${issued}`)
+   .bind(crypto.randomUUID(),userId,context?.device||'',userId,...args));
+ }
+ // Compare successive successful sign-ins, even if an explicit logout
+ // happened in between. IPv4/IPv6 switches need independent ASN evidence.
+ if(context?.network && context.device){
+  const {network,family,asn,device}=context;
+  steps.push(db.prepare(`DELETE FROM aio_signin_context_v1 WHERE seen_at<${cutoff15}`));
+  steps.push(db.prepare(`INSERT INTO aio_security_journal(id,event,user_id,created_at,device,detail)
+    SELECT ?,'signin_switch_attention',user_id,${now},?,'Zmiana sieci i środowiska w 15 min • '||device||' → '||?
+    FROM aio_signin_context_v1 WHERE user_id=? AND seen_at>=${cutoff15} AND device<>?
+    AND ((family=? AND network_key<>?) OR (family<>? AND asn_key<>?))
+    AND ${issued} AND NOT EXISTS(SELECT 1 FROM aio_security_journal
+      WHERE user_id=? AND event='signin_switch_attention' AND created_at>=${cutoff15})`)
+    .bind(crypto.randomUUID(),device,device,userId,device,family,network,family,asn,...args,userId));
+  steps.push(db.prepare(`INSERT INTO aio_signin_context_v1(user_id,seen_at,network_key,family,asn_key,device)
+    SELECT ?,${now},?,?,?,? WHERE ${issued} ON CONFLICT(user_id) DO UPDATE SET
+    seen_at=excluded.seen_at,network_key=excluded.network_key,family=excluded.family,
+    asn_key=excluded.asn_key,device=excluded.device`).bind(userId,network,family,asn,device,...args));
+ }
  steps.push(db.prepare(`DELETE FROM community_sessions WHERE user_id=? AND token_hash<>? AND ${live}
-   AND ${ordinary} AND (token_hash=? OR EXISTS(SELECT 1 FROM aio_security_journal
-     WHERE id=? AND user_id=? AND event='session_trimmed'))`)
-   .bind(userId,current,userId,rotating?previous:null,auditId,userId));
+   AND ${issued}`).bind(...args,...args));
  return steps;
 }
 
@@ -80,7 +109,10 @@ const signals=`WITH live_rows AS (
    max(created_at) AS issued FROM community_sessions WHERE ${live} GROUP BY user_id
 ), activity AS (
  SELECT user_id, sum(event='login_ok' AND created_at>=${cutoff1}) d,
+   count(distinct CASE WHEN event='login_ok' THEN nullif(ip_fingerprint,'') END) login_ips,
    sum(event='login_ok') w, count(distinct CASE WHEN event='login_ok' THEN nullif(device,'') END) classes,
+   sum(event='signin_switch_attention') switches,
+   sum(event='signin_code_attention') challenges,
    sum(event='session_trimmed') rotations, sum(event='paid_network_attention') paid,
    sum(event='paid_burst_attention') bursts,
    sum(event='paid_activity_attention') overlaps,
@@ -89,12 +121,13 @@ const signals=`WITH live_rows AS (
    max(CASE WHEN event<>'login_ok' THEN created_at END) last_signal,
    max(created_at) last_event
  FROM aio_security_journal WHERE created_at>=${cutoff7} AND event IN
-  ('login_ok','session_attention','session_trimmed','paid_network_attention','paid_burst_attention','paid_account_sharing_hold','paid_activity_attention','paid_transfer_hold')
+  ('login_ok','session_attention','session_trimmed','signin_switch_attention','signin_code_attention','paid_network_attention','paid_burst_attention','paid_account_sharing_hold','paid_activity_attention','paid_transfer_hold')
   AND user_id IS NOT NULL GROUP BY user_id
 ), cases AS (
  SELECT p.id,CASE WHEN instr(p.display_name,'@') THEN 'Nazwa ukryta' ELSE substr(p.display_name,1,60) END name,
   coalesce(l.live,0) live,coalesce(l.active,0) active,coalesce(l.ips,0) ips,
-  coalesce(a.d,0) d,coalesce(a.w,0) w,coalesce(a.classes,0) classes,
+  coalesce(a.d,0) d,coalesce(a.w,0) w,coalesce(a.classes,0) classes,coalesce(a.login_ips,0) login_ips,
+  coalesce(a.switches,0) switches,coalesce(a.challenges,0) challenges,
   coalesce(a.rotations,0) rotations,coalesce(a.paid,0) paid,coalesce(a.holds,0) holds,
   coalesce(a.overlaps,0) overlaps,coalesce(a.legacy_holds,0) legacy_holds,
   coalesce(a.warnings,0) warnings,coalesce(a.bursts,0) bursts,
@@ -102,12 +135,12 @@ const signals=`WITH live_rows AS (
   max(coalesce(l.issued,''),coalesce(a.last_event,'')) latest
  FROM community_profiles p LEFT JOIN live_rows l ON l.user_id=p.id
  LEFT JOIN activity a ON a.user_id=p.id
- WHERE p.role='user' AND (l.live>=${warn} OR a.d>=${day} OR a.w>=${week} OR a.rotations>0
+ WHERE p.role='user' AND (l.live>=${warn} OR a.d>=${day} OR a.w>=${week} OR a.rotations>0 OR a.switches>0 OR a.challenges>0
    OR a.paid>0 OR a.bursts>0 OR a.holds>0 OR a.overlaps>0 OR a.legacy_holds>0 OR a.warnings>0)
 )`;
 // Use a real signal timestamp for read receipts. An ordinary login after
 // a reset, a changed active count or a page refresh is not a new alert.
 export const SESSION_NOTICE_SQL=signals+' SELECT id ref,latest,signal_at version FROM cases';
 export const SESSION_BELL_SQL=signals+' SELECT count(*) n,max(latest) latest FROM cases';
-export const SESSION_DETAILS_SQL=signals+` SELECT id ref,signal_at version,name,live,active,ips,d,w,classes,rotations,paid,holds,overlaps,legacy_holds,bursts,warnings,latest
- FROM cases ORDER BY holds DESC,paid DESC,bursts DESC,rotations DESC,latest DESC,id LIMIT 501`;
+export const SESSION_DETAILS_SQL=signals+` SELECT id ref,signal_at version,name,live,active,ips,d,w,classes,login_ips,switches,challenges,rotations,paid,holds,overlaps,legacy_holds,bursts,warnings,latest
+ FROM cases ORDER BY holds DESC,switches DESC,challenges DESC,paid DESC,bursts DESC,rotations DESC,latest DESC,id LIMIT 501`;

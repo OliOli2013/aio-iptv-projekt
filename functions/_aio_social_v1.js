@@ -393,6 +393,7 @@ async function loginExisting(env,req,person){
     if(!category)throw error;
     return {code:'appeal',appealCookie:await issueAppealSession(env,account.user_id,category)};
   }
+  const ev=await emailVerificationStatus(env,account.user_id);
   const token=randomToken(),at=isoNow(),tokenHash=await sha256(token);
   await db.batch([
     db.prepare('INSERT INTO community_sessions(token_hash,user_id,expires_at,created_at,last_seen_at,ip_address,user_agent) VALUES(?,?,?,?,?,?,?)')
@@ -403,7 +404,6 @@ async function loginExisting(env,req,person){
   ]);
   await recordIp(env,account.user_id,clientIp(req),'access').catch(()=>{});
   await logSecurity(env,req,'login_ok',account.user_id,'social:'+person.provider+' network:'+(networkWarning?.kind||'unknown')).catch(()=>{});
-  const ev=await emailVerificationStatus(env,account.user_id);
   return {code:(ev.required?'verify_email':'logged_in')+(networkWarning?.warning?'_vpn':''),sessionToken:token,browserCookie:await rememberSignupBrowser(env,req,account.user_id,account.role)};
 }
 

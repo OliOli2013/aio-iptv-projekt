@@ -179,6 +179,7 @@ with sync_playwright() as pw:
     """],cwd=ROOT,text=True))
     for width in [320,1366]:
         posts=[]
+        attempts=[]
         def private_route(r):
             path=urlsplit(r.request.url).path
             if not r.request.url.startswith(base+'/'):return r.abort()
@@ -186,6 +187,13 @@ with sync_playwright() as pw:
                 return r.fulfill(content_type='text/html',body='<button data-community-login>Login</button><script src="/assets/js/community-core.js"></script>')
             if path in ['/assets/js/community-core.js','/assets/js/aio-message-ack-v1.js']:return r.continue_()
             if path=='/api/community-auth' and r.request.method=='POST':
+                data=r.request.post_data_json
+                attempts.append(data.get('sendLoginCode',False))
+                if data.get('sendLoginCode'):
+                    return r.fulfill(status=409,json={'ok':False,'code':'AIO_LOGIN_CODE_SENT','error':'Sprawdź pocztę'})
+                if data.get('loginCode')!='01234567':
+                    return r.fulfill(status=409,json={'ok':False,'code':'AIO_LOGIN_CODE_REQUIRED','error':'Kod logowania'})
+                assert data.get('rememberLogin') is True
                 return r.fulfill(json={'ok':True,'authenticated':True,'message_ack_required':True})
             if path=='/konto':return r.fulfill(**gate)
             if path=='/api/aio-message-ack':
@@ -202,8 +210,15 @@ with sync_playwright() as pw:
         page.locator('[data-aio-auth-form] [name=email]').fill('user@example.invalid')
         page.locator('[data-aio-auth-form] [name=password]').fill('offline-fixture')
         page.locator('[data-login-submit]').click()
+        expect(page.locator('[data-login-submit]')).to_have_text('Wyślij kod na e-mail')
+        assert attempts==[False]
+        page.locator('[data-login-submit]').click()
+        page.locator('#aio-login-code').fill('01234567')
+        page.locator('[data-signin-remember]').check()
+        page.locator('[data-login-submit]').click()
         expect(page.locator('dialog:modal')).to_be_visible()
         expect(page.locator('#message-text')).to_contain_text('<b>tekst</b>')
+        assert attempts==[False,True,False]
         page.keyboard.press('Escape')
         expect(page.locator('dialog:modal')).to_be_visible()
         assert page.locator('dialog').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
