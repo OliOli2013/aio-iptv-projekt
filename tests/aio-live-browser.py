@@ -184,7 +184,7 @@ with sync_playwright() as pw:
             path=urlsplit(r.request.url).path
             if not r.request.url.startswith(base+'/'):return r.abort()
             if path=='/fixture-login':
-                return r.fulfill(content_type='text/html',body='<button data-community-login>Login</button><script src="/assets/js/community-core.js"></script>')
+                return r.fulfill(content_type='text/html; charset=utf-8',body='<!doctype html><meta charset="utf-8"><button data-community-login>Login</button><script src="/assets/js/community-core.js"></script>')
             if path in ['/assets/js/community-core.js','/assets/js/aio-message-ack-v1.js']:return r.continue_()
             if path=='/api/community-auth' and r.request.method=='POST':
                 data=r.request.post_data_json
