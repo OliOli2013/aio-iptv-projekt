@@ -157,6 +157,25 @@ await check('TVP Live published comment: no 7-day handoff and VIP resolves a loc
  }finally{comment.content=original;}
 });
 
+await check('Napisy RC3 release post: only verified VIP and owner can resolve the local ZIP',async()=>{
+ const original=post.content;
+ try {
+  const zip=ORIGIN+'/pliki/AIO-Napisy-PL-Offline-3.1.0-rc3-TESTY.zip';
+  post.content='**Pobierz paczkę ZIP • tylko VIP**\n'+zip;
+  for(const [status,code] of [[{member:false},401],[{},403],[{active:true},403],[{active:true,vip:true,verified:false},403]]){
+   const denied=await openPostLink(0,status);
+   assert.equal(denied.status,code);
+   assert.equal(denied.json.href,undefined);
+   if(status.active&&!status.vip){assert.equal(denied.json.vip_required,true);assert.match(denied.json.error,/Napisy/);}
+  }
+  for(const status of [{active:true,vip:true},{active:true,owner:true}]){
+   const result=await openPostLink(0,status);
+   assert.equal(result.status,200);assert.equal(result.json.kind,'local');
+   assert.equal(new URL(result.json.href).pathname,new URL(zip).pathname);
+  }
+ }finally{post.content=original;}
+});
+
 // The real issued-file journal must attribute a local GET from a verified comment.
 let ownerText=src('functions/_aio_owner_downloads.js');
 assert.ok(ownerText.includes("from './_aio_post_links_v5.js'"));

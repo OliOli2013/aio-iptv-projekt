@@ -14,8 +14,13 @@ export function r2KeyFromPath(pathname){
   return decoded.slice(1); // pliki/subdir/file.zip
 }
 // VIP objects live outside pliki/ so older deployments cannot serve them via a 7-day grant.
+export function vipFileLabel(pathname){
+  const key=r2KeyFromPath(pathname)||'';
+  if(key.toLowerCase()==='pliki/aio-napisy-pl-offline-3.1.0-rc3-testy.zip')return 'AIO Napisy PL Offline RC3';
+  return /^pliki\/enigma2-plugin-extensions-aiotvplive_[^/]+_all\.(?:ipk|deb)$/i.test(key)?'AIO TVP Live':'';
+}
 export function isVipOnly(pathname){
-  return /^pliki\/enigma2-plugin-extensions-aiotvplive_[^/]+_all\.(?:ipk|deb)$/i.test(r2KeyFromPath(pathname)||'');
+  return Boolean(vipFileLabel(pathname));
 }
 export function vipAllowed(state){
   return state?.email_verified===true && state.active===true && (state.vip===true || state.owner===true);

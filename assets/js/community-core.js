@@ -250,7 +250,7 @@
             <div data-aio-registration-rules hidden class="community-side-note">
               <details data-aio-registration-details>
                 <summary style="cursor:pointer;padding:12px 0"><strong>Warunki utworzenia konta</strong></summary>
-                <p>Jedna osoba — jedno konto. Nie obchodź zasad dostępu ani blokad, nie udostępniaj konta i nie korzystaj z VPN, proxy lub Tor w celu uzyskania dostępu wbrew zasadom. Pliki oznaczone FREE pobierzesz bez konta. AIO TVP Live wymaga aktywnego VIP. Inne chronione pliki są dostępne z VIP lub dostępem 7 dni.</p>
+                <p>Jedna osoba — jedno konto. Nie obchodź zasad dostępu ani blokad, nie udostępniaj konta i nie korzystaj z VPN, proxy lub Tor w celu uzyskania dostępu wbrew zasadom. Pliki oznaczone FREE pobierzesz bez konta. AIO TVP Live i AIO Napisy PL Offline RC3 wymagają aktywnego VIP. Inne chronione pliki są dostępne z VIP lub dostępem 7 dni.</p>
                 <p>Naruszenia zasad, potwierdzone multikonta, współdzielenie, obchodzenie zasad dostępu, spam, nadużycia techniczne lub publikowanie zabronionych treści mogą skutkować ograniczeniem lub blokadą. Wykrycie VPN może skutkować odmową połączenia, a wspólna sieć może wymagać weryfikacji. Możesz otrzymać uzasadnienie i wnieść odwołanie.</p>
                 <p>Masz prawo do dostępu do danych, sprostowania, usunięcia i sprzeciwu na zasadach RODO. Szczegóły: <a href="/community-rules.html" target="_blank" rel="noopener noreferrer">regulamin</a>, <a href="/privacy-community.html" target="_blank" rel="noopener noreferrer">prywatność</a>, <a href="/rodo-rights.html" target="_blank" rel="noopener noreferrer">Twoje prawa</a>.</p>
               </details>
@@ -723,8 +723,11 @@
 
         if(match[1]){
           const token='post-slot-'+match[1];
+          // A separate line ending in "tylko VIP" labels a masked link. Access is enforced by the API and file server.
+          const vipLabel=/tylko VIP(?:\*\*)?[ \t]*\r?\n[ \t]*$/i.test(value.slice(Math.max(0,match.index-120),match.index));
           html+='<a class="community-link community-link-protected" href="#aio-community-link" '+
-            'data-community-link-token="'+token+'" rel="nofollow ugc">🔒 Otwórz link (VIP / 7 dni)</a>';
+            'data-community-link-token="'+token+'" rel="nofollow ugc">'+
+            (vipLabel?'🔒 Otwórz link (tylko VIP)':'🔒 Otwórz link (VIP / 7 dni)')+'</a>';
           last=match.index+match[0].length;
           continue;
         }

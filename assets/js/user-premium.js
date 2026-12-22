@@ -679,7 +679,7 @@
       if(!accessIndicator)return;
        if(!info.authenticated){
          accessIndicator.className='aio-access-indicator is-locked';
-         accessIndicator.innerHTML='<span class="aio-access-dot">!</span><div><strong>Pliki FREE bez logowania</strong><small>Sprawdź oznaczenie przy pliku. AIO TVP Live wymaga VIP.</small></div><a href="community.html">Zaloguj się / Dołącz</a>';
+         accessIndicator.innerHTML='<span class="aio-access-dot">!</span><div><strong>Pliki FREE bez logowania</strong><small>Sprawdź oznaczenie przy pliku. AIO TVP Live i AIO Napisy PL Offline RC3 wymagają VIP.</small></div><a href="community.html">Zaloguj się / Dołącz</a>';
       }else if(info.email_verified===false){
         accessIndicator.className='aio-access-indicator is-locked';
         accessIndicator.innerHTML='<span class="aio-access-dot">!</span><div><strong>Potwierdź e-mail</strong><small>Przed pobieraniem plików musisz potwierdzić adres e-mail konta AIO. Zaloguj się ponownie, aby wysłać link.</small></div><a href="community.html?email_verification=1">Potwierdź adres</a>';
@@ -696,10 +696,10 @@
       }else if(info.active){
         accessIndicator.className='aio-access-indicator is-unlocked';
         const until=new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(info.expires_at));
-        accessIndicator.innerHTML='<span class="aio-access-dot">✓</span><div><strong>Dostęp aktywny</strong><small>7 dni liczone od odblokowania. Ważność: '+until+'. Dostęp 7 dni nie obejmuje wtyczki AIO TVP Live.</small></div><a href="support.html">Wsparcie projektu</a>';
+        accessIndicator.innerHTML='<span class="aio-access-dot">✓</span><div><strong>Dostęp aktywny</strong><small>7 dni liczone od odblokowania. Ważność: '+until+'. Dostęp 7 dni nie obejmuje AIO TVP Live ani AIO Napisy PL Offline RC3.</small></div><a href="support.html">Wsparcie projektu</a>';
       }else{
         accessIndicator.className='aio-access-indicator is-free';
-        accessIndicator.innerHTML='<span class="aio-access-dot">✓</span><div><strong>Pliki FREE bez konta</strong><small>Sprawdź oznaczenie przy pliku. AIO TVP Live wymaga VIP.</small></div><a href="/support.html#wesprzyj-projekt">Zobacz opcje wsparcia</a>';
+        accessIndicator.innerHTML='<span class="aio-access-dot">✓</span><div><strong>Pliki FREE bez konta</strong><small>Sprawdź oznaczenie przy pliku. AIO TVP Live i AIO Napisy PL Offline RC3 wymagają VIP.</small></div><a href="/support.html#wesprzyj-projekt">Zobacz opcje wsparcia</a>';
       }
     }).catch(()=>{accessIndicator.textContent='Nie można teraz sprawdzić dostępnych pobrań. Spróbuj ponownie później.';});
   }
@@ -716,7 +716,7 @@
         <div class="support-gate-icon" aria-hidden="true">♥</div>
         <p class="support-gate-eyebrow">WSPARCIE PROJEKTÓW AIO</p>
         <h2 id="support-gate-title">Pomóż rozwijać projekty dla Enigma2</h2>
-        <p id="support-gate-description">Pliki oznaczone FREE pobierzesz bez konta. AIO TVP Live wymaga aktywnego VIP. Inne chronione pliki są dostępne z VIP lub dostępem 7 dni.</p>
+        <p id="support-gate-description">Pliki oznaczone FREE pobierzesz bez konta. AIO TVP Live i AIO Napisy PL Offline RC3 wymagają aktywnego VIP. Inne chronione pliki są dostępne z VIP lub dostępem 7 dni.</p>
         <div class="aio-access-v31-support-note" role="note" hidden>
           <strong>DOSTĘP VIP LUB 7 DNI</strong>
           <span>Dostęp 7 dni: minimum 15 zł. VIP 30 dni: minimum 30 zł. Uprawnienie włączamy po weryfikacji wpłaty.</span>
@@ -783,7 +783,7 @@
   }
   /* AIO Access V4 — tylko zarejestrowani; komunikat przed pobraniem. */
   function guestDownloadDialog(item){
-    if(/aiotvplive_|AIO TVP Live/i.test(String(item?.href||'')+' '+String(item?.label||''))){
+    if(/aiotvplive_|AIO TVP Live|AIO-Napisy-PL-Offline-3\.1\.0-rc3-TESTY\.zip|tylko VIP/i.test(String(item?.href||'')+' '+String(item?.label||''))){
       showVipFileDialog(item?.trigger,true);return;
     }
     document.getElementById('aio-guest-access-dialog')?.remove();
@@ -797,7 +797,7 @@
     notice.append(strong,subtitle);
     const file=document.createElement('p');file.textContent=item?.label?'Wybrany plik: '+String(item.label).slice(0,110):'Wybrany materiał AIO';
     const rules=document.createElement('p');
-    rules.textContent='Pliki oznaczone FREE pobierzesz bez konta. AIO TVP Live wymaga aktywnego VIP. Inne chronione pliki są dostępne z VIP lub dostępem 7 dni.';
+    rules.textContent='Pliki oznaczone FREE pobierzesz bez konta. AIO TVP Live i AIO Napisy PL Offline RC3 wymagają aktywnego VIP. Inne chronione pliki są dostępne z VIP lub dostępem 7 dni.';
     rules.style.lineHeight='1.6';
     const buttons=document.createElement('div');buttons.className='aio-access-v31-buttons';
     const join=document.createElement('button');join.type='button';join.className='is-primary';join.textContent='Zaloguj się / Załóż konto';
@@ -813,7 +813,7 @@
     const panel=document.createElement('aside');panel.id='aio-member-welcome-v4';
     panel.setAttribute('role','status');panel.style.cssText='position:fixed;z-index:99999;bottom:20px;right:20px;width:min(92vw,410px);padding:18px;background:#103b48;color:#f1fcff;border:1px solid #56c9d2;border-radius:13px;box-shadow:0 15px 40px #0008;line-height:1.5';
     const title=document.createElement('strong');title.textContent=owner?'Witaj właścicielu AIO! Pobieranie bez limitu.':'Witaj w AIO! Twoje pobieranie jest aktywne.';title.style.display='block';
-    const copy=document.createElement('p');copy.textContent=owner?'Konto właściciela ma stały dostęp do wszystkich chronionych plików AIO. Pobrania nie wymagają aktywnego VIP-a.':'Pliki oznaczone FREE pobierzesz bez konta. AIO TVP Live wymaga aktywnego VIP. Inne chronione pliki są dostępne z VIP lub dostępem 7 dni.';
+    const copy=document.createElement('p');copy.textContent=owner?'Konto właściciela ma stały dostęp do wszystkich chronionych plików AIO. Pobrania nie wymagają aktywnego VIP-a.':'Pliki oznaczone FREE pobierzesz bez konta. AIO TVP Live i AIO Napisy PL Offline RC3 wymagają aktywnego VIP. Inne chronione pliki są dostępne z VIP lub dostępem 7 dni.';
     const close=document.createElement('button');close.type='button';close.textContent='Rozumiem';close.style.cssText='padding:8px 14px;background:#077986;border:0;color:white;border-radius:7px;cursor:pointer';
     close.addEventListener('click',()=>panel.remove());panel.append(title,copy,close);document.body.append(panel);
   }
@@ -931,7 +931,7 @@ function showAioRestriction(message){
   }
 
   function showVipFileDialog(trigger,guest) {
-    showPostLinkDialog({id:'aio-tvp-access',heading:'AIO TVP Live · tylko VIP',
+    showPostLinkDialog({id:'aio-tvp-access',heading:'Pobieranie tylko dla VIP',
       description:(guest?'Zaloguj się na konto z aktywnym VIP. ':'Do pobrania potrzebujesz aktywnego VIP. ')+'Dostęp 7 dni nie obejmuje tej wtyczki.',
       href:'/support.html?cel=vip30#wesprzyj-projekt',label:'Sprawdź VIP na 30 dni ↗',trigger,guest});
   }
@@ -963,6 +963,7 @@ function showAioRestriction(message){
       const info=await res.json().catch(()=>({ok:false,error:'Nieprawidłowa odpowiedź serwera.'}));
       if(!res.ok||!info.ok){
         if(!fromChat&&(info.post_paid_only||info.login_required)){
+          if(/tylko VIP/i.test(item.label||'')){showVipFileDialog(item.trigger,Boolean(info.login_required));return;}
           showPostSupportOptions(item.trigger,Boolean(info.login_required));return;
         }
         if(info.vip_required){showVipFileDialog(item.trigger,false);return;}
@@ -1135,7 +1136,7 @@ function showAioRestriction(message){
       continueButton.textContent = 'Wybierz metodę wsparcia'; continueButton.disabled = true;
     } else {
       title.textContent = 'Jak działa AIO Access 2.1?';
-      description.textContent = 'Pliki oznaczone FREE pobierzesz bez konta. AIO TVP Live wymaga aktywnego VIP. Inne chronione pliki są dostępne z VIP lub dostępem 7 dni.';
+      description.textContent = 'Pliki oznaczone FREE pobierzesz bez konta. AIO TVP Live i AIO Napisy PL Offline RC3 wymagają aktywnego VIP. Inne chronione pliki są dostępne z VIP lub dostępem 7 dni.';
       note.textContent = 'Samo odwiedzenie strony płatności nie potwierdza wsparcia. Do czasu automatycznego połączenia z operatorem płatności wpłaty weryfikuje administrator.';
       fileBox.hidden = true; methods.hidden = true;
       fileNameElement.textContent = '';

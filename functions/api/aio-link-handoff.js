@@ -1,4 +1,4 @@
-import {isVipOnly,isRetired,vipAllowed} from '../_aio_private_files.js';
+import {isVipOnly,isRetired,vipAllowed,vipFileLabel} from '../_aio_private_files.js';
 import {recordDelivery} from '../_aio_delivery_audit_v2.js';
 import {publicPluginLink} from '../_aio_free_plugins_v1.js';
 import {canOpenPostLink} from '../_aio_post_link_projection.js';
@@ -87,7 +87,7 @@ export async function onRequestPost({request,env}){
     }
     const status=await getStatus(env,user.id);
     if(status.email_verified===false)return reply({ok:false,email_verification_required:true,error:'Najpierw potwierdź e-mail.'},403);
-    if(vipFile&&!vipAllowed(status))return reply({ok:false,vip_required:true,error:'AIO TVP Live wymaga aktywnego VIP.'},403);
+    if(vipFile&&!vipAllowed(status))return reply({ok:false,vip_required:true,error:vipFileLabel(clicked.pathname)+' wymaga aktywnego VIP.'},403);
     if(!canOpenPostLink(status))return reply({ok:false,paid_required:true,external_unavailable:true,error:paidFileMessage(),support_url:'/support.html#wesprzyj-projekt'},403);
     const admitted=await coreAdmitDownload(env,request,user.id,status);
     if(!admitted.allowed)return reply({ok:false,restricted:true,error:'Dostęp do pobierania jest ograniczony.'},403);

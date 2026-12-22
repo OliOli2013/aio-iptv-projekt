@@ -105,7 +105,7 @@ except Exception as exc:
 errors=[]
 for item in manifest['objects']:
  key=item['key']
- if key.startswith('pliki/enigma2-plugin-extensions-aiotvplive_'):
+ if key.startswith('pliki/enigma2-plugin-extensions-aiotvplive_') or key=='pliki/AIO-Napisy-PL-Offline-3.1.0-rc3-TESTY.zip':
   key='vip/'+key[6:]
  try:
   # GET is intentional: HEAD alone proves presence/size but not SHA-256.

@@ -15,6 +15,11 @@
       "key": "pliki/enigma2-plugin-extensions-aiotvplive_1.1.0_all.ipk",
       "size": 7214,
       "sha256": "f7f83a19927e61c34c5f59fb176da4d50b1cdbf5dafcd5482ac5c171d289ca3c"
+    },
+    {
+      "key": "pliki/AIO-Napisy-PL-Offline-3.1.0-rc3-TESTY.zip",
+      "size": 145444316,
+      "sha256": "35761ba1859142185e3944682f89ae8e361d97feb9bb6d936e3a862859595f05"
     }
   ]
 }

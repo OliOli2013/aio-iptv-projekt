@@ -6,7 +6,7 @@ import {queueIssuedFileAudit} from '../_aio_owner_downloads.js';
 import {activeSharedHold,logSecurity,reviewPaidSessionSharing} from '../_aio_security_journal.js';
 import {monitorDownload} from '../_aio_security_v6.js';
 import {guestDownloadResponse} from '../_aio_guest_download_v1.js';
-import {privateStorageEnabled,readPrivateFile,isVipOnly,isRetired,vipAllowed} from '../_aio_private_files.js';
+import {privateStorageEnabled,readPrivateFile,isVipOnly,isRetired,vipAllowed,vipFileLabel} from '../_aio_private_files.js';
 import {isAioPanelIpkAlias,PUBLIC_IPK_PATH} from '../_aio_panel_public_v1.js';
 import {authorizeRange} from '../_aio_range_issue_v1.js'; // AIO_PUBLIC_PANEL_V1
 const IMG=/\.(?:png|jpe?g|webp|gif|svg|avif)$/i;
@@ -69,8 +69,8 @@ async function handle(context){
     }
     const state=await getStatus(env,user.id);
     if(vipOnly && state.email_verified!==false && !vipAllowed(state)){
-      if(request.method==='GET')await logSecurity(env,request,'download_denied',user.id,'Wymagany VIP — AIO TVP Live');
-      return accessDenied('AIO TVP Live wymaga aktywnego VIP. Dostęp 7 dni nie obejmuje tej wtyczki.',403);
+      if(request.method==='GET')await logSecurity(env,request,'download_denied',user.id,'Wymagany VIP — '+vipFileLabel(path));
+      return accessDenied(vipFileLabel(path)+' wymaga aktywnego VIP. Dostęp 7 dni nie obejmuje tej wtyczki.',403);
     }
     if(state.email_verified!==false && !canOpenPostLink(state)){
       if(request.method==='HEAD')return accessDenied('Ten plik wymaga aktywnego VIP lub dostępu 7 dni.',403);

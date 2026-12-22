@@ -250,16 +250,19 @@ test('VIP-only refusal is counted once for GET and never for HEAD',async()=>{
  for(const method of ['HEAD','GET'])assert.equal((await run(e,method,url)).status,403);
  assert.deepEqual(e.audit,[['download_denied','fixture','Wymagany VIP — AIO TVP Live']]);
 });
-test('TVP Live requires VIP or owner for both formats including HEAD, encoded names and ranges',async()=>{
- for(const kind of ['ipk','deb']){
-  const name='enigma2-plugin-extensions-aiotvplive_1.1.0_all.'+kind;
+test('TVP Live and Napisy RC3 require VIP or owner including HEAD, encoded names and ranges',async()=>{
+ for(const name of ['enigma2-plugin-extensions-aiotvplive_1.1.0_all.ipk',
+                    'enigma2-plugin-extensions-aiotvplive_1.1.0_all.deb',
+                    'AIO-Napisy-PL-Offline-3.1.0-rc3-TESTY.zip']){
   const url='/pliki/'+name;
-  for(const p of [url,url.replace('aiotvp','%61iotvp')+'?aio_post=123']){
+  for(const p of [url,url.replace('aiotvp','%61iotvp').replace('Napisy','%4Eapisy')+'?aio_post=123']){
    assert.equal(publicPluginKey(new URL(ORIGIN+p).pathname),null);
    assert.equal(publicPluginLink(p,ORIGIN),null);
    const retired=p.replace('1.1.0','1.0.0');
-   assert.equal((await run(base(),'GET',retired)).status,410);
-   assert.equal((await run(base(),'HEAD',retired)).status,410);
+   if(retired!==p){
+    assert.equal((await run(base(),'GET',retired)).status,410);
+    assert.equal((await run(base(),'HEAD',retired)).status,410);
+   }
    for(const [changes,expected] of [
     [{user:null},401],[{state:{...access,active:false}},403],[{state:{...access,vip:true,email_verified:false}},403],
     [{state:{...access,vip:true,active:false}},403],[{},403],[{state:{...access,vip:true},hold:{}},403]
