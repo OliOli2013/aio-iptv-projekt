@@ -1,5 +1,65 @@
 [
   {
+    "date": "2026-12-23",
+    "ts": 1798035867000,
+    "type": "release",
+    "title": "PP Channel Sync 2.1.3 | OpenPLi 10",
+    "desc": "Na OpenPLi 10 przycisk OK uruchamia wskazaną funkcję i zaznacza właściwego satelitę. Poprawiono odczyt i zapis bazy kanałów lamedb oraz lamedb5.",
+    "details": "Na OpenPLi 10 przycisk OK uruchamia wskazaną funkcję i zaznacza właściwego satelitę. Poprawiono odczyt i zapis bazy kanałów lamedb oraz lamedb5. Na OpenPLi wybierz IPK. Po zakończeniu instalacji uruchom ponownie GUI Enigma2.",
+    "url": "plugin-pp-channel-sync.html",
+    "tags": [
+      "PP Channel Sync",
+      "2.1.3",
+      "Enigma2",
+      "OpenPLi 10"
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "ts": 1798035701000,
+    "type": "release",
+    "title": "IPTV Dream 9.0.1 | OpenPLi 10",
+    "desc": "Poprawiono wygląd odtwarzacza na OpenPLi 10 i przypisywanie EPG do kanałów LIVE. Po aktualizacji wczytaj listę i wybierz „Instaluj EPG + przypisz”.",
+    "details": "Poprawiono wygląd odtwarzacza na OpenPLi 10 i przypisywanie EPG do kanałów LIVE. Po aktualizacji wczytaj listę i wybierz „Instaluj EPG + przypisz”. Na OpenPLi wybierz IPK. Po zakończeniu instalacji uruchom ponownie GUI Enigma2.",
+    "url": "plugin-iptv-dream.html",
+    "tags": [
+      "IPTV Dream",
+      "9.0.1",
+      "Enigma2",
+      "OpenPLi 10"
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "ts": 1798035680000,
+    "type": "release",
+    "title": "Simple IPTV EPG 4.0.4 | OpenPLi 10",
+    "desc": "Możesz zamknąć okno w trakcie importu. Poprawiono odczyt programu z kanałów satelitarnych, ochronę ich EPG oraz dopasowanie kanałów z EPGImport.",
+    "details": "Możesz zamknąć okno w trakcie importu. Poprawiono odczyt programu z kanałów satelitarnych, ochronę ich EPG oraz dopasowanie kanałów z EPGImport. Na OpenPLi wybierz IPK. Po zakończeniu instalacji uruchom ponownie GUI Enigma2.",
+    "url": "plugin-simple-iptv-epg.html",
+    "tags": [
+      "Simple IPTV EPG",
+      "4.0.4-r1",
+      "Enigma2",
+      "OpenPLi 10"
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "ts": 1798035502000,
+    "type": "release",
+    "title": "AIO Panel 18.2.5 | OpenPLi 10",
+    "desc": "EPG Import w sekcji EPG / Picony pobiera wtyczkę i dostępne źródła XMLTV z repozytorium odbiornika. Panel rozpoznaje oba poprawne statusy instalacji OPKG.",
+    "details": "EPG Import w sekcji EPG / Picony pobiera wtyczkę i dostępne źródła XMLTV z repozytorium odbiornika. Panel rozpoznaje oba poprawne statusy instalacji OPKG. Na OpenPLi wybierz IPK. Po zakończeniu instalacji uruchom ponownie GUI Enigma2.",
+    "url": "plugin-aio-panel.html",
+    "tags": [
+      "AIO Panel",
+      "18.2.5",
+      "Enigma2",
+      "OpenPLi 10"
+    ]
+  },
+  {
     "date": "2026-12-19",
     "ts": 1797638400000,
     "type": "release",

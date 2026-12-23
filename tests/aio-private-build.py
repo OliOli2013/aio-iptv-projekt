@@ -96,17 +96,17 @@ class Tests(unittest.TestCase):
         raw=json.loads((SRC/'data/downloads.json').read_text());gen=json.loads((SRC/'data/aio-catalog-v1.json').read_text())
         records=[r for r in raw if r.get('sourcePage')=='plugin-aio-panel.html' and r.get('kind') in ('IPK','DEB')]
         self.assertEqual(len(records),4)
-        self.assertEqual({(r['version'],r['kind']) for r in records},{(v,k) for v in ('18.2.3','18.2.4') for k in ('IPK','DEB')})
+        self.assertEqual({(r['version'],r['kind']) for r in records},{(v,k) for v in ('18.2.3','18.2.5') for k in ('IPK','DEB')})
         current=[r for r in records if r['status']=='Aktualna']
         self.assertEqual(len(current),2)
-        self.assertEqual({r['version'] for r in current},{'18.2.4'})
+        self.assertEqual({r['version'] for r in current},{'18.2.5'})
         self.assertEqual({r['kind'] for r in current},{'IPK','DEB'})
         # The 18.2.3 archive is intentionally served from the verified local allowlist.
-        # 18.2.4 is served via the author's public GitHub release, not copied into dist.
-        # Digests verified against GitHub release/tag/18.2.4 assets on 2026-12-13.
+        # 18.2.5 is served via the author's public GitHub release, not copied into dist.
+        # Digests verified against GitHub release/tag/18.2.5 assets on 2026-12-23.
         github_digests={
-            'deb':'30f34bf030bd6cde990de7d4c4496d1d9af73de4f550bd9cc3b943e35bfd0611',
-            'ipk':'7e657aa40962ea09302b4d77bc4558980bdbbffeaa69864ebf12f2a9b547eb7a',
+            'deb':'ab1f8fda3537ffa2241548af8755fefbb0dc7d94e092e666e215f95502f672df',
+            'ipk':'7e6f24045362d7ccc2161560d63d17fdeb06ced05f93adf103a8ac042e90f94e',
         }
         route=(SRC/'functions/api/aio-panel-ipk.js').read_text()
         assets=json.loads(route.split('const STABLE_ASSETS=Object.freeze(',1)[1].split(');',1)[0])

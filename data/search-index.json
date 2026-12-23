@@ -74,12 +74,12 @@
     ]
   },
   {
-    "title": "AIO Panel 18.2.4 Stable — pobieranie dla Enigma2",
-    "desc": "Animowane intro z postępem, płynne przejście do menu, szybsze sprawdzanie list kanałów, rozszerzone INFO, OSCam Master Zeroconf i numery wersji Softcam.",
+    "title": "AIO Panel 18.2.5 Stable — pobieranie dla Enigma2",
+    "desc": "EPG Import w sekcji EPG / Picony pobiera wtyczkę i dostępne źródła XMLTV z repozytorium odbiornika. Panel rozpoznaje oba poprawne statusy instalacji OPKG.",
     "url": "plugin-aio-panel.html",
     "tags": [
       "AIO Panel",
-      "18.2.3",
+      "18.2.5",
       "Enigma2",
       "motywy",
       "kolorowe ikony",
@@ -101,7 +101,8 @@
       "IPTV",
       "bukiety",
       "Moje projekty",
-      "OSCam Levi45"
+      "OSCam Levi45",
+      "OpenPLi 10"
     ]
   },
   {
@@ -226,12 +227,12 @@
     ]
   },
   {
-    "title": "IPTV Dream 9.0.0 — najnowsza wersja Enigma2",
-    "desc": "IPTV Dream 9.0.0: intro z logo AIO Hub Enigma 2, przeglądarka i odtwarzacz LIVE/VOD, wyszukiwanie, filtry, ulubione, historia, praca w tle, poprawki M3U/Xtream/MAC, diagnostyka, bezpieczny zapis konfiguracji. Python 3; pakiety IPK i DEB.",
+    "title": "IPTV Dream 9.0.1 — najnowsza wersja Enigma2",
+    "desc": "Poprawiono wygląd odtwarzacza na OpenPLi 10 i przypisywanie EPG do kanałów LIVE. Po aktualizacji wczytaj listę i wybierz „Instaluj EPG + przypisz”.",
     "url": "plugin-iptv-dream.html",
     "tags": [
       "IPTV Dream",
-      "9.0.0",
+      "9.0.1",
       "Enigma2",
       "Python 3",
       "LIVE",
@@ -244,17 +245,18 @@
       "EPG",
       "picony",
       "IPK",
-      "DEB"
+      "DEB",
+      "OpenPLi 10"
     ]
   },
   {
-    "title": "PP Channel Sync 2.1.2",
-    "desc": "Synchronizacja list kanałów z zachowaniem kolejności bukietów. Aktualizator dobiera pakiet IPK dla opkg lub DEB dla dpkg. Sprawdza certyfikat HTTPS i sumę SHA-256 przed instalacją.",
+    "title": "PP Channel Sync 2.1.3",
+    "desc": "Na OpenPLi 10 przycisk OK uruchamia wskazaną funkcję i zaznacza właściwego satelitę. Poprawiono odczyt i zapis bazy kanałów lamedb oraz lamedb5.",
     "url": "plugin-pp-channel-sync.html",
     "tags": [
       "PP Channel Sync",
       "ppchannelsync",
-      "2.1.2",
+      "2.1.3",
       "channel sync",
       "listy kanałów",
       "lamedb",
@@ -286,7 +288,8 @@
       "AIO Panel",
       "IPK",
       "DEB",
-      "SHA-256"
+      "SHA-256",
+      "OpenPLi 10"
     ]
   },
   {
@@ -405,8 +408,8 @@
     ]
   },
   {
-    "title": "Simple IPTV EPG 4.0.3 Stable | EPG i picony",
-    "desc": "Gruntowna przebudowa importu EPG. Program TV i picony dla list AIO Team i pozostałych bukietów IPTV na tunerze; pokrycie zależy od źródła i referencji kanałów.",
+    "title": "Simple IPTV EPG 4.0.4 Stable | EPG i picony",
+    "desc": "Możesz zamknąć okno w trakcie importu. Poprawiono odczyt programu z kanałów satelitarnych, ochronę ich EPG oraz dopasowanie kanałów z EPGImport.",
     "url": "plugin-simple-iptv-epg.html",
     "tags": [
       "Simple IPTV EPG",
@@ -424,7 +427,8 @@
       "Python 3",
       "4.0.0",
       "Stable",
-      "Python 3"
+      "OpenPLi 10",
+      "4.0.4-r1"
     ]
   },
   {

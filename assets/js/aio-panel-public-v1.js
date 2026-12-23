@@ -3,7 +3,7 @@
  */
 (()=>{'use strict';
   const slot=document.getElementById('aio-panel-public-info');if(!slot)return;
-  fetch('/api/aio-panel-ipk?version=18.2.4&info=1',{credentials:'omit',cache:'no-store'})
+  fetch('/api/aio-panel-ipk?version=18.2.5&info=1',{credentials:'omit',cache:'no-store'})
     .then(async r=>{if(!r.ok)throw new Error('unavailable');return r.json();})
     .then(d=>{
       if(!d?.ok||!/^[0-9]+\.[0-9]+\.[0-9]+/.test(d.version||''))return;
@@ -12,5 +12,5 @@
         ' · bez logowania, bez limitów'+
         (Number.isSafeInteger(count)?' · Przekierowania do pobrania: '+count.toLocaleString('pl-PL'):'');
       document.querySelectorAll('[data-aio-panel-public-version]').forEach(n=>{n.textContent=d.version;});
-    }).catch(()=>{slot.textContent='AIO Panel 18.2.4 Stable: IPK i DEB bez logowania i limitów.';});
+    }).catch(()=>{slot.textContent='AIO Panel 18.2.5 Stable: IPK i DEB bez logowania i limitów.';});
 })();

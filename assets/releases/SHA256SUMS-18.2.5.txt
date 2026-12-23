@@ -1,0 +1,2 @@
+7e6f24045362d7ccc2161560d63d17fdeb06ced05f93adf103a8ac042e90f94e  enigma2-plugin-extensions-panelaio_18.2.5_all.ipk
+ab1f8fda3537ffa2241548af8755fefbb0dc7d94e092e666e215f95502f672df  enigma2-plugin-extensions-panelaio_18.2.5_all.deb

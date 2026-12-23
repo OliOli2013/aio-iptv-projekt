@@ -34,14 +34,14 @@
   },
   {
     "name": "AIO Panel",
-    "version": "18.2.4",
+    "version": "18.2.5",
     "type": "Wtyczka Enigma2",
     "python": "Python 2 i 3",
     "systems": "OpenATV, OpenPLi, Egami, OpenViX, OpenBH, Pure2 i inne obrazy Enigma2",
     "requirements": "Enigma2; po instalacji zalecany Restart GUI",
     "status": "Sprawdź obraz i zależności",
     "url": "plugin-aio-panel.html",
-    "notes": "Zgodność kodu z Python 2.7 i Python 3. Interfejs PL/EN. Skórki z feedu dobierane do pakietów dostępnych w obrazie."
+    "notes": "EPG Import w sekcji EPG / Picony pobiera wtyczkę i dostępne źródła XMLTV z repozytorium odbiornika. Panel rozpoznaje oba poprawne statusy instalacji OPKG. Zgodność kodu z Python 2.7 i Python 3. Interfejs PL/EN. Skórki z feedu dobierane do pakietów dostępnych w obrazie."
   },
   {
     "name": "AIOHD NEXT",
@@ -56,25 +56,25 @@
   },
   {
     "name": "PP Channel Sync",
-    "version": "2.1.2",
+    "version": "2.1.3",
     "type": "Wtyczka Enigma2",
     "python": "Python 2 i 3",
-    "systems": "Egami, OpenATV (w tym nowsze wydania), pozostałe obrazy Enigma2",
+    "systems": "OpenPLi 10, Egami, OpenATV i inne obrazy Enigma2",
     "requirements": "Enigma2 z opkg lub dpkg. Aktualizacja wymaga obsługi HTTPS i weryfikacji SHA-256.",
     "status": "Stabilna",
     "url": "plugin-pp-channel-sync.html",
-    "notes": "Obsługa lamedb/lamedb5, wielu satelitów, kopii i rollbacku."
+    "notes": "Na OpenPLi 10 przycisk OK uruchamia wskazaną funkcję i zaznacza właściwego satelitę. Poprawiono odczyt i zapis bazy kanałów lamedb oraz lamedb5. Obsługa lamedb/lamedb5, wielu satelitów, kopii i rollbacku."
   },
   {
     "name": "IPTV Dream",
-    "version": "9.0.0",
+    "version": "9.0.1",
     "type": "Wtyczka Enigma2",
     "python": "Python 3",
     "systems": "Enigma2 z Pythonem 3 (OpenATV, OpenPLi i zgodne)",
     "requirements": "enigma2, python3-requests, python3-twisted-core; zalecane twisted-web, pillow i EPGImport",
     "status": "Python 3",
     "url": "plugin-iptv-dream.html",
-    "notes": "Python 2 nie jest obsługiwany. Serwis 5002 wymaga ServiceApp/exteplayer3; 4097 korzysta z odtwarzacza systemowego."
+    "notes": "Poprawiono wygląd odtwarzacza na OpenPLi 10 i przypisywanie EPG do kanałów LIVE. Po aktualizacji wczytaj listę i wybierz „Instaluj EPG + przypisz”. Python 2 nie jest obsługiwany. Serwis 5002 wymaga ServiceApp/exteplayer3; 4097 korzysta z odtwarzacza systemowego."
   },
   {
     "name": "E2 Doctor",
@@ -119,5 +119,16 @@
     "status": "Stabilna",
     "url": "windows-apps.html",
     "notes": "Wybierz x64 dla większości współczesnych komputerów; x86 dla systemów 32-bitowych."
+  },
+  {
+    "name": "Simple IPTV EPG",
+    "version": "4.0.4-r1",
+    "type": "Wtyczka Enigma2",
+    "python": "Python 3",
+    "systems": "OpenPLi 10 i inne obrazy Enigma2 z Pythonem 3",
+    "requirements": "OPKG dla IPK lub DPKG dla DEB. Do pobierania danych online wymagane jest połączenie z siecią.",
+    "status": "Python 3",
+    "url": "plugin-simple-iptv-epg.html",
+    "notes": "Możesz zamknąć okno w trakcie importu. Poprawiono odczyt programu z kanałów satelitarnych, ochronę ich EPG oraz dopasowanie kanałów z EPGImport."
   }
 ]

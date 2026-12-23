@@ -13,9 +13,9 @@ registerHooks({resolve(s,c,next){
 }});
 const ipk=await import('../functions/api/aio-panel-ipk.js');
 const deb=await import('../functions/api/aio-panel-deb.js');
-const v='18.2.4', prev='18.2.1', base='https://aio-iptv-projekt.pages.dev';
+const v='18.2.5', prev='18.2.1', base='https://aio-iptv-projekt.pages.dev';
 const panelDir='/assets/releases/panelaio-18.2.3-aiohd/';
-const filename=(v='18.2.4',ext='ipk')=>'enigma2-plugin-extensions-panelaio_'+v+'_all.'+ext;
+const filename=(v='18.2.5',ext='ipk')=>'enigma2-plugin-extensions-panelaio_'+v+'_all.'+ext;
 const release=v=>'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/'+v+'/'+filename(v);
 const asset=ext=>'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/'+v+'/'+filename(v,ext);
 const url=(ext,ver=v)=>'/api/aio-panel-'+ext+(ver?'?version='+ver:'');
@@ -29,6 +29,7 @@ test('only the two standard packages currently advertised are public, keeping th
   assert.equal((await req(ext,v)).headers.get('location'),asset(ext));
   assert.equal((await req(ext,'')).headers.get('location'),asset(ext));
   assert.equal((await req(ext,'18.2.3')).headers.get('location'),base+panelDir+filename('18.2.3',ext));
+  assert.equal((await req(ext,'18.2.4')).headers.get('location'),asset(ext).replaceAll(v,'18.2.4'));
   const info=await req(ext,v,'GET','&info=1');
   const obj=await info.json();assert.equal(obj.version,v);assert.equal(obj.file_name,filename(v,ext));
   for(const wrong of ['18.2.2-r10','18.2.1+hds2','999.9.9']) assert.equal((await req(ext,wrong,'GET')).status,404);
@@ -43,7 +44,7 @@ test('only the two standard packages currently advertised are public, keeping th
 });
 
 test('both checksum cards and the generated catalog expose the same exact public version',()=>{
- const sums=new Map(file('assets/releases/SHA256SUMS-18.2.4.txt').trim().split('\n').map(line=>line.split(/\s+/).reverse()));
+ const sums=new Map(file('assets/releases/SHA256SUMS-18.2.5.txt').trim().split('\n').map(line=>line.split(/\s+/).reverse()));
  assert.ok(file('_redirects').includes('/assets/releases/'+filename(prev)+' '+url('ipk',prev)+' 302'));
  for(const page of ['plugin-aio-panel.html','downloads.html']){
   const html=file(page);assert.ok(html.includes('assets/img/aio-panel-18.2.3.jpg'));

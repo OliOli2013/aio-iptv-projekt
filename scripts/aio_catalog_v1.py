@@ -165,7 +165,7 @@ def create_catalog():
             title=str(asset.get('title') or f"{row['name']} {row['version']} — {kind}")
             file_record={
                 'title':title,'href':href,'category':row['category'],'platform':row['platform'],
-                'version':row['version'],'date':date,'status':'Aktualna',
+                'version':row['version'],'date':date,'status':'Archiwalna' if date < (iso_date(project_lookup[project_id].get('updated')) or date) else 'Aktualna',
                 'sourcePage':page,'sourceTitle':row['name'],'kind':kind,
                 'size':str(asset.get('size') or ''),'sha256':sha,
                 'official':str(asset.get('source') or 'Wydanie AIO — sprawdź źródło'),

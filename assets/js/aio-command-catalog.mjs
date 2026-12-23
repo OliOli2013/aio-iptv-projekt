@@ -25,24 +25,24 @@ const previews=Object.freeze({
     "AIOHD NEXT — lista kanałów"
   ],
   "plugin-aio-panel.html": [
-    "assets/img/releases/aio-panel-18.2.4.webp",
-    "AIO Panel 18.2.4 · 13.12.2026"
+    "assets/img/releases/aio-panel-18.2.5.webp",
+    "AIO Panel 18.2.5 · 23.12.2026"
   ],
   "plugin-simple-iptv-epg.html": [
-    "assets/img/releases/simple-iptv-epg-4.0.3-r1.webp",
-    "Simple IPTV EPG 4.0.3-r1 · 14.12.2026"
+    "assets/img/releases/simple-iptv-epg-4.0.4-r1.webp",
+    "Simple IPTV EPG 4.0.4-r1 · 23.12.2026"
   ],
   "plugin-e2-security.html": [
     "assets/img/releases/e2-security-1.1.1.webp",
     "E2 Security 1.1.1 · 05.10.2026"
   ],
   "plugin-iptv-dream.html": [
-    "assets/img/aio-team/preview/iptv.webp",
-    "Menu IPTV Dream"
+    "assets/img/releases/iptv-dream-9.0.1.webp",
+    "IPTV Dream 9.0.1 · 23.12.2026"
   ],
   "plugin-pp-channel-sync.html": [
-    "assets/img/releases/pp-channel-sync-2.1.2.webp",
-    "PP Channel Sync 2.1.2 · 13.12.2026"
+    "assets/img/releases/pp-channel-sync-2.1.3.webp",
+    "PP Channel Sync 2.1.3 · 23.12.2026"
   ],
   "app-aio-panel-remote.html": [
     "assets/img/aio-team/preview/remote.webp",
