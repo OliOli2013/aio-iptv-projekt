@@ -149,3 +149,26 @@ test('middleware chroni operacje zapisu i zachowuje politykę odpowiedzi trasy',
   assert.equal(page.headers.get('referrer-policy'),'no-referrer');
   assert.equal(page.headers.get('x-frame-options'),'DENY');
 });
+
+test('Skan rozpoznaje bieżące odmowy dostępu i pomija błędy weryfikacji poczty',async()=>{
+  const {db,raw,profile,event}=fixture(),now=Date.now(),at=new Date(now).toISOString();
+  const recent=new Date(now-4000).toISOString(),past=new Date(now-8*86400000).toISOString();
+  const denied=['Wymagany VIP lub dostęp 7 dni','Katalog • wymagany VIP lub dostęp 7 dni','Wymagany VIP — Przykład'];
+  for(const n of [1,2,3,4])profile(uid(n));
+  profile(uid(5),'admin');
+  for(const reason of denied){
+    event(uid(1),'download_denied',recent,reason);
+    event(uid(2),'download_denied',past,reason);
+    event(uid(3),'download_denied',recent,'Katalog • niepotwierdzony e-mail');
+    event(uid(4),'download_issued',recent,reason);
+    event(uid(5),'download_denied',recent,reason);
+  }
+  for(const required of denied.slice(0,2))event(uid(2),'download_denied',recent,required);
+  const changes=()=>raw.prepare('SELECT total_changes() n').get().n,before=changes();
+  const {findings,checked}=await scanPage(db,{at},now);
+  assert.equal(checked,4);
+  assert.deepEqual(findings.map(f=>[f.id,f.limits,f.state]),[[uid(1),3,'pending']]);
+  assert.equal(changes(),before);
+  for(const file of ['functions/owner-safety.js','assets/js/owner-safety.js','assets/js/aio-post-links-owner-v5.js','assets/js/aio-owner-individual-speed-v1.js'])
+    assert.doesNotMatch(read(file),/3 pobrań|3 wydania|wyczerpaniu limitu|odmowy z powodu limitu/);
+});

@@ -28,7 +28,7 @@
     // Owner Desk V3 sets this flag only after server-verified owner authentication.
     if(document.documentElement.dataset.aopV3!=='ready')return false;
     const root=document.getElementById('aop4-dashboard');
-    if(!root)return false;
+    if(!root||root.closest('[hidden]'))return false;
     if(panel())return true;
     const section=document.createElement('section');section.className='aop4-section';section.id=id;
     section.setAttribute('aria-label','AIO Security Core — podgląd właściciela');
@@ -54,8 +54,13 @@
     void reload(section);return true;
   }
   // Dashboard may be rebuilt; observe it without changing owner routing.
-  const observer=new MutationObserver(()=>{void mount();});
-  observer.observe(document.documentElement,{childList:true,subtree:true});
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>void mount(),{once:true});
-  else void mount();
+  // Let the simple layout finish replacing its placeholders before issuing the read.
+  let frame=0;
+  function schedule(){
+    if(frame||panel())return;
+    frame=requestAnimationFrame(()=>{frame=0;mount();});
+  }
+  const observer=new MutationObserver(schedule);
+  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  schedule();
 })();

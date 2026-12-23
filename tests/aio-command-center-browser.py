@@ -17,12 +17,25 @@ server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=s
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 allowed={'aio-orbit.js','aio-orbit-atlas.js','aio-tuner-journey.mjs','aio-tuner-journey-core.mjs','aio-guided-start.mjs','aio-guide-solutions.mjs','aio-list-manifest.mjs','aio-my-updates.mjs','aio-ia-core-v1.mjs','aio-projects-hub-v1.js','aio-command-catalog.mjs','aio-download-groups-v1.js','aio-orbit-compare.mjs','aio-catalog-edition.mjs','owner-hub.js','aio-owner-tools-catalog-v1.js','aio-owner-desk-v3.js','aio-owner-center.js','aio-owner-focus.js','aio-owner-focus-v5.js','aio-owner-layout-v4.js'}
+allowed.update({'aio-owner-attention-markers-v1.js','aio-owner-unified-shortcut-v1.js','aio-owner-core-preview-v1.js'})
 def route(r,owner=False,fail_downloads=False):
     path=urlsplit(r.request.url).path
     if not r.request.url.startswith(base+'/'):return r.abort()
+    if owner and path=='/aio-owner-cleanup-once':
+        return r.fulfill(body='<section id="alerty">Fixture</section>',content_type='text/html')
     if path.startswith('/api/'):
         if r.request.method!='GET':raise AssertionError('Unexpected write: '+r.request.url)
-        if path=='/api/community-auth':return r.fulfill(json={'ok':True,'authenticated':owner,'email_verified':owner,'user':{'is_owner':owner,'display_name':'Fixture'}})
+        if path=='/api/community-auth':return r.fulfill(json={'ok':True,'authenticated':owner,'email_verified':owner,'user':{'is_owner':owner,'display_name':'Fixture','role':'admin' if owner else 'user'}})
+        if owner and path=='/api/community' and 'action=admin&tab=pending' in r.request.url:
+            if fail_downloads:return r.fulfill(status=503,json={'ok':False})
+            return r.fulfill(json={'ok':True,'stats':{'pending':3,'reports':0,'password_resets':1}})
+        if owner and path=='/api/aio-owner-attention':
+            if fail_downloads:return r.fulfill(status=503,json={'ok':False})
+            return r.fulfill(json={'ok':True,'complete':True,'items':[
+                {'id':'message-ack','count':1,'priority':'normal'},
+                {'id':'session-alerts','count':2,'priority':'high','href':'https://example.invalid/'},
+                {'id':'unknown','count':1,'priority':'high'}],
+                'audit_warnings':['Test raportu']})
         if owner and path=='/api/owner-downloads':
             if fail_downloads:return r.fulfill(status=503,json={'ok':False})
             return r.fulfill(json={'ok':True,'totals':{'issued':14,'direct':5,'handoffs':9,'active_grants':2},
@@ -162,6 +175,8 @@ with sync_playwright() as pw:
     for owner,fail in [(False,False),(True,False),(True,True)]:
         ctx=browser.new_context(viewport={'width':412,'height':915},service_workers='block')
         ctx.route('**/*',lambda r:route(r,owner,fail));page=ctx.new_page()
+        calls=[]
+        page.on('request',lambda r:calls.append(r.url))
         open_page(page,'/owner-hub')
         if not owner:
             expect(page.locator('#oh-app')).to_be_hidden()
@@ -178,6 +193,55 @@ with sync_playwright() as pw:
                 expect(panel.locator('meter')).to_have_attribute('max','14')
                 expect(panel.locator('meter')).to_have_attribute('value','5')
             fits(panel,412)
+            summary=page.locator('[data-aop-summary]')
+            notices=page.locator('[data-aop-highlights]')
+            expect(page.locator('[data-aop-refresh]')).to_be_enabled()
+            if fail:
+                expect(summary).to_contain_text('Brak danych z 3 działów')
+                expect(notices).to_contain_text('Niepełny odczyt')
+                expect(page.locator('.aop5-case [data-aop-count="reports"]')).to_have_text('—')
+            else:
+                expect(summary).to_contain_text('Zgłoszenia w 2 z 6 działów')
+                expect(notices.locator('button')).to_have_count(3)
+                expect(notices.locator('button').first).to_have_attribute('data-aop-go','session-alerts')
+                expect(notices).to_contain_text('Potwierdzenia ostrzeżeń')
+                expect(notices).to_contain_text('Uwagi do raportu')
+                assert not any('tab=password-resets' in url or 'tab=reports' in url for url in calls)
+                assert sum('/api/owner-downloads?' in url for url in calls)==1
+                assert sum('/api/aio-security-core' in url for url in calls)==1
+                search=page.locator('#aop5-quick-search')
+                for width in [320,390,800,1366,412]:
+                    page.set_viewport_size({'width':width,'height':915})
+                    fits(search,width)
+                    assert search.bounding_box()['y'] < 440
+                    assert page.evaluate('document.documentElement.scrollWidth')<=width
+                page.locator('.aop5-menu').click()
+                expect(page.locator('#aop4-nav')).to_be_visible()
+                page.keyboard.press('Escape')
+                expect(page.locator('#aop4-nav')).to_be_hidden()
+                page.keyboard.press('Control+k')
+                expect(search).to_be_focused()
+                search.fill('publikator')
+                page.keyboard.press('ArrowDown')
+                expect(page.locator('#aop5-results [data-aop-go="publisher"]')).to_be_focused()
+                page.keyboard.press('Escape')
+                expect(search).to_be_focused()
+                search.fill('wplaty')
+                expect(page.locator('#aop5-results [data-aop-go="approvals"]')).to_be_visible()
+                page.keyboard.press('Escape')
+                with page.expect_request('**/api/aio-owner-attention'):
+                    page.locator('[data-aop-refresh]').click()
+                expect(page.locator('[data-aop-refresh]')).to_be_enabled()
+                notices.locator('button').first.click()
+                expect(page.locator('.aop-frame')).to_have_attribute('src','/aio-owner-cleanup-once#alerty')
+                page.locator('#aop-pin').click()
+                page.locator('.aop-back').click()
+                expect(page.locator('#aop5-favorites-title')).to_have_text('Przypięte narzędzia')
+                expect(page.locator('.aop5-favorites [data-aop-go="session-alerts"]')).to_be_visible()
+                page.locator('#aop4-switch').click()
+                expect(page.locator('.aop-global-search')).to_be_visible()
+                page.locator('#aop4-switch').click()
+                expect(search).to_be_visible()
         expect(page.locator('.aio-mobile-nav')).to_have_count(0)
         ctx.close()
         print(f'Owner fixture owner={owner}, API failure={fail}: PASS')

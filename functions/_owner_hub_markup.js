@@ -10,34 +10,32 @@ export const OWNER_HTML = String.raw`<!doctype html>
 <title>Centrum Właściciela AIO | AIO TunerHub</title>
 <link rel="icon" href="/pliki/logo.png">
 <link rel="stylesheet" href="/assets/css/owner-hub.css?v=20261017-ownerhub-v1">
-<link rel="stylesheet" href="/assets/css/aio-owner-overview-v2.css?v=20261019-owner-overview-v2">
 <link rel="stylesheet" href="/assets/css/aio-security-journal-v1.css?v=20261020-asj2">
 <link rel="stylesheet" href="/assets/css/aio-owner-security-v5.css?v=20261021-mobilefix-1">
-<script defer src="/assets/js/aio-owner-tools-catalog-v1.js?v=20261208-owner-publisher"></script>
-<script defer src="/assets/js/owner-hub.js?v=20261122-ops1"></script>
-<script defer src="/assets/js/aio-owner-overview-v2.js?v=20261119-support-queue-fix-v1"></script>
+<script defer src="/assets/js/aio-owner-tools-catalog-v1.js?v=20261223-queue"></script>
+<script defer src="/assets/js/owner-hub.js?v=20261223-queue"></script>
 <script defer src="/assets/js/aio-security-journal-v1.js?v=20261021-mobilefix-1"></script>
 <script defer src="/assets/js/aio-owner-security-v4.js?v=20261214-audit"></script>
 <script defer src="/assets/js/aio-owner-security-v5.js?v=20261021-mobilefix-1"></script>
 <script defer src="/assets/js/aio-owner-messages-admin-v1.js?v=20261221-ack1"></script>
-<script defer src="/assets/js/aio-post-links-owner-v5.js?v=20261020-aplv5"></script>
+<script defer src="/assets/js/aio-post-links-owner-v5.js?v=20261223-queue"></script>
 <script defer src="/assets/js/aio-post-file-stats-owner-v1.js?v=20261024-post-file-stats-v1"></script>
 <link rel="stylesheet" href="/assets/css/aio-owner-desk-v3.css?v=20261217-scroll-stability">
-<script defer src="/assets/js/aio-owner-desk-v3.js?v=20261217-scroll-stability"></script>
+<script defer src="/assets/js/aio-owner-desk-v3.js?v=20261223-queue"></script>
 <link rel="stylesheet" href="/assets/css/aio-owner-messages-v1.css?v=20261221-ack1">
 <link rel="stylesheet" href="/assets/css/aio-owner-layout-v4.css?v=20261113-etap2-v4">
-<link rel="stylesheet" href="/assets/css/aio-owner-focus-v5.css?v=20261115-v5">
-<script defer src="/assets/js/aio-owner-focus-v5.js?v=20261213-command"></script>
+<link rel="stylesheet" href="/assets/css/aio-owner-focus-v5.css?v=20261223-queue">
+<script defer src="/assets/js/aio-owner-focus-v5.js?v=20261223-queue"></script>
 <script defer src="/assets/js/aio-owner-layout-v4.js?v=20261127-intelligence-ui2"></script>
-<script defer src="/assets/js/aio-owner-core-preview-v1.js?v=20261114-core-v12"></script>
+<script defer src="/assets/js/aio-owner-core-preview-v1.js?v=20261223-queue"></script>
 <link rel="stylesheet" href="/assets/css/aio-owner-attention-markers-v1.css?v=20261113-v1">
-<script defer src="/assets/js/aio-owner-attention-markers-v1.js?v=20261207-audit-split"></script>
+<script defer src="/assets/js/aio-owner-attention-markers-v1.js?v=20261223-queue"></script>
 <link rel="stylesheet" href="/assets/css/aio-owner-unified-shortcut-v1.css?v=20261117-v1-2">
-<script defer src="/assets/js/aio-owner-unified-shortcut-v1.js?v=20261117-v1-2"></script>
+<script defer src="/assets/js/aio-owner-unified-shortcut-v1.js?v=20261223-queue"></script>
 <link rel="stylesheet" href="/assets/css/aio-download-speed-v1.css?v=1">
 <script defer src="/assets/js/aio-download-speed-owner-v1.js?v=20261203-loyalty-v1"></script>
 <link rel="stylesheet" href="/assets/css/aio-owner-individual-speed-v1.css?v=1">
-<script defer src="/assets/js/aio-owner-individual-speed-v1.js?v=20261212-paid-or-public"></script>
+<script defer src="/assets/js/aio-owner-individual-speed-v1.js?v=20261223-queue"></script>
 <script defer src="/assets/js/aio-owner-external-speed-v1.js?v=20261127-mediafire-megawrzuta-paid-v2"></script>
 <link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
 <link rel="stylesheet" href="/assets/css/aio-orbit-sections.css?v=20261204-orbit-palette-v4">
@@ -49,6 +47,7 @@ export const OWNER_HTML = String.raw`<!doctype html>
 <div class="oh-app" id="oh-app" hidden>
  <aside class="oh-sidebar" aria-label="Nawigacja Centrum Właściciela">
   <a class="oh-brand" href="/index.html" aria-label="AIO TunerHub — strona główna"><img src="/pliki/logo.png" alt=""><span><strong>AIO TunerHub</strong><small>CENTRUM WŁAŚCICIELA</small></span></a>
+  <button type="button" class="aop5-menu" aria-expanded="false" aria-controls="aop4-nav aop-nav aop-account-form" hidden>Menu</button>
   <div class="oh-sidecaption">ZARZĄDZANIE</div>
   <nav class="oh-categories" id="oh-categories" aria-label="Działy administracji"></nav>
   <div class="oh-sidebottom"><span class="oh-secure"><span aria-hidden="true">●</span> Sesja właściciela</span><a href="/community.html">Społeczność AIO</a><a href="/index.html">Strona główna ↗</a></div>

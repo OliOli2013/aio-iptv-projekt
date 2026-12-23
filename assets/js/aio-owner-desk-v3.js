@@ -4,7 +4,7 @@
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const normal=s=>String(s||'').toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const normal=s=>String(s||'').toLocaleLowerCase('pl-PL').replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const fmt=n=>n===null||n===undefined?'—':Number(n).toLocaleString('pl-PL');
  const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  const groups=[
@@ -40,7 +40,7 @@
    {id:'comments',name:'Komentarze',icon:'☷',desc:'Kontrola komentarzy i odpowiedzi',target:'comments',tags:'dyskusja'},
    {id:'chat',name:'Czat',icon:'☏',desc:'Wiadomości czatu i moderacja',target:'chat',tags:'rozmowy'},
    {id:'downloads',name:'Historia pobrań',icon:'⇩',desc:'Transfery, wersje, blokady i usunięte konta',target:'downloads',tags:'pliki zip ipk licznik raport audyt vpn tor blokady konta usuwanie'},
-   {id:'post-links',name:'Pliki z postów',icon:'⤓',desc:'Przekazania zewnętrzne i pobrania AIO',native:'aio-post-links-history',tags:'linki posty pliki 3 168 godzin'},
+   {id:'post-links',name:'Pliki z postów',icon:'⤓',desc:'Przekazania zewnętrzne i pobrania AIO',native:'aio-post-links-history',tags:'linki posty pliki historia'},
    {id:'activity',name:'Aktywność AIO Access',icon:'◉',desc:'Zdarzenia związane z dostępem do plików',target:'access-activity',tags:'pobrania bramka'},
    {id:'catalog',name:'Katalog list kanałów',icon:'▦',desc:'Podgląd opublikowanych list',url:'/channel-lists.html',tags:'bukiety listy publikacje'}
   ]},
@@ -62,7 +62,7 @@
  const renderLink=(item,wide=false)=>`<button type="button" class="aop-shortcut ${wide?'aop-shortcut-wide':''}" data-aop-go="${esc(item.id)}"><span class="aop-shortcut-icon" aria-hidden="true">${esc(item.icon)}</span><span class="aop-shortcut-copy"><strong>${esc(item.name)}</strong><small>${esc(item.desc)}</small></span><span aria-hidden="true" class="aop-shortcut-arrow">→</span></button>`;
  const important=['owner-security-guide','approvals','pending','inbox','admin-messages','users','vip','security-journal','multikonta-audyt','multikonta-blokady'];
  function changeHash(id){try{history.pushState({aop:id},'',location.pathname+location.search+'#panel='+encodeURIComponent(id));}catch(_){/* Keep module usable if history is disabled. */}}
- function parseHash(){const value=location.hash;if(value==='#aio-security-journal')return 'security-journal';if(value==='#aio-post-links-history')return 'post-links';if(value==='#aio-admin-messages')return 'admin-messages';if(value.startsWith('#panel='))return decodeURIComponent(value.slice(7));return 'dashboard';}
+ function parseHash(){const value=location.hash;if(value==='#aio-security-journal')return 'security-journal';if(value==='#aio-post-links-history')return 'post-links';if(value==='#aio-admin-messages')return 'admin-messages';if(value.startsWith('#panel=')){try{return decodeURIComponent(value.slice(7));}catch(_){return 'dashboard';}}return 'dashboard';}
  function validate(id){return id==='dashboard'||byId.has(id)?id:'dashboard';}
  function setPin(id){if(pinned.includes(id))pinned=pinned.filter(x=>x!==id);else pinned=[id,...pinned].slice(0,10);try{localStorage.setItem('aio_owner_v3_pins',JSON.stringify(pinned));}catch(_){}if(active==='dashboard')drawDashboard();updatePin();}
  function updatePin(){const b=$('aop-pin');if(!b)return;b.hidden=active==='dashboard';b.textContent=pinned.includes(active)?'★ Przypięto':'☆ Przypnij';b.setAttribute('aria-label',pinned.includes(active)?'Usuń ze skrótów':'Przypnij w skrótach');}
@@ -82,23 +82,44 @@
   ${pinned.length?`<section class="aop-dash-block"><div class="aop-dash-head"><h2>Przypięte funkcje</h2><small>Twoje skróty, tylko w tej przeglądarce</small></div><div class="aop-shortcuts">${pinned.map(id=>renderLink(byId.get(id))).join('')}</div></section>`:''}
   <section class="aop-dash-block"><div class="aop-dash-head"><div><span class="aop-eyebrow">NAJCZĘŚCIEJ POTRZEBNE</span><h2>Szybki dostęp</h2></div></div><div class="aop-shortcuts">${important.map(id=>renderLink(byId.get(id))).join('')}</div></section>
   <section class="aop-dash-block"><div class="aop-dash-head"><div><span class="aop-eyebrow">UPORZĄDKOWANE NARZĘDZIA</span><h2>Wszystkie działy</h2></div></div><div class="aop-chapter-grid">${groups.map(g=>`<article class="aop-chapter"><span class="aop-chapter-symbol">${g.icon}</span><h3>${esc(g.name)}</h3><p>${g.items.length} funkcji w tym dziale</p><div>${g.items.slice(0,4).map(x=>`<button type="button" data-aop-go="${esc(x.id)}">${esc(x.name)} <span>→</span></button>`).join('')}</div></article>`).join('')}</div></section>`;
-  const refresh=$('aop-refresh-dash');if(refresh)refresh.addEventListener('click',()=>void fetchCounts());
+  const refresh=$('aop-refresh-dash');if(refresh){refresh.disabled=loadingCounts;refresh.addEventListener('click',()=>void fetchCounts());}
  }
  function renderCounts(){document.querySelectorAll('[data-aop-count]').forEach(e=>{const key=e.dataset.aopCount;if(Object.hasOwn(counts,key))e.textContent=fmt(counts[key]);});for(const meter of document.querySelectorAll('[data-command-download-meter]')){const total=counts.downloads,direct=counts.downloadDirect;const valid=Number.isSafeInteger(total)&&total>0&&Number.isSafeInteger(direct)&&direct>=0&&direct<=total;meter.hidden=!valid;if(valid){meter.max=total;meter.value=direct;}}for(const b of document.querySelectorAll('#aop-nav [data-aop-go]')){const item=byId.get(b.dataset.aopGo);if(!item)continue;const value=counts[item.stat];let badge=b.querySelector('.aop-nav-count');if(value>0){if(!badge){badge=make('span','aop-nav-count');b.append(badge);}badge.textContent=String(value);}else if(badge)badge.remove();}}
  async function getJson(path){const c=new AbortController();const timer=setTimeout(()=>c.abort(),12000);try{const r=await fetch(path,{credentials:'include',cache:'no-store',signal:c.signal});const d=await r.json();if(!r.ok||d.ok!==true)throw new Error('Błąd odczytu '+path);return d;}finally{clearTimeout(timer);}}
- async function fetchCounts(){const status=$('aop-fetch-status');if(status)status.textContent='Aktualizacja danych…';
+ let loadingCounts=false;
+ function markLoading(busy){
+  loadingCounts=busy;
+  for(const button of document.querySelectorAll('#aop-refresh-dash,[data-aop-refresh]'))button.disabled=busy;
+ }
+ async function fetchCounts(){
+  if(loadingCounts)return;
+  markLoading(true);
+  const status=$('aop-fetch-status');if(status)status.textContent='Aktualizacja danych…';
+  // The pending feed supplies all three totals. No need to fetch reports or reset requests here.
   const jobs=[
-   ['support','/api/aio-support-intent?scope=admin',d=>Number(d.pending_total||0)],
-   ['posts','/api/community?action=admin&tab=pending',d=>Number(d.stats?.pending??d.rows?.length??0)],
-   ['reports','/api/community?action=admin&tab=reports',d=>Number(d.stats?.reports??d.rows?.length??0)],
-   ['resets','/api/community?action=admin&tab=password-resets',d=>Number(d.stats?.password_resets??d.rows?.filter(x=>x.status==='pending').length??0)],
-   ['inbox','/api/list-inbox?scope=admin',d=>(d.items||[]).filter(x=>x.status==='new'||(x.status==='read'&&x.subject==='[RODO AIO] Wniosek o usunięcie konta')).length],
-   ['lists','/api/list-submissions?view=admin',d=>(d.items||[]).filter(x=>['pending','publish_failed'].includes(x.status)).length],
-   ['holds','/api/owner-security-journal?offset=0',d=>Number(d.stats?.active_holds??0)],
+   ['support','/api/aio-support-intent?scope=admin',d=>countOrNull(d.pending_total)],
+   ['posts','/api/community?action=admin&tab=pending',d=>{
+     counts.reports=countOrNull(d.stats?.reports);
+     counts.resets=countOrNull(d.stats?.password_resets);
+     return countOrNull(d.stats?.pending);
+   }],
+   ['inbox','/api/list-inbox?scope=admin',d=>d.items.filter(x=>x.status==='new'||(x.status==='read'&&x.subject==='[RODO AIO] Wniosek o usunięcie konta')).length],
+   ['lists','/api/list-submissions?view=admin',d=>d.items.filter(x=>['pending','publish_failed'].includes(x.status)).length],
+   ['holds','/api/owner-security-journal?offset=0',d=>countOrNull(d.stats?.active_holds)],
    ['downloads','/api/owner-downloads?days=1',d=>{counts.downloadDirect=countOrNull(d.totals?.direct);counts.downloadHandoffs=countOrNull(d.totals?.handoffs);return countOrNull(d.totals?.issued);}]
   ];
-  await Promise.allSettled(jobs.map(async ([id,url,fn])=>{try{const data=await getJson(url);counts[id]=fn(data);}catch(_){counts[id]=null;if(id==='downloads'){counts.downloadDirect=null;counts.downloadHandoffs=null;}}renderCounts();}));
-  if(status)status.textContent='Ostatnie odświeżenie: '+new Date().toLocaleTimeString('pl-PL');
+  try{
+   await Promise.allSettled(jobs.map(async ([id,url,fn])=>{
+    try{counts[id]=fn(await getJson(url));}
+    catch(_){
+     counts[id]=null;
+     if(id==='posts'){counts.reports=null;counts.resets=null;}
+     if(id==='downloads'){counts.downloadDirect=null;counts.downloadHandoffs=null;}
+    }
+    renderCounts();
+   }));
+   if(status)status.textContent=(Object.values(counts).includes(null)?'Niepełny odczyt danych · ':'Ostatnie odświeżenie · ')+new Date().toLocaleTimeString('pl-PL');
+  }finally{markLoading(false);}
  }
  function hideFind(){const box=$('aop-found');if(box)box.hidden=true;}
  function searchTools(value){cacheSearch=value;const box=$('aop-found'),result=$('aop-found-results');if(!box||!result)return;const term=normal(value.trim());if(!term){hideFind();return;}const matches=sections.filter(i=>normal([i.name,i.desc,i.tags,i.groupName].join(' ')).includes(term)).slice(0,13);
@@ -164,17 +185,22 @@
   <div class="aop-dashboard" id="aop-dashboard"></div>
   <section class="aop-work" id="aop-work" hidden><div class="aop-work-head"><div><button type="button" class="aop-back" data-aop-go="dashboard">← Wróć do pulpitu</button><span class="aop-eyebrow">OBSZAR ROBOCZY</span><h1 id="aop-work-title">Moduł</h1><p id="aop-work-desc"></p></div><div class="aop-work-actions"><button type="button" id="aop-pin">☆ Przypnij</button><a id="aop-open" href="/community-admin.html" target="_blank" rel="noopener noreferrer">↗ Otwórz osobno</a></div></div><div class="aop-work-loading" id="aop-work-loading" hidden>Ładowanie modułu właściciela…</div><div id="aop-embedded" class="aop-embedded" hidden></div><div id="aop-native" class="aop-native" hidden></div></section>
   <div class="aop-footer"><span id="aop-fetch-status" role="status">Odczyt danych w toku…</span><span>Wszystkie decyzje i uprawnienia nadal weryfikuje serwer Cloudflare D1</span></div>`;
+  // The simple dashboard reads the same verified routes and pins as the advanced view.
+  shell.ownerDesk=Object.freeze({
+   tools:Object.freeze(sections.map(({id,name,icon,group,tags})=>Object.freeze({id,name,icon,group,tags}))),
+   get pins(){return pinned.slice();}
+  });
   content.prepend(shell);
   // AIO_DOWNLOAD_SPEED_UI_FIX_V1
   const speedPanel = document.getElementById('aio-speed-panel');
   if (speedPanel) {
-    shell.insertBefore(speedPanel, $('aop-dashboard'));
+    shell.insertBefore(speedPanel, shell.querySelector('.aop-footer'));
   }
   const sidePanel=make('form','aop-side-account');sidePanel.id='aop-account-form';sidePanel.innerHTML=`<label for="aop-account-search">SZYBKIE SZUKANIE KONTA</label><div><input id="aop-account-search" type="search" minlength="2" maxlength="100" placeholder="Nazwa lub e-mail" autocomplete="off" aria-label="Szukaj użytkownika po nazwie lub e-mailu"/><button type="submit" aria-label="Znajdź konto">⌕</button></div>`;
   sidebar.insertBefore(sidePanel,sidebar.querySelector('.oh-sidebottom'));bindAccountSearch();
   document.addEventListener('click',e=>{const b=e.target.closest('[data-aop-go]');if(b){const id=b.dataset.aopGo;if(byId.has(id)||id==='dashboard'){e.preventDefault();navigate(id,true);}}});
   $('aop-pin').addEventListener('click',()=>setPin(active));
-  const search=$('aop-search');search.addEventListener('input',e=>searchTools(e.target.value));search.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';hideFind();search.blur();}if(e.key==='Enter'){const b=$('aop-found-results')?.querySelector('[data-aop-go]');if(b){e.preventDefault();navigate(b.dataset.aopGo,true);}}});
+  const search=$('aop-search');search.addEventListener('input',e=>searchTools(e.target.value));search.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';hideFind();search.blur();}if(e.key==='Enter'){const b=$('aop-found-results')?.querySelector('[data-aop-go]');if(b&&!$('aop-found').hidden){e.preventDefault();navigate(b.dataset.aopGo,true);}}});
   document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search.focus();search.select();}});
   document.addEventListener('click',e=>{if(!e.target.closest('.aop-global-search'))hideFind();});
   window.addEventListener('popstate',()=>{const id=parseHash();if(id!==active)navigate(id,false);});window.addEventListener('hashchange',()=>{const id=parseHash();if(id!==active)navigate(id,false);});

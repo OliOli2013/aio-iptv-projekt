@@ -29,7 +29,7 @@
        if(mode.value==='custom'&&(!Number.isInteger(Number(kb.value))||Number(kb.value)<g.kbps||Number(kb.value)>10000)){feedback.textContent='Podaj poprawną prędkość.';return;}
        if(!confirm('Zapisać ustawienia prędkości dla '+d.user.name+' ('+d.user.email+')? Limit liczby pobrań pozostanie bez zmian.'))return;
        save.disabled=true;feedback.textContent='Zapisywanie…';try{const result=await call(api,{user_id:d.user.id,mode:mode.value,kbps:Number(kb.value),duration:duration.value,reason:reason.value,confirm:true});render(result);document.dispatchEvent(new CustomEvent('aio-individual-speed-saved',{detail:{id:d.user.id,active:result.stored.active}}));}catch(e){feedback.textContent=e.message;save.disabled=false;}});
-     panel.append(fields,el('small','Wyjątek nie nadaje 7D/VIP, nie omija blokad i nie zmienia miesięcznego limitu 3 pobrań. Zmiana obowiązuje od następnego transferu.'),save,feedback);
+     panel.append(fields,el('small','Zmiana prędkości obowiązuje od następnego transferu. Uprawnienia i blokady pozostają bez zmian.'),save,feedback);
    }
    const reload=async()=>{const n=++generation;try{const d=await call(api+'?user_id='+encodeURIComponent(user.id));if(n===generation)render(d);}catch(e){if(n===generation&&panel.isConnected){msg.textContent=e.message;}}};void reload();return panel;
  }

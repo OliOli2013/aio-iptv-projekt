@@ -35,7 +35,7 @@ const d1={
  prepare(sql){
   let args=[];const q=()=>db.prepare(sql);
   return {bind(...values){args=values;return this;},all(){return {results:q().all(...args)};},
-    first(){return q().get(...args);},run(){return {meta:q().run(...args)};}};
+    async first(){return q().get(...args);},async run(){return {meta:q().run(...args)};}};
  },
  async batch(stmts){
    db.exec('BEGIN');try{const results=stmts.map(s=>s.all());db.exec('COMMIT');return results;}
@@ -75,9 +75,14 @@ const old='old'.repeat(14)+'x',prior='aio_community_session='+old;
 db.prepare("INSERT INTO community_sessions(token_hash,user_id,expires_at) VALUES(?,'paid','2099-01-01')").run(await sha256(old));
 const lastCode=()=>messages.at(-1).text.split('\n')[1];
 
-test('Free accounts rotate immediately. Failed password preserves old login. Admin policy stays separate',async()=>{
+test('Free accounts rotate immediately. Failed password preserves old login. Admin policy stays separate',async t=>{
+ // D1 returns a promise also during the occasional cleanup in failedLogin.
+ // Exercise that branch on every run instead of relying on its 3% sampling.
+ t.mock.method(Math,'random',()=>0);
+ db.exec("INSERT INTO community_login_attempts(key,attempts,first_at,last_at) VALUES('stale-fixture',1,'2020-01-01','2020-01-01')");
  const first=await login('free');assert.ok(first.authenticated);assert.ok(await live(first.session));
  const failed=await login('free',{password:'invalid-fixture'});assert.equal(failed.status,401);
+ assert.equal(db.prepare("SELECT count(*) n FROM community_login_attempts WHERE key='stale-fixture'").get().n,0);
  assert.ok(await live(first.session));const next=await login('free',{},prior);
  assert.ok(!await live(first.session));assert.ok(await live(next.session));assert.equal(count('free'),1);
  assert.ok(await live(prior));assert.equal(messages.length,0);

@@ -84,11 +84,7 @@ footer{border-top:1px solid var(--edge);padding-top:18px;color:var(--muted);font
 <div id="empty" hidden>Nie znaleziono pasujących narzędzi. Spróbuj innej frazy lub wyczyść pole wyszukiwania.</div>
 <div class="note"><strong>Bezpieczny sposób pracy:</strong> przy kontroli zaczynaj od podglądu. Przed zmianą blokad lub czyszczeniem D1 wykonaj kopię danych. Nigdy nie traktuj „braku odczytu” jako zera. Wszelkie operacje nadal wykonujesz w dotychczasowych modułach, zgodnie z ich uprawnieniami.</div>
 <footer>AIO TunerHub • Mapa narzędzi V1 • Brak nowych API, tabel D1 i automatycznych działań • Panel dostępny wyłącznie po weryfikacji właściciela.</footer>
-</main><script>
-(()=>{'use strict';const input=document.getElementById('guide-search');const groups=[...document.querySelectorAll('section.group')];const cards=[...document.querySelectorAll('a.tool')];const empty=document.getElementById('empty');const count=document.getElementById('result-count');
-const norm=s=>String(s||'').toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-input.addEventListener('input',()=>{const q=norm(input.value.trim());let total=0;for(const card of cards){const found=!q||norm(card.textContent).includes(q);card.hidden=!found;if(found)total++;}for(const group of groups)group.hidden=![...group.querySelectorAll('a.tool')].some(x=>!x.hidden);empty.hidden=total>0;count.textContent=q?('Znaleziono funkcji: '+total):'Wszystkie narzędzia';});})();
-</script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
+</main><script defer src="/assets/js/owner-security-guide.js?v=20261223"></script><script defer src="/assets/js/aio-orbit-atlas.js?v=20261204-orbit-palette-v4"></script>
 <script defer src="/assets/js/aio-orbit.js?v=20261204-orbit-palette-v4"></script>
 </body></html>`;
 

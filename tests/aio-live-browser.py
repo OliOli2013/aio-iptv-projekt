@@ -65,6 +65,30 @@ with sync_playwright() as pw:
             expect(position).to_have_text(f'{i} / {total}')
             expect(current).to_contain_text(name)
         expect(current).to_contain_text('NeoRadio 3.3.1')
+        # A specific choice stays visible until the user resumes autoplay.
+        chooser=page.locator('[data-release-picker]')
+        select=chooser.locator('select')
+        buttons=chooser.locator('button')
+        expect(buttons).to_have_count(total)
+        expect(select.locator('option')).to_have_count(total)
+        start_height=page.locator('#najnowsze-wydania').bounding_box()['height']
+        if width<=960:
+            expect(select).to_be_visible()
+            select.select_option(index=total-1)
+        else:
+            expect(buttons.last).to_be_visible()
+            buttons.last.click()
+        expect(current).to_contain_text('AIO Panel')
+        expect(buttons.last).to_have_attribute('aria-pressed','true')
+        expect(select).to_have_value(str(total-1))
+        expect(chooser.locator('[aria-pressed=true]')).to_have_count(1)
+        expect(position).to_have_text(f'{total} / {total}')
+        expect(page.locator('[data-live-release-toggle]')).to_have_text('Wznów')
+        assert abs(start_height-page.locator('#najnowsze-wydania').bounding_box()['height'])<=1
+        page.locator('[data-live-release-next]').click()
+        expect(current).to_contain_text('AIO TVP Live')
+        expect(select).to_have_value('0')
+        expect(buttons.first).to_have_attribute('aria-pressed','true')
         feed=page.locator('[data-aio-community-latest]')
         feed.scroll_into_view_if_needed()
         expect(feed.locator('time')).to_have_text('19.12.2026')

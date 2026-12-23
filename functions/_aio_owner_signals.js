@@ -23,10 +23,15 @@ export function asOf(value,now=Date.now()){
 export async function signalsFor(db,ids,cutoff){
   if(!ids.length)return new Map();
   const slots=ids.map(()=>'?').join(','),from=time(Date.parse(cutoff)-7*DAY);
+  // Keep the older "limits" field for already open dashboards. Count only
+  // explicit entitlement denials, never anonymous visits or unverified mail.
   const log=db.prepare(`SELECT user_id, SUM(event='login_failed') failures,
     SUM(event='download_denied') limits, MAX(created_at||':'||id) last
     FROM aio_security_journal WHERE user_id IN (${slots}) AND created_at>=? AND created_at<=?
-    AND (event='login_failed' OR (event='download_denied' AND detail IN ('Limit pobierania','Limit: link do pliku w poście')))
+    AND (event='login_failed' OR (event='download_denied' AND (
+      detail IN ('Wymagany VIP lub dostęp 7 dni','Katalog • wymagany VIP lub dostęp 7 dni',
+                 'Limit pobierania','Limit: link do pliku w poście')
+      OR detail GLOB 'Wymagany VIP — ?*')))
     GROUP BY user_id`).bind(...ids,from,cutoff);
   const decisions=db.prepare(`SELECT d.user_id,d.seq,d.evidence,d.decision,d.note,d.created_at
     FROM aio_owner_signal_decisions_v1 d WHERE d.user_id IN (${slots})

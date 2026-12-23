@@ -32,7 +32,7 @@
     }catch(e){$('metrics').textContent=e.message;}
   }
   function caseRow(f){
-    const n=group(),state=el('p'),name=el('strong',f.name||f.id),info=el('p','Błędne logowania: '+f.failures+' · odmowy z powodu limitu: '+f.limits+'.');
+    const n=group(),state=el('p'),name=el('strong',f.name||f.id),info=el('p','Błędne logowania • '+f.failures+' · Odmowy pobrania z powodu braku dostępu • '+f.limits);
     state.textContent='Ocena: '+({watch:'obserwuj',dismiss:'wyjaśniono',pending:'do sprawdzenia'}[f.state]||'do sprawdzenia');
     if(f.previous)state.append(document.createTextNode(' · Poprzednia notatka: '+f.previous.note));
     const details=el('details'),reason=el('textarea'),label=el('label','Uzasadnienie (8–300 znaków)'),buttons=el('div'),msg=el('p');

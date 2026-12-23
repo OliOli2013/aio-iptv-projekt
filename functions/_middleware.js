@@ -17,6 +17,10 @@ const browserHeaders = {
   'X-Permitted-Cross-Domain-Policies':'none',
 };
 const documentPolicy = "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'";
+// The hub embeds its local administrative documents. Keep same-origin
+// frames available, but allow only external scripts served by AIO itself.
+const privateScreens=new Set(['owner-hub','owner-security-guide','owner-block-search','owner-safety','aio-account-cleanup']);
+const privateScriptPolicy="script-src 'self'; script-src-attr 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'self'";
 const readMethods = new Set(['GET','HEAD','OPTIONS']);
 const publicPostPages = new Set(['/news','/news.html','/latest-posts','/latest-posts.html','/post','/post.html']);
 const publicPostActions = new Set(['feed','post','latest','topic_counts']);
@@ -53,9 +57,22 @@ function protectResponse(response, url) {
     const denyFrames = name==='X-Frame-Options' && next.headers.get('content-security-policy')?.includes("frame-ancestors 'none'");
     next.headers.set(name,denyFrames?'DENY':value);
   }
-  const type = next.headers.get('content-type') || '';
-  if (type.startsWith('text/html') && !next.headers.has('content-security-policy')) {
-    next.headers.set('content-security-policy',documentPolicy);
+  const type = (next.headers.get('content-type') || '').toLowerCase();
+  const doc = aioDocumentName(url.pathname);
+  const admin = OWNER_STATIC_PAGES.has(doc) || privateScreens.has(doc);
+  if (admin || next.headers.has('set-cookie')) {
+    // Preserve each Set-Cookie line, strip cache hints from upstream assets.
+    next.headers.set('Cache-Control','private, no-store');
+    for(const name of ['ETag','Last-Modified','Age','CDN-Cache-Control','Cloudflare-CDN-Cache-Control'])next.headers.delete(name);
+  }
+  if (admin) {
+    next.headers.set('X-Robots-Tag','noindex, nofollow');
+    if(next.headers.get('Referrer-Policy')!=='no-referrer')next.headers.set('Referrer-Policy','strict-origin');
+  }
+  if (type.startsWith('text/html')) {
+    // Append instead of overwriting stricter policies, including the message gate.
+    if (admin) next.headers.append('content-security-policy',privateScriptPolicy);
+    else if (!next.headers.has('content-security-policy')) next.headers.set('content-security-policy',documentPolicy);
   }
   if (type.startsWith('application/json') && !next.headers.has('cache-control')) {
     next.headers.set('cache-control','private, no-store');

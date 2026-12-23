@@ -10,6 +10,9 @@
     {id:'publisher',name:'Publikator wydań',icon:'🛠',
       desc:'Przygotuj wydanie i lokalną paczkę do GitKrakena.',
       url:'/publisher',tags:'publikacja wydanie paczka zip'},
+    {id:'session-alerts',name:'Alerty sesji i płatnego dostępu',icon:'◎',
+      desc:'Przejrzyj logowania, zmiany urządzeń i pobrania. Sprawdź, którym sesjom brakuje oceny sieci.',
+      url:'/aio-owner-cleanup-once#alerty',tags:'sieci płatne pliki IP VPN proxy braki ocen logowanie konto współdzielenie urządzenie przegląd sesji'},
     {id:'security-intelligence',name:'Security Intelligence — automatyczny audyt',icon:'⛨',
       desc:'Codzienny audyt kont, historia bezpieczeństwa i sprawy wymagające uwagi.',
       url:'/aio-security-intelligence.html',tags:'automatyczny audyt historia multikonta analiza raport archiwum bezpieczeństwo'},
@@ -20,7 +23,7 @@
     {id:'multikonta-powiazania-v1', name:'Kontrola powiązań kont — podobieństwa', icon:'⌕',
       desc:'Przeskanuj istniejące konta oraz przejrzyj podobne nazwy, e-maile i wspólne IP. Tylko ręczna ocena, bez automatycznych blokad.',
       url:'/aio-multikonta-review.html',
-      tags:'multikonta powiazania powiązania kont kontrola podobieństwo smolus smolny email nazwy IP właściciel ręczna weryfikacja'
+      tags:'multikonta powiazania powiązania kont kontrola podobieństwo email nazwy IP właściciel ręczna weryfikacja'
     },
     // AIO_SECURITY_EXPORTS_V1_20261115 — owner-only reports, no changes to policies.
     {id:'security-exports-v1',name:'Eksporty bezpieczeństwa — CSV / JSON',icon:'↓',
@@ -33,9 +36,9 @@
       tags:'vpn proxy tor rejestracja skanowanie kont bezpieczeństwo Core klasyfikacja IP'},
     {
       id:'security-core-v1', name:'AIO Security Core V1 — kontrola pobrań', icon:'⛨',
-      desc:'Bieżący podgląd blokad i chronionych ścieżek. Dostępy VIP, 7D i 3 darmowe pobrania.',
+      desc:'Bieżący podgląd blokad i chronionych ścieżek. Dostępy VIP, 7 dni i pliki publiczne.',
       url:'/aio-security-core.html',
-      tags:'core security download pobierania v1 uprawnienia właściciel VIP 7 dni limit 3 diagnostyka'
+      tags:'core security download pobierania v1 uprawnienia właściciel VIP 7 dni publiczne diagnostyka'
     },
     {
       id:'owner-security-guide', name:'Mapa funkcji i zabezpieczeń — przewodnik', icon:'⌑',

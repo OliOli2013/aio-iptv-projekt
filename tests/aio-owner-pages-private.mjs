@@ -74,3 +74,40 @@ test('legacy internal text does not pass to static asset delivery; pages for vis
    assert.equal(res.status,200); assert.equal(calls,1);
  }
 });
+
+test('owner pages load only packaged scripts and preserve the embedded dashboard',async()=>{
+ const dynamic={'owner-hub':'_owner_hub_markup','owner-security-guide':'owner-security-guide',
+   'owner-block-search':'owner-block-search','owner-safety':'owner-safety','aio-account-cleanup':'aio-account-cleanup'};
+ for(const doc of [...OWNER_STATIC_PAGES,...Object.keys(dynamic)]){
+   const code=source(dynamic[doc]?'functions/'+dynamic[doc]+'.js':doc+'.html');
+   assert.doesNotMatch(code,/\son(?:click|load|submit|input|change|error|keydown)\s*=['"]/i,doc);
+   for(const [,attrs,body] of code.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+     assert.equal(body.trim(),'',doc);
+     const src=attrs.match(/\bsrc="\/?(assets\/js\/[\w.-]+)(?:\?[^"]*)?"/);
+     assert.ok(src,doc);
+     assert.ok(source(src[1]).length,src[1]);
+   }
+   for(const suffix of ['','.html','/']){
+     const [res]=await run('/'+doc+suffix,{role:'owner'});
+     const csp=res.headers.get('content-security-policy');
+     assert.match(csp,/script-src 'self'; script-src-attr 'none'/,doc);
+     assert.match(csp,/frame-ancestors 'self'/);
+     assert.match(csp,/base-uri 'none'/);
+     assert.equal(res.headers.get('referrer-policy'),'strict-origin');
+     assert.equal(res.headers.get('cache-control'),'private, no-store');
+   }
+ }
+});
+
+test('session replies keep both cookies and discard shared cache directives, ordinary assets keep their cache',async()=>{
+ const headers=new Headers({'Cache-Control':'public, max-age=900','Cloudflare-CDN-Cache-Control':'public','ETag':'"test"'});
+ headers.append('Set-Cookie','first=1; HttpOnly; Secure');headers.append('Set-Cookie','second=2; HttpOnly; Secure');
+ const res=await scope.onRequest({request:new Request('https://unit.test/api/community-auth'),env:{},
+   next:async()=>new Response(null,{status:303,headers})});
+ assert.equal(res.headers.get('cache-control'),'private, no-store');
+ assert.equal(res.headers.get('cloudflare-cdn-cache-control'),null);
+ assert.equal(res.headers.get('etag'),null);
+ assert.deepEqual(res.headers.getSetCookie(),headers.getSetCookie());
+ const [pub]=await run('/index.html');
+ assert.equal(pub.headers.get('cache-control'),'public, max-age=800');
+});

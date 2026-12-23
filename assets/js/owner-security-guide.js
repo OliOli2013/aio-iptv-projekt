@@ -1,0 +1,3 @@
+(()=>{'use strict';const input=document.getElementById('guide-search');const groups=[...document.querySelectorAll('section.group')];const cards=[...document.querySelectorAll('a.tool')];const empty=document.getElementById('empty');const count=document.getElementById('result-count');
+const norm=s=>String(s||'').toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+input.addEventListener('input',()=>{const q=norm(input.value.trim());let total=0;for(const card of cards){const found=!q||norm(card.textContent).includes(q);card.hidden=!found;if(found)total++;}for(const group of groups)group.hidden=![...group.querySelectorAll('a.tool')].some(x=>!x.hidden);empty.hidden=total>0;count.textContent=q?('Znaleziono funkcji: '+total):'Wszystkie narzędzia';});})();

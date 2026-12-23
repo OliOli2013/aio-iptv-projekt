@@ -304,7 +304,7 @@
 /* Portal shell and wayfinding. Colour changes leave operational states to their original components. */
 html[data-orbit-family] {
   --ao-ink:#11101c; --ao-panel:#201d32; --ao-text:#f6f1e9; --ao-muted:#c4c0d0;
-  --ao-line:#494253; --ao-accent:#ffad79; --ao-ice:#a9e3f2; --ao-rail:10.8rem;
+  --ao-line:#494253; --ao-accent:#ffad79; --ao-ice:#a9e3f2; --ao-rail:12.4rem;
   --ao-sans:"Inter","Segoe UI",system-ui,sans-serif;
   --ao-serif:"Instrument Serif","Baskerville","Georgia",serif;
   color-scheme:dark; background:var(--ao-ink);

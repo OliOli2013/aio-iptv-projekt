@@ -71,3 +71,80 @@ html[data-aop-v3="ready"] #aop4-switch {font-size:.72rem;padding:7px 10px;}
 @media(max-width:780px){.aop5-task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.aop5-favorite-grid,.aop5-category-items{grid-template-columns:repeat(2,minmax(0,1fr))}.aop5-intro{align-items:flex-start;flex-direction:column}.aop5-intro .aop4-hero-actions{width:100%}}
 @media(max-width:480px){.aop5-main{gap:11px!important}.aop5-task-grid,.aop5-category-items{grid-template-columns:1fr}.aop5-favorite-grid{grid-template-columns:1fr 1fr}.aop5-case{min-height:53px!important}.aop5-key{display:none}.aop5-favorite-grid .aop5-link{padding:9px;gap:5px}.aop5-intro,.aop5-searchbox,.aop5-priority,.aop5-favorites,.aop5-all,.aop5-security{padding:13px!important}}
 @media(prefers-reduced-motion:reduce){.aop5-main *{scroll-behavior:auto!important;transition:none!important}}
+
+/* One search field on the dashboard. Keep global search inside opened modules. */
+.aop5-menu {display:none}
+html[data-aop-v4="simple"] #aop-v3:has(#aop-dashboard:not([hidden]) [data-aop5="ready"]) .aop-global-search {display:none}
+#aop-v3 .aop-utility {margin:0 0 4px;gap:8px;min-height:44px}
+#aop-v3 .aop4-dashboard {padding-top:0}
+#aop-v3 .aop5-main {grid-template-columns:minmax(0,1fr);gap:12px}
+#aop-v3 .aop5-intro {display:flex;flex-flow:row wrap;gap:12px;padding:16px}
+#aop-v3 .aop5-intro h1 {margin:0;font-size:clamp(1.25rem,2vw,1.65rem)!important}
+#aop-v3 .aop5-intro .aop4-hero-actions {display:flex;flex-flow:row wrap;gap:7px;min-width:0;width:auto;max-width:100%}
+#aop-v3 .aop5-account-link {display:grid;place-items:center;min-height:38px;white-space:normal;flex:auto;text-decoration:none}
+#aop-v3 .aop5-searchbox {width:100%;padding:0;border:0;border-radius:10px}
+#aop-v3 .aop5-results {inset:calc(100% + 4px) 0 auto;max-height:min(350px,48vh);overscroll-behavior:contain}
+#aop-v3 .aop5-result {min-height:44px;overflow-wrap:anywhere}
+#aop-v3 .aop5-result:focus-visible {outline-offset:-3px}
+#aop-v3 .aop5-priority .aop4-section-heading {flex-flow:row wrap;gap:6px;align-items:center}
+#aop-v3 .aop5-priority .aop4-section-heading>div {flex:1;min-width:130px}
+#aop-v3 .aop5-priority [data-aop-refresh] {padding:9px 14px;min-height:42px}
+#aop-v3 .aop5-priority [data-aop-refresh]:disabled {opacity:.6;cursor:progress}
+#aop-v3 [data-aop-highlights]:not([hidden]) {display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+#aop-v3 [data-aop-highlights] :is(button,span) {color:#ffd9ac;font-weight:650;font-size:.81rem}
+#aop-v3 [data-aop-highlights] button {display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:10px;border:1px solid #73627d;min-height:42px;padding:7px 10px;background:#302639;color:#f7efff;text-align:left}
+#aop-v3 [data-aop-highlights] button[data-priority="high"] {background:#422c2a;border-color:#bc7e4c;color:#ffdfbd}
+#aop-v3 [data-aop-highlights] button:hover {border-color:#ffca92}
+#aop-v3 [data-aop-highlights] b {min-width:24px;padding:3px 6px;border-radius:7px;background:#17141f;text-align:center;font-variant-numeric:tabular-nums}
+#aop-v3 .aop5-case.aop5-needs-attention .aop4-count {background:#ffc38c;color:#2d1720}
+#aop-v3 .aop5-priority .aop5-alert {position:static;box-shadow:none;width:16px;height:16px;font-size:11px}
+#aop-v3 .aop5-priority .aop4-section-heading.aop5-needs-attention {box-shadow:none}
+#aop-v3 .aop5-case-name {overflow-wrap:anywhere}
+#aop-v3 .aop5-favorite-grid,#aop-v3 .aop5-sec-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+#aop-v3 .aop5-main #aou12-dashboard {margin:0}
+#aop-v3 .aop5-main>:is(.aio-command-owner-downloads,.aop5-security,#aio-owner-core-preview-v12,.aop5-all,.aop5-foot) {margin-block:0}
+#aop-v3 .aop5-security summary {min-height:44px;cursor:pointer;padding:12px 0}
+#aop-v3 .aop5-security .aop4-section-heading {flex-wrap:wrap;overflow-wrap:anywhere}
+#aop-v3 #aio-owner-core-preview-v12 .aop4-feature-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+#aop-v3 #aio-owner-core-preview-v12 .aop4-feature {padding:12px;font-size:.8rem}
+#aop-v3 #aio-owner-core-preview-v12 .aop4-feature p {margin:6px 0 0}
+#aop-v3 #aio-owner-core-preview-v12 .aop4-section-heading {flex-wrap:wrap;margin:8px 0}
+#aop-v3 #aio-owner-core-preview-v12 .aop4-section-heading:last-child {margin:12px 0 0}
+#aop4-nav .aop4-nav-item,#aop4-nav .aop4-nav-switch {font-size:.82rem;line-height:1.35;overflow-wrap:anywhere}
+#aop4-nav .aop4-nav-group summary .aop5-alert {transform:none;color:#ffc38c!important}
+@media(max-width:1020px) {
+  #aop-v3 .aop5-task-grid,#aop-v3 .aop5-favorite-grid,#aop-v3 .aop5-category-items,#aop-v3 .aop5-sec-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px) {
+  html[data-aop-v3="ready"] #oh-app .oh-sidebar:has(.aop5-menu:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 12px}
+  html[data-aop-v3="ready"] .oh-sidebar .aop5-menu:not([hidden]) {display:block;min-height:44px;background:#302639;color:#ffe1c1;border:1px solid #876968;padding:8px 13px;border-radius:10px;font-weight:700;font-size:.85rem}
+  html[data-aop-v3="ready"] #oh-app .oh-sidebar .aop5-menu~* {grid-column:1/-1}
+  html[data-aop-v3="ready"] #oh-app .oh-sidebar .aop5-menu:not([hidden])[aria-expanded="false"]~* {display:none!important}
+  #aop-v3 #aop4-switch {min-height:40px}
+  #aop4-nav .aop4-nav-item {min-height:44px}
+  #aop-v3 .aop-utility {flex-wrap:wrap}
+  #aop-v3 .aop-utility-left {width:auto;flex:1}
+  #aop-v3 .aop-global-search {order:2}
+  #aop-v3 .aop5-intro .aop4-hero-actions {width:100%}
+  #aop-v3 #aio-owner-core-preview-v12 .aop4-feature-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #aop-v3 .aop5-account-link {min-height:42px}
+  #aop-v3 .aop5-case {padding:8px!important;gap:5px!important}
+  #aop-v3 .aop5-case-icon {display:none}
+  #aop-v3 .aop5-case .aop4-count {padding:0 5px}
+  #aop-v3 .aop5-case .aop5-alert {display:none}
+}
+@media(max-width:480px) {
+  #aop-v3 .aop5-intro {padding:12px!important}
+  #aop-v3 .aop5-searchbox {padding:0!important}
+  #aop-v3 .aop5-category-items,#aop-v3 .aop5-sec-grid {grid-template-columns:minmax(0,1fr)}
+  #aop-v3 .aop5-searchbar {padding:0 8px;gap:6px}
+  #aop-v3 .aop5-searchbar input::placeholder {font-size:.78rem}
+  #aop-v3 .aop5-link span {display:none}
+  #aop-v3 .aop5-link strong {font-size:.8rem}
+  #aop-v3 .aop5-main [data-aop-highlights] button {flex-grow:1}
+  #aop-v3 .aop5-main .aop4-section-heading {align-items:stretch}
+}
+@media(max-width:365px) {
+  #aop-v3 .aop5-task-grid {grid-template-columns:minmax(0,1fr)}
+  #aop-v3 .aop5-case {min-height:44px!important}
+}

@@ -15,6 +15,46 @@
   let inView=typeof IntersectionObserver!=='function';
   let enabled=Boolean(toggle)&&!motion.matches;
 
+  // Read labels from the published cards. No second catalogue or extra requests.
+  const picker=region.querySelector('[data-release-picker]');
+  const choices=[];
+  let menu=null;
+  if(picker){
+    const row=document.createElement('div');
+    row.className='aio-release-choices';
+    row.setAttribute('role','group');
+    row.setAttribute('aria-label','Wybierz wydanie');
+    menu=document.createElement('select');
+    menu.setAttribute('aria-label','Wybierz wydanie');
+    menu.setAttribute('aria-controls',list.id);
+    cards.forEach((card,i)=>{
+      const title=card.querySelector('h3').textContent.trim();
+      const option=document.createElement('option');
+      option.value=String(i);
+      option.textContent=title;
+      menu.append(option);
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=title.replace(/\s+\d+\.\d+.*$/,'').replace(' NEXT Meridian',' NEXT');
+      button.setAttribute('aria-label',title);
+      button.setAttribute('aria-controls',list.id);
+      button.addEventListener('click',()=>choose(i));
+      row.append(button);
+      choices.push(button);
+    });
+    menu.addEventListener('change',()=>choose(menu.selectedIndex));
+    // Keep an open native menu stable on phones while rotation is enabled.
+    menu.addEventListener('pointerdown',()=>setEnabled(false));
+    menu.addEventListener('focus',()=>setEnabled(false));
+    picker.append(row,menu);
+    picker.hidden=false;
+  }
+  function choose(index){
+    setEnabled(false);
+    position.setAttribute('aria-live','polite');
+    select(index);
+  }
+
   function select(index){
     current=(index+cards.length)%cards.length;
     cards.forEach((card,i)=>{
@@ -28,6 +68,8 @@
         card.setAttribute('aria-hidden','true');
       }
     });
+    choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===current)));
+    if(menu)menu.selectedIndex=current;
     position.textContent=(current+1)+' / '+cards.length;
   }
 

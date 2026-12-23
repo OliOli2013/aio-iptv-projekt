@@ -27,7 +27,7 @@
    const auth=await fetch('/api/community-auth',{credentials:'include',cache:'no-store'}).then(r=>r.json()).catch(()=>null);
    if(!auth?.authenticated||auth.user?.is_owner!==true||auth.email_verified!==true)return;
    section=e('section',undefined,'apl-root');section.id='aio-post-links-history';section.append(e('h2','Pliki z postów — historia przekazań'));
-   section.append(e('p','Osobny dziennik zewnętrznych linków do plików. Wspólny licznik 3 pobrań / 168 h jest egzekwowany przez D1.'));
+   section.append(e('p','Dziennik pokazuje przekazania linków do zewnętrznych serwisów. O ukończeniu pobierania decyduje serwis źródłowy.'));
    const button=e('button','Odśwież');button.type='button';button.addEventListener('click',()=>void refresh());section.append(button);
    const status=e('span','Odczyt…');status.dataset.aplStatus='';section.append(status);const list=e('div');list.dataset.aplList='';section.append(list);
    const anchor=host.querySelector('.oh-tools');host.insertBefore(section,anchor||null);

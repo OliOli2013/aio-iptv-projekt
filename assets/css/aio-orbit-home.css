@@ -183,3 +183,52 @@
 }
 .aio-art-multiclick {display:grid;gap:.75rem;justify-items:center;min-width:0;}
 .aio-art-multiclick .aio-art-receiver {display:block;max-width:100%;width:14rem;height:auto;object-fit:contain;border-radius:.75rem;}
+
+/* Each path keeps its own icon, even when its label wraps. */
+.ao-home-stage .aio-live-intents { gap:.56rem; }
+.ao-home-stage .aio-live-intents a {
+  --intent:#ffc392;
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  column-gap:.78rem;
+  row-gap:.18rem;
+  padding:.72rem .85rem;
+  border:1px solid #725763;
+  border-radius:.8rem;
+  background:linear-gradient(115deg,#342638f7,#211c2bf7);
+}
+.ao-home-stage .aio-live-intents svg {
+  grid-area:1/1/3;
+  color:var(--intent);
+  align-self:center;
+  box-sizing:content-box;
+  background:#15131f99;
+  padding:.5rem;
+  border-radius:.7rem;
+}
+.ao-home-stage .aio-live-intents strong { align-self:end; }
+.ao-home-stage .aio-live-intents small { color:#e0d9e7; }
+.ao-home-stage .aio-live-intents a:nth-child(2) { --intent:#91eddd; }
+.ao-home-stage .aio-live-intents a:nth-child(3) { --intent:#a8dbff; }
+.ao-home-stage .aio-live-intents a:nth-child(4) { --intent:#d7b6ff; }
+.ao-home-stage .aio-live-intents a:is(:hover,:focus-visible) {
+  background:#392d43;
+  border-color:var(--intent);
+}
+@media (max-width:61rem) {
+  .ao-home-stage .aio-live-intents a { padding:.64rem; column-gap:.5rem; }
+  .ao-home-stage .aio-live-intents svg { padding:0; background:none; border-radius:0; width:19px; height:19px; }
+}
+@media (max-width:31rem) {
+  .ao-home-stage .aio-live-intents a { display:flex; flex-direction:column; align-items:flex-start; }
+  .ao-home-stage .aio-live-intents strong { align-self:auto; font-size:.86rem; }
+  .ao-home-stage .aio-live-intents svg { margin-bottom:.28rem; align-self:flex-start; }
+  .ao-home-stage .aio-v2-hero-copy .aio-v2-kicker { font-size:.68rem; }
+  .ao-home-stage .aio-live-intents small { line-height:1.28; }
+}
+@media (max-width: 32rem) {
+  /* The logo is directly below this duplicate label. Keep account actions visible. */
+  html[data-orbit-family="home"] body.aio-header-v4 .portal-topbar .portal-topbar-brand:not(:has(a,button)) {
+    display:none!important;
+  }
+}

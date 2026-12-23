@@ -8,14 +8,31 @@
   const ROOT=document.documentElement;
   const $=s=>document.querySelector(s);
   const TASKS={approvals:'support',pending:'posts',inbox:'inbox',resets:'resets',reports:'reports',lists:'lists'};
-  const SECURITY_IDS=new Set(['v6-blocks','ip-policy-blocks','ip-denials','ip-history-pending','anonymous-bursts','distributed-anonymous','security-intelligence']);
+  const SECURITY_IDS=new Set(['session-alerts','security-holds','v6-blocks','ip-policy-blocks','ip-denials','ip-history-pending','anonymous-bursts','distributed-anonymous','security-intelligence']);
   const SECURITY_FEATURES={
-    'security-center-v1':SECURITY_IDS,
+    'session-alerts':new Set(['session-alerts']),
+    'security-center-v1':new Set([...SECURITY_IDS].filter(id=>id!=='session-alerts')),
     'security-intelligence':new Set(['security-intelligence']),
     'wyszukiwarka-blokad':new Set(['v6-blocks','ip-policy-blocks','ip-denials','ip-history-pending']),
     'multikonta-blokady':new Set(['ip-policy-blocks','ip-denials','ip-history-pending']),
-    'security-journal':new Set(['v6-blocks','ip-policy-blocks','ip-denials','anonymous-bursts','distributed-anonymous','security-intelligence'])
+    'security-journal':new Set(['security-holds','v6-blocks','ip-policy-blocks','ip-denials','anonymous-bursts','distributed-anonymous','security-intelligence'])
   };
+  // Only locally known routes may become shortcuts. Never forward a URL from a response.
+  const SIGNALS=new Map([
+    ['session-alerts',['session-alerts','Alerty sesji']],
+    ['v6-blocks',['v6-blocks','Blokady kont']],
+    ['ip-policy-blocks',['ip-policy-v7','Blokady IP']],
+    ['ip-denials',['ip-policy-v7','Odmowy logowania i rejestracji']],
+    ['ip-history-pending',['ip-policy-v7','Wspólne IP']],
+    ['security-intelligence',['security-intelligence','Sprawy audytu']],
+    ['anonymous-bursts',['security-center-v1','Fale żądań']],
+    ['distributed-anonymous',['security-center-v1','Rozproszone żądania']],
+    ['deletion-requests',['inbox','Wnioski o usunięcie konta']],
+    ['list-errors',['lists','Błędy publikacji']],
+    ['security-holds',['security-journal','Blokady pobrań']],
+    ['message-ack',['admin-messages','Potwierdzenia ostrzeżeń']]
+  ]);
+  let highlights=[];
   let working=false,frame=0,lastSecurityRead=0,securityEntries=null,securityUnknown=false,auditWarnings=[];
   const amount=s=>{const t=String(s??'').trim();if(!/\d/.test(t))return null;
     const n=Number(t.replace(/[^0-9]/g,''));return Number.isSafeInteger(n)?n:null;};
@@ -43,6 +60,42 @@
     .find(el=>el.querySelector('summary')?.textContent?.includes(name));}
   function securityCount(allowed){if(!securityEntries)return null;
     return securityEntries.filter(x=>allowed.has(x.id)).reduce((sum,x)=>sum+x.count,0);}
+  function updateOverview(actions){
+    const summary=$('[data-aop-summary]');
+    if(summary){
+      const missing=actions.filter(n=>n===null).length;
+      const active=actions.filter(n=>n>0).length;
+      const text='Zgłoszenia w '+active+' z '+actions.length+' działów'+
+        (missing?' · Brak danych z '+missing+(missing===1?' działu':' działów'):'');
+      if(summary.textContent!==text)summary.textContent=text;
+    }
+    const bar=$('[data-aop-highlights]');if(!bar)return;
+    const version=JSON.stringify([highlights,securityUnknown,auditWarnings.length]);
+    if(bar.dataset.version===version)return;
+    bar.dataset.version=version;
+    const items=[];
+    for(const entry of highlights){
+      const [route,label]=SIGNALS.get(entry.id);
+      const button=document.createElement('button');
+      button.type='button';button.dataset.aopGo=route;
+      button.dataset.priority=entry.priority;
+      button.textContent=label;
+      const count=document.createElement('b');
+      count.textContent=entry.count.toLocaleString('pl-PL');
+      button.append(count);items.push(button);
+    }
+    if(auditWarnings.length){
+      const audit=document.createElement('button');
+      audit.type='button';audit.dataset.aopGo='security-intelligence';
+      audit.textContent='Uwagi do raportu ('+auditWarnings.length+')';
+      items.push(audit);
+    }
+    if(securityUnknown){
+      const hint=document.createElement('span');
+      hint.textContent='Niepełny odczyt powiadomień';items.push(hint);
+    }
+    bar.replaceChildren(...items);bar.hidden=!items.length;
+  }
   function markNavAndCards(){
     for(const [id,key] of Object.entries(TASKS)){
       const count=countFor(key);
@@ -50,6 +103,7 @@
         .forEach(node=>flags(node,count));
     }
     const actions=Object.values(TASKS).map(countFor);
+    updateOverview(actions);
     const actionTotal=actions.every(x=>x===null)?null:actions.reduce((s,x)=>s+(x||0),0);
     flags(group('Na co dzień')?.querySelector('summary'),actionTotal);
     flags($('#aop4-important')?.closest('.aop4-section')?.querySelector('.aop4-section-heading'),actionTotal);
@@ -102,11 +156,14 @@
       if(!response.ok)throw new Error('Brak danych');
       const data=await response.json();
       if(data?.ok!==true||!Array.isArray(data.items))throw new Error('Nieprawidłowa odpowiedź');
-      securityEntries=data.items.filter(item=>SECURITY_IDS.has(item.id))
-        .map(item=>({id:item.id,count:Math.max(0,Number(item.count)||0)}));
-      securityUnknown=data.complete===false;
+      const valid=data.items.filter(item=>item&&Number.isSafeInteger(item.count)&&item.count>=0);
+      securityEntries=valid.filter(item=>SECURITY_IDS.has(item.id));
+      highlights=valid.filter(item=>SIGNALS.has(item.id)&&item.count>0)
+        .map(({id,count,priority})=>({id,count,priority:priority==='high'?'high':'normal'}))
+        .sort((a,b)=>Number(b.priority==='high')-Number(a.priority==='high'));
+      securityUnknown=data.complete===false||valid.length!==data.items.length;
       auditWarnings=Array.isArray(data.audit_warnings)?data.audit_warnings:[];
-    }catch(_){securityEntries=null;securityUnknown=true;auditWarnings=[];/* Do not turn failed reads into zero warnings. */}
+    }catch(_){highlights=[];securityEntries=null;securityUnknown=true;auditWarnings=[];/* Do not turn failed reads into zero warnings. */}
     finally{clearTimeout(timer);working=false;lastSecurityRead=Date.now();schedule();}
   }
   function begin(){

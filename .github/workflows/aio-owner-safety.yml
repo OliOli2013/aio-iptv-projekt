@@ -1,10 +1,23 @@
 name: AIO owner safety
-on: [pull_request, workflow_dispatch]
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'assets/js/**'
+      - 'assets/css/aio-owner-*.css'
+      - 'tests/**'
+      - 'pliki/**'
+      - 'assets/releases/**'
+      - '.github/workflows/aio-owner-safety.yml'
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -14,22 +27,17 @@ jobs:
         with:
           node-version: '24'
       - name: Check proposed source files
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         env:
-          AIO_BASE: ${{ github.event.pull_request.base.sha }}
-          AIO_HEAD: ${{ github.event.pull_request.head.sha }}
+          AIO_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          AIO_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 scripts/aio_public_payload_guard.py "$AIO_BASE" "$AIO_HEAD"
       - name: Offline owner access and network policy
         run: |
-          node --test tests/aio-owner-safety.mjs tests/aio-download-delivery.mjs tests/aio-anti-abuse-v1.mjs tests/aio-anti-abuse-v2.mjs
-          node tests/aio-vpn-guard-v1.mjs
-          node tests/aio-owner-focus-v5.mjs
-          node --test tests/aio-account-navigation-v1.mjs
-          node --test tests/aio-owner-download-history.mjs tests/aio-panel-release-links.mjs
-          node tests/aio-security-core-v1-regression.mjs
-          node tests/aio-security-core-owner-v12.mjs
-          node tests/aio-security-exports-v1.mjs
-          node tests/aio-post-links-regression-v2.mjs
+          node --test --test-concurrency=4 tests/*.mjs
+          python3 tests/aio-security-audit-20261202.py
+          python3 tests/aio-security-correlation-v2.py
+          python3 tests/aio-security-intelligence.py
           python3 tests/aio-private-build.py
       - name: Verify distributable website
         run: |

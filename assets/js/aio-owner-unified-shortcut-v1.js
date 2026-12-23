@@ -26,7 +26,7 @@
     if(modal?.open)return;
     close();modal=el('dialog','aou12-dialog');
     const box=el('div','aou12-inner');modal.append(box);
-    const top=el('div','aou12-top');top.append(el('h2','','Sprawdź i odblokuj konto'),button('Zamknij','aou12-close',close));box.append(top);
+    const top=el('div','aou12-top');top.append(el('h2','','Sprawdź dostęp do konta'),button('Zamknij','aou12-close',close));box.append(top);
     box.append(el('p','aou12-hint','Podaj pełny e-mail albo ID konta. Narzędzie pokaże wszystkie znane ograniczenia i pozwoli zwolnić je jedną decyzją.'));
     const form=el('form','aou12-search'),input=el('input','aou12-input'),search=button('Sprawdź konto','aou12-action',()=>void lookup());
     input.type='search';input.placeholder='e-mail@example.com lub UUID';input.autocomplete='off';input.maxLength=254;input.required=true;
@@ -88,9 +88,9 @@
     const dashboard=$('#aop-dashboard');
     if(dashboard&&!dashboard.querySelector('#aou12-dashboard')){
       const callout=el('section','aou12-dashboard');callout.id='aou12-dashboard';
-      const text=el('div','');text.append(el('strong','','Sprawdź i odblokuj konto'),el('p','','Jeden status dostępu i jedna decyzja. Wyszukaj użytkownika po e-mailu lub ID.'));
-      callout.append(text,button('Otwórz odblokowanie','aou12-action',show));
-      const anchor=dashboard.querySelector('.aop5-searchbox')||dashboard.querySelector('.aop5-intro')||dashboard.firstElementChild;
+      const text=el('div','');text.append(el('strong','','Sprawdź dostęp do konta'),el('p','','Wyszukaj użytkownika po adresie e-mail lub ID i sprawdź jego blokady.'));
+      callout.append(text,button('Sprawdź konto','aou12-action',show));
+      const anchor=dashboard.querySelector('.aop5-favorites')||dashboard.firstElementChild;
       if(anchor)anchor.insertAdjacentElement('afterend',callout);else dashboard.prepend(callout);
     }
   }

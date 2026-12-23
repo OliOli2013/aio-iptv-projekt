@@ -66,11 +66,13 @@
  function stat(id,value){$(id).textContent=Number.isFinite(Number(value))?Number(value).toLocaleString('pl-PL'):'—';}
  async function loadCounts(){await Promise.allSettled([
    (async()=>{const d=await getJson('/api/aio-support-intent?scope=admin');stat('oh-stat-payments',Number(d.pending_total||0));})(), // AIO_SUPPORT_QUEUE_FIX_V1
-   (async()=>{const d=await getJson('/api/community-admin?tab=pending');stat('oh-stat-posts',(d.stats?.pending ?? d.rows?.length));})(),
+   (async()=>{const d=await getJson('/api/community?action=admin&tab=pending');stat('oh-stat-posts',(d.stats?.pending ?? d.rows?.length));})(),
    (async()=>{const d=await getJson('/api/owner-downloads?days=1');stat('oh-stat-downloads',d.totals?.issued);stat('oh-stat-active',d.totals?.active_grants);})()
   ]);}
- async function boot(){try{const d=await getJson('/api/community-auth');if(!d.authenticated||d.user?.is_owner!==true){displayError('Ta zakładka jest dostępna wyłącznie po zalogowaniu jako właściciel AIO.');return;}
-   $('oh-current-owner').textContent=d.user.display_name||'Konto właściciela';$('oh-guard').hidden=true;$('oh-app').hidden=false;drawQuick();render();$('oh-search').addEventListener('input',e=>{query=e.target.value;active='all';render();});$('oh-reset').addEventListener('click',()=>{query='';active='all';$('oh-search').value='';render();$('oh-search').focus();});void loadCounts();
+ async function boot(){try{const d=await getJson('/api/community-auth');if(d.authenticated!==true||d.user?.is_owner!==true||d.email_verified!==true){displayError('Ta zakładka jest dostępna wyłącznie po zalogowaniu jako właściciel AIO.');return;}
+   $('oh-current-owner').textContent=d.user.display_name||'Konto właściciela';$('oh-guard').hidden=true;$('oh-app').hidden=false;drawQuick();render();$('oh-search').addEventListener('input',e=>{query=e.target.value;active='all';render();});$('oh-reset').addEventListener('click',()=>{query='';active='all';$('oh-search').value='';render();$('oh-search').focus();});
+   // Only the fallback view uses these figures. The active desk already loads them.
+   setTimeout(()=>{if(document.documentElement.dataset.aopV3!=='ready')void loadCounts();},1500);
   }catch(e){displayError('Nie udało się potwierdzić sesji. Zaloguj się i spróbuj ponownie.');}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else void boot();
 })();
