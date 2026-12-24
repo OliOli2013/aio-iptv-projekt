@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T12:23:40.535831+00:00",
+  "generatedAt": "2026-12-24T12:32:49.671034+00:00",
   "items": [
     {
       "id": "e2-security-ipk",
@@ -8,7 +8,7 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:34.404072+00:00",
+      "checkedAt": "2026-12-24T12:32:38.332480+00:00",
       "message": "Usługa odpowiada prawidłowo • application/x-deb • 51326 B."
     },
     {
@@ -18,7 +18,7 @@
       "category": "Strona",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:34.763956+00:00",
+      "checkedAt": "2026-12-24T12:32:38.830931+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -26,20 +26,20 @@
       "name": "Instalator AIO Panel",
       "url": "https://raw.githubusercontent.com/OliOli2013/PanelAIO-Plugin/main/installer.sh",
       "category": "Instalatory",
-      "status": "online",
-      "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:34.883268+00:00",
-      "message": "Usługa odpowiada prawidłowo • text/plain • 9934 B."
+      "status": "offline",
+      "httpStatus": 503,
+      "checkedAt": "2026-12-24T12:32:39.036069+00:00",
+      "message": "Błąd HTTP 503: Backend.max_conn reached."
     },
     {
       "id": "iptv-installer",
       "name": "Instalator IPTV Dream",
       "url": "https://raw.githubusercontent.com/OliOli2013/IPTV-Dream-Plugin/main/installer.sh",
       "category": "Instalatory",
-      "status": "online",
-      "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:35.012819+00:00",
-      "message": "Usługa odpowiada prawidłowo • text/plain • 8447 B."
+      "status": "offline",
+      "httpStatus": 503,
+      "checkedAt": "2026-12-24T12:32:39.075403+00:00",
+      "message": "Błąd HTTP 503: Backend.max_conn reached."
     },
     {
       "id": "ppsync-installer",
@@ -48,8 +48,8 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:35.184424+00:00",
-      "message": "Usługa odpowiada prawidłowo • text/plain • 1565 B."
+      "checkedAt": "2026-12-24T12:32:39.109196+00:00",
+      "message": "Usługa odpowiada prawidłowo • text/plain • 2782 B."
     },
     {
       "id": "doctor-installer",
@@ -58,7 +58,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:35.348353+00:00",
+      "checkedAt": "2026-12-24T12:32:42.263418+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 14748 B."
     },
     {
@@ -66,10 +66,10 @@
       "name": "Manifest list kanałów AIO Panel",
       "url": "https://raw.githubusercontent.com/OliOli2013/PanelAIO-Lists/main/manifest.json",
       "category": "Listy kanałów",
-      "status": "online",
-      "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:35.501417+00:00",
-      "message": "Usługa odpowiada prawidłowo • text/plain • 5430 B."
+      "status": "offline",
+      "httpStatus": 503,
+      "checkedAt": "2026-12-24T12:32:43.544499+00:00",
+      "message": "Błąd HTTP 503: Backend.max_conn reached."
     },
     {
       "id": "aio-ipk",
@@ -78,8 +78,8 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:35.632391+00:00",
-      "message": "Usługa odpowiada prawidłowo • application/octet-stream • 9806162 B."
+      "checkedAt": "2026-12-24T12:32:43.583435+00:00",
+      "message": "Usługa odpowiada prawidłowo • application/octet-stream • 9807036 B."
     },
     {
       "id": "aiohd-next-ipk",
@@ -88,18 +88,18 @@
       "category": "Pliki",
       "status": "warning",
       "httpStatus": 401,
-      "checkedAt": "2026-12-23T12:23:36.225950+00:00",
+      "checkedAt": "2026-12-24T12:32:44.429207+00:00",
       "message": "Serwer działa, ale blokuje test automatyczny (HTTP 401)."
     },
     {
       "id": "iptv-ipk",
-      "name": "IPTV Dream 9.0.0 — plik IPK",
-      "url": "https://github.com/OliOli2013/IPTV-Dream-Plugin/releases/download/9.0.0/enigma2-plugin-extensions-iptvdream_9.0.0_all.ipk",
+      "name": "IPTV Dream 9.0.1 — plik IPK",
+      "url": "https://github.com/OliOli2013/IPTV-Dream-Plugin/releases/download/9.0.1/enigma2-plugin-extensions-iptvdream_9.0.1_all.ipk",
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:37.386339+00:00",
-      "message": "Usługa odpowiada prawidłowo • application/octet-stream • 1565388 B."
+      "checkedAt": "2026-12-24T12:32:45.807211+00:00",
+      "message": "Usługa odpowiada prawidłowo • application/octet-stream • 1566086 B."
     },
     {
       "id": "remote-apk",
@@ -108,7 +108,7 @@
       "category": "Pliki",
       "status": "warning",
       "httpStatus": 401,
-      "checkedAt": "2026-12-23T12:23:37.694541+00:00",
+      "checkedAt": "2026-12-24T12:32:46.163038+00:00",
       "message": "Serwer działa, ale blokuje test automatyczny (HTTP 401)."
     },
     {
@@ -118,7 +118,7 @@
       "category": "Systemy Multi-Click",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:38.797520+00:00",
+      "checkedAt": "2026-12-24T12:32:47.555434+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -128,7 +128,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:39.363272+00:00",
+      "checkedAt": "2026-12-24T12:32:48.636270+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -138,7 +138,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:39.829888+00:00",
+      "checkedAt": "2026-12-24T12:32:49.189840+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -148,7 +148,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-23T12:23:40.159301+00:00",
+      "checkedAt": "2026-12-24T12:32:49.435319+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     }
   ]
