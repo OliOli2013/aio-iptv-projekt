@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T11:44:26.739480+00:00",
+  "generatedAt": "2026-12-27T11:51:21.442036+00:00",
   "items": [
     {
       "id": "e2-security-ipk",
@@ -8,7 +8,7 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-26T11:44:16.492683+00:00",
+      "checkedAt": "2026-12-27T11:51:16.587659+00:00",
       "message": "Usługa odpowiada prawidłowo • application/x-deb • 51326 B."
     },
     {
@@ -18,7 +18,7 @@
       "category": "Strona",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-26T11:44:18.496610+00:00",
+      "checkedAt": "2026-12-27T11:51:16.944646+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -28,7 +28,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-26T11:44:18.667323+00:00",
+      "checkedAt": "2026-12-27T11:51:17.059502+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 9934 B."
     },
     {
@@ -38,7 +38,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-26T11:44:18.905100+00:00",
+      "checkedAt": "2026-12-27T11:51:17.116861+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 10198 B."
     },
     {
@@ -46,20 +46,20 @@
       "name": "Instalator PP Channel Sync",
       "url": "https://raw.githubusercontent.com/OliOli2013/PPChannelSync-Plugin/main/installer.sh",
       "category": "Instalatory",
-      "status": "offline",
-      "httpStatus": 503,
-      "checkedAt": "2026-12-26T11:44:19.216748+00:00",
-      "message": "Błąd HTTP 503: Backend.max_conn reached."
+      "status": "online",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-27T11:51:17.195659+00:00",
+      "message": "Usługa odpowiada prawidłowo • text/plain • 2782 B."
     },
     {
       "id": "doctor-installer",
       "name": "Instalator E2 Doctor",
       "url": "https://raw.githubusercontent.com/OliOli2013/E2-Doctor-Plugin/main/installer.sh",
       "category": "Instalatory",
-      "status": "offline",
-      "httpStatus": 503,
-      "checkedAt": "2026-12-26T11:44:19.249396+00:00",
-      "message": "Błąd HTTP 503: Backend.max_conn reached."
+      "status": "online",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-27T11:51:17.261330+00:00",
+      "message": "Usługa odpowiada prawidłowo • text/plain • 14748 B."
     },
     {
       "id": "lists-manifest",
@@ -68,7 +68,7 @@
       "category": "Listy kanałów",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-26T11:44:19.282417+00:00",
+      "checkedAt": "2026-12-27T11:51:17.336959+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 5411 B."
     },
     {
@@ -78,7 +78,7 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-26T11:44:20.013705+00:00",
+      "checkedAt": "2026-12-27T11:51:17.419902+00:00",
       "message": "Usługa odpowiada prawidłowo • application/octet-stream • 9807036 B."
     },
     {
@@ -88,7 +88,7 @@
       "category": "Pliki",
       "status": "warning",
       "httpStatus": 401,
-      "checkedAt": "2026-12-26T11:44:20.747939+00:00",
+      "checkedAt": "2026-12-27T11:51:17.825572+00:00",
       "message": "Serwer działa, ale blokuje test automatyczny (HTTP 401)."
     },
     {
@@ -98,7 +98,7 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-26T11:44:22.164907+00:00",
+      "checkedAt": "2026-12-27T11:51:18.700615+00:00",
       "message": "Usługa odpowiada prawidłowo • application/octet-stream • 1566086 B."
     },
     {
@@ -108,7 +108,7 @@
       "category": "Pliki",
       "status": "warning",
       "httpStatus": 401,
-      "checkedAt": "2026-12-26T11:44:22.503004+00:00",
+      "checkedAt": "2026-12-27T11:51:18.889615+00:00",
       "message": "Serwer działa, ale blokuje test automatyczny (HTTP 401)."
     },
     {
@@ -118,7 +118,7 @@
       "category": "Systemy Multi-Click",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-26T11:44:23.906901+00:00",
+      "checkedAt": "2026-12-27T11:51:19.881202+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -128,7 +128,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-26T11:44:24.828203+00:00",
+      "checkedAt": "2026-12-27T11:51:20.338433+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -138,7 +138,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-26T11:44:25.425411+00:00",
+      "checkedAt": "2026-12-27T11:51:20.744283+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -148,7 +148,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-26T11:44:26.522116+00:00",
+      "checkedAt": "2026-12-27T11:51:21.214881+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     }
   ]
