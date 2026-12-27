@@ -41,11 +41,11 @@
         }
       }
       // Stay left of the feed arm, even when object-fit crops a tablet image.
-      const edge = Math.min(rect.width, left + w * (mobile ? .298 : .62));
-      width = Math.min(edge - start, rect.height * .53);
-      height = Math.min(rect.height * (mobile ? .73 : .57), width * 1.77);
+      const edge = Math.min(rect.width, left + w * (mobile ? .259 : .62));
+      width = Math.min(edge - start, rect.height * (mobile ? .85 : .53));
+      height = Math.min(rect.height * (mobile ? .81 : .57), width * 1.77);
       if (!mobile && intro) height = Math.min(height, intro.getBoundingClientRect().top - rect.top - 4);
-      layer.hidden = width < 68 || height < 82;
+      layer.hidden = width < 46 || height < 56;
       layer.style.display = layer.hidden ? 'none' : 'block';
       if (layer.hidden) return;
       layer.style.left = (start + (edge - start - width) / 2) + 'px';
