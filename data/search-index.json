@@ -116,6 +116,20 @@
     ]
   },
   {
+    "title": "AIOHD NEXT Meridian Pulse 5.1.0-r0 — wersja testowa",
+    "desc": "Do testów na OpenATV: widok Pulse z podglądem TV, Orbit z dziewięcioma kaflami i Live Center. Stabilna Meridian 5.0.0-r0 nadal jest dostępna.",
+    "url": "skin-aiohd-next.html#meridian-pulse-51",
+    "tags": [
+      "AIOHD NEXT",
+      "Meridian Pulse",
+      "5.1.0",
+      "Orbit",
+      "Live Center",
+      "skórka",
+      "OpenATV"
+    ]
+  },
+  {
     "title": "AIOHD NEXT Meridian 5.0.0 — skin Full HD dla OpenATV",
     "desc": "Skin Full HD dla OpenATV z nowymi paskami TV i INFO, trybem Lite z czasem do końca audycji oraz listą kanałów z podglądem 16:9 i czterema kolejnymi pozycjami EPG.",
     "url": "skin-aiohd-next.html",

@@ -54,6 +54,31 @@ test('owner can use the document without allowing shared or indexed caching',asy
  const [head,count,body]=await run('/publisher',{method:'HEAD'});
  assert.equal(head.status,401); assert.equal(count,0); assert.equal(body,'');
 });
+test('account, access and appeal pages stay accessible but are not stored or indexed',async()=>{
+ const rules=source('_headers').split(/\r?\n/);
+ const [home]=await run('/index.html');
+ assert.equal(home.headers.get('x-robots-tag'),null);
+ assert.equal(home.headers.get('cache-control'),'public, max-age=800');
+ for(const name of ['konto','access','appeal'])for(const suffix of ['','.html']){
+   const path='/'+name+suffix;
+   const start=rules.indexOf(path);
+   assert.notEqual(start,-1,path);
+   const headers=rules.slice(start+1,rules.indexOf('',start+1)).map(line=>line.trim());
+   assert.ok(headers.includes('Cache-Control: private, no-store'),path);
+   assert.ok(headers.includes('X-Robots-Tag: noindex, nofollow'),path);
+   for(const role of [undefined,'member'])for(const method of ['GET','HEAD']){
+     const [res,calls,body]=await run(path,{method,role,html:'account page'});
+     assert.equal(res.status,200,path);
+     assert.equal(calls,1,path);
+     assert.equal(body,method==='HEAD'?'':'account page',path);
+     assert.equal(res.headers.get('cache-control'),'private, no-store',path);
+     assert.equal(res.headers.get('etag'),null,path);
+     assert.equal(res.headers.get('x-robots-tag'),'noindex, nofollow',path);
+     for(const key of ['referrer-policy','content-security-policy'])
+       assert.equal(res.headers.get(key),home.headers.get(key),path);
+   }
+ }
+});
 test('mixed list upload contains moderation only in a verified owner response',async()=>{
  const html=source('aio-list-upload.html');
  for(const role of [undefined,'member','owner']){
