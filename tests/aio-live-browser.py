@@ -277,5 +277,36 @@ with sync_playwright() as pw:
         assert page.evaluate('navigator.clipboard.readText()')==cmd
         ctx.close()
         print(f'AIO {width}px: release article, image, package link and command clipboard PASS')
+    # Seasonal sky uses the existing hero controls, including without WebGL.
+    for width in (320, 768, 1440):
+        ctx=browser.new_context(viewport={'width':width,'height':900},service_workers='block',reduced_motion='no-preference')
+        ctx.route('**/*',route)
+        page=ctx.new_page()
+        page.route('**/assets/js/aio-hero-dish.js?*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
+        page.add_init_script("""Date.now=()=>Date.parse('2026-12-31T23:15:00+01:00');
+          const get=HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext=function(kind,...args){
+            return kind==='webgl'?null:get.call(this,kind,...args);
+          };""")
+        page.goto(base+'/index.html',wait_until='load')
+        sky=page.locator('[data-aio-hero-dish]')
+        sky.scroll_into_view_if_needed()
+        layer=sky.locator('.ao-new-year-sky')
+        expect(layer).to_be_visible()
+        assert layer.evaluate("""e=>{
+          const a=e.getBoundingClientRect(), b=e.parentElement.getBoundingClientRect();
+          return getComputedStyle(e).pointerEvents==='none' && a.left>=b.left-1 && a.right<=b.right+1 && a.bottom<=b.bottom+1;
+        }""")
+        first=layer.evaluate('e=>e.toDataURL()')
+        page.wait_for_function("s=>document.querySelector('.ao-new-year-sky').toDataURL()!==s",arg=first,timeout=4000)
+        toggle=page.locator('[data-aio-hero-motion-toggle]')
+        toggle.press('Enter')
+        expect(sky).to_have_attribute('data-aio-sky-playing','false')
+        toggle.press('Enter')
+        expect(sky).to_have_attribute('data-aio-sky-playing','true')
+        page.emulate_media(reduced_motion='reduce')
+        expect(layer).to_have_count(0)
+        ctx.close()
+        print(f'AIO {width}px: seasonal sky, motion, pause and reduced motion PASS')
     browser.close()
 server.shutdown()
