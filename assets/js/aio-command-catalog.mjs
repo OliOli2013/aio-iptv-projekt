@@ -25,8 +25,8 @@ const previews=Object.freeze({
     "AIOHD NEXT — lista kanałów"
   ],
   "plugin-aio-panel.html": [
-    "assets/img/releases/aio-panel-18.2.5.webp",
-    "AIO Panel 18.2.5 · 23.12.2026"
+    "assets/img/releases/aio-panel-18.2.6.webp",
+    "AIO Panel 18.2.6 · 27.12.2026"
   ],
   "plugin-simple-iptv-epg.html": [
     "assets/img/releases/simple-iptv-epg-4.0.4-r1.webp",

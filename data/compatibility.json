@@ -34,14 +34,14 @@
   },
   {
     "name": "AIO Panel",
-    "version": "18.2.5",
+    "version": "18.2.6",
     "type": "Wtyczka Enigma2",
     "python": "Python 2 i 3",
     "systems": "OpenATV, OpenPLi, Egami, OpenViX, OpenBH, Pure2 i inne obrazy Enigma2",
     "requirements": "Enigma2; po instalacji zalecany Restart GUI",
     "status": "Sprawdź obraz i zależności",
     "url": "plugin-aio-panel.html",
-    "notes": "EPG Import w sekcji EPG / Picony pobiera wtyczkę i dostępne źródła XMLTV z repozytorium odbiornika. Panel rozpoznaje oba poprawne statusy instalacji OPKG. Zgodność kodu z Python 2.7 i Python 3. Interfejs PL/EN. Skórki z feedu dobierane do pakietów dostępnych w obrazie."
+    "notes": "Vhannibal AutoSetting otwiera zainstalowaną wtyczkę. Jeśli jej nie masz, panel pokaże stronę autora i opcję QR. W katalogu Ciefp wybierasz zestaw satelitów i tryb instalacji. Zgodność kodu z Python 2.7 i Python 3. Interfejs PL/EN. Skórki z feedu dobierane do pakietów dostępnych w obrazie."
   },
   {
     "name": "AIOHD NEXT",

@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-27",
+    "ts": 1798389261000,
+    "type": "release",
+    "title": "AIO Panel 18.2.6 Stable | Vhannibal i Ciefp",
+    "desc": "Na końcu zakładki „Listy kanałów” znajdziesz Vhannibal AutoSetting i katalog Ciefp. W nazwach list AIO Team autor i data pojawiają się tylko raz.",
+    "details": "Wersja standardowa: zrób kopię ustawień i list kanałów. Wybierz jeden sposób: w AIO Panel ustaw kanał Stable i naciśnij niebieski przycisk „Aktualizacja”, zainstaluj lokalnie pakiet IPK z wpisu albo uruchom w terminalu tunera:\nwget -q -O - https://raw.githubusercontent.com/OliOli2013/PanelAIO-Plugin/main/installer.sh | /bin/sh\nPo instalacji uruchom ponownie GUI Enigma2. Na HD Satelit użyj katalogu systemowego.",
+    "url": "news.html#aio-panel-18-2-6",
+    "tags": [
+      "AIO Panel",
+      "18.2.6",
+      "Enigma2",
+      "Vhannibal",
+      "Ciefp"
+    ]
+  },
+  {
     "date": "2026-12-23",
     "ts": 1798035867000,
     "type": "release",

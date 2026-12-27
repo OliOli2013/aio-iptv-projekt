@@ -2,7 +2,7 @@
 <meta property="og:title" content="Aktualności AIO TunerHub — oficjalne komunikaty"><meta property="og:description" content="Oficjalne aktualizacje wtyczek, aplikacji, list kanałów i systemów AIO TunerHub."><meta property="og:image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11"><script src="assets/js/auto-language.js?v=20261211-pl-default"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
 <link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
 <link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
-<link rel="stylesheet" href="assets/css/news-v2.css?v=20261210-inpost">
+<link rel="stylesheet" href="assets/css/news-v2.css?v=20261227-panel">
 <link rel="canonical" href="https://aio-iptv-projekt.pages.dev/news">
 <meta property="og:url" content="https://aio-iptv-projekt.pages.dev/news">
 <link rel="stylesheet" href="assets/css/site-final.css?v=20261010-final1">
@@ -67,6 +67,41 @@
   </div></div>
 </section>
 
+<article class="aio-news-v2-featured aio-news-offer aio-news-panel" id="aio-panel-18-2-6" aria-labelledby="aio-panel-18-2-6-title">
+  <div class="aio-news-offer__copy">
+    <p class="aio-news-v2-kicker">Enigma2 · Wydanie stabilne · <time datetime="2026-12-27">27.12.2026</time></p>
+    <h2 id="aio-panel-18-2-6-title">AIO Panel 18.2.6: Vhannibal i Ciefp w listach kanałów</h2>
+    <p>Otwórz <strong>Listy kanałów</strong> i przewiń na sam dół. Dodałem tam dwie pozycje:</p>
+    <p><strong>Vhannibal</strong> uruchamia zainstalowaną wtyczkę AutoSetting. Jeśli jej nie masz, panel pokaże adres strony autora i opcję wyświetlenia kodu QR.</p>
+    <p><strong>Ciefp</strong> otwiera katalog list. Wybierz zestaw satelitów, a potem zdecyduj, czy zachować własne bukiety i kanały lokalne, czy wymienić całą listę.</p>
+    <p>Na listach AIO Team nazwa i data wyświetlają się teraz tylko raz. Poprawiłem też obsługę ponownych aktualizacji plików <code>oscam.srvid</code> i <code>oscam.srvid2</code>.</p>
+  </div>
+  <figure class="aio-news-offer__photo">
+    <a class="aio-news-offer__frame" href="/assets/img/releases/aio-panel-18.2.6.webp" target="_blank" rel="noopener noreferrer">
+      <img src="/assets/img/releases/aio-panel-18.2.6.webp" width="804" height="465" alt="AIO Panel 18.2.6 na tunerze: listy AIO Team oraz niebieski przycisk Aktualizacja w prawym dolnym rogu" decoding="async">
+    </a>
+    <figcaption>AIO Panel 18.2.6 Stable · Kliknij zdjęcie, żeby je powiększyć.</figcaption>
+  </figure>
+  <div class="aio-news-offer__copy aio-news-panel__install">
+    <h3>Jak zainstalować lub zaktualizować AIO Panel?</h3>
+    <p>Najpierw zrób kopię list kanałów i ustawień tunera. Wybierz <strong>jeden</strong> z trzech sposobów dla wersji standardowej.</p>
+    <ol>
+      <li><strong>Masz już AIO Panel?</strong> Wybierz kanał <strong>Stable</strong>, naciśnij na pilocie <strong>niebieski przycisk „Aktualizacja”</strong> i potwierdź instalację 18.2.6. Jeśli korzystasz z wersji testowej, najpierw zmień kanał w „AIO / Aktualizacje”.</li>
+      <li><strong>Instalacja z pliku IPK (OpenPLi, OpenATV).</strong> <a href="/api/aio-panel-ipk?version=18.2.6" data-aio-public-plugin="1">Pobierz IPK 18.2.6</a>, skopiuj plik do <code>/tmp/</code> na tunerze i wybierz instalację pakietu lokalnego w menu odbiornika.</li>
+      <li><strong>Instalacja z terminala.</strong> Połącz się z tunerem przez SSH i wklej całe polecenie w jednym wierszu:
+        <pre><code>wget -q -O - https://raw.githubusercontent.com/OliOli2013/PanelAIO-Plugin/main/installer.sh | /bin/sh</code></pre>
+        <button type="button" class="aio-news-v2-btn" data-copy="wget -q -O - https://raw.githubusercontent.com/OliOli2013/PanelAIO-Plugin/main/installer.sh | /bin/sh">Kopiuj polecenie</button>
+      </li>
+    </ol>
+    <p>Po udanej instalacji uruchom ponownie GUI Enigma2. Jeśli używasz edycji <strong>HD Satelit</strong>, skorzystaj z aktualizacji w katalogu wtyczek swojego systemu.</p>
+    <div class="aio-news-v2-actions">
+      <a class="aio-news-v2-btn primary" href="plugin-aio-panel.html#instalacja">Instrukcja instalacji</a>
+      <a class="aio-news-v2-btn" href="plugin-aio-panel.html#informacje">Pakiety i sumy SHA-256</a>
+    </div>
+    <p class="aio-news-offer__note">Paweł Pawełek · AIO Team</p>
+  </div>
+</article>
+
 <article class="aio-news-v2-featured aio-news-offer" id="oferta-zgemma-h82h-inpost" aria-labelledby="oferta-zgemma-h82h-tytul">
   <div class="aio-news-offer__copy">
     <p class="aio-news-v2-kicker">Okazja sprzętowa · <time datetime="2026-12-10">10.12.2026</time></p>
@@ -99,7 +134,7 @@
   <div class="aio-news-v2-feature-grid">
 <a class="aio-news-v2-card" href="plugin-aio-tvp-live.html"><div class="aio-news-v2-card-media"><span class="aio-news-v2-badge">Tylko VIP</span><img src="/assets/img/aio-tvp-live-1-1-vip.webp" width="1280" height="720" alt="TVP Stream i TVP3" loading="lazy"></div><div class="aio-news-v2-card-body"><span class="aio-news-v2-meta">18.12.2026 · Aktualizacja</span><h3>AIO TVP Live 1.1.0</h3><p>Nowa wersja sama wyszukuje link do transmisji, sprawdza dodatki i konfiguruje odtwarzacz. Zobacz, jak uruchomić kanały TVP z list AIO Team.</p><span class="aio-news-v2-card-cta">Instalacja i pobieranie →</span></div></a>
 <a class="aio-news-v2-card" href="plugin-pp-channel-sync.html"><div class="aio-news-v2-card-media"><span class="aio-news-v2-badge">Aktualizacja · FREE</span><img src="assets/img/releases/pp-channel-sync-2.1.3.webp" alt="" loading="lazy"></div><div class="aio-news-v2-card-body"><span class="aio-news-v2-meta">23.12.2026</span><h3>PP Channel Sync 2.1.3</h3><p>Na OpenPLi 10 przycisk OK uruchamia wskazaną funkcję i zaznacza właściwego satelitę. Poprawiono odczyt i zapis bazy kanałów lamedb oraz lamedb5.</p><span class="aio-news-v2-card-cta">Opis i pobieranie →</span></div></a>
-<a class="aio-news-v2-card" href="plugin-aio-panel.html"><div class="aio-news-v2-card-media"><span class="aio-news-v2-badge">Aktualizacja · FREE</span><img src="assets/img/releases/aio-panel-18.2.5.webp" alt="" loading="lazy"></div><div class="aio-news-v2-card-body"><span class="aio-news-v2-meta">23.12.2026</span><h3>AIO Panel 18.2.5</h3><p>EPG Import w sekcji EPG / Picony pobiera wtyczkę i dostępne źródła XMLTV z repozytorium odbiornika. Panel rozpoznaje oba poprawne statusy instalacji OPKG.</p><span class="aio-news-v2-card-cta">Opis i pobieranie →</span></div></a>
+<a class="aio-news-v2-card" href="#aio-panel-18-2-6"><div class="aio-news-v2-card-media"><span class="aio-news-v2-badge">Aktualizacja · FREE</span><img src="assets/img/releases/aio-panel-18.2.6.webp" alt="" loading="lazy"></div><div class="aio-news-v2-card-body"><span class="aio-news-v2-meta">27.12.2026</span><h3>AIO Panel 18.2.6</h3><p>Na końcu zakładki „Listy kanałów” znajdziesz Vhannibal AutoSetting i katalog Ciefp. W nazwach list AIO Team autor i data pojawiają się tylko raz.</p><span class="aio-news-v2-card-cta">Czytaj wpis →</span></div></a>
 <a class="aio-news-v2-card" href="plugin-simple-iptv-epg.html"><div class="aio-news-v2-card-media"><span class="aio-news-v2-badge">Aktualizacja · FREE</span><img src="assets/img/releases/simple-iptv-epg-4.0.4-r1.webp" alt="" loading="lazy"></div><div class="aio-news-v2-card-body"><span class="aio-news-v2-meta">23.12.2026</span><h3>Simple IPTV EPG 4.0.4</h3><p>Możesz zamknąć okno w trakcie importu. Poprawiono odczyt programu z kanałów satelitarnych, ochronę ich EPG oraz dopasowanie kanałów z EPGImport.</p><span class="aio-news-v2-card-cta">Opis i pobieranie →</span></div></a>
 <a class="aio-news-v2-card" href="plugin-myupdater.html"><div class="aio-news-v2-card-media"><span class="aio-news-v2-badge">Aktualizacja · FREE</span><img class="aio-art-news" src="/assets/img/aio-team/thumb/updates.webp" width="384" height="256" alt="" loading="lazy" decoding="async"></div><div class="aio-news-v2-card-body"><span class="aio-news-v2-meta">13.12.2026</span><h3>MyUpdater 5.2</h3><p>Poprawiono import i przeładowywanie bukietów M3U, obsługę adresów z numerem portu, diagnostykę i wykrywanie aktualizacji. Aktualizator przygotowuje pliki przed podmianą i korzysta z HTTPS.</p><span class="aio-news-v2-card-cta">Opis i pobieranie →</span></div></a>
 <a class="aio-news-v2-card" href="plugin-picon-updater.html"><div class="aio-news-v2-card-media"><span class="aio-news-v2-badge">Aktualizacja · FREE</span><img class="aio-art-news" src="/assets/img/aio-team/thumb/picons.webp" width="384" height="256" alt="" loading="lazy" decoding="async"></div><div class="aio-news-v2-card-body"><span class="aio-news-v2-meta">13.12.2026</span><h3>Picon Updater 2.0.2</h3><p>Dotychczasowe picony pozostają na miejscu do sprawdzenia nowego zestawu. Poprawiono obsługę braku miejsca, błędów zapisu i weryfikację certyfikatów HTTPS. Wymaga Pythona 3.</p><span class="aio-news-v2-card-cta">Opis i pobieranie →</span></div></a>

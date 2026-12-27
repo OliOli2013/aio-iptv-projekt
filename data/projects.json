@@ -41,15 +41,15 @@
   {
     "id": "aio-panel",
     "name": "AIO Panel",
-    "version": "18.2.5",
+    "version": "18.2.6",
     "page": "plugin-aio-panel.html",
     "category": "Wtyczka Enigma2",
     "status": "active",
-    "statusLabel": "Aktualne wydanie 18.2.5",
-    "updated": "23.12.2026",
-    "summary": "EPG Import w sekcji EPG / Picony pobiera wtyczkę i dostępne źródła XMLTV z repozytorium odbiornika. Panel rozpoznaje oba poprawne statusy instalacji OPKG.",
-    "tested": "Sprawdzono instalację pakietów z repozytorium w symulacji OPKG. Dostępność EPGImport zależy od systemu odbiornika.",
-    "next": "Dalsze testy skórek i podglądów na różnych obrazach Enigma2."
+    "statusLabel": "Aktualne wydanie 18.2.6",
+    "updated": "27.12.2026",
+    "summary": "W wersji 18.2.6 Vhannibal AutoSetting i katalog Ciefp są na końcu sekcji „Listy kanałów”. Skrócono nazwy list AIO Team i poprawiono aktualizację oscam.srvid i oscam.srvid2.",
+    "tested": "Autor sprawdził wersję beta na odbiorniku Enigma2.",
+    "next": "Przed aktualizacją zrób kopię list i konfiguracji. Po aktualizacji uruchom ponownie GUI."
   },
   {
     "id": "aiohd-next",

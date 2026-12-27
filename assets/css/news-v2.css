@@ -459,3 +459,17 @@ body.aio-news-v2 .community-side-note{
 @media (max-width:640px){
   .aio-news-offer{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Oficjalne wydania: szeroki kadr z tunera i instrukcja pod nim. */
+.aio-news-panel{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,32px)}
+.aio-news-panel .aio-news-offer__photo{max-width:804px}
+.aio-news-panel .aio-news-offer__frame{display:block}
+.aio-news-panel__install{grid-column:1/-1;border-top:1px solid #65d6f633;padding-top:1.2rem}
+.aio-news-panel__install h3{margin:0;font-size:1.3rem}
+.aio-news-panel__install ol{margin:1rem 0;padding-inline-start:1.5rem}
+.aio-news-panel__install li{margin:.75rem 0;line-height:1.6}
+.aio-news-panel__install li::marker{font-weight:800;color:#6be4ff}
+.aio-news-panel__install li a{text-decoration:underline;text-underline-offset:.2em;color:#6be4ff}
+.aio-news-panel__install pre{padding:.85rem;margin:.5rem 0;border-radius:10px;background:#061925;color:#dcf7ff}
+.aio-news-panel__install pre,.aio-news-panel__install code{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+@media(max-width:850px){.aio-news-panel{grid-template-columns:minmax(0,1fr)}}

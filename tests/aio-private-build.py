@@ -96,17 +96,17 @@ class Tests(unittest.TestCase):
         raw=json.loads((SRC/'data/downloads.json').read_text());gen=json.loads((SRC/'data/aio-catalog-v1.json').read_text())
         records=[r for r in raw if r.get('sourcePage')=='plugin-aio-panel.html' and r.get('kind') in ('IPK','DEB')]
         self.assertEqual(len(records),4)
-        self.assertEqual({(r['version'],r['kind']) for r in records},{(v,k) for v in ('18.2.3','18.2.5') for k in ('IPK','DEB')})
+        self.assertEqual({(r['version'],r['kind']) for r in records},{(v,k) for v in ('18.2.3','18.2.6') for k in ('IPK','DEB')})
         current=[r for r in records if r['status']=='Aktualna']
         self.assertEqual(len(current),2)
-        self.assertEqual({r['version'] for r in current},{'18.2.5'})
+        self.assertEqual({r['version'] for r in current},{'18.2.6'})
         self.assertEqual({r['kind'] for r in current},{'IPK','DEB'})
         # The 18.2.3 archive is intentionally served from the verified local allowlist.
-        # 18.2.5 is served via the author's public GitHub release, not copied into dist.
-        # Digests verified against GitHub release/tag/18.2.5 assets on 2026-12-23.
+        # 18.2.6 is served via the author's public GitHub release, not copied into dist.
+        # Digests verified against GitHub release/tag/18.2.6 assets on 2026-12-27.
         github_digests={
-            'deb':'ab1f8fda3537ffa2241548af8755fefbb0dc7d94e092e666e215f95502f672df',
-            'ipk':'7e6f24045362d7ccc2161560d63d17fdeb06ced05f93adf103a8ac042e90f94e',
+            'deb':'610afd966ac3e4a2bfd6833cf798026cd798e892d6afb1b4fd9f26959503f192',
+            'ipk':'e8749bee12d2e15bd4a584bff801f825b10dba6359ec94091116ce1294fa6b2d',
         }
         route=(SRC/'functions/api/aio-panel-ipk.js').read_text()
         assets=json.loads(route.split('const STABLE_ASSETS=Object.freeze(',1)[1].split(');',1)[0])
@@ -128,6 +128,8 @@ class Tests(unittest.TestCase):
                 asset=assets[kind]
                 filename=f'enigma2-plugin-extensions-panelaio_{version}_all.{kind}'
                 self.assertEqual(asset['version'],version)
+                self.assertEqual(asset['size'],{'deb':9811040,'ipk':9809418}[kind])
+                self.assertEqual(asset['published_at'],'2026-12-27T16:34:21Z')
                 self.assertEqual(asset['filename'],filename)
                 self.assertEqual(asset['url'],f'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/{version}/{filename}')
                 self.assertEqual(r['sha256'],github_digests[kind])
