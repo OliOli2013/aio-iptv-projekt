@@ -11,7 +11,7 @@
   // A small, transparent overlay in the empty sky. Its clock is shared with the
   // dish, so pausing, leaving the viewport and hiding the tab also stop the show.
   function createNewYear() {
-    const midnight = Date.parse(document.querySelector('[data-aio-ny-target]')?.dateTime);
+    const midnight = Date.parse('2027-01-01T00:00:00+01:00');
     const day = 86400000;
     const now = Date.now(), end = midnight + 2 * day;
     if (!(now >= midnight - 5 * day && now < end)) return;
@@ -198,6 +198,7 @@
     uniform float tilt;
     uniform float spin;
     uniform float pulse;
+    uniform float glint;
 
     // Rotate cloud bands across a spherical surface, but keep the sunlit limb fixed.
     vec3 planetGlow(vec2 p) {
@@ -219,10 +220,13 @@
     void main() {
       // Both source crops use the same material coordinates (desktop pixels).
       vec2 p = crop.xy + uv * crop.zw;
-      float area = smoothstep(1020., 1090., p.x) *
-        (1. - smoothstep(1737., 1774., p.x)) *
-        smoothstep(75., 117., p.y) * (1. - smoothstep(536., 581., p.y));
-      float dish = abs(tilt) > .00006 ? smoothstep(.005, .42, area) : 0.;
+      // Only the movable assembly tracks the sky. Follow the lower contour
+      // of the reflector, leaving the mount, ground and planet in place.
+      float base = 594. - .68 * max(0., p.x - 1372.);
+      float area = smoothstep(1028., 1072., p.x) *
+        (1. - smoothstep(1742., 1774., p.x)) *
+        smoothstep(76., 107., p.y) * (1. - smoothstep(base - 22., base + 14., p.y));
+      float dish = smoothstep(0., .0012, abs(tilt)) * area;
       vec2 lampDelta = (p - vec2(1567., 625.)) * vec2(.83, 1.);
       float lampR = length(lampDelta);
       float halo = (1. - smoothstep(1., 30., lampR));
@@ -231,8 +235,8 @@
         gl_FragColor = vec4(0.); return;
       }
 
-      vec2 arm = p - vec2(1510., 541.);
-      float a = tilt * area;
+      vec2 arm = p - vec2(1530., 522.);
+      float a = tilt;
       float c = cos(a), s = sin(a);
       vec2 moved = vec2(c * arm.x + s * arm.y, -s * arm.x + c * arm.y);
       vec2 src = clamp(uv + (moved - arm) / crop.zw, 0., 1.);
@@ -241,6 +245,14 @@
       float center = 1. - smoothstep(1., 16., lampR);
       color *= 1. - (1. - pulse) * center * .68;
       color += pulse * halo * halo * vec3(.39, .17, .035);
+      // A warm specular glint at the feed when tracking settles. Sample in
+      // the moving coordinates of the photo so the reflection stays attached.
+      vec2 d = abs(moved + vec2(1530., 522.) - vec2(1277., 198.));
+      float shine = max(0., 1. - length(d) / 52.);
+      vec2 ray = max(vec2(0.), 1. - d / 22.);
+      float line = ray.x * (1. - smoothstep(.2, 1.5, d.y)) +
+                   ray.y * (1. - smoothstep(.2, 1.5, d.x));
+      color += glint * (.48 * shine * shine * shine + .59 * line) * vec3(1., .64, .36);
       color += planet;
       gl_FragColor = vec4(clamp(color, 0., 1.), max(dish, max(smoothstep(0., .24, halo), smoothstep(.001, .008, length(planet)))));
     }`;
@@ -303,7 +315,8 @@
   function reduce(e) { if (e.matches) finish(); }
   function change() {
     paused = !paused;
-    label.textContent = paused ? 'Wznów animację grafiki' : 'Wstrzymaj animację grafiki';
+    toggle.dataset.paused = String(paused);
+    toggle.title = label.textContent = paused ? 'Wznów animację grafiki' : 'Wstrzymaj animację grafiki';
     sync();
   }
   function frame(now) {
@@ -364,18 +377,15 @@
     show?.draw(elapsed);
   }
 
-  // Tilt, pause briefly, then settle back at the original position.
-  const keyframes = [[0, 0], [1.65, .054], [2.12, .054], [3.42, -.026], [4.5, 0]];
+  // One slow adjustment, a steady lock, then a soft return. Quintic easing
+  // gives zero velocity and acceleration at both stops, without overshoot.
+  function ease(t) {
+    t = Math.max(0, Math.min(1, t));
+    return t * t * t * (10 + t * (6 * t - 15));
+  }
   function angle(time) {
-    for (let i = 1; i < keyframes.length; i++) {
-      const [end, b] = keyframes[i];
-      if (time <= end) {
-        const [start, a] = keyframes[i - 1];
-        const f = (1 - Math.cos(Math.PI * (time - start) / (end - start))) / 2;
-        return a + (b - a) * f;
-      }
-    }
-    return 0;
+    const t = time % 36;
+    return .011 * (ease(t / 7) - ease((t - 17) / 8));
   }
   async function start() {
     if (!canPlay() || started) return;
@@ -393,6 +403,7 @@
       }
       photo.addEventListener('load', alignScene);
       toggle.addEventListener('click', change);
+      toggle.title = label.textContent;
       toggle.hidden = stars.hidden;
       if (show) sync();
       canvas = document.createElement('canvas');
@@ -439,13 +450,16 @@
       const tilt = gl.getUniformLocation(program, 'tilt');
       const spin = gl.getUniformLocation(program, 'spin');
       const pulse = gl.getUniformLocation(program, 'pulse');
+      const glint = gl.getUniformLocation(program, 'glint');
       let source = '';
 
       redraw = (time) => {
         gl.uniform1f(tilt, angle(time));
-        gl.uniform1f(spin, (time % 34) * Math.PI * 2 / 34);
-        const beat = .5 - .5 * Math.cos((time % 2.8) * Math.PI * 2 / 2.8);
-        gl.uniform1f(pulse, .10 + .90 * Math.pow(beat, 1.45));
+        gl.uniform1f(spin, (time % 74) * Math.PI * 2 / 74);
+        const beat = .5 - .5 * Math.cos((time % 6) * Math.PI * 2 / 6);
+        gl.uniform1f(pulse, .4 + .45 * beat);
+        const t = time % 36;
+        gl.uniform1f(glint, ease((t - 4.7) / 2.2) - ease((t - 7) / 3.3));
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       };
 

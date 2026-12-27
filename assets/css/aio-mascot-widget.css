@@ -1,280 +1,280 @@
-/* AIO AI GPT — Mascot V2: isolated widget, bottom LEFT. Do not cover Share / Back-to-top on the right. */
+/* AIO guide. Keep the launcher above the mobile dock, opposite the share button. */
 .aio-mascot-widget {
-  --aio-m2-cyan: #69e2ff;
-  --aio-m2-size: 112px;
+  --aio-m2-size: 80px;
+  --am-accent: var(--ot-accent,#ffb888);
+  --am-ink: var(--ot-on-accent,#251827);
+  --am-text: var(--ot-text,#f6f1e9);
+  --am-muted: var(--ot-muted,#c7bfd1);
+  --am-card: var(--ot-panel,#211d2e);
+  --am-line: var(--ot-line,#56495f);
+  --am-edge: max(14px,env(safe-area-inset-left,0px));
+  --am-pad: 16px;
   position: fixed !important;
-  left: max(14px, env(safe-area-inset-left)) !important;
-  right: auto !important;
-  bottom: max(14px, env(safe-area-inset-bottom)) !important;
-  top: auto !important;
-  z-index: 1200 !important; /* below share button (9996) and share modal */
+  inset: auto auto max(14px,env(safe-area-inset-bottom,0px)) var(--am-edge) !important;
+  z-index: 1200 !important;
   width: var(--aio-m2-size);
-  height: calc(var(--aio-m2-size) * 1.23);
+  height: calc(var(--aio-m2-size) * 1.24);
   display: block;
-  color: #edfaff;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  color: var(--am-text);
+  font: 400 14px/1.45 Inter, system-ui, sans-serif;
   isolation: isolate;
   pointer-events: none;
-  -webkit-font-smoothing: antialiased;
+  text-align: left;
 }
-.aio-mascot-widget *, .aio-mascot-widget *::before, .aio-mascot-widget *::after { box-sizing: border-box; }
-.aio-mascot-widget button, .aio-mascot-widget textarea, .aio-mascot-widget a { font: inherit; }
-.aio-mascot-widget a { text-decoration: none; }
-.aio-mascot-widget[hidden] { display:none !important; }
-.aio-mascot-sr-only { position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important; }
+.aio-mascot-widget *, .aio-mascot-widget *::before, .aio-mascot-widget *::after { box-sizing:border-box; }
+.aio-mascot-widget[hidden], .aio-mascot-widget [hidden] { display:none !important; }
+.aio-mascot-widget :where(button,textarea,a) { font:inherit; }
+.aio-mascot-widget :where(button,a) { cursor:pointer; touch-action:manipulation; }
+.aio-mascot-widget :where(button,textarea,a):focus-visible {
+  outline:2px solid var(--ot-focus,#a9e3f2);
+  outline-offset:2px;
+}
 
+/* Warm orbit and a single point of light around the original artwork. */
 .aio-mascot-avatar {
   position:relative;
   border:0;
-  outline-offset: 3px;
-  width:100%;height:100%;padding:0;
+  border-radius:42%;
+  width:100%;
+  height:100%;
+  padding:0;
   background:transparent;
   color:inherit;
   display:block;
-  cursor:pointer;
   pointer-events:auto;
-  -webkit-tap-highlight-color:transparent;
-  perspective:700px;
 }
-.aio-mascot-avatar:focus-visible { outline:2px solid #76eaff; border-radius:14px; }
 .aio-mascot-aura {
-  position:absolute; inset:14% 5% 0;
+  position:absolute;
+  inset:8% 0 11%;
   border-radius:50%;
-  background:radial-gradient(circle,rgba(20,191,255,.30),rgba(12,152,249,.04) 56%,transparent 72%);
-  filter:blur(12px);
-  animation:aioM2Aura 3.9s ease-in-out infinite;
+  background:radial-gradient(ellipse at 68% 32%,#534051,#231c30 66%,#15121f);
+  border:1px solid #906f68;
+  box-shadow:0 6px 20px #08061185,inset 0 0 14px #ffb88818;
+}
+.aio-mascot-aura::before {
+  content:"";
+  position:absolute;
+  inset:34% -7%;
+  transform:rotate(-28deg);
+  border:1px solid var(--am-accent);
+  border-radius:50%;
+}
+.aio-mascot-aura::after {
+  content:"";
+  position:absolute;
+  top:4%;
+  right:1%;
+  width:9%;
+  aspect-ratio:1;
+  background:var(--am-accent);
+  border-radius:50%;
+  box-shadow:0 0 8px #ffb888b3;
+}
+.aio-mascot-avatar:is(:hover,:focus-visible,[aria-expanded=true]) .aio-mascot-aura {
+  border-color:var(--am-accent);
+  background:radial-gradient(ellipse at 68% 32%,#70515a,#2e2036 66%,#15121f);
 }
 .aio-mascot-avatar img {
-  width:100%;height:100%;object-fit:contain;
-  position:relative;
+  width:100%;
+  height:100%;
+  object-fit:contain;
   display:block;
-  filter: drop-shadow(0 12px 12px rgba(0,0,0,.45)) drop-shadow(0 0 9px rgba(37,184,255,.32));
-  transform-origin: 50% 55%;
-  animation:aioM2Float 4.6s ease-in-out infinite;
-}
-.aio-mascot-widget.is-open .aio-mascot-avatar img { animation-duration:3.4s; }
-.aio-mascot-dot {
-  position:absolute;right:4px;top:7px;width:12px;height:12px;
-  border-radius:50%;background:#65e4ff;border:2px solid #0b2936;
-  box-shadow:0 0 12px #35c9ff;
-  animation:aioM2Aura 2.5s infinite;
+  filter:drop-shadow(0 3px 4px #0f0b1799);
 }
 .aio-mascot-label {
-  position:absolute;left:50%;bottom:0;
+  position:absolute;
+  left:50%;
+  bottom:0;
   transform:translateX(-50%);
   padding:2px 8px;
   border-radius:999px;
-  background:#062d40;
-  border:1px solid rgba(126,220,255,.40);
   white-space:nowrap;
-  font: 900 10px/1.45 Inter,system-ui,sans-serif;
-  color:#b7f2ff;
-  box-shadow:0 6px 12px rgba(0,0,0,.3);
+  font-size:12px;
+  line-height:1.35;
+  font-weight:800;
+  color:var(--am-ink);
+  background:var(--am-accent);
+  box-shadow:0 3px 9px #0f0b1780;
 }
 
 .aio-mascot-panel {
   position:absolute;
-  bottom:8px;left:calc(100% + 10px);
-  width: min(328px, calc(100vw - 170px));
-  max-height:min(74dvh, 520px);
+  bottom:0;
+  left:calc(100% + 14px);
+  width:min(356px,calc(100vw - 130px));
+  max-height:calc(100vh - 40px);
+  max-height:min(600px,calc(100dvh - 40px));
   overflow:auto;
-  pointer-events:auto;
-  border:1px solid rgba(99,216,255,.42);
-  border-radius:20px;
-  background:linear-gradient(155deg,rgba(10,43,61,.985),rgba(4,21,32,.985));
-  box-shadow:0 18px 48px rgba(0,0,0,.44),0 0 21px rgba(52,189,255,.16);
-  backdrop-filter:blur(12px);
-  padding:15px;
-  opacity:0;
-  visibility:hidden;
-  transform:translateY(9px) scale(.97);
-  transform-origin:bottom left;
-  transition:transform .23s ease,opacity .23s ease,visibility .23s ease;
+  overscroll-behavior:contain;
   scrollbar-width:thin;
-}
-.aio-mascot-widget.is-open .aio-mascot-panel {
-  opacity:1;visibility:visible;transform:translateY(0) scale(1);
+  scrollbar-color:#856f83 var(--am-card);
+  scroll-padding:80px 0 10px;
+  pointer-events:auto;
+  overflow-wrap:anywhere;
+  border:1px solid #806677;
+  border-radius:18px;
+  background:linear-gradient(160deg,#2c2434,var(--am-card) 46%,#1c1827);
+  box-shadow:0 12px 42px #0a0712a6;
+  padding:0 var(--am-pad) 8px;
 }
 .aio-mascot-panel-head {
-  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
-  margin-bottom:8px;
+  position:sticky;
+  top:0;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px var(--am-pad);
+  margin:0 calc(-1 * var(--am-pad)) 12px;
+  border-bottom:1px solid var(--am-line);
+  background:linear-gradient(100deg,#392c37,#241d2e);
 }
-.aio-mascot-panel-head strong {
-  display:block;margin:0;color:#76e4ff;
-  font-size:13px;line-height:1.25;font-weight:900;letter-spacing:.02em;
-}
-.aio-mascot-panel-head span { display:block;color:#91bfce;font-size:11px;margin-top:3px; }
+.aio-mascot-panel-head strong { display:block; font-size:17px; color:var(--am-accent); }
+.aio-mascot-panel-head span { display:block; font-size:13px; color:var(--am-muted); }
+.aio-mascot-panel.is-typing { scroll-padding-top:8px; }
+.aio-mascot-panel.is-typing .aio-mascot-panel-head { position:static; }
 .aio-mascot-x {
-  width:32px;height:32px;flex:0 0 32px;
-  border:1px solid rgba(255,255,255,.12);border-radius:10px;
-  background:rgba(255,255,255,.055);color:#e7faff;cursor:pointer;font-size:20px!important;
+  flex:0 0 44px;
+  min-height:44px;
+  padding:0;
+  border:1px solid var(--am-line);
+  border-radius:50%;
+  color:var(--am-text);
+  background:#ffffff08;
+  font-size:25px;
+  line-height:1;
 }
-.aio-mascot-x:hover { background:rgba(90,205,255,.15); }
-.aio-mascot-message {
-  color:#effbff;min-height:61px;
-  font-size:14px;line-height:1.55;font-weight:650;
-  overflow-wrap:break-word;margin:0 0 11px;
+.aio-mascot-message { margin:0 0 12px; color:var(--am-text); font-size:14px; }
+.aio-mascot-advice {
+  padding:10px 12px 3px;
+  margin-bottom:12px;
+  border-left:3px solid var(--am-accent);
+  border-radius:8px;
+  background:#ffb8880d;
+  font-size:13px;
 }
-.aio-mascot-cursor { display:inline-block;width:2px;height:.95em;background:#57d9ff;vertical-align:-2px;margin-left:2px;animation:aioM2Cursor .8s steps(1) infinite; }
-.aio-mascot-chips { display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px; }
-.aio-mascot-chip {
-  border:1px solid rgba(100,210,255,.30);border-radius:999px;
-  padding:7px 10px;background:rgba(39,135,170,.17);
-  color:#d7f4ff!important;font-size:12px!important;font-weight:750!important;
-  line-height:1.25;min-height:32px;cursor:pointer;
+.aio-mascot-advice p { margin:3px 0 0; color:var(--am-muted); }
+.aio-mascot-advice a { display:inline-flex; align-items:center; min-height:40px; font-weight:700; color:var(--am-accent); }
+.aio-mascot-chips {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  margin-bottom:15px;
 }
-.aio-mascot-chip:hover { background:rgba(44,153,188,.34);border-color:rgba(116,226,255,.65); }
-.aio-mascot-form { display:flex;flex-direction:column;gap:7px;margin:0; }
-.aio-mascot-form label { color:#9ccbd9;font-size:12px;font-weight:800; }
+.aio-mascot-chips .aio-mascot-chip {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px;
+  min-height:44px;
+  padding:6px 10px;
+  border:1px solid var(--am-line);
+  border-radius:9px;
+  background:var(--ot-raised,#292337);
+  color:var(--am-text);
+  font-size:13px;
+  font-weight:600;
+  text-decoration:none;
+}
+.aio-mascot-chip::after {
+  content:"";
+  width:6px;
+  height:6px;
+  flex-shrink:0;
+  transform:rotate(45deg);
+  border:solid var(--am-accent);
+  border-width:1.5px 1.5px 0 0;
+}
+.aio-mascot-x:hover, .aio-mascot-chips .aio-mascot-chip:hover { background:#433244; border-color:var(--am-accent); }
+.aio-mascot-form { display:grid; grid-template-columns:minmax(0,1fr); gap:7px; margin:0; }
+.aio-mascot-form-title { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+.aio-mascot-form label { color:var(--am-text); font-size:14px; font-weight:700; }
+[data-aio-mascot-count] { color:var(--am-muted); font-size:12px; font-variant-numeric:tabular-nums; }
 .aio-mascot-form textarea {
-  border:1px solid rgba(124,216,255,.38);border-radius:10px;
-  width:100%;min-height:56px;max-height:140px;resize:vertical;
-  padding:9px 10px;
-  background:#071c2a;color:#effaff;font-size:13px!important;line-height:1.4;
+  border:1px solid #877389;
+  border-radius:10px;
+  width:100%;
+  min-width:0;
+  min-height:60px;
+  max-height:140px;
+  resize:vertical;
+  padding:9px;
+  background:#16121e;
+  color:var(--am-text);
+  font-size:16px;
+  line-height:1.4;
 }
-.aio-mascot-form textarea::placeholder { color:#96b0bd; }
-.aio-mascot-form textarea:focus-visible { outline:2px solid #62d9ff;outline-offset:1px; }
+.aio-mascot-form textarea::placeholder { color:#b4a9bf; }
+.aio-mascot-form textarea[aria-invalid=true] { border-color:#ffb1a6; }
+.aio-mascot-foot, #aio-mascot-error { margin:0; font-size:13px; color:var(--am-muted); }
+#aio-mascot-error { color:#ffb1a6; font-weight:600; }
+#aio-mascot-error:empty { display:none; }
 .aio-mascot-send {
-  min-height:37px;display:flex;align-items:center;justify-content:center;gap:6px;
-  padding:8px 11px;border:1px solid #7edcff;border-radius:10px;
-  color:#062535;background:linear-gradient(100deg,#6fddff,#56edcd);
-  font-size:12px!important;font-weight:900!important;cursor:pointer;
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:8px;
+  border:1px solid transparent;
+  border-radius:10px;
+  color:var(--am-ink);
+  background:var(--am-accent);
+  font-size:14px;
+  font-weight:800;
 }
-.aio-mascot-send:hover { filter:brightness(1.09); }
-.aio-mascot-foot { margin:9px 0 0;color:#93baca;font-size:11px;line-height:1.45; }
-.aio-mascot-widget a:focus-visible,.aio-mascot-widget button:focus-visible { outline:2px solid #93efff;outline-offset:2px; }
-
-@media(max-width:740px) {
+.aio-mascot-send:hover { background:#ffd0ad; }
+[data-aio-mascot-motion] {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  margin:4px auto 0;
+  background:transparent;
+  border:none;
+  color:var(--am-muted);
+  font-size:13px;
+}
+[data-aio-mascot-motion]::before {
+  content:"";
+  width:30px;
+  height:18px;
+  border:1px solid currentColor;
+  border-radius:12px;
+  background:radial-gradient(circle at 8px center,currentColor 5px,transparent 6px);
+}
+[data-aio-mascot-motion][aria-pressed=true]::before {
+  color:var(--am-accent);
+  background:radial-gradient(circle at 20px center,currentColor 5px,transparent 6px);
+}
+@media (max-width:760px) {
   .aio-mascot-widget {
-    --aio-m2-size: 82px;
-    left:max(8px,env(safe-area-inset-left))!important;
-    bottom:max(8px,env(safe-area-inset-bottom))!important;
+    --aio-m2-size:62px;
+    --am-edge:max(8px,env(safe-area-inset-left,0px));
+    --am-pad:12px;
+    bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
   }
+  .aio-mascot-label { padding:2px 6px; font-size:11px; }
   .aio-mascot-panel {
     left:0;
-    bottom:calc(100% + 36px);
-    width:min(320px, calc(100vw - 20px));
-    max-height:min(62dvh,430px);
-    transform-origin:bottom left;
-    padding:12px;
+    bottom:calc(100% + 8px);
+    width:min(332px,calc(100vw - 24px));
+    max-height:calc(100vh - 105px);
+    max-height:min(540px,calc(100dvh - 105px));
   }
-  .aio-mascot-message{min-height:43px;font-size:13px;}
-  .aio-mascot-panel-head strong{font-size:13px;}
+  .aio-mascot-chips .aio-mascot-chip { padding:6px 8px; }
 }
-@media(max-width:390px) {
-  .aio-mascot-widget { --aio-m2-size:74px; }
-  .aio-mascot-panel { width:calc(100vw - 18px);padding:11px;max-height:min(58dvh,400px); }
-  .aio-mascot-message{min-height:0;}
+@media (max-height:430px) {
+  .aio-mascot-panel-head { position:static; }
+  .aio-mascot-panel { scroll-padding-top:8px; }
 }
-@media(max-height:550px) and (min-width:741px) {
-  .aio-mascot-widget { --aio-m2-size:85px; }
-  .aio-mascot-panel { max-height:calc(100dvh - 50px); }
+@media (prefers-reduced-motion:no-preference) {
+  .aio-mascot-widget.is-open .aio-mascot-panel { animation:aio-help-in .16s ease-out; }
+  @keyframes aio-help-in { from { opacity:0; transform:translateY(4px); } }
 }
-@keyframes aioM2Float {
-  0%,100% { transform:translateY(0) rotateZ(-1.7deg) rotateY(0deg); }
-  32% { transform:translateY(-6px) rotateZ(1.4deg) rotateY(6deg); }
-  66% { transform:translateY(-2px) rotateZ(-.7deg) rotateY(-3deg); }
+@media (forced-colors:active) {
+  [data-aio-mascot-motion]::before { content:"○"; border:0; width:auto; }
+  [data-aio-mascot-motion][aria-pressed=true]::before { content:"✓"; }
 }
-@keyframes aioM2Aura { 0%,100%{ opacity:.55; transform:scale(.94); } 50%{ opacity:1; transform:scale(1.1); } }
-@keyframes aioM2Cursor { 50%{ opacity:0; } }
-@media(prefers-reduced-motion:reduce) {
-  .aio-mascot-widget *, .aio-mascot-widget *::before, .aio-mascot-widget *::after {
-    animation:none!important;transition:none!important;
-  }
-}
-@media print { .aio-mascot-widget{display:none!important;} }
-
-/* AIO Mascot V3: only mobile teaser, desktop V2 untouched. */
-.aio-mascot-mobile-nudge { display:none; }
-@media (max-width: 740px) {
-  .aio-mascot-widget.has-nudge:not(.is-open) .aio-mascot-mobile-nudge {
-    position: absolute;
-    display:block;
-    left: calc(var(--aio-m2-size) + 9px);
-    bottom: 25px;
-    width: min(194px, calc(100vw - 168px));
-    min-width: 0;
-    padding: 10px 12px;
-    border-radius: 14px;
-    border: 1px solid rgba(104,220,255,.56);
-    color: #f1fbff;
-    background: linear-gradient(145deg,rgba(9,44,61,.98),rgba(5,25,37,.98));
-    box-shadow: 0 12px 30px rgba(0,0,0,.34),0 0 18px rgba(56,174,255,.12);
-    text-align: left;
-    pointer-events: auto;
-    cursor:pointer;
-    -webkit-tap-highlight-color: transparent;
-    animation:aioM3NudgeIn .25s ease-out both;
-    z-index:1;
-  }
-  .aio-mascot-mobile-nudge strong {
-    display:block;color:#7ce8ff;
-    font-size:12px;line-height:1.25;font-weight:850;margin-bottom:3px;
-  }
-  .aio-mascot-mobile-nudge span {
-    display:block;
-    font-size:12px;line-height:1.34;font-weight:600;
-    overflow-wrap:break-word;
-  }
-  .aio-mascot-mobile-nudge::before {
-    content:'';position:absolute;left:-6px;bottom:19px;
-    width:11px;height:11px;transform:rotate(45deg);
-    border-left:1px solid rgba(104,220,255,.56);
-    border-bottom:1px solid rgba(104,220,255,.56);
-    background:#0a3042;
-  }
-  .aio-mascot-mobile-nudge:focus-visible {outline:2px solid #a4ecff;outline-offset:3px;}
-  .aio-mascot-widget.is-open .aio-mascot-panel {
-    max-height: min(58dvh, 410px);
-    overscroll-behavior:contain;
-  }
-}
-@media (max-width: 360px) {
-  .aio-mascot-widget.has-nudge:not(.is-open) .aio-mascot-mobile-nudge {
-    width: calc(100vw - 171px);
-    padding: 8px 10px;
-  }
-}
-@keyframes aioM3NudgeIn {
-  from { opacity:0; transform:translateY(5px); }
-  to { opacity:1; transform:translateY(0); }
-}
-@media(prefers-reduced-motion:reduce){
-  .aio-mascot-widget .aio-mascot-mobile-nudge {animation:none!important;}
-}
-
-/* AIO Mascot Guide V2 (2026-10-14) — isolated context tips; no global design changes. */
-.aio-mascot-widget .aio-mascot-menu-label {
-  color: #a5cad8; font-size: 11px; font-weight: 850;
-  letter-spacing: .035em; margin: 9px 0 7px;
-}
-.aio-mascot-widget .aio-mascot-advice {
-  border: 1px solid rgba(113, 219, 253, .32);
-  border-left: 3px solid #79deff;
-  border-radius: 11px; background: rgba(52, 142, 178, .12);
-  padding: 9px 11px; margin: 0 0 11px;
-}
-.aio-mascot-widget .aio-mascot-advice[hidden] { display: none !important; }
-.aio-mascot-widget .aio-mascot-advice strong {
-  display: block; color: #b9efff; font-size: 12px; margin-bottom: 4px;
-}
-.aio-mascot-widget .aio-mascot-advice p {
-  margin: 0 0 6px; color: #d0e6ee; font-size: 11.5px; line-height: 1.48;
-}
-.aio-mascot-widget .aio-mascot-advice a {
-  display: inline-block; color: #87eaff !important;
-  font-size: 11.5px !important; font-weight: 850 !important;
-  border-bottom: 1px solid rgba(135, 234, 255, .45);
-}
-.aio-mascot-widget .aio-mascot-advice a:hover { color: #f3fdff !important; }
-.aio-mascot-widget .aio-mascot-chip { overflow-wrap: anywhere; }
-@media (max-width: 740px) {
-  .aio-mascot-widget .aio-mascot-advice { padding: 8px 9px; }
-  .aio-mascot-widget .aio-mascot-advice p { font-size: 11px; }
-}
-
-/* AIO Mascot V2.1 routing & coverage fix. Existing visual style is untouched.
-   Keep links, buttons and text readable within the mascot panel. */
-.aio-mascot-widget .aio-mascot-panel [data-aio-mascot-context] {
-  overflow-wrap: anywhere;
-}
+@media print { .aio-mascot-widget { display:none!important; } }

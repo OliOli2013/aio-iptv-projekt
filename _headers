@@ -45,6 +45,14 @@
   Cache-Control: private, no-store
   X-Robots-Tag: noindex, nofollow
 
+/appeal
+  Cache-Control: private, no-store
+  X-Robots-Tag: noindex, nofollow
+
+/appeal.html
+  Cache-Control: private, no-store
+  X-Robots-Tag: noindex, nofollow
+
 /community-admin
   Cache-Control: private, no-store
   X-Robots-Tag: noindex, nofollow

@@ -60,7 +60,7 @@
     "status": "active",
     "statusLabel": "Meridian 5.0.0 · stabilna",
     "updated": "11.12.2026",
-    "summary": "Skin Full HD dla OpenATV z nowymi paskami TV i INFO, trybem Lite z czasem do końca audycji oraz listą kanałów z podglądem 16:9 i czterema kolejnymi pozycjami EPG.",
+    "summary": "Skórka Full HD dla OpenATV. Stabilna Meridian 5.0.0-r0 ma tryb Lite i podgląd EPG. Testowa Meridian Pulse 5.1.0-r0 dodaje widoki Pulse, Orbit i Live Center.",
     "tested": "OpenATV / Enigma2 Python 3; pakiet sprawdzony przez autora na tunerze.",
     "next": "Wymaga MetrixHD. Szczegóły i galeria na karcie skina."
   },
@@ -237,12 +237,12 @@
   {
     "id": "channel-lists",
     "name": "Listy kanałów AIO Team",
-    "version": "2026-12-17",
+    "version": "2026-12-26",
     "page": "channel-lists.html",
     "category": "Listy kanałów",
     "status": "active",
     "statusLabel": "Aktualizowane",
-    "updated": "17.12.2026",
+    "updated": "26.12.2026",
     "summary": "Trzy układy satelitarne, IPTV i kamery. Pierwszy bukiet IPTV to AIO-IPTV TVP. Odtwarzanie tego bukietu wymaga dodatku AIO TVP Live. Pobranie wtyczki tylko dla VIP.",
     "tested": "Wybrane obrazy Enigma2",
     "next": "Aktualizacje zgodnie ze zmianami na satelitach."

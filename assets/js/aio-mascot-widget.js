@@ -1,12 +1,10 @@
-/* AIO AI GPT V2 — light, interactive page guide (NO remote calls) */
+/* AIO page guide. Navigation stays local; AI Chat only receives a draft. */
 (function(){
   'use strict';
   if (window.__aioMascotWidgetLoaded) return;
   window.__aioMascotWidgetLoaded = true;
 
   const CHAT_DRAFT = 'aio_mascot_v2_chat_draft';
-  const MOBILE_NUDGE_SEEN = 'aio_mascot_v3_mobile_nudge_seen';
-  const isMobile = window.matchMedia && window.matchMedia('(max-width: 740px)').matches;
   const qs = (s,root=document) => root.querySelector(s);
   // AIO Mascot V2.1 routing & coverage fix: Cloudflare uses extensionless routes.
   const routeParts = location.pathname.toLowerCase().split('/').filter(Boolean);
@@ -15,11 +13,10 @@
   if (['community-admin.html','publisher.html','access.html','aio-connect-report.html','ai-chat.html','404.html'].includes(page)) return;
   if (document.body && document.body.dataset.aioMascot === 'off') return;
 
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* AIO Mascot Guide V2 (2026-10-14): context depends only on local page path. */
   const pageGuides = {
     'index.html': {
-      greeting: 'Cześć! 👋 Pomogę Ci szybko znaleźć właściwy dział AIO.',
+      greeting: 'W czym pomóc? Wybierz temat albo wpisz pytanie o swój tuner.',
       links: [['Systemy','systems.html'], ['Wtyczki','plugins.html'], ['Listy kanałów','channel-lists.html']]
     },
     'systems.html': {
@@ -57,7 +54,7 @@
       links: [['Czat AIO','community-chat.html'], ['Poradniki','guides.html'], ['Pobieranie','downloads.html']]
     },
     'default': {
-      greeting: 'Cześć! 👋 Jestem AIO. Wybierz dział lub wpisz pytanie do AI Chat.',
+      greeting: 'Wybierz dział lub przygotuj pytanie do AI Chat.',
       links: [['Systemy','systems.html'], ['Wtyczki','plugins.html'], ['Poradniki','guides.html']]
     }
   };
@@ -85,25 +82,20 @@
     : /^(?:aio-|qr-|remote-|project-|error-)/.test(page) ? pageGuides['errors.html']
     : null;
   const guide = pageGuides[page] || sectionGuides[page] || familyGuide || pageGuides.default;
-  const intro = [
-    guide.greeting,
-    'Użyj skrótów, aby przejść do odpowiedniego działu bez szukania po menu.',
-    'Możesz też wpisać pytanie. Przeniosę je do AI Chat bez automatycznego wysyłania.'
-  ];
-  const shortcutSeen = new Set();
+  const shortcutSeen = new Set([page]);
+  if (guide.advice) shortcutSeen.add(guide.advice[3]);
   const shortcuts = [...guide.links,
     ['Smart Tuner', 'smart-tuner.html'],
     ['AI Chat', 'ai-chat.html'],
-    ['Społeczność', 'community.html']
-  ].filter(([label,href]) => {
+    ['Społeczność', 'community.html'],
+    ['Poradniki', 'guides.html'],
+    ['Pobieranie', 'downloads.html'],
+    ['Diagnostyka', 'errors.html']
+  ].filter(([,href]) => {
     if (shortcutSeen.has(href)) return false;
     shortcutSeen.add(href);
     return true;
   }).slice(0,6);
-  const safeStore = {
-    get(k){try{return sessionStorage.getItem(k)}catch(_){return null}},
-    set(k,v){try{sessionStorage.setItem(k,v)}catch(_){}}
-  };
 
   // Pose the original transparent artwork in a small canvas. Keep the
   // launcher, panel and accessible controls independent of the animation.
@@ -112,11 +104,11 @@
     const art = figure?.querySelector('img');
     const widget = avatar.closest('.aio-mascot-widget');
     const control = qs('[data-aio-mascot-motion]',widget);
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (!figure || !art || !control || motion.matches || navigator.connection?.saveData) return () => {};
+    if (!figure || !art || !control || !window.matchMedia || navigator.connection?.saveData) return () => {};
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d',{alpha:true,willReadFrequently:true});
+    const ctx = canvas.getContext('2d',{alpha:true});
     if (!ctx || !figure.animate) return () => {};
     canvas.className = 'aio-mascot-gesture';
     canvas.setAttribute('aria-hidden','true');
@@ -126,19 +118,18 @@
     });
     figure.append(canvas);
 
-    const aw=460, ah=575, w=224, h=280;
+    // Sample at twice the rendered size, not twice the old desktop size on mobile.
+    const aw=460, ah=575, w=avatar.clientWidth>70?160:112, h=w*5/4;
     const px=aw/w, py=ah/h;
     const head=new Float32Array(w*h), hand=new Float32Array(w*h);
     const smooth=(a,b,x)=>{
       const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
       return t*t*(3-2*t);
     };
-    const cycle = ['wave','nod','wink'];
-    const pauseBetween = [14000,18000,21000];
     const pref = 'aio_mascot_gestures_paused';
-    let paused=false, timer=0, next=0;
+    let paused=false;
     try{paused=localStorage.getItem(pref)==='1';}catch(_){}
-    let source, output, frameId=0, ready=false, bob=null, lastEnd=-Infinity;
+    let source, output, frameId=0, ready=false, available=false, bob=null, lastEnd=-Infinity;
 
     function prepare() {
       if(ready || art.naturalWidth!==aw || art.naturalHeight!==ah) return;
@@ -176,7 +167,7 @@
       const d=output.data;
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){
         const i=y*w+x,k=i*4;
-        if(!head[i]&&!hand[i]&&(wink<.015||x<137||x>179||y>122)){
+        if(!head[i]&&!hand[i]&&(wink<.015||x*px<274||x*px>359||y*py>242)){
           d[k]=source[k];d[k+1]=source[k+1];d[k+2]=source[k+2];d[k+3]=source[k+3];continue;
         }
         let sx=x*px,sy=y*py;
@@ -199,22 +190,7 @@
       ctx.putImageData(output,0,0);
     }
     function canPlay() {
-      return ready&&!paused&&!motion.matches&&!document.hidden&&avatar.isConnected;
-    }
-    function clearIdle() { clearTimeout(timer);timer=0; }
-    function schedule(delay=pauseBetween[next]) {
-      clearIdle();
-      if(!canPlay()||frameId) return;
-      timer=setTimeout(()=>{
-        timer=0;
-        if(!canPlay())return;
-        if(!avatar.getClientRects().length || document.activeElement?.matches('.aio-mascot-form textarea')) {
-          schedule();return;
-        }
-        const kind=cycle[next];
-        if(play(kind))next=(next+1)%cycle.length;
-        else schedule();
-      },delay);
+      return available&&!paused&&!motion.matches&&!document.hidden&&avatar.isConnected;
     }
     function end() {
       cancelAnimationFrame(frameId);frameId=0;
@@ -222,17 +198,20 @@
       art.style.visibility='';canvas.style.display='none';
       delete canvas.dataset.gesture;
       lastEnd=performance.now();
-      schedule();
     }
     function play(kind) {
       if(!canPlay()||frameId||performance.now()-lastEnd<900||!avatar.getClientRects().length)return false;
-      clearIdle();
+      // No idle rendering. Decode the artwork only on the first interaction.
+      if(!ready) {
+        try { prepare(); } catch (_) { available=false; syncControl(); return false; }
+        if(!ready)return false;
+      }
       let first,last=-Infinity;
-      const duration=({greet:3650,react:2300,wave:1550,nod:1250,wink:1000})[kind];
+      const duration=kind==='react'?1250:720;
       canvas.dataset.gesture=kind;
       canvas.style.display='block';
       art.style.visibility='hidden';
-      if(kind==='greet'||kind==='react') {
+      if(kind==='react') {
         bob=figure.animate([
           {transform:'translateY(0)'},{transform:'translateY(-3px)',offset:.23},
           {transform:'translateY(-1px)',offset:.72},{transform:'translateY(0)'}
@@ -243,14 +222,11 @@
         if(!canPlay()||now-first>=duration){end();return;}
         if(now-last>=33){
           const p=(now-first)/duration;
-          const all=kind==='greet'||kind==='react';
+          const all=kind==='react';
           const envelope=smooth(.04,.18,p)*(1-smooth(.62,.85,p));
           const nod=all||kind==='nod'?Math.sin(p*Math.PI*2)*.067*smooth(0,.14,p)*(1-smooth(.75,1,p)):0;
-          const speed=all?8.6:5.1;
-          const wave=all||kind==='wave'?(.072+.151*Math.sin(p*speed*Math.PI))*envelope:0;
-          const blinkAt=kind==='greet' ? .69 : kind==='react' ? .43 : .47;
-          const blinkWidth=kind==='wink' ? .16 : .045;
-          const wink=all||kind==='wink'?smooth(blinkAt-blinkWidth,blinkAt,p)*(1-smooth(blinkAt+blinkWidth,blinkAt+blinkWidth*2.15,p)):0;
+          const wave=all?(.055+.13*Math.sin(p*5.1*Math.PI))*envelope:0;
+          const wink=all?smooth(.45,.52,p)*(1-smooth(.57,.66,p)):0;
           pose(nod,wave,wink);last=now;
         }
         frameId=requestAnimationFrame(step);
@@ -259,38 +235,28 @@
       return true;
     }
     function syncControl() {
-      control.hidden=!ready||motion.matches;
-      control.textContent=paused?'Włącz gesty robocika':'Wstrzymaj gesty robocika';
+      control.hidden=!available||motion.matches;
+      control.setAttribute('aria-pressed',String(!paused));
     }
     function load() {
-      try {
-        prepare();
-        if(!ready)return;
-        art.style.animation='none';
-        syncControl();
-        if(canPlay()){
-          timer=setTimeout(()=>{timer=0;if(!play('greet'))schedule();},700);
-        }
-      } catch (_) { clearIdle(); }
+      available=art.naturalWidth===aw&&art.naturalHeight===ah;
+      syncControl();
     }
     control.addEventListener('click',()=>{
       paused=!paused;
       try{localStorage.setItem(pref,paused?'1':'0');}catch(_){}
       syncControl();
-      if(paused){clearIdle();if(frameId)end();}
-      else schedule(1400);
+      if(paused&&frameId)end();
+      else if(!paused)play('react');
     });
     if(art.complete)load();else art.addEventListener('load',load,{once:true});
-    avatar.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')play('react');});
-    avatar.addEventListener('focus',()=>{if(avatar.matches(':focus-visible'))play('react');});
+    avatar.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!widget.classList.contains('is-open'))play('nod');});
     motion.addEventListener?.('change',()=>{
       syncControl();
-      if(motion.matches){clearIdle();if(frameId)end();}
-      else schedule();
+      if(motion.matches&&frameId)end();
     });
     document.addEventListener('visibilitychange',()=>{
-      if(document.hidden){clearIdle();if(frameId)end();}
-      else schedule();
+      if(document.hidden&&frameId)end();
     });
     return () => play('react');
   }
@@ -303,52 +269,50 @@
     root.setAttribute('aria-label','Asystent nawigacji AIO');
     // Markup is constant. User input is never injected as HTML.
     root.innerHTML = `
-      <button class="aio-mascot-avatar" type="button" aria-label="AIO: otwórz pomoc" aria-expanded="false" aria-controls="aio-mascot-panel-v2">
+      <button class="aio-mascot-avatar" type="button" aria-label="Pomoc AIO" aria-haspopup="dialog" aria-expanded="false" aria-controls="aio-mascot-panel-v2">
         <span class="aio-mascot-aura" aria-hidden="true"></span>
         <span data-aio-mascot-figure aria-hidden="true" style="position:relative;display:block;width:100%;height:100%">
           <img src="assets/mascot/aio-mascot-20261011-v2.webp" alt="" width="112" height="139" decoding="async">
         </span>
-        <span class="aio-mascot-dot" aria-hidden="true"></span>
-        <span class="aio-mascot-label" aria-hidden="true">AIO AI GPT</span>
+        <span class="aio-mascot-label" aria-hidden="true">Pomoc</span>
       </button>
-      <div class="aio-mascot-panel" id="aio-mascot-panel-v2" aria-hidden="true">
+      <div class="aio-mascot-panel" id="aio-mascot-panel-v2" role="dialog" aria-labelledby="aio-mascot-title" aria-describedby="aio-mascot-intro" hidden>
         <div class="aio-mascot-panel-head">
-          <div><strong>AIO AI GPT</strong><span data-aio-mascot-context>Twój przewodnik po AIO TunerHub</span></div>
-          <button class="aio-mascot-x" type="button" aria-label="Zwiń pomoc">×</button>
+          <div><strong id="aio-mascot-title">Asystent AIO</strong><span data-aio-mascot-context>Twój przewodnik po AIO TunerHub</span></div>
+          <button class="aio-mascot-x" type="button" aria-label="Zamknij pomoc">×</button>
         </div>
-        <p class="aio-mascot-message"><span data-aio-mascot-typed></span><span class="aio-mascot-cursor" aria-hidden="true"></span></p>
+        <p class="aio-mascot-message" id="aio-mascot-intro"></p>
         <div class="aio-mascot-advice" data-aio-mascot-advice hidden>
           <strong data-aio-mascot-advice-title></strong>
           <p data-aio-mascot-advice-body></p>
           <a data-aio-mascot-advice-link></a>
         </div>
-        <p class="aio-mascot-menu-label">Szybkie przejścia</p>
-        <div class="aio-mascot-chips" data-aio-mascot-shortcuts></div>
+        <div class="aio-mascot-chips" data-aio-mascot-shortcuts role="group" aria-label="Skróty"></div>
         <form class="aio-mascot-form">
-          <label for="aio-mascot-question">Masz pytanie?</label>
-          <textarea id="aio-mascot-question" maxlength="800" rows="2" placeholder="Np. jak dodać EPG do IPTV?"></textarea>
-          <button class="aio-mascot-send" type="submit">Przejdź z pytaniem do AI Chat <span aria-hidden="true">→</span></button>
+          <div class="aio-mascot-form-title">
+            <label for="aio-mascot-question">Pytanie do AI</label>
+            <span data-aio-mascot-count aria-hidden="true">0 / 800</span>
+          </div>
+          <textarea id="aio-mascot-question" maxlength="800" rows="2" placeholder="Np. jak dodać EPG do IPTV?" aria-describedby="aio-mascot-foot aio-mascot-error"></textarea>
+          <p class="aio-mascot-foot" id="aio-mascot-foot">To tylko szkic. Wyślesz go dopiero w AI Chat.</p>
+          <p id="aio-mascot-error" role="alert"></p>
+          <button class="aio-mascot-send" type="submit">Przenieś do AI Chat <span aria-hidden="true">→</span></button>
         </form>
-        <p class="aio-mascot-foot">Pytanie zostanie tylko wpisane w AI Chat — sam zdecydujesz, czy je wysłać.</p>
-        <button class="aio-mascot-chip" style="margin-top:8px" type="button" data-aio-mascot-motion hidden>Wstrzymaj gesty robocika</button>
+        <button type="button" data-aio-mascot-motion aria-pressed="true" hidden>Gesty robota</button>
       </div>
-      <button class="aio-mascot-mobile-nudge" type="button" aria-label="Cześć. Jestem tu, żeby pomóc. Dotknij, aby zacząć.">
-        <strong>Cześć! 👋</strong><span>Jestem tu, żeby pomóc. Dotknij, aby zacząć.</span>
-      </button>
-      <span class="aio-mascot-sr-only" aria-live="polite" data-aio-mascot-live></span>
     `;
     document.body.appendChild(root);
 
     const avatar = qs('.aio-mascot-avatar',root);
     const react = mascotGestures(avatar);
     const panel = qs('.aio-mascot-panel',root);
-    const typed = qs('[data-aio-mascot-typed]',root);
-    const live = qs('[data-aio-mascot-live]',root);
+    qs('#aio-mascot-intro',root).textContent = guide.greeting;
     const form = qs('.aio-mascot-form',root);
     const question = qs('#aio-mascot-question',root);
+    const count = qs('[data-aio-mascot-count]',root);
+    const error = qs('#aio-mascot-error',root);
     const chips = qs('[data-aio-mascot-shortcuts]',root);
     const close = qs('.aio-mascot-x',root);
-    const nudge = qs('.aio-mascot-mobile-nudge',root);
     const contextLine = qs('[data-aio-mascot-context]',root);
     if (contextLine) {
       const titles = {
@@ -365,7 +329,7 @@
       if (!area && /^(?:plugin-|skin-)/.test(page)) area = 'Wtyczki i skórki';
       if (!area && /^(?:guide-|help-)/.test(page)) area = 'Poradniki Enigma2';
       if (!area && /^(?:app-)/.test(page)) area = 'Aplikacje AIO';
-      contextLine.textContent = area ? 'Przewodnik • ' + area : 'Twój przewodnik po AIO TunerHub';
+      contextLine.textContent = area || 'Przewodnik po AIO TunerHub';
     }
 
     // V2: make the safety note visible only on pages where a wrong file matters.
@@ -388,96 +352,89 @@
       chips.appendChild(a);
     }
 
-    let msgIndex=0, typeTimer=null, cycleTimer=null, closeTimer=null, openingTimer=null, nudgeTimer=null;
-    const clear = (id,kind='timeout') => {
-      if(id!==null) { if(kind==='interval') clearInterval(id); else clearTimeout(id); }
-    };
-    function stopTimers(){
-      clear(typeTimer,'interval');clear(cycleTimer);clear(closeTimer);clear(openingTimer);
-      typeTimer=cycleTimer=closeTimer=openingTimer=null;
+    // On mobile the keyboard can shrink the visible area without resizing
+    // fixed elements. Leave the dock in charge unless the keyboard is up.
+    const viewport = window.visualViewport;
+    function fitPanel(){
+      const keyboard = viewport && viewport.scale === 1 && window.innerHeight - viewport.height > 110
+        && (document.activeElement === question || panel.classList.contains('is-typing'));
+      if (!keyboard || panel.hidden) {
+        panel.classList.remove('is-typing');
+        root.style.removeProperty('transform');
+        panel.style.removeProperty('max-height');
+        return;
+      }
+      panel.classList.add('is-typing');
+      const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      root.style.transform = 'translateY(-' + inset + 'px)';
+      const room = root.getBoundingClientRect().top - viewport.offsetTop - 18;
+      // The global mobile dock rule uses !important on the panel's height.
+      panel.style.setProperty('max-height', Math.max(80, Math.min(540, Math.floor(room))) + 'px', 'important');
+      if(document.activeElement === question) {
+        const delta = question.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+        panel.scrollTop += delta - (room < 200 ? 8 : 36);
+      }
     }
-    function hideNudge(){
-      root.classList.remove('has-nudge');
-      if(nudgeTimer!==null){clearTimeout(nudgeTimer);nudgeTimer=null;}
-    }
-    function showNudge(){
-      if(!isMobile || root.classList.contains('is-open')) return;
-      root.classList.add('has-nudge');
-      hideNudgeTimerOnly();
-      nudgeTimer=setTimeout(hideNudge,12000);
-    }
-    function hideNudgeTimerOnly(){
-      if(nudgeTimer!==null){clearTimeout(nudgeTimer);nudgeTimer=null;}
-    }
-    function typeMessage(message){
-      clear(typeTimer,'interval'); typeTimer=null;
-      typed.textContent='';live.textContent='';
-      if(reduceMotion){typed.textContent=message;live.textContent=message;return;}
-      let i=0;
-      typeTimer=setInterval(()=>{
-        if(!root.classList.contains('is-open')){clear(typeTimer,'interval');typeTimer=null;return;}
-        i=Math.min(i+2,message.length);
-        typed.textContent=message.slice(0,i);
-        if(i>=message.length){clear(typeTimer,'interval');typeTimer=null;live.textContent=message;}
-      },39);
-    }
-    function isEditing(){return document.activeElement===question || question.value.trim().length>0;}
-    function scheduleMessage(){
-      clear(cycleTimer);
-      cycleTimer=setTimeout(()=>{
-        if(root.classList.contains('is-open') && !isEditing()){
-          msgIndex=(msgIndex+1)%intro.length;
-          typeMessage(intro[msgIndex]);
-          scheduleMessage();
-        }
-      },7700);
-    }
-    function scheduleClose(){
-      clear(closeTimer);
-      closeTimer=setTimeout(()=>{
-        if(root.classList.contains('is-open') && !isEditing() && !root.matches(':hover') && !root.contains(document.activeElement)) closePanel();
-      },21000);
-    }
-    function openPanel(auto=false){
-      if(root.classList.contains('is-open')) return;
-      hideNudge();
-      stopTimers();
+    function openPanel(){
+      if(!panel.hidden)return;
+      panel.hidden = false;
       root.classList.add('is-open');
       avatar.setAttribute('aria-expanded','true');
-      avatar.setAttribute('aria-label','AIO: zwiń pomoc');
-      panel.setAttribute('aria-hidden','false');
-      typeMessage(intro[msgIndex]);
-      if(!isMobile){scheduleMessage();if(auto)scheduleClose();}
+      panel.scrollTop = 0;
+      close.focus({preventScroll:true});
+      viewport?.addEventListener('resize', fitPanel);
+      viewport?.addEventListener('scroll', fitPanel);
+      react();
     }
-    function closePanel(){
-      if(!root.classList.contains('is-open')) return;
-      stopTimers();
-      root.classList.remove('is-open');
+    function closePanel(restoreFocus=true){
+      if(panel.hidden)return;
+      panel.hidden = true;
       avatar.setAttribute('aria-expanded','false');
-      avatar.setAttribute('aria-label','AIO: otwórz pomoc');
-      panel.setAttribute('aria-hidden','true');
-      if(panel.contains(document.activeElement)) avatar.focus();
+      root.classList.remove('is-open');
+      viewport?.removeEventListener('resize', fitPanel);
+      viewport?.removeEventListener('scroll', fitPanel);
+      fitPanel();
+      if(restoreFocus)avatar.focus({preventScroll:true});
     }
-    avatar.addEventListener('click',()=>{react();root.classList.contains('is-open')?closePanel():openPanel();});
-    close.addEventListener('click',closePanel);
-    nudge.addEventListener('click',()=>openPanel());
-    document.addEventListener('keydown',e=>{if(e.key==='Escape') closePanel()});
+    avatar.addEventListener('click',()=>panel.hidden?openPanel():closePanel());
+    close.addEventListener('click',()=>closePanel());
+    document.addEventListener('keydown',e=>{
+      if(!panel.hidden && !e.defaultPrevented && e.key==='Escape')closePanel();
+    });
+    function dismissOutside(e){
+      if(!panel.hidden && !root.contains(e.target))closePanel(false);
+    }
+    document.addEventListener('click',dismissOutside);
+    document.addEventListener('focusin',dismissOutside);
 
+    question.addEventListener('focus',fitPanel);
+    // Let the viewport resize on keyboard dismissal. Moving the panel on
+    // blur would shift the submit button between a tap and the click event.
+    question.addEventListener('input',()=>{
+      count.textContent=question.value.length+' / '+question.maxLength;
+      question.removeAttribute('aria-invalid');
+      error.textContent='';
+    });
     form.addEventListener('submit',e=>{
       e.preventDefault();
       const draft=question.value.trim();
-      if(!draft){question.focus();return;}
-      safeStore.set(CHAT_DRAFT,draft);
+      if(!draft){
+        error.textContent='Wpisz pytanie lub wybierz skrót AI Chat.';
+        question.setAttribute('aria-invalid','true');
+        question.focus();
+        return;
+      }
+      try {
+        sessionStorage.setItem(CHAT_DRAFT,draft);
+      } catch (_) {
+        // Do not navigate if saving failed: that would silently discard the question.
+        error.textContent='Nie udało się przenieść szkicu. Skopiuj pytanie i otwórz AI Chat ze skrótów.';
+        question.focus();
+        question.select();
+        return;
+      }
       location.assign('ai-chat.html');
     });
-    question.addEventListener('input',()=>{clear(cycleTimer);clear(closeTimer);});
-    question.addEventListener('focus',()=>{clear(cycleTimer);clear(closeTimer);});
-
-    // On the homepage the visitor chooses when to open help.
-    if(isMobile && page!=='index.html' && !safeStore.get(MOBILE_NUDGE_SEEN)){
-      safeStore.set(MOBILE_NUDGE_SEEN,'1');
-      openingTimer=setTimeout(()=>{openingTimer=null;showNudge();},900);
-    }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();

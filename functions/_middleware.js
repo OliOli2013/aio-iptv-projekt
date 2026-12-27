@@ -60,13 +60,16 @@ function protectResponse(response, url) {
   const type = (next.headers.get('content-type') || '').toLowerCase();
   const doc = aioDocumentName(url.pathname);
   const admin = OWNER_STATIC_PAGES.has(doc) || privateScreens.has(doc);
-  if (admin || next.headers.has('set-cookie')) {
+  const privateDocument = admin || ['konto','access','appeal'].includes(doc);
+  if (privateDocument || next.headers.has('set-cookie')) {
     // Preserve each Set-Cookie line, strip cache hints from upstream assets.
     next.headers.set('Cache-Control','private, no-store');
     for(const name of ['ETag','Last-Modified','Age','CDN-Cache-Control','Cloudflare-CDN-Cache-Control'])next.headers.delete(name);
   }
-  if (admin) {
+  if (privateDocument) {
     next.headers.set('X-Robots-Tag','noindex, nofollow');
+  }
+  if (admin) {
     if(next.headers.get('Referrer-Policy')!=='no-referrer')next.headers.set('Referrer-Policy','strict-origin');
   }
   if (type.startsWith('text/html')) {
