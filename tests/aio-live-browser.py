@@ -254,5 +254,28 @@ with sync_playwright() as pw:
         assert posts==[(base,{'message_id':['fixture-message'],'read':['yes'],'action':['confirm']})],posts
         ctx.close()
         print(f'AIO {width}px: login, required dialog, Escape, checkbox and same-origin receipt PASS')
+    # Verify the published command and screenshot without calling the installer or download endpoint.
+    for width in (320, 1366):
+        ctx=browser.new_context(viewport={'width':width,'height':900},service_workers='block',
+                                permissions=['clipboard-read','clipboard-write'])
+        ctx.route('**/*',route)
+        page=ctx.new_page()
+        page.route('**/assets/js/user-premium.js?*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
+        page.goto(base+'/news.html#aio-panel-18-2-6',wait_until='load')
+        article=page.locator('#aio-panel-18-2-6')
+        expect(article.locator('ol > li')).to_have_count(3)
+        expect(article.locator('a[data-aio-public-plugin]')).to_have_attribute('href','/api/aio-panel-ipk?version=18.2.6')
+        photo=article.locator('img')
+        photo.scroll_into_view_if_needed()
+        expect(photo).to_have_js_property('naturalWidth',804)
+        cmd='wget -q -O - https://raw.githubusercontent.com/OliOli2013/PanelAIO-Plugin/main/installer.sh | /bin/sh'
+        expect(article.locator('pre code')).to_have_text(cmd)
+        assert article.locator('pre').evaluate('el=>el.scrollWidth<=el.clientWidth+1'),width
+        assert article.evaluate('el=>el.scrollWidth<=el.clientWidth+1'),width
+        article.get_by_role('button',name='Kopiuj polecenie').click()
+        expect(article.get_by_role('button',name='Skopiowano ✓')).to_be_visible()
+        assert page.evaluate('navigator.clipboard.readText()')==cmd
+        ctx.close()
+        print(f'AIO {width}px: release article, image, package link and command clipboard PASS')
     browser.close()
 server.shutdown()
