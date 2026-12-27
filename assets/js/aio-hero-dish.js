@@ -8,6 +8,177 @@
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   if (!photo || !toggle || !label || media.matches || navigator.connection?.saveData) return;
 
+  // A small, transparent overlay in the empty sky. Its clock is shared with the
+  // dish, so pausing, leaving the viewport and hiding the tab also stop the show.
+  function createNewYear() {
+    const midnight = Date.parse(document.querySelector('[data-aio-ny-target]')?.dateTime);
+    const day = 86400000;
+    const now = Date.now(), end = midnight + 2 * day;
+    if (!(now >= midnight - 5 * day && now < end)) return;
+
+    const layer = document.createElement('canvas');
+    const ctx = layer.getContext('2d');
+    if (!ctx) return;
+    layer.className = 'ao-new-year-sky';
+    layer.setAttribute('aria-hidden', 'true');
+    Object.assign(layer.style, {
+      position: 'absolute', display: 'block', top: '0', zIndex: '2', pointerEvents: 'none'
+    });
+    sky.append(layer);
+    let width, height, radius, baseline;
+    const words = sky.parentElement.querySelectorAll('h1 [data-evergreen]');
+    const intro = sky.parentElement.querySelector('.aio-v2-hero-copy > p[data-evergreen]');
+
+    function fit({left, w}) {
+      const rect = photo.getBoundingClientRect();
+      const mobile = photo.currentSrc.includes('orbit-aio-mobile.webp');
+      let start = mobile ? 2 : rect.width * .415;
+      if (!mobile) {
+        const range = document.createRange();
+        for (const word of words) {
+          range.selectNodeContents(word);
+          start = Math.max(start, range.getBoundingClientRect().right - rect.left + 8);
+        }
+      }
+      // Stay left of the feed arm, even when object-fit crops a tablet image.
+      const edge = Math.min(rect.width, left + w * (mobile ? .298 : .62));
+      width = Math.min(edge - start, rect.height * .53);
+      height = Math.min(rect.height * (mobile ? .73 : .57), width * 1.77);
+      if (!mobile && intro) height = Math.min(height, intro.getBoundingClientRect().top - rect.top - 4);
+      layer.hidden = width < 68 || height < 82;
+      layer.style.display = layer.hidden ? 'none' : 'block';
+      if (layer.hidden) return;
+      layer.style.left = (start + (edge - start - width) / 2) + 'px';
+      layer.style.width = width + 'px';
+      layer.style.height = height + 'px';
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      layer.width = Math.ceil(width * ratio);
+      layer.height = Math.ceil(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      radius = Math.min(width * .405, height * .305);
+      baseline = height * .765;
+    }
+
+    function glint(x, y, size, alpha) {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#fff4d8';
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const a = k * Math.PI / 4, r = k % 2 ? size * .18 : size;
+        ctx.lineTo(x + Math.cos(a) * r * .78, y + Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Fixed directions and phases: no particle allocation or random flicker per frame.
+    const sparks = Array.from({length: 74}, (_, i) => {
+      const a = i * 2.39996, speed = .46 + .53 * ((i * 13) % 31) / 30;
+      return {x: Math.cos(a) * speed, y: Math.sin(a) * speed, phase: i * 1.37};
+    });
+    function burst(t, x, y, size, tint, count) {
+      if (t < -.82 || t > 2.65) return;
+      if (t < 0) {
+        const u = -t / .82;
+        const px = x + size * (.19 * u + .045 * Math.sin(5 * u));
+        const py = y + size * (u * .6 + u * u * 1.32);
+        const trail = ctx.createLinearGradient(px, py, px, py + size * .46);
+        trail.addColorStop(0, '#fff3cc');
+        trail.addColorStop(1, '#ffb57800');
+        ctx.globalAlpha = (1 - u * u) * .85;
+        ctx.strokeStyle = trail;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.quadraticCurveTo(px + 1, py + size * .18, px + size * .1, py + size * .46);
+        ctx.stroke();
+        glint(px, py, size * .065, 1 - u);
+        return;
+      }
+      const age = t / 2.65;
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, size);
+      glow.addColorStop(0, tint + '88');
+      glow.addColorStop(.4, tint + '36');
+      glow.addColorStop(1, tint + '00');
+      ctx.globalAlpha = .8 * (1 - age) ** 3;
+      ctx.fillStyle = glow;
+      ctx.fillRect(x - size, y - size, size * 2, size * 2);
+      const reach = 1 - Math.exp(-2.2 * t);
+      const tail = 1 - Math.exp(-2.2 * Math.max(0, t * .72 - .21));
+      const fall = .53 * age * age;
+      ctx.lineWidth = Math.max(.82, size / 82);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < count; i++) {
+        const s = sparks[i], dx = size * s.x, dy = size * s.y;
+        const px = x + dx * reach, py = y + dy * reach + size * fall;
+        const light = (1 - age ** 1.5) * (.79 + .21 * Math.sin(s.phase + t * 7));
+        ctx.globalAlpha = light * .83;
+        ctx.strokeStyle = i % 4 ? tint : '#ffedb9';
+        ctx.beginPath();
+        ctx.moveTo(x + dx * tail, y + dy * tail + size * fall * .74);
+        ctx.quadraticCurveTo(x + dx * (tail + reach) / 2, py - dy * (reach - tail) * .5 - size * fall * .14, px, py);
+        ctx.stroke();
+        ctx.globalAlpha = light;
+        ctx.fillStyle = i % 3 ? '#fff4df' : tint;
+        const dot = Math.max(1.3, size * .024) * (1 - age * .44);
+        ctx.fillRect(px - dot / 2, py - dot / 2, dot, dot);
+        if (i % 9 === 0) glint(px, py, Math.max(2, size * .049), light);
+      }
+      if (t < .67) glint(x, y, size * .15, 1 - t / .67);
+    }
+
+    function draw(time) {
+      if (layer.hidden || !width) return;
+      ctx.clearRect(0, 0, width, height);
+      const middle = width / 2, high = height * .32;
+      const cycle = time % 8.4;
+      burst(cycle + .52, middle, high, radius, '#ffc477', 74);
+      burst(cycle - 1.94, width * .31, high * .88, radius * .62, '#ff99a5', 44);
+      burst(cycle - 2.49, width * .69, high * 1.14, radius * .69, '#ffe2ad', 52);
+      burst(cycle - 4.5, middle, high, radius, '#ffa274', 74);
+      burst(cycle - 6.28, width * .28, high, radius * .51, '#ffb2b8', 42);
+      burst(cycle - 7.88, middle, high, radius, '#ffc477', 74);
+
+      // Warm lettering, with a moving star tracing a shallow orbital arc.
+      const fontSize = Math.min(width * .325, height * .23);
+      ctx.font = 'italic ' + fontSize + 'px Georgia, "Times New Roman", serif';
+      ctx.textAlign = 'center';
+      ctx.globalAlpha = .96;
+      const foil = ctx.createLinearGradient(0, baseline - fontSize * .7, 0, baseline);
+      foil.addColorStop(0, '#ffce8b');
+      foil.addColorStop(.43, '#fff3d4');
+      foil.addColorStop(1, '#ffa372');
+      ctx.fillStyle = foil;
+      ctx.shadowColor = '#ff996580';
+      ctx.shadowBlur = 9;
+      ctx.fillText('2027', middle, baseline, width * .79);
+      ctx.shadowBlur = 0;
+      const span = fontSize * 2.32, x = middle - span / 2, y = baseline + fontSize * .28;
+      const line = ctx.createLinearGradient(x, y, x + span, y);
+      line.addColorStop(0, '#ffad6e00');
+      line.addColorStop(.48, '#ffd89f');
+      line.addColorStop(1, '#ffad6e00');
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(middle, baseline, x + span, y - fontSize * .2);
+      ctx.stroke();
+      const p = (time % 4.2) / 4.2;
+      glint(x + span * p, y - fontSize * p * (.56 - .36 * p), fontSize * .15, Math.sin(p * Math.PI));
+    }
+
+    const timer = setTimeout(() => {
+      remove();
+      show = undefined;
+    }, end - now);
+    function remove() {
+      clearTimeout(timer);
+      layer.remove();
+    }
+    return { fit, draw, remove };
+  }
+
   const vertex = `
     attribute vec2 position;
     varying vec2 uv;
@@ -97,7 +268,7 @@
 
   let ended = false, started = false, visible = !('IntersectionObserver' in window);
   let paused = false, observer, resize, raf = 0, canvas, gl, texture, program, buffer;
-  let redraw, align, elapsed = 0, last;
+  let show, redraw, align, elapsed = 0, last;
   function canPlay() { return !ended && visible && !paused && !document.hidden; }
   function stopClock() {
     cancelAnimationFrame(raf);
@@ -105,7 +276,7 @@
     last = undefined;
   }
   function stopDish() {
-    stopClock();
+    if (!show) stopClock();
     if (texture) gl.deleteTexture(texture);
     if (buffer) gl.deleteBuffer(buffer);
     if (program) gl.deleteProgram(program);
@@ -116,6 +287,8 @@
   function finish() {
     if (ended) return;
     ended = true;
+    show?.remove();
+    show = undefined;
     stopDish();
     stars.remove();
     delete sky.dataset.aioSkyPlaying;
@@ -135,14 +308,15 @@
   }
   function frame(now) {
     raf = 0;
-    if (!canPlay() || !redraw) { last = undefined; return; }
+    if (!canPlay() || (!redraw && !show)) { last = undefined; return; }
     last ??= now;
     const dt = now - last;
     // The effect is slow; cap sustained painting at around 20–24 fps.
     if (dt >= 40) {
       elapsed += Math.min(dt, 180) / 1000;
       last = now;
-      redraw(elapsed);
+      redraw?.(elapsed);
+      show?.draw(elapsed);
     }
     raf = requestAnimationFrame(frame);
   }
@@ -150,7 +324,7 @@
     sky.dataset.aioSkyPlaying = String(canPlay());
     if (!canPlay()) { stopClock(); return; }
     if (!started) { void start(); return; }
-    if (redraw && !raf) raf = requestAnimationFrame(frame);
+    if ((redraw || show) && !raf) raf = requestAnimationFrame(frame);
   }
 
   function positionFraction(value) {
@@ -186,6 +360,8 @@
     });
     stars.hidden = !field.length;
     align?.(box);
+    show?.fit(box);
+    show?.draw(elapsed);
   }
 
   // Tilt, pause briefly, then settle back at the original position.
@@ -209,6 +385,7 @@
       if (ended || !photo.naturalWidth) { finish(); return; }
       stars.hidden = true;
       sky.append(stars);
+      show = createNewYear();
       alignScene();
       if ('ResizeObserver' in window) {
         resize = new ResizeObserver(alignScene);
@@ -217,6 +394,7 @@
       photo.addEventListener('load', alignScene);
       toggle.addEventListener('click', change);
       toggle.hidden = stars.hidden;
+      if (show) sync();
       canvas = document.createElement('canvas');
       canvas.className = 'ao-dish-motion';
       canvas.setAttribute('aria-hidden', 'true');
