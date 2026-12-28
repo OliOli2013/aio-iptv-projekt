@@ -853,6 +853,15 @@ body.aio-header-v4 .nav-more-menu>a.aio-nav-latest-extra{display:none!important}
   }
 }
 
+.aio-install-done {
+  grid-column:1/-1; display:flex; align-items:center; gap:1rem; margin:.8rem; padding:.75rem;
+  font:500 .9rem/1.45 var(--ao-sans,system-ui,sans-serif); background:#211c2b;
+  color:#fff9f3; border:1px solid #735343; border-radius:1rem;
+}
+.aio-install-done button {
+  min-height:44px; margin-left:auto; padding:0 1rem; background:#ffbe8e; color:#251524;
+  border-radius:.72rem; cursor:pointer; font-weight:700; border:0;
+}
 /* App invitation in the page flow: no overlay until the user asks for help. */
 body.aio-header-v4 .aio-install-bar,
 body.aio-header-v4 dialog.aio-install-guide {

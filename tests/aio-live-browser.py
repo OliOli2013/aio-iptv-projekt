@@ -323,6 +323,8 @@ with sync_playwright() as pw:
         page.route('**/assets/js/aio-header-v2.js*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
         if mode=='standalone':
             page.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})")
+        if mode=='ios':
+            page.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new DOMException('disabled','SecurityError')}})")
         page.goto(base+'/index.html',wait_until='load')
         bar=page.locator('.aio-install-bar')
         primary=bar.locator('.aio-install-primary')
@@ -351,8 +353,19 @@ with sync_playwright() as pw:
             guide.locator('.aio-install-close').click()
             expect(guide).to_be_hidden()
             if mode=='ios':
+                page.evaluate("""() => {
+                    const event=new Event('beforeinstallprompt',{cancelable:true});
+                    event.prompt=()=>Promise.reject(new Error('unavailable'));
+                    window.dispatchEvent(event);
+                }""")
+                primary.click()
+                expect(guide).to_be_visible()
+                guide.locator('.aio-install-close').click()
                 page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
                 expect(bar).to_be_hidden()
+                expect(page.locator('.aio-install-done')).to_contain_text('Zainstalowano AIO TunerHub')
+                page.locator('.aio-install-done button').click()
+                expect(page.locator('.aio-install-done')).to_have_count(0)
             else:
                 bar.locator('.aio-install-dismiss').click()
                 expect(bar).to_be_hidden()

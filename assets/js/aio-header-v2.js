@@ -347,6 +347,21 @@
       request = null;
       if (guide?.open) guide.close();
       remember('installed');
+      if (inApp() || d.querySelector('.aio-install-done')) return;
+      // The OS decides whether the launcher is also pinned to the desktop.
+      const notice = d.createElement('div');
+      notice.className = 'aio-install-done';
+      const note = d.createElement('span');
+      note.setAttribute('role','status');
+      const close = d.createElement('button');
+      close.type = 'button';
+      close.textContent = 'OK';
+      close.addEventListener('click', () => notice.remove());
+      notice.append(note, close);
+      header.after(notice);
+      note.textContent = 'Zainstalowano AIO TunerHub. ' + (compact ?
+        'Jeśli ikony nie ma na ekranie głównym, poszukaj jej na liście aplikacji.' :
+        'Jeśli brakuje ikony na pulpicie, wybierz Więcej → Ikona aplikacji AIO.');
     });
     standalone.addEventListener?.('change', render);
     window.addEventListener('storage', event => {
