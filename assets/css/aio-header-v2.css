@@ -926,5 +926,5 @@ body.aio-header-v4 dialog.aio-install-guide .aio-install-primary {margin-top:1re
   body.aio-header-v4 .aio-install-copy span {font-size:.8rem;line-height:1.35;}
 }
 @media print {
-  .aio-install-bar, dialog.aio-install-guide, .aio-install-menu {display:none!important;}
+  .aio-install-bar, dialog.aio-install-guide, .aio-install-menu, .aio-install-done {display:none!important;}
 }

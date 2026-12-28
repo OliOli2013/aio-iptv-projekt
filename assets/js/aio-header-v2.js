@@ -280,7 +280,7 @@
       if (!guide) {
         const steps = ios ? [
           'Otwórz tę stronę w Safari i stuknij Udostępnij (kwadrat ze strzałką).',
-          'Wybierz „Dodaj do ekranu głównego” lub „Do ekranu początkowego”.',
+          'Wybierz „Do ekranu głównego” lub „Do ekranu początkowego”.',
           'Jeśli widzisz „Otwórz jako aplikację www”, włącz tę opcję. Stuknij „Dodaj”.'
         ] : android ? [
           'Otwórz stronę w Chrome i dotknij menu ⋮.',

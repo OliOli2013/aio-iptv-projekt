@@ -364,6 +364,9 @@ with sync_playwright() as pw:
                 page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
                 expect(bar).to_be_hidden()
                 expect(page.locator('.aio-install-done')).to_contain_text('Zainstalowano AIO TunerHub')
+                page.emulate_media(media='print')
+                expect(page.locator('.aio-install-done')).to_be_hidden()
+                page.emulate_media(media='screen')
                 page.locator('.aio-install-done button').click()
                 expect(page.locator('.aio-install-done')).to_have_count(0)
             else:
