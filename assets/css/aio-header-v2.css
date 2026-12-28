@@ -852,3 +852,79 @@ body.aio-header-v4 .nav-more-menu>a.aio-nav-latest-extra{display:none!important}
     overflow-wrap: anywhere !important;
   }
 }
+
+.aio-install-done {
+  grid-column:1/-1; display:flex; align-items:center; gap:1rem; margin:.8rem; padding:.75rem;
+  font:500 .9rem/1.45 var(--ao-sans,system-ui,sans-serif); background:#211c2b;
+  color:#fff9f3; border:1px solid #735343; border-radius:1rem;
+}
+.aio-install-done button {
+  min-height:44px; margin-left:auto; padding:0 1rem; background:#ffbe8e; color:#251524;
+  border-radius:.72rem; cursor:pointer; font-weight:700; border:0;
+}
+/* App invitation in the page flow: no overlay until the user asks for help. */
+body.aio-header-v4 .aio-install-bar,
+body.aio-header-v4 dialog.aio-install-guide {
+  box-sizing:border-box; color:#fff9f3; font:500 .92rem/1.45 var(--ao-sans,system-ui,sans-serif);
+  border:1px solid #735343; border-radius:1rem;
+  background:radial-gradient(ellipse at 2% 0%,#3b2934,transparent 58%),#211c2b;
+}
+body.aio-header-v4 .aio-install-bar {
+  display:grid; grid-column:1/-1; grid-template-columns:auto minmax(0,1fr) auto auto;
+  align-items:center; gap:.9rem; margin:.75rem clamp(.5rem,2vw,1.8rem);
+  padding:.75rem .8rem .75rem 1rem; text-align:left;
+}
+body.aio-header-v4 .aio-install-bar[hidden],
+body.aio-header-v4 .aio-install-menu[hidden],
+body.aio-header-v4 .aio-install-guide :where(button)[hidden],
+body.aio-header-v4 dialog.aio-install-guide:not([open]) { display:none!important; }
+.aio-install-copy {display:grid; gap:.12rem; min-width:0;}
+body.aio-header-v4 :is(.aio-install-copy,.aio-install-head) strong {
+  color:#fff8f1; font-weight:740; font-size:1.04rem; letter-spacing:-.02em; line-height:1.27;
+}
+body.aio-header-v4 .aio-install-copy span {font-size:.87rem; color:#e4d8e1;}
+body.aio-header-v4 :is(.aio-install-bar,.aio-install-head) img {
+  display:block; width:46px; height:46px; border-radius:12px; box-shadow:0 0 0 1px #ffdec939;
+}
+body.aio-header-v4 :is(.aio-install-bar,.aio-install-guide) button,
+body.aio-header-v4 .site-header .nav-more-menu button.aio-install-menu {
+  font:700 .88rem/1.27 var(--ao-sans,system-ui,sans-serif); border-radius:.72rem;
+  min-height:44px; margin:0; cursor:pointer; padding:.65rem 1rem;
+  background:#ffbe8e; color:#251524; border:1px solid transparent; text-align:center;
+}
+body.aio-header-v4 .site-header .nav-more-menu button.aio-install-menu {
+  width:100%; background:#382934; border-color:#896449; color:#ffd0ad; margin-bottom:.48rem;
+}
+body.aio-header-v4 :is(.aio-install-bar,.aio-install-guide) button:is(.aio-install-dismiss,.aio-install-close) {
+  width:44px; padding:0; border-radius:50%; font-size:1.55rem; font-weight:400;
+  background:transparent; color:#efdee5;
+}
+body.aio-header-v4 :is(.aio-install-bar,.aio-install-guide) button:hover,
+body.aio-header-v4 .site-header button.aio-install-menu:hover {filter:brightness(1.13); border-color:#ffdcc1;}
+body.aio-header-v4 :is(.aio-install-bar,.aio-install-guide) button:focus-visible,
+body.aio-header-v4 .site-header button.aio-install-menu:focus-visible {outline:3px solid #9deafa;outline-offset:2px;}
+body.aio-header-v4 dialog.aio-install-guide {
+  position:fixed; inset:0; width:min(28rem,calc(100% - 1.5rem)); margin:auto; padding:1.15rem;
+  max-height:calc(100vh - 2rem); max-height:calc(100dvh - 2rem); overflow:auto;
+  overscroll-behavior:contain; box-shadow:0 18px 70px #080510a6;
+}
+body.aio-header-v4 dialog.aio-install-guide::backdrop {background:#0b0913c9;}
+.aio-install-head {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.75rem;align-items:center;}
+body.aio-header-v4 .aio-install-guide ol {margin:1rem 0; padding:0 0 0 1.5rem; list-style:decimal;}
+body.aio-header-v4 .aio-install-guide li {margin:.75rem 0; padding-left:.2rem; overflow-wrap:anywhere; color:#fff9f4;}
+.aio-install-guide li::marker {color:#ffbd90; font-weight:750;}
+body.aio-header-v4 .aio-install-guide p {color:#ddcfdf; margin:0; font-size:.86rem;}
+body.aio-header-v4 dialog.aio-install-guide .aio-install-primary {margin-top:1rem; width:100%;}
+@media (max-width:42rem) {
+  body.aio-header-v4 .aio-install-bar {
+    grid-template-columns:auto minmax(0,1fr) auto; gap:.62rem; margin:.6rem .5rem;
+    padding:.75rem .45rem .75rem .75rem;
+  }
+  .aio-install-bar .aio-install-dismiss {grid-column:3;grid-row:1;align-self:start;}
+  .aio-install-bar .aio-install-primary {grid-column:1/-1;grid-row:2; justify-self:stretch;}
+  body.aio-header-v4 .aio-install-copy strong {font-size:.98rem;}
+  body.aio-header-v4 .aio-install-copy span {font-size:.8rem;line-height:1.35;}
+}
+@media print {
+  .aio-install-bar, dialog.aio-install-guide, .aio-install-menu, .aio-install-done {display:none!important;}
+}
