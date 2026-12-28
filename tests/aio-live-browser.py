@@ -311,5 +311,57 @@ with sync_playwright() as pw:
         expect(layer).to_have_count(0)
         ctx.close()
         print(f'AIO {width}px: seasonal sky, motion, pause and reduced motion PASS')
+    # Browser install prompt simulated locally: no installation or external traffic.
+    mobile={'ios':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',
+            'android':'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'}
+    for mode in ('ios','android','desktop','standalone'):
+        width=320 if mode in mobile else 1366
+        ctx=browser.new_context(viewport={'width':width,'height':900},service_workers='block',reduced_motion='reduce',
+                                **({'user_agent':mobile[mode]} if mode in mobile else {}))
+        ctx.route('**/*',route)
+        page=ctx.new_page()
+        page.route('**/assets/js/aio-header-v2.js*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
+        if mode=='standalone':
+            page.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})")
+        page.goto(base+'/index.html',wait_until='load')
+        bar=page.locator('.aio-install-bar')
+        primary=bar.locator('.aio-install-primary')
+        guide=page.locator('dialog.aio-install-guide')
+        if mode=='standalone':
+            expect(bar).to_be_hidden()
+        elif mode=='android':
+            assert page.evaluate("""()=>{
+                window.promptCalls=0;
+                const event=new Event('beforeinstallprompt',{cancelable:true});
+                event.prompt=async()=>{window.promptCalls++};
+                event.userChoice=Promise.resolve({outcome:'dismissed'});
+                window.dispatchEvent(event);
+                return event.defaultPrevented && window.promptCalls===0;
+            }""")
+            primary.click()
+            expect(bar).to_be_hidden()
+            assert page.evaluate("window.promptCalls===1")
+        else:
+            expect(primary).to_be_visible()
+            assert bar.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+            primary.click()
+            expect(guide).to_be_visible()
+            if mode=='ios':
+                assert any(t in guide.inner_text().lower() for t in ('ekranu początkowego','ekranu głównego'))
+            guide.locator('.aio-install-close').click()
+            expect(guide).to_be_hidden()
+            if mode=='ios':
+                page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
+                expect(bar).to_be_hidden()
+            else:
+                bar.locator('.aio-install-dismiss').click()
+                expect(bar).to_be_hidden()
+                page.reload(wait_until='load')
+                expect(bar).to_be_hidden()
+                page.locator('.site-header .nav-more > summary').click()
+                page.locator('.nav-more-menu .aio-install-menu').click()
+                expect(guide).to_be_visible()
+        ctx.close()
+        print(f'AIO install {mode} at {width}px: PASS')
     browser.close()
 server.shutdown()

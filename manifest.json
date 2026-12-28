@@ -1,11 +1,13 @@
 {
-  "name": "AIO TunerHub — Enigma2, IPTV i pomoc",
+  "id": "/",
+  "name": "AIO TunerHub",
+  "lang": "pl",
   "short_name": "AIO TunerHub",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#06141c",
-  "theme_color": "#0d2633",
+  "background_color": "#171420",
+  "theme_color": "#171420",
   "description": "Wtyczki, aplikacje, systemy i poradniki dla Enigma2.",
   "icons": [
     {

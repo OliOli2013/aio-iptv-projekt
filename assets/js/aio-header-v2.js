@@ -216,6 +216,155 @@
     }
   });
   window.addEventListener('resize',()=>{if(window.innerWidth>760)setMenu(false)});
+
+  // Progressive installation: let the browser create the icon, never cache private pages.
+  function offerApp() {
+    const {orbitFamily, orbitPage} = d.documentElement.dataset;
+    if (typeof HTMLDialogElement === 'undefined' || window.self !== window.top || !d.querySelector('link[rel="manifest"]') ||
+        ['account','owner'].includes(orbitFamily) || orbitPage === '404' ||
+        d.querySelector('.aio-install-bar')) return;
+    if (!d.querySelector('link[rel="apple-touch-icon"]')) {
+      const touch = d.createElement('link');
+      touch.rel = 'apple-touch-icon';
+      touch.href = '/apple-touch-icon.png';
+      d.head.append(touch);
+    }
+    const standalone = matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
+    const inApp = () => navigator.standalone || standalone.matches;
+    if (inApp()) return;
+
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(navigator.userAgent);
+    const compact = ios || android;
+    const bar = d.createElement('div');
+    bar.setAttribute('role','region');
+    bar.setAttribute('aria-label','Aplikacja AIO TunerHub');
+    bar.className = 'aio-install-bar';
+    bar.innerHTML = '<img src="/android-chrome-192x192.png" width="46" height="46" alt="">' +
+      '<div class="aio-install-copy"><strong>AIO TunerHub na ' +
+      (compact ? 'ekranie głównym' : 'pulpicie') + '</strong>' +
+      '<span>Otwieraj serwis prosto z ikony, w osobnym oknie.</span></div>' +
+      '<button type="button" class="aio-install-primary">Jak zainstalować?</button>' +
+      '<button type="button" class="aio-install-dismiss" aria-label="Ukryj zaproszenie na 30 dni" title="Ukryj na 30 dni">×</button>';
+    const action = bar.querySelector('.aio-install-primary');
+    const entry = d.createElement('button');
+    entry.type = 'button';
+    entry.className = 'aio-install-menu';
+    entry.textContent = 'Zainstaluj AIO TunerHub';
+    more.querySelector('.nav-more-menu').prepend(entry);
+
+    const key = 'aio:install-offer:v1';
+    let state = '', request = null, busy = false, guide;
+    try { state = localStorage.getItem(key) || ''; } catch {}
+    function remember(value) {
+      state = value;
+      try {
+        if (value) localStorage.setItem(key, value);
+        else localStorage.removeItem(key);
+      } catch {} // Dismissal still works on this page with storage disabled.
+      render();
+    }
+    function render() {
+      const installed = state === 'installed';
+      bar.hidden = inApp() || installed || Number(state) > Date.now();
+      entry.hidden = !!inApp();
+      entry.textContent = installed ? 'Ikona aplikacji AIO' : 'Zainstaluj AIO TunerHub';
+      action.textContent = request ? 'Zainstaluj' : 'Jak zainstalować?';
+      action.disabled = entry.disabled = busy;
+      if (guide) guide.querySelector('.aio-install-primary').hidden = !request;
+    }
+    function later() { remember(String(Date.now() + 30 * 86400000)); }
+
+    function instructions() {
+      if (!guide) {
+        const steps = ios ? [
+          'Otwórz tę stronę w Safari i stuknij Udostępnij (kwadrat ze strzałką).',
+          'Wybierz „Dodaj do ekranu głównego” lub „Do ekranu początkowego”.',
+          'Jeśli widzisz „Otwórz jako aplikację www”, włącz tę opcję. Stuknij „Dodaj”.'
+        ] : android ? [
+          'Otwórz stronę w Chrome i dotknij menu ⋮.',
+          'Wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. W niektórych wersjach opcja nazywa się „Zainstaluj i utwórz skrót”.',
+          'Wybierz „Zainstaluj” i potwierdź. Jeśli brakuje ikony na ekranie, przeciągnij ją z listy aplikacji.'
+        ] : [
+          'Otwórz AIO TunerHub w Chrome lub Edge. Kliknij ikonę instalacji po prawej stronie paska adresu.',
+          'Potwierdź instalację. Jeśli widzisz opcję utworzenia skrótu na pulpicie, zaznacz ją.',
+          'Brak ikony w Chrome? Otwórz chrome://apps, kliknij prawym przyciskiem AIO TunerHub i wybierz „Utwórz skrót”.'
+        ];
+        guide = d.createElement('dialog');
+        guide.className = 'aio-install-guide';
+        guide.setAttribute('aria-labelledby','aio-install-title');
+        guide.innerHTML = '<div class="aio-install-head"><img src="/android-chrome-192x192.png" width="46" height="46" alt="">' +
+          '<strong id="aio-install-title">AIO TunerHub · ' + (ios ? 'iPhone / iPad' : android ? 'Android' : 'komputer') +
+          '</strong><button class="aio-install-close" type="button" aria-label="Zamknij instrukcję">×</button></div>' +
+          '<ol></ol><p></p><button class="aio-install-primary" type="button">Zainstaluj</button>';
+        for (const step of steps) {
+          const item = d.createElement('li');
+          item.textContent = step;
+          guide.querySelector('ol').append(item);
+        }
+        guide.querySelector('p').textContent = (compact ?
+          'Jeśli jesteś w aplikacji Facebook lub Messenger, otwórz stronę w przeglądarce. ' :
+          'Na Macu w Safari wybierz Plik → Dodaj do Docka. ') + 'Do korzystania z serwisu potrzebujesz internetu.';
+        guide.querySelector('.aio-install-primary').addEventListener('click', install);
+        guide.querySelector('.aio-install-close').addEventListener('click', () => guide.close());
+        body.append(guide);
+      }
+      render();
+      if (!guide.open) guide.showModal();
+    }
+
+    async function install() {
+      if (busy || inApp()) return;
+      if (!request) { instructions(); return; }
+      // A prompt is single-use and must start synchronously in the click handler.
+      const current = request;
+      request = null;
+      busy = true;
+      if (guide?.open) guide.close();
+      render();
+      try {
+        const result = await current.prompt();
+        const choice = result?.outcome ? result : await current.userChoice;
+        if (state !== 'installed' && (choice?.outcome === 'dismissed' || choice?.outcome === 'accepted')) later();
+        else if (!choice && state !== 'installed') instructions();
+      } catch {
+        if (state !== 'installed') instructions();
+      } finally {
+        busy = false;
+        render();
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', event => {
+      if (inApp() || typeof event.prompt !== 'function') return;
+      event.preventDefault();
+      request = event;
+      if (state === 'installed') remember(''); // eligible again after uninstall
+      else render();
+    });
+    window.addEventListener('appinstalled', () => {
+      request = null;
+      if (guide?.open) guide.close();
+      remember('installed');
+    });
+    standalone.addEventListener?.('change', render);
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) { state = event.newValue || ''; render(); }
+    });
+    bar.querySelector('.aio-install-dismiss').addEventListener('click', later);
+    action.addEventListener('click', install);
+    entry.addEventListener('click', () => {
+      more.open = false;
+      setMenu(false);
+      (window.innerWidth <= 760 ? toggle : more.querySelector('summary')).focus({preventScroll:true});
+      install();
+    });
+    render();
+    header.after(bar);
+  }
+  offerApp();
+
 })();
 
 /* AIO OWNER MESSAGES V1 AUTOLOAD — badge is enabled site-wide on pages with AIO header. */
