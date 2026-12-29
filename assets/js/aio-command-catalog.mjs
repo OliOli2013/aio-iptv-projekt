@@ -61,7 +61,7 @@ const previews=Object.freeze({
     "MyUpdater 5.4 · 29.12.2026"
   ],
   "plugin-picon-updater.html": [
-    "assets/img/aio-team/picons.webp",
+    "assets/img/releases/picon-updater-2.1.0.webp",
     "PiconUpdater 2.1.0 · 29.12.2026"
   ],
   "plugin-nagrania-on-demand.html": [

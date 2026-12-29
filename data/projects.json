@@ -237,12 +237,12 @@
   {
     "id": "channel-lists",
     "name": "Listy kanałów AIO Team",
-    "version": "2026-12-26",
+    "version": "2026-12-29",
     "page": "channel-lists.html",
     "category": "Listy kanałów",
     "status": "active",
     "statusLabel": "Aktualizowane",
-    "updated": "26.12.2026",
+    "updated": "29.12.2026",
     "summary": "Trzy układy satelitarne, IPTV i kamery. Pierwszy bukiet IPTV to AIO-IPTV TVP. Odtwarzanie tego bukietu wymaga dodatku AIO TVP Live. Pobranie wtyczki tylko dla VIP.",
     "tested": "Wybrane obrazy Enigma2",
     "next": "Aktualizacje zgodnie ze zmianami na satelitach."

@@ -35,7 +35,12 @@ test('Six individual official posts, real illustrations and no URLs in copy',asy
  assert.equal(all().length,6);
  assert.equal(sql.prepare("SELECT count(*) n FROM aio_post_taxonomy_v4 WHERE subcategory='wydania'").get().n,6);
  for(const [i,row] of all().entries()){
-  const p=decoratePost(row),expected=releases[i];
+  // The release originally used a different illustration in production.
+  const media=JSON.parse(row.attachments);
+  media[0].name='previous.webp';media[0].size=99;
+  const p=decoratePost({...row,attachments:media}),expected=releases[i];
+  assert.equal(p.attachments[0].size,expected.size);
+  assert.equal(p.attachments[0].name,expected.cover.split('/').pop());
   assert.equal(p.title,expected.title);assert.equal(p.author_id,'admin01');
   assert.equal(p.kind,'official');assert.equal(p.status,'published');
   assert.deepEqual(projectPostText(p.content,p.title).targets,[]);

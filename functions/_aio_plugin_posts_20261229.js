@@ -5,8 +5,8 @@ export const releases = [
     "title": "PiconUpdater 2.1.0 — wybierz, które picony wymienić",
     "content": "Brakuje Ci logo kilku stacji, a może chcesz wymienić tylko jeden picon? Teraz możesz obejrzeć picony z bazy AIO i zaznaczyć te, które chcesz zapisać. Pozostałe grafiki w bukiecie zostaną na swoim miejscu.\n\nW MENU wybierz „Baza AIO • uzupełnij lub wymień wybrane picony”. Wskaż bukiet i poczekaj na podgląd. Niebieskim przyciskiem pokażesz same braki, a żółtym zmienisz wariant logo, jeśli jest dostępny. Zaznacz wybór przyciskiem OK i zatwierdź zielonym.\n\nPicony zachowują kolory i proporcje w formacie 220 × 132. Przed wymianą wtyczka zachowuje kopię poprzednich grafik. Nowy tryb wymaga biblioteki Pillow.",
     "category": "wtyczki",
-    "cover": "/assets/img/aio-team/picons.webp",
-    "size": 58024
+    "cover": "/assets/img/releases/picon-updater-2.1.0.webp",
+    "size": 24644
   },
   {
     "id": "70db8be1-9305-5f47-a14f-bf0321ae60ae",
@@ -14,7 +14,7 @@ export const releases = [
     "content": "Jeśli przy stacji nadal brakuje programu albo piconu, możesz teraz sprawdzić przyczynę dla tego konkretnego kanału. Wtyczka rozróżnia warianty emisji i korzysta z przypisań zapisanych przy bukiecie AIO.\n\nPo imporcie otwórz MENU, wybierz „Raport braków EPG i piconów”, zaznacz stację i naciśnij OK. Uzupełnianie piconów uruchomisz osobno w MENU. Wtyczka zachowa Twoje dotychczasowe grafiki.\n\nDomyślnie działa tryb AUTO. Jeśli masz własny program telewizyjny, wybierz AIO XMLTV i wpisz adres pliku XML lub XML.GZ z audycjami. Sama lista kanałów nie zawiera ramówki.",
     "category": "wtyczki",
     "cover": "/assets/img/releases/simple-iptv-epg-4.1.0-r1.webp",
-    "size": 109444
+    "size": 12444
   },
   {
     "id": "427c561d-d622-566e-8c5c-b82ede3ac193",
@@ -22,7 +22,7 @@ export const releases = [
     "content": "W menu głównym pojawiła się „Telewizja światowa”. Możesz szukać stacji według kraju, języka lub kategorii. Polskę i język polski znajdziesz na początku odpowiednich list.\n\nPrzyciskiem OK włączysz kanał, zielonym wyszukasz stację, a niebieskim dodasz ją do ulubionych. Żółtym zaznacz wybrane kanały. Naciśnij MENU i potwierdź zapis osobnego bukietu.\n\nLista dostawcy i jej ustawienia EPG pozostają bez zmian. Nowy bukiet zawiera przypisania dla Simple IPTV EPG. Dostępność transmisji zależy od nadawcy, regionu i odtwarzacza.",
     "category": "wtyczki",
     "cover": "/assets/img/releases/iptv-dream-9.1.0.webp",
-    "size": 99594
+    "size": 38956
   },
   {
     "id": "6583470b-e561-5f42-bf3f-ab464419d25f",
@@ -51,7 +51,14 @@ export const releases = [
 ];
 
 // Only the packaged public illustrations may be used, never a URL supplied by a user.
-const covers = new Map(releases.map(p => ['aio-releases/'+p.id+'.webp', p.cover]));
+const covers = new Map(releases.map(p => ['aio-releases/'+p.id+'.webp', p]));
 export function editionCover(key) {
-  return covers.get(key) || '';
+  return covers.get(key)?.cover || '';
+}
+
+// Keep the original media keys and comments when replacing a release screenshot.
+export function editionAsset(key) {
+  const post = covers.get(key);
+  if (!post) return null;
+  return {name:post.cover.split('/').pop(), type:'image/webp', size:post.size, url:post.cover};
 }
