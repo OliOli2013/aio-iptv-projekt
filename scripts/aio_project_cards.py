@@ -42,7 +42,14 @@ def generate(root,catalog,check):
         img,alt=previews[p['page']]
         if not re.fullmatch(r'(?:assets/img|pliki)/[a-zA-Z0-9/_.+-]+',img) or '..' in img:
             raise ValueError('Sprawdź grafikę '+key)
-        if img.startswith('assets/img/releases/') and (img!=f'assets/img/releases/{key}-{p["version"]}.webp' or p['updated'] not in alt):
+        shown = p.get("coverVersion", p["version"])
+        if "coverVersion" in p:
+            from aio_sync_downloads import version_order
+            if version_order(shown) >= version_order(p["version"]) or shown not in alt:
+                raise ValueError('Niespójna wersja zrzutu ekranu dla '+key)
+        if not (root / img).is_file():
+            raise ValueError('Brak grafiki dla '+key)
+        if img.startswith('assets/img/releases/') and (img!=f'assets/img/releases/{key}-{shown}.webp' or p['updated'] not in alt):
             raise ValueError('Okładka wymaga aktualizacji dla '+key)
         if p['category'] not in ('Wtyczka Enigma2','Skin Enigma2'):
             continue

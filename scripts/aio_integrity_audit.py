@@ -9,6 +9,7 @@ import argparse,hashlib,html.parser,json,sys,xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlsplit,unquote
 from aio_private_manifest import DEB,inventory,path_for
+from aio_sync_downloads import verified_release_mirror
 ROOT=Path(__file__).resolve().parents[1]
 class Parser(html.parser.HTMLParser):
  def __init__(self):super().__init__();self.refs=[]
@@ -94,8 +95,10 @@ _PUBLIC_MIRRORS={
 
 def verified_public_mirror(key):
  destination=_PUBLIC_MIRRORS.get(key)
- if destination is None:return False
  try:
+  if destination is None:
+   if not key.startswith('pliki/enigma2-plugin-') or not verified_release_mirror(ROOT,key):return False
+   if key in _R2_INVENTORY or key in _VERIFIED_PRIVATE:return False
   routes=json.loads((ROOT/'_routes.json').read_text('utf-8'))
   handler=(ROOT/'functions/pliki/[[path]].js').read_text('utf-8')
   mirrors=(ROOT/'functions/_aio_free_plugins_v1.js').read_text('utf-8')
@@ -103,9 +106,12 @@ def verified_public_mirror(key):
  url='/'+key
  if url not in routes.get('include',[]) and '/*' not in routes.get('include',[]):return False
  if any(url==x or (x.endswith('/*') and url.startswith(x[:-1])) for x in routes.get('exclude',[])):return False
- return ('servePublicPlugin(context,publicKey)' in handler
-         and f'  "{key}"' in mirrors
-         and f'MIRRORS.set("{key}","{destination}")' in mirrors)
+ if 'servePublicPlugin(context,publicKey)' not in handler:return False
+ if destination is None:
+  return ("from './_aio_release_packages_v1.js'" in mirrors
+          and 'Object.entries(RELEASE_PACKAGES.mirrors)' in mirrors
+          and 'PUBLIC.add(key)' in mirrors and 'MIRRORS.set(key,url)' in mirrors)
+ return f'  "{key}"' in mirrors and f'MIRRORS.set("{key}","{destination}")' in mirrors
 
 
 # Private R2 objects verified on 2026-10-25 by the repository owner (object listing

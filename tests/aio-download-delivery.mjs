@@ -296,6 +296,37 @@ test('TVP Live and Napisy RC3 require VIP or owner including HEAD, encoded names
  }
 });
 
+test('synchronized mirrors keep exact anonymous HEAD downloads',async()=>{
+ const {RELEASE_PACKAGES}=await import('../functions/_aio_release_packages_v1.js');
+ for(const [key,url] of Object.entries(RELEASE_PACKAGES.mirrors)){
+  const env={...base(),user:null};
+  assert.equal(publicPluginKey('/'+key),key);
+  assert.equal((await run(env,'HEAD','/'+key)).headers.get('location'),url);
+  assert.equal(publicPluginKey('/'+key+'.private'),null);
+  assert.equal(env.auth,0);
+ }
+});
+
+test('NeoRadio upstream name may omit only the exact version pinned in the URL',async()=>{
+ const {verifiedPublicPackage}=await import('../functions/_aio_public_delivery_v3.js');
+ const file='enigma2-plugin-extensions-neoradio_8.0.0_all.deb', href='pliki/'+file;
+ const url='https://github.com/OliOli2013/NeoRadio/releases/download/v8.0.0/enigma2-plugin-extensions-neoradio_all.deb';
+ const hash=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('abc'))).toString('hex');
+ const env={...base(),user:null,ASSETS:{fetch:async()=>Response.json([{href,access:'publiczny',sha256:hash}])}};
+ const ctx={env,request:new Request(ORIGIN+'/'+href)};
+ const previous=globalThis.fetch;
+ try{
+  for(const body of ['abc','bad']){
+   globalThis.fetch=async()=>new Response(body,{headers:{'Content-Length':'3'}});
+   const res=await verifiedPublicPackage(ctx,url,file);
+   assert.equal(res.status,body==='abc'?200:502);
+   if(res.ok)assert.equal(res.headers.get('Content-Disposition'),'attachment; filename="'+file+'"');
+  }
+  for(const bad of [url.replace('8.0.0','8.0.1'),url.replace('NeoRadio','Other'),url.replace('.deb','.ipk')])
+   assert.equal(await verifiedPublicPackage(ctx,bad,file),null);
+ }finally{globalThis.fetch=previous;}
+});
+
 test('NeoRadio 3.3.1 GET verifies the published digest before returning bytes',async()=>{
  const file='enigma2-plugin-extensions-neoradio_3.3.1_all.ipk',href='pliki/'+file;
  const previous=globalThis.fetch;

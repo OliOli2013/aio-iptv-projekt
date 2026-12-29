@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Offline home page tests. Production is never contacted."""
-import functools,os,threading
+import functools,json,os,threading
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlsplit,parse_qs
 from playwright.sync_api import expect,sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
+projects=json.loads((ROOT/'data/projects.json').read_text(encoding='utf-8'))
+radio=next(p for p in projects if p['id']=='neoradio')
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(ROOT)))
@@ -64,7 +66,7 @@ with sync_playwright() as pw:
             page.locator('[data-live-release-next]').click()
             expect(position).to_have_text(f'{i} / {total}')
             expect(current).to_contain_text(name)
-        expect(current).to_contain_text('NeoRadio 3.3.1')
+        expect(current).to_contain_text(f'NeoRadio {radio["version"]}')
         # A specific choice stays visible until the user resumes autoplay.
         chooser=page.locator('[data-release-picker]')
         select=chooser.locator('select')

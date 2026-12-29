@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Actual Chromium layouts, offline fixtures. No production API calls."""
-import functools,os,threading
+import functools,json,os,threading
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlsplit
 from playwright.sync_api import expect,sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
+projects=json.loads((ROOT/'data/projects.json').read_text(encoding='utf-8'))
+panel_project=next(p for p in projects if p['id']=='aio-panel')
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
@@ -95,7 +97,7 @@ with sync_playwright() as pw:
         open_page(page,'/projects-aio.html')
         card=page.locator('.aio-ia-project-card').filter(has=page.get_by_role('heading',name='AIO Panel',exact=True))
         expect(card).to_have_count(1)
-        expect(card.locator('.aio-command-project-preview')).to_have_attribute('src','/assets/img/releases/aio-panel-18.3.0.webp')
+        expect(card.locator('.aio-command-project-preview')).to_have_attribute('src',f'/assets/img/releases/aio-panel-{panel_project["version"]}.webp')
         expect(card.locator('.aio-command-package-facts')).to_contain_text('Publiczne pakiety')
         expect(card.locator('.aio-command-project-tests')).to_have_count(1)
         fits(card,width)

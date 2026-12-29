@@ -1,0 +1,108 @@
+name: AIO TunerHub • synchronizacja wydań wtyczek
+'on':
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/aio-release-sync.yml'
+      - 'scripts/aio_sync*.py'
+      - 'tests/aio-sync*'
+      - 'data/aio-release-sources-v1.json'
+  workflow_dispatch:
+  schedule:
+    - cron: '2,17,32,47 * * * *'
+
+concurrency:
+  group: aio-tunerhub-plugin-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    if: github.repository == 'OliOli2013/aio-iptv-projekt' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.scan.outputs.changed }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            data
+      - name: Porównaj katalog i wydania publiczne
+        id: scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/aio_sync_releases.py --probe
+      - name: Zgłoś problemy z metadanymi
+        if: steps.scan.outputs.errors == 'true' && steps.scan.outputs.changed != 'true' && github.event_name == 'schedule'
+        run: exit 1
+
+  publish:
+    needs: discover
+    if: needs.discover.outputs.changed == 'true' || github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Sprawdź mechanizm na tymczasowej kopii strony
+        run: |
+          python3 -m pip install --only-binary=:all: 'Pillow>=11.3,<14'
+          python3 -B tests/aio-sync-releases.py
+          python3 -B tests/aio-sync-downloads.py
+      - name: Sprawdź pakiety i przygotuj publikacje
+        id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/aio_sync_releases.py
+      - name: Kontrola kart, sum, dostępu, wpisów i plików publicznych
+        run: |
+          python3 scripts/aio_catalog_v1.py check
+          python3 scripts/aio_catalog_health.py
+          python3 scripts/aio_catalog_sync_verify.py
+          python3 scripts/aio_integrity_audit.py --strict-links
+          python3 scripts/aio_pages_public_build_v1.py
+          python3 scripts/aio_pages_public_verify_v1.py
+          python3 tests/aio-private-build.py
+          node --test tests/{aio-plugin-posts-20261229,aio-media-security-v2,aio-live-v1,aio-ia-regression-v1,aio-command-center-v1,aio-panel-release-links,aio-download-delivery,aio-sync-editions}.mjs
+      - name: Opublikuj sprawdzone pliki bez nadpisywania nowszych zmian
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -B scripts/aio_sync_deploy.py stage
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Synchronizuj wydania wtyczek, pobrania i osobne wpisy AIO TunerHub"
+          credentials=$(printf %s "x-access-token:$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$credentials"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $credentials" push origin HEAD:refs/heads/main
+      - name: Potwierdź zgodność katalogu na stronie i dostępność nowych postów
+        env:
+          CHANGED: ${{ steps.sync.outputs.changed }}
+        run: |
+          if [ "$CHANGED" = true ]; then
+            python3 -B scripts/aio_sync_deploy.py after-push
+          else
+            python3 -B scripts/aio_sync_deploy.py verify
+          fi
+      - name: Zgłoś wydania pominięte do następnej próby
+        if: steps.sync.outputs.errors == 'true'
+        run: exit 1

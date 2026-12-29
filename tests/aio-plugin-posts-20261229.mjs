@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {editions} from '../functions/_aio_auto_editions.js';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,statSync} from 'node:fs';
@@ -48,7 +49,10 @@ test('Six individual official posts, real illustrations and no URLs in copy',asy
   assert.equal(p.attachments.length,1);
   assert.equal(p.attachments[0].url,expected.cover);
   assert.equal(statSync('.'+expected.cover).size,expected.size);
-  assert.ok(news.includes('post.html?id='+row.id));
+  // Only the most recent card is featured. The original post remains accessible by its own id.
+  const slug=expected.cover.split('/').pop().replace(/-\d+\.\d+.*$/,'');
+  const current=editions.findLast(p=>p.slug===slug) || expected;
+  assert.ok(news.includes('post.html?id='+current.id));
  }
  assert.equal(editionCover('aio-releases/../other.webp'),'');
  sql.exec("UPDATE community_posts SET title='edited' WHERE category='aio-panel'; DELETE FROM community_posts WHERE title LIKE 'MyUpdater%';");
@@ -64,4 +68,23 @@ test('Unqualified accounts cannot claim a release. A conflict rolls back the ent
  await assert.rejects(publishDecemberEditions({COMMUNITY_DB:db()},host));
  assert.equal(all().length,1);assert.equal(all()[0].title,'earlier');
  assert.equal(sql.prepare('SELECT count(*) n FROM aio_editorial_releases').get().n,0);
+});
+
+test('Publication manifest contains individual, link-free posts with actual media and current cards',()=>{
+ const news=readFileSync('news.html','utf8');
+ const projects=JSON.parse(readFileSync('data/projects.json','utf8'));
+ const seen=new Set(), ids=new Set(releases.map(x=>x.id));
+ for(const p of editions){
+  const key=p.slug+'-'+p.version.replaceAll('.','-');
+  assert(!seen.has(key) && !ids.has(p.id));
+  seen.add(key);ids.add(p.id);
+  assert.deepEqual(projectPostText(p.content,p.title).targets,[]);
+  assert.doesNotMatch(p.title+p.content,/github|iptv-org|https?:|www\.|⟦AIO-LINK:|<\/?[a-z]/i);
+  assert.equal(editionCover('aio-releases/'+p.id+'.webp'),p.cover);
+  assert.equal(statSync('.'+p.cover).size,p.size);
+  assert.equal(new Date(p.published).toISOString(),p.published);
+  if(projects.find(x=>x.id===p.slug).version===p.version){
+   assert.equal(news.split('id="'+key+'" href="post.html?id='+p.id+'"').length,2);
+  }
+ }
 });

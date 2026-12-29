@@ -1,5 +1,7 @@
 """Synthetic, offline tests. Never read credentials or connect to Cloudflare."""
 import contextlib
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import hashlib
 import io
 import json
@@ -18,6 +20,7 @@ import aio_private_manifest as manifest
 import aio_public_payload_guard as guard
 import aio_catalog_v1 as catalog
 import aio_integrity_audit as integrity
+from aio_sync_downloads import load_manifest, size_label
 
 class Tests(unittest.TestCase):
     def setUp(self):
@@ -95,11 +98,13 @@ class Tests(unittest.TestCase):
     def test_portal_release_metadata_is_consistent(self):
         raw=json.loads((SRC/'data/downloads.json').read_text());gen=json.loads((SRC/'data/aio-catalog-v1.json').read_text())
         records=[r for r in raw if r.get('sourcePage')=='plugin-aio-panel.html' and r.get('kind') in ('IPK','DEB')]
+        delivery=load_manifest(SRC)
+        newest=delivery['stablePanel']
         self.assertEqual(len(records),4)
-        self.assertEqual({(r['version'],r['kind']) for r in records},{(v,k) for v in ('18.2.3','18.3.0') for k in ('IPK','DEB')})
+        self.assertEqual({(r['version'],r['kind']) for r in records},{(v,k) for v in ('18.2.3',newest) for k in ('IPK','DEB')})
         current=[r for r in records if r['status']=='Aktualna']
         self.assertEqual(len(current),2)
-        self.assertEqual({r['version'] for r in current},{'18.3.0'})
+        self.assertEqual({r['version'] for r in current},{newest})
         self.assertEqual({r['kind'] for r in current},{'IPK','DEB'})
         # The 18.2.3 archive is intentionally served from the verified local allowlist.
         # 18.3.0 is served via the author's public GitHub release, not copied into dist.
@@ -108,8 +113,12 @@ class Tests(unittest.TestCase):
             'deb':'28d22e9f2ebbb459e0c75642441460bba98df47795f4060a4ca557fa395a6396',
             'ipk':'6248efe255b568a83caf3d0f3edbe4ac3b22b468f8982dbd87675349f2e36168',
         }
-        route=(SRC/'functions/api/aio-panel-ipk.js').read_text()
-        assets=json.loads(route.split('const STABLE_ASSETS=Object.freeze(',1)[1].split(');',1)[0])
+        for ext, digest in github_digests.items():
+            filename=f'enigma2-plugin-extensions-panelaio_18.3.0_all.{ext}'
+            self.assertIn(f'{digest}  {filename}',(SRC/'assets/releases/SHA256SUMS-18.3.0.txt').read_text().splitlines())
+        assets=delivery['panel'][newest]
+        checksums=(SRC/f'assets/releases/SHA256SUMS-{newest}.txt').read_text().splitlines()
+        self.assertEqual(len(checksums),2)
         self.assertEqual(set(assets),{'ipk','deb'})
         for r in records:
             key=r['href'];matches=[x for x in gen['files'] if x['href']==key]
@@ -128,12 +137,15 @@ class Tests(unittest.TestCase):
                 asset=assets[kind]
                 filename=f'enigma2-plugin-extensions-panelaio_{version}_all.{kind}'
                 self.assertEqual(asset['version'],version)
-                self.assertEqual(asset['size'],{'deb':9815772,'ipk':9814680}[kind])
-                self.assertEqual(asset['published_at'],'2026-12-29T16:21:25Z')
-                self.assertEqual(r['date'],'29.12.2026')
+                self.assertGreater(asset['size'],0)
+                self.assertEqual(size_label(asset['size']),r['size'])
+                published=datetime.fromisoformat(asset['published_at'].replace('Z','+00:00'))
+                self.assertEqual(r['date'],published.astimezone(ZoneInfo('Europe/Warsaw')).strftime('%d.%m.%Y'))
                 self.assertEqual(asset['filename'],filename)
-                self.assertEqual(asset['url'],f'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/{version}/{filename}')
-                self.assertEqual(r['sha256'],github_digests[kind])
+                self.assertIn(asset['url'],[f'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/{tag}/{filename}'
+                                            for tag in (version,'v'+version)])
+                self.assertIn(f'{r["sha256"]}  {filename}',checksums)
+                self.assertRegex(r['sha256'],r'^[a-f0-9]{64}$')
                 self.assertFalse(any(p.endswith('/'+filename) for p in manifest.PUBLIC_PANEL_ASSETS))
     def test_guard_keeps_public_standard_ipk_only(self):
         self.assertTrue(guard.allowed('assets/releases/enigma2-plugin-extensions-panelaio_18.2.1_all.ipk'))

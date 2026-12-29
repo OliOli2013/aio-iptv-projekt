@@ -3,7 +3,7 @@
 from pathlib import Path
 import hashlib,json,re,sys
 from urllib.parse import urlsplit,unquote
-from aio_integrity_audit import declared_function_route, load_private_r2_inventory
+from aio_integrity_audit import declared_function_route, load_private_r2_inventory, verified_public_mirror
 from aio_private_manifest import DEB, inventory, path_for
 ROOT=Path(__file__).resolve().parent.parent
 p=ROOT/'data/downloads.json'
@@ -33,6 +33,13 @@ for i,x in enumerate(items,1):
             record=r2.get(key) or private[key]
             if record['sha256']!=digest:errors.append(f'Niezgodna suma katalogu z manifestem prywatnym: {href}')
             else:checked_private+=1
+            continue
+        if verified_public_mirror(key):
+            checksum=ROOT/(key+'.sha256')
+            if (x.get('access')!='publiczny' or not re.fullmatch(r'[a-f0-9]{64}',digest)
+                    or not checksum.is_file() or checksum.read_text('utf-8').strip()!=f'{digest}  {target.name}'):
+                errors.append(f'Niezgodna suma albo uprawnienia pakietu publicznego: {href}')
+            else:checked_routes+=1
             continue
         errors.append(f'Brak pliku: {href}');continue
     if len(digest)==64 and re.fullmatch(r'[0-9a-f]{64}',digest) and target.is_file():

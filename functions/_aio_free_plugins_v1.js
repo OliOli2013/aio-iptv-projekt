@@ -1,3 +1,4 @@
+import {RELEASE_PACKAGES} from './_aio_release_packages_v1.js';
 import {verifiedPublicPackage} from './_aio_public_delivery_v3.js';
 // Exact inventory of public publisher packages. Do not infer this from filename/category.
 import {r2KeyFromPath,privateStorageEnabled,readPrivateFile} from './_aio_private_files.js';
@@ -126,6 +127,12 @@ MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.4_all.deb","https://git
 MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.4_all.ipk","https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.4/enigma2-plugin-extensions-myupdater_5.4_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.deb","https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.2.0/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.ipk","https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.2.0/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.ipk");
+// Explicit, version-pinned public routes only. Older links keep their original destinations.
+for(const [key,url] of Object.entries(RELEASE_PACKAGES.mirrors)){
+  if(PUBLIC.has(key))throw new Error('Duplicate public package route');
+  PUBLIC.add(key);
+  MIRRORS.set(key,url);
+}
 export function publicPluginKey(pathname){
   const key=r2KeyFromPath(pathname);
   return PUBLIC.has(key)?key:null;

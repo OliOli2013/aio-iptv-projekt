@@ -8,9 +8,12 @@ export async function verifiedPublicPackage(context,url,file){
   const {request,env}=context;
   if(!env.ASSETS?.fetch || request.method!=='GET'||request.headers.has('Range')||
     /prefetch|prerender/i.test([request.headers.get('Sec-Purpose'),request.headers.get('Purpose')].join(' ')))return null;
+  // NeoRadio release assets omit the version. Keep it in the local filename and checksum key.
+  const radio=/^enigma2-plugin-extensions-neoradio_([0-9.]+(?:-r[0-9]+)?)_all\.(ipk|deb)$/.exec(file);
+  const radioAsset=radio&&['','v'].some(prefix=>url==='https://github.com/OliOli2013/NeoRadio/releases/download/'+prefix+radio[1]+'/enigma2-plugin-extensions-neoradio_all.'+radio[2]);
   if(!/^[a-z0-9._+-]+\.(ipk|deb)$/i.test(file)||
     !/^https:\/\/(?:github\.com\/OliOli2013\/[\w.-]+\/releases\/download\/[\w.-]+|raw\.githubusercontent\.com\/OliOli2013\/NeoRadio\/[a-f0-9]{40}\/releases|raw\.githubusercontent\.com\/OliOli2013\/aio-iptv-projekt\/[a-f0-9]{40}\/pliki|raw\.githubusercontent\.com\/OliOli2013\/PanelAIO-Lists\/57960a4a9837fb2729b48de49f9a4fbf0c4595bd\/addons\/aio-tvp-live\/packages)\//.test(url)||
-    !url.endsWith('/'+file))return null;
+    (!url.endsWith('/'+file)&&!radioAsset))return null;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
   try{
     const catalog=await env.ASSETS.fetch(new Request(new URL('/data/downloads.json',request.url)));

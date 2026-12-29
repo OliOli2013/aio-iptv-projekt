@@ -16,7 +16,10 @@ test('Previews refer only to actual bundled assets; no arbitrary image URLs',()=
  for(const p of projects){const preview=projectPreview(p.page);if(preview){assert(existsSync(new URL('../'+preview[0],import.meta.url)),preview[0]);assert(preview[1]);count++;}}
  assert.equal(count,projects.length);
  assert.equal(new Set(projects.map(p=>projectPreview(p.page)[0])).size,projects.length);
- assert.deepEqual(projectPreview("plugin-opencamview.html"),["assets/img/releases/opencamview-2.0.3.webp","OpenCamView 2.0.3 · 01.11.2026"]);
+ const cam=projects.find(p=>p.id==='opencamview');
+ const [image,description]=projectPreview(cam.page);
+ assert.equal(image,'assets/img/releases/opencamview-'+cam.version+'.webp');
+ for(const field of [cam.name,cam.version,cam.updated])assert(description.includes(field),field);
  assert.equal(projectPreview('https://evil.example/x'),null);
  assert.equal(projectPreview('constructor'),null);
 });

@@ -1,3 +1,5 @@
+import {editions} from './_aio_auto_editions.js';
+
 // Six official plugin releases, approved together and published as individual posts.
 export const releases = [
   {
@@ -51,7 +53,13 @@ export const releases = [
 ];
 
 // Only the packaged public illustrations may be used, never a URL supplied by a user.
-const covers = new Map(releases.map(p => ['aio-releases/'+p.id+'.webp', p]));
+const covers = new Map();
+for (const p of [...releases, ...editions]) {
+  const key = 'aio-releases/'+p.id+'.webp';
+  if (!covers.has(key) && /^\/assets\/(?:[A-Za-z0-9_+-][A-Za-z0-9_.+-]*\/)*[A-Za-z0-9_+-][A-Za-z0-9_.+-]*\.(?:webp|jpe?g|png)$/i.test(p.cover)) {
+    covers.set(key, {cover:p.cover, size:p.size, mime:p.mime});
+  }
+}
 export function editionCover(key) {
   return covers.get(key)?.cover || '';
 }
@@ -60,5 +68,5 @@ export function editionCover(key) {
 export function editionAsset(key) {
   const post = covers.get(key);
   if (!post) return null;
-  return {name:post.cover.split('/').pop(), type:'image/webp', size:post.size, url:post.cover};
+  return {name:post.cover.split('/').pop(), type:post.mime || 'image/webp', size:post.size, url:post.cover};
 }

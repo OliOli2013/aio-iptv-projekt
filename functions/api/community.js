@@ -22,6 +22,7 @@ import {ensureManualResetReasonSchema} from '../_aio_password_reset_auto_v1.js';
 import {ensureEmailVerificationSchema} from '../_aio_email_verification.js';
 import {ensureTopicsV4,topicWriteV4,taxonomyColumns,validTopicFilterV4} from "../_aio_post_taxonomy_v4.js"; // AIO_TOPICS_V4_20261111
 import {applyPublishedPostTopics} from '../_aio_post_topics_migration_v1.js';
+import {syncEditions} from '../_aio_sync_editions.js';
 
 async function optionalSession(request, env) {
   try { return await getSession(request, env); } catch (_) { return null; }
@@ -178,6 +179,9 @@ export async function onRequestGet({request, env}) {
     if (action === 'feed' || action === 'topic_counts' || action === 'post') {
       await applyPublishedPostTopics(db,url.hostname).catch(error => {
         console.error('[AIO topic catalogue]',String(error?.message||error).slice(0,140));
+      });
+      await syncEditions(env,url.hostname).catch(error => {
+        console.error('[AIO release posts]',String(error?.message||error).slice(0,140));
       });
     }
 
