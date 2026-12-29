@@ -25,24 +25,24 @@ const previews=Object.freeze({
     "AIOHD NEXT — lista kanałów"
   ],
   "plugin-aio-panel.html": [
-    "assets/img/releases/aio-panel-18.2.6.webp",
-    "AIO Panel 18.2.6 · 27.12.2026"
+    "assets/img/releases/aio-panel-18.3.0.webp",
+    "AIO Panel 18.3.0 · 29.12.2026"
   ],
   "plugin-simple-iptv-epg.html": [
-    "assets/img/releases/simple-iptv-epg-4.0.4-r1.webp",
-    "Simple IPTV EPG 4.0.4-r1 · 23.12.2026"
+    "assets/img/releases/simple-iptv-epg-4.1.0-r1.webp",
+    "Simple IPTV EPG 4.1.0-r1 · 29.12.2026"
   ],
   "plugin-e2-security.html": [
     "assets/img/releases/e2-security-1.1.1.webp",
     "E2 Security 1.1.1 · 05.10.2026"
   ],
   "plugin-iptv-dream.html": [
-    "assets/img/releases/iptv-dream-9.0.1.webp",
-    "IPTV Dream 9.0.1 · 23.12.2026"
+    "assets/img/releases/iptv-dream-9.1.0.webp",
+    "IPTV Dream 9.1.0 · 29.12.2026"
   ],
   "plugin-pp-channel-sync.html": [
-    "assets/img/releases/pp-channel-sync-2.1.3.webp",
-    "PP Channel Sync 2.1.3 · 23.12.2026"
+    "assets/img/releases/pp-channel-sync-2.2.0.webp",
+    "PP Channel Sync 2.2.0 · 29.12.2026"
   ],
   "app-aio-panel-remote.html": [
     "assets/img/aio-team/preview/remote.webp",
@@ -57,12 +57,12 @@ const previews=Object.freeze({
     "CamBridge PL w systemie Windows"
   ],
   "plugin-myupdater.html": [
-    "assets/img/myupdater-5.3/menu-preview-5.3.png",
-    "MyUpdater 5.3 — podgląd menu list kanałów"
+    "assets/img/releases/myupdater-5.4.webp",
+    "MyUpdater 5.4 · 29.12.2026"
   ],
   "plugin-picon-updater.html": [
-    "assets/img/aio-team/thumb/picons.webp",
-    "Ilustracja zestawu ikon kanałów"
+    "assets/img/aio-team/picons.webp",
+    "PiconUpdater 2.1.0 · 29.12.2026"
   ],
   "plugin-nagrania-on-demand.html": [
     "assets/img/aio-team/preview/recordings.webp",

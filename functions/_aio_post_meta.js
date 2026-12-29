@@ -1,3 +1,4 @@
+import {editionCover} from './_aio_plugin_posts_20261229.js';
 import {projectLinkText} from "./_aio_post_link_projection.js";
 /* AIO SEO V1: public metadata ONLY for published official posts.
  * Ordinary community posts remain private to guests and noindex.
@@ -21,6 +22,8 @@ function imageFor(row) {
     const match = att.find(x => x && /^(image\/jpeg|image\/png|image\/webp|image\/gif)$/i.test(String(x.type||''))
       && typeof (x.key||x.path) === 'string' && (x.key||x.path).length <= 500);
     if (!match) return FALLBACK_IMAGE;
+    const cover = editionCover(match.key||match.path);
+    if (cover) return SITE+cover;
     return SITE+'/api/community-media?key='+encodeURIComponent(match.key||match.path);
   }catch (_) { return FALLBACK_IMAGE; }
 }

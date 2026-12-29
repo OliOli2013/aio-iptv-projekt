@@ -1,5 +1,123 @@
 [
   {
+    "date": "2026-12-29",
+    "ts": 1798561512000,
+    "type": "release",
+    "title": "IPTV Dream 9.1.0 — ułóż własny bukiet z kanałów świata",
+    "desc": "W menu głównym pojawiła się „Telewizja światowa”. Możesz szukać stacji według kraju, języka lub kategorii. Polskę i język polski znajdziesz na początku odpowiednich list.",
+    "details": "Przyciskiem OK włączysz kanał, zielonym wyszukasz stację, a niebieskim dodasz ją do ulubionych. Żółtym zaznacz wybrane kanały. Naciśnij MENU i potwierdź zapis osobnego bukietu. Lista dostawcy i jej ustawienia EPG pozostają bez zmian. Nowy bukiet zawiera przypisania dla Simple IPTV EPG. Dostępność transmisji zależy od nadawcy, regionu i odtwarzacza.",
+    "tags": [
+      "IPTV Dream",
+      "9.1.0",
+      "Enigma2",
+      "IPK",
+      "DEB",
+      "AIO",
+      "Telewizja światowa",
+      "IPTV",
+      "M3U"
+    ],
+    "noLinks": true
+  },
+  {
+    "date": "2026-12-29",
+    "ts": 1798561340000,
+    "type": "release",
+    "title": "PP Channel Sync 2.2.0 — sprawdź możliwe zmiany nazw stacji",
+    "desc": "Nowy „Raport nazw i zmian AIO” porównuje nazwy kanałów satelitarnych w Twoich bukietach. Pokazuje inne znane nazwy, niejednoznaczne dopasowania i możliwych następców stacji.",
+    "details": "Wybierz pozycje orbitalne i otwórz raport przyciskiem OK. Żółtym zmienisz filtr, a po zaznaczeniu stacji przyciskiem OK zobaczysz szczegóły. Zielonym przyciskiem w raporcie zapiszesz pełne zestawienie na tunerze. Raport nie zmienia bukietów ani parametrów odbioru. Informację o możliwym zakończeniu nadawania warto sprawdzić przed usunięciem kanału.",
+    "tags": [
+      "PP Channel Sync",
+      "2.2.0",
+      "Enigma2",
+      "IPK",
+      "DEB",
+      "AIO",
+      "nazwy",
+      "DVB-S",
+      "raport"
+    ],
+    "noLinks": true
+  },
+  {
+    "date": "2026-12-29",
+    "ts": 1798561285000,
+    "type": "release",
+    "title": "AIO Panel 18.3.0 — dodaj bukiet IPTV obok listy satelitarnej",
+    "desc": "Teraz możesz dołożyć jeden bukiet IPTV i zachować układ swoich kanałów satelitarnych. W zakładce „Listy kanałów” wybierz „AIO IPTV — dodatkowe bukiety”, a następnie kraj lub temat.",
+    "details": "Przed zapisem Panel sprawdzi pobrany plik i pokaże, ile pozycji doda, a ile pominie. Dopiero po Twoim potwierdzeniu bukiet pojawi się na liście TV. Przy kolejnym odświeżeniu Panel rozpozna ten sam bukiet. Jeżeli w międzyczasie ręcznie zmienisz jego zawartość, zatrzyma aktualizację, żeby zachować Twoje poprawki.",
+    "tags": [
+      "AIO Panel",
+      "18.3.0",
+      "Enigma2",
+      "IPK",
+      "DEB",
+      "AIO",
+      "IPTV",
+      "bukiety"
+    ],
+    "noLinks": true
+  },
+  {
+    "date": "2026-12-29",
+    "ts": 1798561266000,
+    "type": "release",
+    "title": "MyUpdater 5.4 — odśwież wybrany bukiet IPTV",
+    "desc": "W menu znajdziesz nową pozycję „7. AIO IPTV — dodatkowe bukiety”. Możesz dodać albo odświeżyć jeden zestaw kanałów bez ponownego wgrywania całej listy.",
+    "details": "Wybierz kraj lub temat. Sprawdź liczbę przyjętych i pominiętych pozycji, a następnie potwierdź zapis. MyUpdater pomija powtórzone adresy i chroni ręczne zmiany w bukiecie. Jeśli ten sam bukiet został już dodany w AIO Panelu, MyUpdater go rozpozna. Dzięki temu na liście TV nie powstanie druga kopia.",
+    "tags": [
+      "MyUpdater",
+      "5.4",
+      "Enigma2",
+      "IPK",
+      "DEB",
+      "AIO",
+      "IPTV",
+      "bukiety"
+    ],
+    "noLinks": true
+  },
+  {
+    "date": "2026-12-29",
+    "ts": 1798561159000,
+    "type": "release",
+    "title": "PiconUpdater 2.1.0 — wybierz, które picony wymienić",
+    "desc": "Brakuje Ci logo kilku stacji, a może chcesz wymienić tylko jeden picon? Teraz możesz obejrzeć picony z bazy AIO i zaznaczyć te, które chcesz zapisać. Pozostałe grafiki w bukiecie zostaną na swoim miejscu.",
+    "details": "W MENU wybierz „Baza AIO • uzupełnij lub wymień wybrane picony”. Wskaż bukiet i poczekaj na podgląd. Niebieskim przyciskiem pokażesz same braki, a żółtym zmienisz wariant logo, jeśli jest dostępny. Zaznacz wybór przyciskiem OK i zatwierdź zielonym. Picony zachowują kolory i proporcje w formacie 220 × 132. Przed wymianą wtyczka zachowuje kopię poprzednich grafik. Nowy tryb wymaga biblioteki Pillow.",
+    "tags": [
+      "PiconUpdater",
+      "2.1.0",
+      "Enigma2",
+      "IPK",
+      "DEB",
+      "AIO",
+      "picony",
+      "Pillow",
+      "logo"
+    ],
+    "noLinks": true
+  },
+  {
+    "date": "2026-12-29",
+    "ts": 1798561145000,
+    "type": "release",
+    "title": "Simple IPTV EPG 4.1.0-r1 — sprawdź, dlaczego brakuje programu lub logo",
+    "desc": "Jeśli przy stacji nadal brakuje programu albo piconu, możesz teraz sprawdzić przyczynę dla tego konkretnego kanału. Wtyczka rozróżnia warianty emisji i korzysta z przypisań zapisanych przy bukiecie AIO.",
+    "details": "Po imporcie otwórz MENU, wybierz „Raport braków EPG i piconów”, zaznacz stację i naciśnij OK. Uzupełnianie piconów uruchomisz osobno w MENU. Wtyczka zachowa Twoje dotychczasowe grafiki. Domyślnie działa tryb AUTO. Jeśli masz własny program telewizyjny, wybierz AIO XMLTV i wpisz adres pliku XML lub XML.GZ z audycjami. Sama lista kanałów nie zawiera ramówki.",
+    "tags": [
+      "Simple IPTV EPG",
+      "4.1.0-r1",
+      "Enigma2",
+      "IPK",
+      "DEB",
+      "AIO",
+      "EPG",
+      "XMLTV",
+      "picony"
+    ],
+    "noLinks": true
+  },
+  {
     "date": "2026-12-27",
     "ts": 1798389261000,
     "type": "release",

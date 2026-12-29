@@ -5,8 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0d2633" name="theme-color"/>
-<title>PP Channel Sync 2.1.3 | AIO TunerHub</title>
-<meta content="PP Channel Sync 2.1.3. Aktualizator dobiera pakiet IPK dla opkg lub DEB dla dpkg. Sprawdza certyfikat HTTPS i sumę SHA-256 przed instalacją." name="description"/>
+<title>PP Channel Sync 2.2.0 | AIO TunerHub</title>
+<meta content="PP Channel Sync 2.2.0 dla Enigma2. Raport nazw i zmian AIO pokazuje inne nazwy i możliwych następców stacji satelitarnych bez modyfikowania bukietów." name="description"/>
 <link href="pliki/logo.png?v=20261024-tunerhub-v11" rel="icon"/>
 <link href="manifest.json" rel="manifest"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -14,18 +14,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Caveat:wght@700&amp;display=swap" rel="stylesheet"/>
 <link href="assets/css/user-premium.css?v=20260724-v14" rel="stylesheet"/>
 <link href="assets/css/pro-suite.css?v=20260724-pro3" rel="stylesheet"/><meta content="dark" name="color-scheme"/>
-<meta content="PP Channel Sync 2.1.3 | AIO TunerHub" property="og:title"/><meta content="PP Channel Sync 2.1.3. Aktualizator dobiera pakiet IPK dla opkg lub DEB dla dpkg. Sprawdza certyfikat HTTPS i sumę SHA-256 przed instalacją." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-pp-channel-sync"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
+<meta content="PP Channel Sync 2.2.0 | AIO TunerHub" property="og:title"/><meta content="PP Channel Sync 2.2.0 dla Enigma2. Raport nazw i zmian AIO pokazuje inne nazwy i możliwych następców stacji satelitarnych bez modyfikowania bukietów." property="og:description"/><meta content="website" property="og:type"/><meta property="og:url" content="https://aio-iptv-projekt.pages.dev/plugin-pp-channel-sync"><script src="assets/js/auto-language.js?v=20261012-rodo1"></script><link rel="stylesheet" href="assets/css/aio-2026.css?v=20260816-community-first"/>
 <link rel="stylesheet" href="assets/css/content-protection.css?v=20261009-protect1"/>
 <link rel="stylesheet" href="assets/css/aio-header-v2.css?v=20261031-menu-layout-v5">
 <link rel="canonical" href="https://aio-iptv-projekt.pages.dev/plugin-pp-channel-sync">
 <link rel="stylesheet" href="assets/css/site-final.css?v=20261010-final1">
 <link rel="stylesheet" href="assets/css/aio-share.css?v=20261010-share1">
-<meta property="og:image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
-<meta property="og:image:secure_url" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
-<meta name="twitter:image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
-<meta itemprop="image" content="https://aio-iptv-projekt.pages.dev/assets/branding/aio-iptv-share-20261010.png?v=20261024-tunerhub-v11">
+<meta property="og:image" content="https://aio-iptv-projekt.pages.dev/assets/img/releases/pp-channel-sync-2.2.0.webp">
+<meta property="og:image:secure_url" content="https://aio-iptv-projekt.pages.dev/assets/img/releases/pp-channel-sync-2.2.0.webp">
+<meta name="twitter:image" content="https://aio-iptv-projekt.pages.dev/assets/img/releases/pp-channel-sync-2.2.0.webp">
+<meta itemprop="image" content="https://aio-iptv-projekt.pages.dev/assets/img/releases/pp-channel-sync-2.2.0.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image:width" content="1200">
+<meta property="og:image:width" content="1120">
 <meta property="og:image:height" content="630">
 <link rel="stylesheet" href="assets/css/aio-mascot-widget.css?v=20261014-mascot-v21-fix1">
 <link rel="stylesheet" href="/assets/css/aio-orbit.css?v=20261204-orbit-palette-v4">
@@ -73,17 +73,33 @@
 <section class="hero-compact">
 <div>
 <p class="script-line">Witam na mojej stronie <span>Paweł Pawełek</span></p>
-<p class="eyebrow">Enigma2 • IPK i DEB • 23.12.2026</p>
-<h1>PP Channel Sync 2.1.3</h1>
-<p class="lead">Synchronizacja list kanałów z zachowaniem kolejności bukietów. Aktualizator dobiera pakiet IPK dla opkg lub DEB dla dpkg. Sprawdza certyfikat HTTPS i sumę SHA-256 przed instalacją.</p>
-<div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-ppchannelsync_2.1.3_all.ipk" data-aio-public-plugin="1">Pobierz IPK 2.1.3</a><a class="button" href="pliki/enigma2-plugin-extensions-ppchannelsync_2.1.3_all.deb" data-aio-public-plugin="1">Pobierz DEB 2.1.3</a><a class="button" href="#instalacja">Instalacja z GitHub</a><a class="button" href="plugins.html">Wróć do wtyczek</a></div>
+<p class="eyebrow">Enigma2 • IPK i DEB • 29.12.2026</p>
+<h1>PP Channel Sync 2.2.0</h1>
+<p class="lead">Sprawdź, pod jaką inną nazwą może występować stacja satelitarna i czy ma następcę. Nowy raport AIO porównuje nazwy na tunerze, bez wysyłania listy kanałów i bez zmian w bukietach.</p>
+<div class="action-row"><a class="button primary" href="pliki/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.ipk" data-aio-public-plugin="1">Pobierz IPK 2.2.0</a><a class="button" href="pliki/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.deb" data-aio-public-plugin="1">Pobierz DEB 2.2.0</a><a class="button" href="#instalacja">Instalacja i aktualizacja</a><a class="button" href="plugins.html">Wróć do wtyczek</a></div>
 </div>
-<figure><img alt="PP Channel Sync 2.1.3 · 23.12.2026" src="assets/img/releases/pp-channel-sync-2.1.3.webp"/><figcaption>PP Channel Sync 2.1.3 · 23.12.2026 · <a href="pliki/pp-channel-sync-2.1.1-screen.png">Zrzut ekranu z wersji 2.1.1</a></figcaption></figure>
+<figure><img alt="PP Channel Sync 2.2.0 · 29.12.2026" src="assets/img/releases/pp-channel-sync-2.2.0.webp" width="1120" height="630"/><figcaption>PP Channel Sync 2.2.0 · 29.12.2026 · <a href="pliki/pp-channel-sync-2.1.1-screen.png">Zrzut ekranu z wersji 2.1.1</a></figcaption></figure>
 </section>
 <section class="module">
-<h2>Co się zmieniło w wersji 2.1.3?</h2>
-<p>Na OpenPLi 10 przycisk OK uruchamia wskazaną funkcję i zaznacza właściwego satelitę. Poprawiono odczyt i zapis bazy kanałów lamedb oraz lamedb5. Po aktualizacji uruchom ponownie GUI. Przed synchronizacją wykonaj kopię list.</p>
-<p>SHA-256 DEB</p><div class="command"><pre><code>1ea2cf59072b10cef5a32770c5dd95c481a7f4b8bb853d3522556224ceb839e4</code></pre></div><p>SHA-256 IPK</p><div class="command"><pre><code>1ea2cf59072b10cef5a32770c5dd95c481a7f4b8bb853d3522556224ceb839e4</code></pre></div>
+<h2>Jak sprawdzić nazwy stacji w wersji 2.2.0?</h2>
+<ol class="steps-list">
+<li>Na ekranie głównym naciśnij <strong>żółty przycisk</strong> i wybierz satelity do sprawdzenia.</li>
+<li>Wróć do menu, zaznacz <strong>Raport nazw i zmian AIO</strong> i naciśnij <strong>OK</strong>. Porównanie nazw kanałów satelitarnych odbywa się w tle. Wtyczka pomija IPTV, telewizję naziemną i kablową.</li>
+<li>W raporcie przełączaj filtry <strong>żółtym przyciskiem</strong>. Możesz wyświetlić m.in. stacje pod inną nazwą, możliwe zmiany i niejednoznaczne dopasowania.</li>
+<li>Wybierz stację i naciśnij <strong>OK</strong>. W szczegółach sprawdzisz identyfikator oraz dostępne informacje o innych nazwach, zakończeniu nadawania lub następcy.</li>
+<li><strong>Zielony przycisk w raporcie</strong> zapisuje pełne zestawienie ze wszystkich filtrów w pliku <code>/tmp/ppchannelsync_aio.txt</code>. Naciśnij <strong>EXIT</strong>, aby wrócić do menu.</li>
+</ol>
+<div class="info-box"><strong>Raport działa niezależnie od synchronizacji.</strong> Nie zmienia parametrów transponderów ani bazy kanałów. Informacja o zamknięciu stacji w katalogu nie przesądza o zakończeniu emisji na wybranym satelicie. Sprawdź kraj i wersję regionalną kanału.</div>
+</section>
+<section class="module">
+<h2>Pakiety 2.2.0 i sumy kontrolne</h2>
+<p>IPK · 39 284 B · SHA-256</p><div class="command"><pre><code>ad724836614e314fa924d1e007ea757cd57bd3e5f22cd925c9cf40e3e170d051</code></pre></div>
+<p>DEB · 39 284 B · SHA-256</p><div class="command"><pre><code>ad724836614e314fa924d1e007ea757cd57bd3e5f22cd925c9cf40e3e170d051</code></pre></div>
+</section>
+<section class="module">
+<h2>Wcześniejsze poprawki</h2>
+<h3>OpenPLi 10 w wersji 2.1.3</h3>
+<p>Przycisk OK uruchamia wskazaną funkcję i zaznacza właściwego satelitę. Poprawiono odczyt i zapis bazy kanałów lamedb oraz lamedb5.</p>
 <h3>Poprawki z wersji 2.1.1</h3>
 <div class="info-box"><strong>Aktualizacja powstała po analizie raportów z Egami, OpenATV 8.0 beta i innych obrazów Enigma2.</strong> W wybranych listach występowały niestandardowe wpisy techniczne, które wcześniej mogły przerwać operację i uruchomić automatyczne przywracanie kopii.</div>
 <div class="detail-grid">
@@ -141,14 +157,14 @@
 </div>
 </section>
 <section class="module">
-<h2>Obsługa wtyczki</h2>
+<h2>Jak uruchomić synchronizację satelitarną?</h2>
 <ol class="steps-list">
 <li>Naciśnij <strong>żółty przycisk</strong>, aby wybrać jedną lub kilka pozycji orbitalnych.</li>
-<li>Sprawdź tryb pracy oraz pozostałe opcje korekty.</li>
-<li>Naciśnij <strong>zielony przycisk</strong>, aby uruchomić analizę i synchronizację.</li>
+<li>Wybierz <strong>Raport bez zapisu</strong>, aby sprawdzić propozycje, lub <strong>Bezpieczna korekta</strong>, aby zastosować zmiany.</li>
+<li>Na ekranie głównym naciśnij <strong>zielony przycisk</strong>, aby uruchomić wybrany tryb.</li>
 <li>Po zakończeniu otwórz raport i sprawdź podsumowanie zmian.</li>
 </ol>
-<div class="info-box"><strong>Przyciski:</strong> OK — funkcja lub opcja, zielony — uruchom, żółty — wybór satelitów, niebieski — przywróć, MENU — raport, czerwony / EXIT — wyjście.</div>
+<div class="info-box"><strong>Przyciski na ekranie głównym</strong> · OK — funkcja lub opcja, zielony — uruchom, żółty — wybór satelitów, niebieski — przywróć, MENU — raport, czerwony / EXIT — wyjście.</div>
 </section>
 <section class="module">
 <h2>Zdjęcie wtyczki</h2>
@@ -158,8 +174,8 @@
 <h2>Instalacja lub aktualizacja</h2>
 <p>Instalację można wykonać z poziomu <strong>AIO Panel</strong>, z pozycji samej wtyczki PP Channel Sync albo przez terminal. Po instalacji wykonaj restart interfejsu Enigma2.</p>
 <div class="command"><div><strong>Instalacja bezpośrednio z GitHub — bez użycia starego cache</strong><button data-copy='wget -q -O - "https://raw.githubusercontent.com/OliOli2013/PPChannelSync-Plugin/main/installer.sh?$(date +%s)" | /bin/sh' type="button">Kopiuj</button></div><pre><code>wget -q -O - "https://raw.githubusercontent.com/OliOli2013/PPChannelSync-Plugin/main/installer.sh?$(date +%s)" | /bin/sh</code></pre><p class="command-note">Parametr z bieżącym czasem ogranicza ryzyko pobrania starej wersji instalatora z pamięci podręcznej.</p></div>
-<div class="command"><div><strong>Instalacja pobranego IPK z katalogu /tmp</strong><button data-copy="opkg install /tmp/enigma2-plugin-extensions-ppchannelsync_2.1.3_all.ipk" type="button">Kopiuj</button></div><pre><code>opkg install /tmp/enigma2-plugin-extensions-ppchannelsync_2.1.3_all.ipk</code></pre></div>
-<div class="command"><div><strong>Instalacja pobranego DEB z katalogu /tmp</strong><button data-copy="dpkg -i /tmp/enigma2-plugin-extensions-ppchannelsync_2.1.3_all.deb" type="button">Kopiuj</button></div><pre><code>dpkg -i /tmp/enigma2-plugin-extensions-ppchannelsync_2.1.3_all.deb</code></pre></div>
+<div class="command"><div><strong>Instalacja pobranego IPK z katalogu /tmp</strong><button data-copy="opkg install /tmp/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.ipk" type="button">Kopiuj</button></div><pre><code>opkg install /tmp/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.ipk</code></pre></div>
+<div class="command"><div><strong>Instalacja pobranego DEB z katalogu /tmp</strong><button data-copy="dpkg -i /tmp/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.deb" type="button">Kopiuj</button></div><pre><code>dpkg -i /tmp/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.deb</code></pre></div>
 </section>
 <section class="module">
 <h2>Raport błędów</h2>
@@ -168,7 +184,7 @@
 </section>
 <section class="module">
 <h2>Informacje</h2>
-<p><strong>Wersja:</strong> 2.1.3<br/><strong>System:</strong> Enigma2 Python 2/3<br/><strong>Autor:</strong> by Paweł Pawełek<br/><strong>Kontakt:</strong> <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a></p>
+<p><strong>Wersja:</strong> 2.2.0<br/><strong>System:</strong> Enigma2 Python 2/3<br/><strong>Autor:</strong> by Paweł Pawełek<br/><strong>Kontakt:</strong> <a href="mailto:aio-iptv@wp.pl">aio-iptv@wp.pl</a></p>
 </section>
 </main>
 </div>

@@ -1,3 +1,4 @@
+import {editionCover} from './_aio_plugin_posts_20261229.js';
 import {singleSessionSchema} from './_aio_session_controls_v1.js';
 import {observePaidActivity} from './_aio_paid_transfer_v1.js';
 import {ensureRelatedReviewV1} from './_aio_related_review_v1.js';
@@ -402,7 +403,7 @@ export function decorateAttachment(item) {
     name: cleanText(item.name || "obraz", 180),
     type: cleanText(item.type || "image/jpeg", 80),
     size: Number(item.size || 0),
-    url: `/api/community-media?key=${encodeURIComponent(key)}`
+    url: editionCover(key) || `/api/community-media?key=${encodeURIComponent(key)}`
   };
 }
 export function decoratePost(row) {

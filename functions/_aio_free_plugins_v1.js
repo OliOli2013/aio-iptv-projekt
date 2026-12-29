@@ -3,6 +3,16 @@ import {verifiedPublicPackage} from './_aio_public_delivery_v3.js';
 import {r2KeyFromPath,privateStorageEnabled,readPrivateFile} from './_aio_private_files.js';
 import {queueIssuedFileAudit,queuePublicPackageHandoff} from './_aio_owner_downloads.js';
 const PUBLIC=new Set([
+  "pliki/enigma2-plugin-extensions-piconupdater_2.1.0_all.deb",
+  "pliki/enigma2-plugin-extensions-piconupdater_2.1.0_all.ipk",
+  "pliki/enigma2-plugin-extensions-simpleiptvepg_4.1.0-r1_all.deb",
+  "pliki/enigma2-plugin-extensions-simpleiptvepg_4.1.0-r1_all.ipk",
+  "pliki/enigma2-plugin-extensions-iptvdream_9.1.0_all.deb",
+  "pliki/enigma2-plugin-extensions-iptvdream_9.1.0_all.ipk",
+  "pliki/enigma2-plugin-extensions-myupdater_5.4_all.deb",
+  "pliki/enigma2-plugin-extensions-myupdater_5.4_all.ipk",
+  "pliki/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.deb",
+  "pliki/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.ipk",
   "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.4-r1_all.deb",
   "pliki/enigma2-plugin-extensions-simpleiptvepg_4.0.4-r1_all.ipk",
   "pliki/enigma2-plugin-extensions-iptvdream_9.0.1_all.deb",
@@ -106,6 +116,16 @@ MIRRORS.set("pliki/enigma2-plugin-extensions-iptvdream_9.0.1_all.deb","https://g
 MIRRORS.set("pliki/enigma2-plugin-extensions-iptvdream_9.0.1_all.ipk","https://github.com/OliOli2013/IPTV-Dream-Plugin/releases/download/9.0.1/enigma2-plugin-extensions-iptvdream_9.0.1_all.ipk");
 MIRRORS.set("pliki/enigma2-plugin-extensions-ppchannelsync_2.1.3_all.deb","https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.1.3/enigma2-plugin-extensions-ppchannelsync_2.1.3_all.deb");
 MIRRORS.set("pliki/enigma2-plugin-extensions-ppchannelsync_2.1.3_all.ipk","https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.1.3/enigma2-plugin-extensions-ppchannelsync_2.1.3_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-piconupdater_2.1.0_all.deb","https://github.com/OliOli2013/PiconUpdater/releases/download/v2.1.0/enigma2-plugin-extensions-piconupdater_2.1.0_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-piconupdater_2.1.0_all.ipk","https://github.com/OliOli2013/PiconUpdater/releases/download/v2.1.0/enigma2-plugin-extensions-piconupdater_2.1.0_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-simpleiptvepg_4.1.0-r1_all.deb","https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.1.0/enigma2-plugin-extensions-simpleiptvepg_4.1.0-r1_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-simpleiptvepg_4.1.0-r1_all.ipk","https://github.com/OliOli2013/SimpleIPTV_EPG/releases/download/4.1.0/enigma2-plugin-extensions-simpleiptvepg_4.1.0-r1_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-iptvdream_9.1.0_all.deb","https://github.com/OliOli2013/IPTV-Dream-Plugin/releases/download/9.1.0/enigma2-plugin-extensions-iptvdream_9.1.0_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-iptvdream_9.1.0_all.ipk","https://github.com/OliOli2013/IPTV-Dream-Plugin/releases/download/9.1.0/enigma2-plugin-extensions-iptvdream_9.1.0_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.4_all.deb","https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.4/enigma2-plugin-extensions-myupdater_5.4_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-myupdater_5.4_all.ipk","https://github.com/OliOli2013/MyUpdater-Plugin/releases/download/v5.4/enigma2-plugin-extensions-myupdater_5.4_all.ipk");
+MIRRORS.set("pliki/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.deb","https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.2.0/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.deb");
+MIRRORS.set("pliki/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.ipk","https://github.com/OliOli2013/PPChannelSync-Plugin/releases/download/2.2.0/enigma2-plugin-extensions-ppchannelsync_2.2.0_all.ipk");
 export function publicPluginKey(pathname){
   const key=r2KeyFromPath(pathname);
   return PUBLIC.has(key)?key:null;

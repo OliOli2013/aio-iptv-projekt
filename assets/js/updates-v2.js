@@ -160,7 +160,7 @@
       download.textContent = 'Centrum pobierania';
 
       actions.append(project,download);
-      card.appendChild(actions);
+      if (!item.noLinks) card.appendChild(actions);
       root.appendChild(card);
     });
   }

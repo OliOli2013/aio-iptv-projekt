@@ -473,3 +473,9 @@ body.aio-news-v2 .community-side-note{
 .aio-news-panel__install pre{padding:.85rem;margin:.5rem 0;border-radius:10px;background:#061925;color:#dcf7ff}
 .aio-news-panel__install pre,.aio-news-panel__install code{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
 @media(max-width:850px){.aio-news-panel{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep the version number and the whole tuner screen visible on release cards. */
+#najnowsze-wydania a[id][href^="post.html?id="] {scroll-margin-top: 7rem}
+#najnowsze-wydania a[id][href^="post.html?id="] .aio-news-v2-card-media {height:auto;aspect-ratio:16/10}
+#najnowsze-wydania a[id][href^="post.html?id="] .aio-news-v2-card-media img {object-fit:contain}
+#najnowsze-wydania a[id][href^="post.html?id="] .aio-news-v2-card-media::after {display:none}

@@ -1,3 +1,4 @@
+import {publishDecemberEditions} from '../_aio_plugin_posts_migration_20261229.js';
 import {projectLinkText,projectPostRow} from "../_aio_post_link_projection.js";
 /* aioSameOriginWrite: reject cross-site browser mutation requests. */
 function aioSameOriginWrite(request) {
@@ -176,6 +177,9 @@ export async function onRequestGet({request, env}) {
     const user = session?.user || null;
     const db = env.COMMUNITY_DB;
     if (action === 'feed' || action === 'topic_counts' || action === 'post') {
+      await publishDecemberEditions(env,url.hostname).catch(error => {
+        console.error('[AIO plugin releases]',String(error?.message||error).slice(0,140));
+      });
       await applyPublishedPostTopics(db,url.hostname).catch(error => {
         console.error('[AIO topic catalogue]',String(error?.message||error).slice(0,140));
       });

@@ -41,15 +41,15 @@
   {
     "id": "aio-panel",
     "name": "AIO Panel",
-    "version": "18.2.6",
+    "version": "18.3.0",
     "page": "plugin-aio-panel.html",
     "category": "Wtyczka Enigma2",
     "status": "active",
-    "statusLabel": "Aktualne wydanie 18.2.6",
-    "updated": "27.12.2026",
-    "summary": "W wersji 18.2.6 Vhannibal AutoSetting i katalog Ciefp są na końcu sekcji „Listy kanałów”. Skrócono nazwy list AIO Team i poprawiono aktualizację oscam.srvid i oscam.srvid2.",
-    "tested": "Autor sprawdził wersję beta na odbiorniku Enigma2.",
-    "next": "Przed aktualizacją zrób kopię list i konfiguracji. Po aktualizacji uruchom ponownie GUI."
+    "statusLabel": "Aktualne wydanie 18.3.0",
+    "updated": "29.12.2026",
+    "summary": "Teraz możesz dołożyć jeden bukiet IPTV i zachować układ swoich kanałów satelitarnych. W zakładce „Listy kanałów” wybierz „AIO IPTV — dodatkowe bukiety”, a następnie kraj lub temat.",
+    "tested": "Testy automatyczne i kontrola obu pakietów. Działanie na fizycznym tunerze wymaga potwierdzenia.",
+    "next": "Przed zapisem Panel sprawdzi pobrany plik i pokaże, ile pozycji doda, a ile pominie. Dopiero po Twoim potwierdzeniu bukiet pojawi się na liście TV."
   },
   {
     "id": "aiohd-next",
@@ -67,28 +67,28 @@
   {
     "id": "iptv-dream",
     "name": "IPTV Dream",
-    "version": "9.0.1",
+    "version": "9.1.0",
     "page": "plugin-iptv-dream.html",
     "category": "Wtyczka Enigma2",
     "status": "active",
-    "statusLabel": "Aktualne wydanie 9.0.1",
-    "updated": "23.12.2026",
-    "summary": "Poprawiono wygląd odtwarzacza na OpenPLi 10 i przypisywanie EPG do kanałów LIVE. Po aktualizacji wczytaj listę i wybierz „Instaluj EPG + przypisz”.",
-    "tested": "Enigma2 Python 3; wymagane testy odtwarzania na docelowym tunerze.",
-    "next": "Dalsze testy strumieni LIVE/VOD i zgodności MoviePlayer na różnych image."
+    "statusLabel": "Aktualne wydanie 9.1.0",
+    "updated": "29.12.2026",
+    "summary": "W menu głównym pojawiła się „Telewizja światowa”. Możesz szukać stacji według kraju, języka lub kategorii. Polskę i język polski znajdziesz na początku odpowiednich list.",
+    "tested": "Testy automatyczne i kontrola obu pakietów. Działanie na fizycznym tunerze wymaga potwierdzenia.",
+    "next": "Przyciskiem OK włączysz kanał, zielonym wyszukasz stację, a niebieskim dodasz ją do ulubionych. Żółtym zaznacz wybrane kanały. Naciśnij MENU i potwierdź zapis osobnego bukietu."
   },
   {
     "id": "pp-channel-sync",
     "name": "PP Channel Sync",
-    "version": "2.1.3",
+    "version": "2.2.0",
     "page": "plugin-pp-channel-sync.html",
     "category": "Wtyczka Enigma2",
     "status": "active",
-    "statusLabel": "Aktualne wydanie 2.1.3",
-    "updated": "23.12.2026",
-    "summary": "Na OpenPLi 10 przycisk OK uruchamia wskazaną funkcję i zaznacza właściwego satelitę. Poprawiono odczyt i zapis bazy kanałów lamedb oraz lamedb5.",
-    "tested": "lamedb i lamedb5; wiele satelitów; Python 2/3",
-    "next": "Rozszerzanie zgodności z kolejnymi obrazami."
+    "statusLabel": "Aktualne wydanie 2.2.0",
+    "updated": "29.12.2026",
+    "summary": "Nowy „Raport nazw i zmian AIO” porównuje nazwy kanałów satelitarnych w Twoich bukietach. Pokazuje inne znane nazwy, niejednoznaczne dopasowania i możliwych następców stacji.",
+    "tested": "Testy automatyczne i kontrola obu pakietów. Działanie na fizycznym tunerze wymaga potwierdzenia.",
+    "next": "Wybierz pozycje orbitalne i otwórz raport przyciskiem OK. Żółtym zmienisz filtr, a po zaznaczeniu stacji przyciskiem OK zobaczysz szczegóły. Zielonym przyciskiem w raporcie zapiszesz pełne zestawienie na tunerze."
   },
   {
     "id": "e2-doctor",
@@ -145,28 +145,28 @@
   {
     "id": "myupdater",
     "name": "MyUpdater",
-    "version": "5.3",
+    "version": "5.4",
     "page": "plugin-myupdater.html",
     "category": "Wtyczka Enigma2",
     "status": "maintained",
-    "statusLabel": "Aktualne wydanie 5.3",
-    "updated": "17.12.2026",
-    "summary": "Aktualizacja list kanałów z poziomu tunera. Przywrócono pozycje Bzyk83 z S4A i scalono powtarzające się warianty.",
-    "tested": "5 testów lokalnych, wydanie GitHub; wymagany test feedu i odbiornika",
-    "next": "Poprawki publikowane w razie potrzeby."
+    "statusLabel": "Aktualne wydanie 5.4",
+    "updated": "29.12.2026",
+    "summary": "W menu znajdziesz nową pozycję „7. AIO IPTV — dodatkowe bukiety”. Możesz dodać albo odświeżyć jeden zestaw kanałów bez ponownego wgrywania całej listy.",
+    "tested": "Testy automatyczne i kontrola obu pakietów. Działanie na fizycznym tunerze wymaga potwierdzenia.",
+    "next": "Wybierz kraj lub temat. Sprawdź liczbę przyjętych i pominiętych pozycji, a następnie potwierdź zapis. MyUpdater pomija powtórzone adresy i chroni ręczne zmiany w bukiecie."
   },
   {
     "id": "picon-updater",
     "name": "Picon Updater",
-    "version": "2.0.2",
+    "version": "2.1.0",
     "page": "plugin-picon-updater.html",
     "category": "Wtyczka Enigma2",
     "status": "maintained",
-    "statusLabel": "Aktualne wydanie 2.0.2",
-    "updated": "13.12.2026",
-    "summary": "Dotychczasowe picony pozostają na miejscu do sprawdzenia nowego zestawu. Poprawiono obsługę braku miejsca, błędów zapisu i weryfikację certyfikatów HTTPS. Wymaga Pythona 3.",
-    "tested": "Enigma2",
-    "next": "Utrzymanie działania z aktualnymi paczkami."
+    "statusLabel": "Aktualne wydanie 2.1.0",
+    "updated": "29.12.2026",
+    "summary": "Brakuje Ci logo kilku stacji, a może chcesz wymienić tylko jeden picon? Teraz możesz obejrzeć picony z bazy AIO i zaznaczyć te, które chcesz zapisać. Pozostałe grafiki w bukiecie zostaną na swoim miejscu.",
+    "tested": "Testy automatyczne i kontrola obu pakietów. Działanie na fizycznym tunerze wymaga potwierdzenia.",
+    "next": "W MENU wybierz „Baza AIO • uzupełnij lub wymień wybrane picony”. Wskaż bukiet i poczekaj na podgląd. Niebieskim przyciskiem pokażesz same braki, a żółtym zmienisz wariant logo, jeśli jest dostępny. Zaznacz wybór przyciskiem OK i zatwierdź zielonym."
   },
   {
     "id": "neoradio",
@@ -210,15 +210,15 @@
   {
     "id": "simple-iptv-epg",
     "name": "Simple IPTV EPG",
-    "version": "4.0.4-r1",
+    "version": "4.1.0-r1",
     "page": "plugin-simple-iptv-epg.html",
     "category": "Wtyczka Enigma2",
     "status": "stable",
-    "statusLabel": "Aktualne wydanie 4.0.4-r1",
-    "updated": "23.12.2026",
-    "summary": "Możesz zamknąć okno w trakcie importu. Poprawiono odczyt programu z kanałów satelitarnych, ochronę ich EPG oraz dopasowanie kanałów z EPGImport.",
-    "tested": "Enigma2 • Python 3 • OPKG dla pakietu IPK",
-    "next": "Dalsza weryfikacja zgodności referencji i rzeczywistego pokrycia EPG na tunerach."
+    "statusLabel": "Aktualne wydanie 4.1.0-r1",
+    "updated": "29.12.2026",
+    "summary": "Jeśli przy stacji nadal brakuje programu albo piconu, możesz teraz sprawdzić przyczynę dla tego konkretnego kanału. Wtyczka rozróżnia warianty emisji i korzysta z przypisań zapisanych przy bukiecie AIO.",
+    "tested": "Testy automatyczne i kontrola obu pakietów. Działanie na fizycznym tunerze wymaga potwierdzenia.",
+    "next": "Po imporcie otwórz MENU, wybierz „Raport braków EPG i piconów”, zaznacz stację i naciśnij OK. Uzupełnianie piconów uruchomisz osobno w MENU. Wtyczka zachowa Twoje dotychczasowe grafiki."
   },
   {
     "id": "dreamosatx",

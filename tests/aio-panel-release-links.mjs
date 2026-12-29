@@ -13,7 +13,7 @@ registerHooks({resolve(s,c,next){
 }});
 const ipk=await import('../functions/api/aio-panel-ipk.js');
 const deb=await import('../functions/api/aio-panel-deb.js');
-const v='18.2.6', prev='18.2.1', base='https://aio-iptv-projekt.pages.dev';
+const v='18.3.0', future='18.3.1', prev='18.2.1', base='https://aio-iptv-projekt.pages.dev';
 const panelDir='/assets/releases/panelaio-18.2.3-aiohd/';
 const filename=(ver=v,ext='ipk')=>'enigma2-plugin-extensions-panelaio_'+ver+'_all.'+ext;
 const release=v=>'https://github.com/OliOli2013/PanelAIO-Plugin/releases/download/'+v+'/'+filename(v);
@@ -31,14 +31,16 @@ test('only the two standard packages currently advertised are public, keeping th
   assert.equal((await req(ext,'18.2.3')).headers.get('location'),base+panelDir+filename('18.2.3',ext));
   assert.equal((await req(ext,'18.2.4')).headers.get('location'),asset(ext).replaceAll(v,'18.2.4'));
   assert.equal((await req(ext,'18.2.5')).headers.get('location'),asset(ext).replaceAll(v,'18.2.5'));
+  assert.equal((await req(ext,'18.2.6')).headers.get('location'),asset(ext).replaceAll(v,'18.2.6'));
   const info=await req(ext,v,'GET','&info=1');
   const obj=await info.json();assert.equal(obj.version,v);assert.equal(obj.file_name,filename(v,ext));
+  assert.equal(obj.published_at,'2026-12-29T16:21:25Z');
   for(const wrong of ['18.2.2-r10','18.2.1+hds2','999.9.9']) assert.equal((await req(ext,wrong,'GET')).status,404);
  }
  assert.equal((await req('ipk',prev)).headers.get('location'),release(prev));
  assert.equal((await req('deb',prev)).status,404);
  assert.equal((await req('ipk','', 'HEAD','',{fail:true})).headers.get('location'),asset('ipk'));
- assert.equal((await req('ipk','', 'HEAD','',{latest:{version:'18.3.0',filename:filename('18.3.0'),url:release('18.3.0')}})).headers.get('location'),release('18.3.0'));
+ assert.equal((await req('ipk','', 'HEAD','',{latest:{version:future,filename:filename(future),url:release(future)}})).headers.get('location'),release(future));
  assert.equal(env.hits.length,0);
  for(const ext of ['ipk','deb'])assert.equal((await req(ext,v,'GET')).headers.get('location'),asset(ext));
  assert.deepEqual(env.hits,['ipk','deb'].map(ext=>filename(v,ext)));
