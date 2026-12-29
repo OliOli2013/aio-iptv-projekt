@@ -1,5 +1,7 @@
 """Offline release checks, including a complete GitHub-to-site cycle in a disposable copy."""
+from contextlib import redirect_stdout
 import hashlib
+import io
 import json
 from pathlib import Path
 import shutil
@@ -69,7 +71,7 @@ class ReleaseTests(unittest.TestCase):
             fields = sync.identity("iptv-dream", "89.3.2")
             (root / "pkg/DEBIAN/control").write_text("".join(f"{k}: {v}\n" for k,v in fields.items())
                 + "Maintainer: AIO\nDescription: Fixture\n")
-            subprocess.run(["dpkg-deb", "-b", "pkg", "fixture.ipk"], cwd=root, check=True)
+            subprocess.run(["dpkg-deb", "--root-owner-group", "-b", "pkg", "fixture.ipk"], cwd=root, check=True)
             blob = (root / "fixture.ipk").read_bytes()
             self.assertEqual(sync.package_identity(blob), fields)
             with patch.object(sync, "fetch", return_value=blob):
@@ -105,7 +107,9 @@ class ReleaseTests(unittest.TestCase):
                         return sync.identity(key, version)
                 raise ValueError("Unexpected package")
             images = {}
-            with patch.object(sync, "ROOT", site), patch.object(sync, "api", side_effect=api), \
+            # Keep simulated release notices and deliberate failures out of Actions annotations.
+            with redirect_stdout(io.StringIO()) as events, \
+                 patch.object(sync, "ROOT", site), patch.object(sync, "api", side_effect=api), \
                  patch.object(sync, "checked_blob", side_effect=lambda item:item["name"]), \
                  patch.object(sync, "package_identity", side_effect=identity), \
                  patch.dict(sync.os.environ, {"GITHUB_STEP_SUMMARY":"","GITHUB_OUTPUT":""}):
@@ -136,6 +140,11 @@ class ReleaseTests(unittest.TestCase):
                 row = rows[self.sources["iptv-dream"]][0]
                 row["assets"][0]["digest"] = "sha256:"+"a"*64
                 self.assertEqual(sync.run(True), ([], ["iptv-dream"]))
+                self.assertIn("Odmowa podmiany pakietu", events.getvalue())
+                self.assertEqual(len(sync.read("data/updates.json")), updates+10)
+                row["assets"].pop()
+                self.assertEqual(sync.run(True), ([], ["iptv-dream"]))
+                self.assertIn("Brak jednoznacznego pliku deb", events.getvalue())
 
 
 if __name__ == "__main__":
