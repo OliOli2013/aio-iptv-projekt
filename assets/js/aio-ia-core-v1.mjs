@@ -10,7 +10,7 @@ export const DOWNLOAD_CATEGORIES = [
 ];
 // Explicit curated AIO project IDs. Inclusion does NOT infer ownership from a title.
 export const AIO_PROJECT_IDS = new Set([
-  'e2-security','aio-panel','aiohd-next','iptv-dream','pp-channel-sync',
+  'aio-vpn','e2-security','aio-panel','aiohd-next','iptv-dream','pp-channel-sync',
   'e2-doctor','aio-channel-editor','aio-remote','cambridge-android','cambridge-windows',
   'picon-updater','neoradio','aio-tvp-live','aio-napisy-pl','opencamview','simple-iptv-epg','channel-lists','aio-hub-radio'
 ]);

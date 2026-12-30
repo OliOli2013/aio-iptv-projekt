@@ -1,0 +1,26 @@
+.vpn-intro,.vpn-guide{--vpn-accent:#64ecdf;--vpn-dim:#bdcfe4;color:#edf6ff;line-height:1.62;font-size:1rem;min-width:0}
+.vpn-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(18px,3vw,36px);background:radial-gradient(ellipse at 92% 20%,#123769,transparent 58%),#0c182b;border:1px solid #26476b;border-radius:22px}
+.vpn-intro .vpn-kicker,.vpn-intro .vpn-by,.vpn-intro .vpn-small{font-size:.92rem;margin:0;color:var(--vpn-dim)}
+.vpn-intro .vpn-kicker{color:var(--vpn-accent);font-weight:750}
+.vpn-intro h1{font-size:clamp(2rem,4vw,3rem);margin:.2em 0;line-height:1.13;color:#fff;letter-spacing:-.03em}
+.vpn-intro h1 small{color:var(--vpn-accent);font-size:.54em;letter-spacing:0}
+.vpn-intro .vpn-files{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 12px}
+.vpn-intro .vpn-files .button.primary{background:#5bede0;color:#092644;border:0;text-decoration:none;padding:12px 20px;font-weight:750;border-radius:12px;min-height:44px}
+.vpn-intro .vpn-files .button.primary:hover{background:#c9fff8}
+.vpn-intro figure,.vpn-gallery figure{margin:0;min-width:0}
+.vpn-intro figure img,.vpn-gallery img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid #2a4967}
+.vpn-intro figcaption,.vpn-guide figcaption{font-size:.93rem;margin-top:.7rem;color:var(--vpn-dim)}
+.vpn-guide{padding:1.5rem .3rem}
+.vpn-guide h2{color:#fff;font-size:clamp(1.4rem,3vw,2rem);line-height:1.2}
+.vpn-guide li{padding-left:.2em;margin-bottom:.6em}
+.vpn-guide li::marker,.vpn-guide figcaption strong,.vpn-guide summary,.vpn-intro a:not(.button),.vpn-guide a{color:var(--vpn-accent)}
+.vpn-guide .vpn-notice{margin:1.4rem 0;border-left:3px solid #f6bc6c;padding:.9em 1.2em;background:#f6bc6c0d}
+.vpn-guide .vpn-notice strong{color:#ffd799}
+.vpn-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:2rem 0}
+.vpn-guide figcaption strong{display:block;color:white;margin-bottom:.3rem}
+.vpn-guide details{border-top:1px solid #ffffff24}
+.vpn-guide summary{padding:14px 0;cursor:pointer;font-weight:700}
+.vpn-guide code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.vpn-guide a,.vpn-intro a:not(.button){text-decoration:underline;text-underline-offset:.2em}
+@media(max-width:1150px){.vpn-intro{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.vpn-gallery{grid-template-columns:minmax(0,1fr)}.vpn-intro .vpn-files .button.primary{flex:1 1 124px;text-align:center;padding:12px 8px}}

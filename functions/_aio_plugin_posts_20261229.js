@@ -54,10 +54,17 @@ export const releases = [
 
 // Only the packaged public illustrations may be used, never a URL supplied by a user.
 const covers = new Map();
+// The first attachment retains its existing D1 key, including for JPEG and PNG.
+export function editionMediaKey(id, index) {
+  return 'aio-releases/' + id + (index ? '-' + index : '') + '.webp';
+}
 for (const p of [...releases, ...editions]) {
-  const key = 'aio-releases/'+p.id+'.webp';
-  if (!covers.has(key) && /^\/assets\/(?:[A-Za-z0-9_+-][A-Za-z0-9_.+-]*\/)*[A-Za-z0-9_+-][A-Za-z0-9_.+-]*\.(?:webp|jpe?g|png)$/i.test(p.cover)) {
-    covers.set(key, {cover:p.cover, size:p.size, mime:p.mime});
+  const images = [p, ...(Array.isArray(p.gallery) ? p.gallery.slice(0, 11) : [])];
+  for (const [index, image] of images.entries()) {
+    const key = editionMediaKey(p.id, index);
+    if (!covers.has(key) && /^\/assets\/(?:[A-Za-z0-9_+-][A-Za-z0-9_.+-]*\/)*[A-Za-z0-9_+-][A-Za-z0-9_.+-]*\.(?:webp|jpe?g|png)$/i.test(image?.cover)) {
+      covers.set(key, {cover:image.cover, size:image.size, mime:image.mime});
+    }
   }
 }
 export function editionCover(key) {

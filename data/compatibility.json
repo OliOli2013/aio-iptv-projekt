@@ -1,5 +1,16 @@
 [
   {
+    "name": "AIO VPN",
+    "version": "1.0.0",
+    "type": "Wtyczka Enigma2",
+    "python": "Python 3",
+    "systems": "Enigma2 z Pythonem 3.6 lub nowszym, opkg lub apt",
+    "requirements": "OpenVPN z obsługą TLS, certyfikaty CA, urządzenie /dev/net/tun, internet IPv4 i poprawny czas tunera",
+    "status": "7 dni / VIP",
+    "url": "plugin-aio-vpn.html",
+    "notes": "Po restarcie interfejsu wtyczka próbuje połączyć się z RiseupVPN. Po utracie VPN ruch może wrócić na zwykłe łącze."
+  },
+  {
     "name": "AIO TVP Live",
     "version": "1.1.0",
     "type": "Wtyczka Enigma2",

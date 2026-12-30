@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-30",
+    "ts": 1798594446000,
+    "type": "release",
+    "title": "AIO VPN 1.0.0 — steruj połączeniem VPN z pilota Enigmy2",
+    "desc": "Nowy projekt AIO Team dla Enigmy2 z Pythonem 3. Wybierz serwer RiseupVPN albo własny profil OpenVPN. IPK i DEB pobierzesz z aktywnym dostępem 7 dni lub VIP.",
+    "details": "Po pierwszym restarcie interfejsu tuner próbuje połączyć się z RiseupVPN. Żółtym przyciskiem wybierzesz profil, niebieskim zmienisz położenie ikony lub sprawdzisz stan tunelu. Przed logowaniem do AIO TunerHub wyłącz VPN czerwonym przyciskiem. Wtyczka zapamięta ten wybór.",
+    "tags": [
+      "AIO VPN",
+      "1.0.0",
+      "Enigma2",
+      "Python 3",
+      "OpenVPN",
+      "RiseupVPN",
+      "IPK",
+      "DEB",
+      "AIO Team",
+      "7 dni",
+      "VIP"
+    ],
+    "noLinks": true
+  },
+  {
     "date": "2026-12-29",
     "ts": 1798561512000,
     "type": "release",

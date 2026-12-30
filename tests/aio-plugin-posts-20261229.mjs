@@ -11,6 +11,7 @@ registerHooks({resolve(s,c,next){
  return next(s,c);
 }});
 const {publishDecemberEditions}=await import('../functions/_aio_plugin_posts_migration_20261229.js');
+const {syncEditions}=await import('../functions/_aio_sync_editions.js');
 const {decoratePost}=await import('../functions/_community.js');
 const host='aio-iptv-projekt.pages.dev';
 function init(){
@@ -21,7 +22,7 @@ function init(){
  CREATE TABLE aio_post_taxonomy_v4(post_id TEXT PRIMARY KEY REFERENCES community_posts(id) ON DELETE CASCADE,subcategory,brand,model,listing_status,updated_at);`);
  const db=()=>({prepare(query){
   const stmt=sql.prepare(query);let args=[];
-  return {bind(...values){args=values;return this},first(){return stmt.get(...args)},run(){return stmt.run(...args)}};
+  return {bind(...values){args=values;return this},first(){return stmt.get(...args)},all(){return {results:stmt.all(...args)}},run(){return stmt.run(...args)}};
  },batch(list){
   sql.exec('BEGIN');try{for(const s of list)s.run();sql.exec('COMMIT')}catch(e){sql.exec('ROLLBACK');throw e}
  }});
@@ -70,6 +71,26 @@ test('Unqualified accounts cannot claim a release. A conflict rolls back the ent
  assert.equal(sql.prepare('SELECT count(*) n FROM aio_editorial_releases').get().n,0);
 });
 
+test('AIO VPN 1.0.0 is one official paid announcement with three tuner screenshots',async()=>{
+ const {db,all}=init();
+ await publishDecemberEditions({COMMUNITY_DB:db()},host);
+ await syncEditions({COMMUNITY_DB:db()},host);
+ await syncEditions({COMMUNITY_DB:db()},host);
+ const posts=all().filter(p=>p.id==='5e1b5a66-6de7-5b8a-b447-8ec2a7cc1c74');
+ assert.equal(posts.length,1);
+ const post=decoratePost(posts[0]);
+ assert.equal(post.kind,'official');
+ assert.equal(post.category,'wtyczki');
+ assert.match(post.content,/7 dni lub VIP/);
+ assert.match(post.content,/AIO Team – Paweł Pawełek/);
+ assert.deepEqual(post.attachments.map(a=>a.url),
+   ['polaczono','profile','ustawienia'].map(n=>'/assets/img/aio-vpn-1.0.0/'+n+'.webp'));
+ for(const a of post.attachments){
+  assert.equal(a.type,'image/webp');
+  assert.equal(a.size,statSync('.'+a.url).size);
+ }
+});
+
 test('Publication manifest contains individual, link-free posts with actual media and current cards',()=>{
  const news=readFileSync('news.html','utf8');
  const projects=JSON.parse(readFileSync('data/projects.json','utf8'));
@@ -82,6 +103,10 @@ test('Publication manifest contains individual, link-free posts with actual medi
   assert.doesNotMatch(p.title+p.content,/github|iptv-org|https?:|www\.|⟦AIO-LINK:|<\/?[a-z]/i);
   assert.equal(editionCover('aio-releases/'+p.id+'.webp'),p.cover);
   assert.equal(statSync('.'+p.cover).size,p.size);
+  for(const [index,image] of (p.gallery || []).entries()){
+   assert.equal(editionCover('aio-releases/'+p.id+'-'+(index+1)+'.webp'),image.cover);
+   assert.equal(statSync('.'+image.cover).size,image.size);
+  }
   assert.equal(new Date(p.published).toISOString(),p.published);
   if(projects.find(x=>x.id===p.slug).version===p.version){
    assert.equal(news.split('id="'+key+'" href="post.html?id='+p.id+'"').length,2);

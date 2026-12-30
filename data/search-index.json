@@ -1,5 +1,27 @@
 [
   {
+    "title": "AIO VPN 1.0.0 · 7 dni / VIP",
+    "desc": "7 dni / VIP. Po pierwszym restarcie Enigmy2 tuner sam próbuje połączyć się z RiseupVPN. Pilotem wybierzesz kraj lub własny profil OpenVPN. Ikona na ekranie TV pokazuje stan połączenia.",
+    "url": "plugin-aio-vpn.html",
+    "tags": [
+      "AIO VPN",
+      "AIO Team – Paweł Pawełek",
+      "Enigma2",
+      "Python 3",
+      "OpenVPN",
+      "RiseupVPN",
+      "VPN",
+      "profile .ovpn",
+      "TUN",
+      "IPv4",
+      "1.0.0",
+      "IPK",
+      "DEB",
+      "7 dni",
+      "VIP"
+    ]
+  },
+  {
     "title": "AIO TVP Live 1.1.0 · VIP",
     "desc": "Tylko VIP. Gdy wybierasz TVP Stream lub regionalną TVP3 z bukietu AIO-IPTV TVP, wtyczka sama szuka aktualnego adresu transmisji. Po instalacji sprawdza dodatki i ustawia odtwarzacz.",
     "url": "plugin-aio-tvp-live.html",

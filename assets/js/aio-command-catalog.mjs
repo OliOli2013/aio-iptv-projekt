@@ -1,5 +1,9 @@
 /* Presentation metadata only. Never creates download links or grants access. */
 const previews=Object.freeze({
+  "plugin-aio-vpn.html": [
+    "assets/img/aio-vpn-1.0.0/polaczono.webp",
+    "AIO VPN 1.0.0 · Połączenie z RiseupVPN w Paryżu, czas i transfer danych"
+  ],
   "plugin-aio-tvp-live.html": [
     "assets/img/aio-tvp-live-1-1-vip.webp",
     "AIO TVP Live · TVP Stream i TVP3"

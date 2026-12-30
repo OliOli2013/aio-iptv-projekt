@@ -1,5 +1,18 @@
 [
   {
+    "id": "aio-vpn",
+    "name": "AIO VPN",
+    "version": "1.0.0",
+    "page": "plugin-aio-vpn.html",
+    "category": "Wtyczka Enigma2",
+    "status": "active",
+    "statusLabel": "7 dni / VIP",
+    "updated": "30.12.2026",
+    "summary": "7 dni / VIP. Po pierwszym restarcie Enigmy2 tuner sam próbuje połączyć się z RiseupVPN. Pilotem wybierzesz kraj lub własny profil OpenVPN. Ikona na ekranie TV pokazuje stan połączenia.",
+    "tested": "Potwierdzono połączenie z serwerem w Paryżu przez OpenVPN 2.7 (UDP 1194). Zgodność z innymi obrazami zależy od ich pakietów i sterownika TUN.",
+    "next": "Wybierz IPK dla opkg lub DEB dla apt. Po instalacji uruchom ponownie interfejs Enigma2."
+  },
+  {
     "id": "aio-tvp-live",
     "name": "AIO TVP Live",
     "version": "1.1.0",

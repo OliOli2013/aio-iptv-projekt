@@ -1,5 +1,37 @@
 [
   {
+    "id": "aio-vpn-1-0-0",
+    "project_id": "aio-vpn",
+    "name": "AIO VPN",
+    "version": "1.0.0",
+    "date": "2026-12-30",
+    "page": "plugin-aio-vpn.html",
+    "title": "AIO VPN 1.0.0 dla Enigmy2. Nowy projekt AIO Team",
+    "summary": "7 dni / VIP. Po pierwszym restarcie Enigmy2 tuner sam próbuje połączyć się z RiseupVPN. Pilotem wybierzesz kraj lub własny profil OpenVPN. Ikona na ekranie TV pokazuje stan połączenia.",
+    "category": "Wtyczki",
+    "platform": "Enigma2",
+    "channel": "test",
+    "published_at": "2026-12-30",
+    "files": [
+      {
+        "href": "pliki/enigma2-plugin-extensions-aiovpn_1.0.0_all.ipk",
+        "kind": "IPK",
+        "title": "AIO VPN 1.0.0 — IPK",
+        "size": "388,4 KiB",
+        "sha256": "8bfd0c7c590132bda7b364f8bc910a8418a52f031318610e0f067f8d516b6dc6",
+        "source": "AIO Team – Paweł Pawełek · 7 dni / VIP"
+      },
+      {
+        "href": "pliki/enigma2-plugin-extensions-aiovpn_1.0.0_all.deb",
+        "kind": "DEB",
+        "title": "AIO VPN 1.0.0 — DEB",
+        "size": "388,4 KiB",
+        "sha256": "1c1a097433b8795dbd6716996ee5d4e6cb6cc8a076068bf104931c49e13bf0a2",
+        "source": "AIO Team – Paweł Pawełek · 7 dni / VIP"
+      }
+    ]
+  },
+  {
     "id": "iptv-dream-9-0-0",
     "project_id": "iptv-dream",
     "name": "IPTV Dream",

@@ -10,6 +10,10 @@ const fixture = [
   {id:'00000000-0000-5000-8000-000000000001', slug:'picon-updater', version:'2.2.0',
     title:'PiconUpdater 2.2.0', content:'Nowy podgląd piconów przed zapisem.', category:'wtyczki',
     cover:'/assets/img/releases/picon-updater-2.2.0.jpg', size:21341, mime:'image/jpeg',
+    gallery:[
+      {cover:'/assets/img/releases/picon-updater-list.webp', size:1834, mime:'image/webp'},
+      {cover:'/assets/img/releases/picon-updater-settings.png', size:7205, mime:'image/png'}
+    ],
     published:'2027-01-03T11:03:00.000Z'},
   {id:'00000000-0000-5000-8000-000000000002', slug:'aio-panel', version:'18.3.1',
     title:'AIO Panel 18.3.1', content:'Poprawiono import list.', category:'aio-panel',
@@ -87,6 +91,12 @@ test('Only production publishes. Concurrent workers and repeated requests publis
     assert.deepEqual(projectPostText(row.content,row.title).targets,[]);
     const key = 'aio-releases/'+expected.id+'.webp';
     assert.equal(JSON.parse(row.attachments)[0].key,key);
+    const pictures = [expected, ...(expected.gallery || [])];
+    const saved = decoratePost(row).attachments;
+    assert.deepEqual(saved.map(a=>a.url), pictures.map(p=>p.cover));
+    assert.deepEqual(saved.map(a=>a.size), pictures.map(p=>p.size));
+    assert.deepEqual(saved.map(a=>a.type), pictures.map(p=>p.mime));
+    assert.equal(new Set(saved.map(a=>a.key)).size, pictures.length);
     assert.equal(editionCover(key),expected.cover);
     assert.equal(editionAsset(key).type,expected.mime);
     const previous = [{key, name:'previous.webp', size:99, type:'image/webp'}];
@@ -103,6 +113,22 @@ test('Only production publishes. Concurrent workers and repeated requests publis
   assert.equal(all()[0].title,'edited');
   assert.equal(all()[0].status,'hidden');
   assert.equal(sql.prepare('SELECT count(*) n FROM aio_editorial_releases').get().n,2);
+});
+
+test('A malformed or external gallery prevents publication of the entire batch.', async () => {
+  const {db,all} = init();
+  const first = fixture[0].gallery[0];
+  for (const gallery of [null, {}, Array(12).fill(first), [null], [first, first],
+                         [{...first,cover:'https://example.com/image.jpg'}],
+                         [{...first,size:0}], [{...first,mime:'text/html'}]]) {
+    try {
+      editions[0].gallery = gallery;
+      await assert.rejects(syncEditions({COMMUNITY_DB:db()},host),/Invalid or duplicate/);
+    } finally {
+      editions[0].gallery = fixture[0].gallery;
+    }
+  }
+  assert.equal(all().length,0);
 });
 
 test('A non-admin owner cannot publish. Role changes during a claim cannot bypass that check.', async () => {
