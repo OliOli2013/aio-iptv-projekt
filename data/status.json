@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T13:36:59.675811+00:00",
+  "generatedAt": "2026-12-30T12:54:15.378795+00:00",
   "items": [
     {
       "id": "e2-security-ipk",
@@ -8,7 +8,7 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:55.095952+00:00",
+      "checkedAt": "2026-12-30T12:54:09.369340+00:00",
       "message": "Usługa odpowiada prawidłowo • application/x-deb • 51326 B."
     },
     {
@@ -18,7 +18,7 @@
       "category": "Strona",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:55.407833+00:00",
+      "checkedAt": "2026-12-30T12:54:09.744288+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -28,7 +28,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:55.594195+00:00",
+      "checkedAt": "2026-12-30T12:54:09.904817+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 9934 B."
     },
     {
@@ -38,7 +38,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:55.651254+00:00",
+      "checkedAt": "2026-12-30T12:54:10.042622+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 10198 B."
     },
     {
@@ -48,7 +48,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:55.763717+00:00",
+      "checkedAt": "2026-12-30T12:54:10.178591+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 2782 B."
     },
     {
@@ -58,7 +58,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:55.838661+00:00",
+      "checkedAt": "2026-12-30T12:54:10.295363+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 14748 B."
     },
     {
@@ -68,8 +68,8 @@
       "category": "Listy kanałów",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:55.913156+00:00",
-      "message": "Usługa odpowiada prawidłowo • text/plain • 5267 B."
+      "checkedAt": "2026-12-30T12:54:10.468647+00:00",
+      "message": "Usługa odpowiada prawidłowo • text/plain • 5271 B."
     },
     {
       "id": "aio-ipk",
@@ -78,8 +78,8 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:55.959326+00:00",
-      "message": "Usługa odpowiada prawidłowo • application/octet-stream • 9809418 B."
+      "checkedAt": "2026-12-30T12:54:10.598271+00:00",
+      "message": "Usługa odpowiada prawidłowo • application/octet-stream • 9814680 B."
     },
     {
       "id": "aiohd-next-ipk",
@@ -88,18 +88,18 @@
       "category": "Pliki",
       "status": "warning",
       "httpStatus": 401,
-      "checkedAt": "2026-12-29T13:36:56.349797+00:00",
+      "checkedAt": "2026-12-30T12:54:11.029413+00:00",
       "message": "Serwer działa, ale blokuje test automatyczny (HTTP 401)."
     },
     {
       "id": "iptv-ipk",
-      "name": "IPTV Dream 9.0.1 — plik IPK",
-      "url": "https://github.com/OliOli2013/IPTV-Dream-Plugin/releases/download/9.0.1/enigma2-plugin-extensions-iptvdream_9.0.1_all.ipk",
+      "name": "IPTV Dream 9.1.0 — plik IPK",
+      "url": "https://github.com/OliOli2013/IPTV-Dream-Plugin/releases/download/9.1.0/enigma2-plugin-extensions-iptvdream_9.1.0_all.ipk",
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:57.299805+00:00",
-      "message": "Usługa odpowiada prawidłowo • application/octet-stream • 1566086 B."
+      "checkedAt": "2026-12-30T12:54:12.389286+00:00",
+      "message": "Usługa odpowiada prawidłowo • application/octet-stream • 1578330 B."
     },
     {
       "id": "remote-apk",
@@ -108,7 +108,7 @@
       "category": "Pliki",
       "status": "warning",
       "httpStatus": 401,
-      "checkedAt": "2026-12-29T13:36:57.543404+00:00",
+      "checkedAt": "2026-12-30T12:54:12.622045+00:00",
       "message": "Serwer działa, ale blokuje test automatyczny (HTTP 401)."
     },
     {
@@ -118,7 +118,7 @@
       "category": "Systemy Multi-Click",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:58.427527+00:00",
+      "checkedAt": "2026-12-30T12:54:13.603127+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -128,7 +128,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:58.938212+00:00",
+      "checkedAt": "2026-12-30T12:54:14.425959+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -138,7 +138,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:59.319284+00:00",
+      "checkedAt": "2026-12-30T12:54:14.994819+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -148,7 +148,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2026-12-29T13:36:59.518591+00:00",
+      "checkedAt": "2026-12-30T12:54:15.110456+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     }
   ]
