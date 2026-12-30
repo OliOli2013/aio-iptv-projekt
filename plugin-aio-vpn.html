@@ -71,7 +71,7 @@
 <div class="content-layout">
 <aside class="side-panel"><h2>Pomoc użytkownika</h2><nav><a href="plugins.html">Wtyczki</a><a href="android-apps.html">Aplikacje Android</a><a href="guides.html">Poradniki</a><a href="one-liner.html">One‑Liner / FTP</a><a href="channel-lists.html">Listy kanałów</a><a href="systems.html">Multi‑Click i systemy</a><a href="ai-chat.html">AI Chat</a><a href="contact.html">Kontakt i wsparcie</a></nav><div class="side-help"><strong>Szybka pomoc</strong><a href="guide-terminal-openwebif.html">Terminal / OpenWebif</a><a href="guide-oscam.html">Dane do OSCam</a><a href="guide-xstremity.html">IPTV do Xstremity</a><a href="help-softcam-feed.html">SoftCam feed</a><a href="help-picons-serviceref.html">Picony / ServiceRef</a><a href="help-restart-gui.html">Restart GUI</a></div></aside>
 <main class="content-main" id="main-content">
-<aside class="aio-access-indicator" aria-label="Warunki pobrania AIO VPN"><span class="aio-access-dot">i</span><div><strong>AIO VPN · dostęp 7 dni lub VIP</strong><small>Pobieranie wymaga zalogowania na konto z aktywnym dostępem. Konto FREE nie wystarczy.</small></div><a href="konto.html">Moje konto</a></aside>
+<aside class="aio-access-indicator" aria-label="Warunki pobrania AIO VPN"><span class="aio-access-dot">i</span><div><strong>AIO VPN · dostęp 7 dni lub VIP</strong><small>Pierwsze pobranie wymaga aktywnego dostępu. Zainstalowaną wtyczkę możesz aktualizować także po jego wygaśnięciu.</small></div><a href="konto.html">Moje konto</a></aside>
 <section class="vpn-intro" aria-labelledby="vpn-title">
   <div class="vpn-copy">
     <p class="vpn-kicker">Nowy projekt AIO Team · Enigma2</p>
@@ -93,11 +93,20 @@
 <section class="vpn-guide" aria-labelledby="start">
   <h2 id="start">Pierwsze uruchomienie</h2>
   <ol>
-    <li>Pobierz jeden pakiet. Wybierz <strong>IPK</strong> dla systemów z opkg, takich jak OpenATV i OpenPLi, lub <strong>DEB</strong> dla systemów z apt. Tuner potrzebuje Enigmy2 z Pythonem 3.6 lub nowszym, OpenVPN, certyfikatów systemowych i obsługi TUN.</li>
+    <li>Pobierz jeden pakiet. Wybierz <strong>IPK</strong> dla systemów z opkg, takich jak OpenATV i OpenPLi, lub <strong>DEB</strong> dla systemów z apt. Tuner potrzebuje Enigmy2 z Pythonem 3.6 lub nowszym, OpenVPN, OpenSSL z obsługą PBKDF2, certyfikatów systemowych i obsługi TUN.</li>
     <li>Użyj instalatora lokalnych pakietów na tunerze. Pozostaw połączenie z internetem, aby instalator mógł pobrać zależności. Po zakończeniu nagrań <a href="help-restart-gui.html">uruchom ponownie interfejs Enigma2</a>.</li>
     <li>Wtyczka spróbuje połączyć tuner z RiseupVPN. Otwórz <strong>Menu → Wtyczki → AIO VPN</strong>. Zielony przycisk łączy, czerwony wyłącza VPN, a EXIT pozwala wrócić do oglądania. Tuner zapamięta ostatni wybór.</li>
   </ol>
-  <p class="vpn-notice"><strong>Przed logowaniem do AIO TunerHub wyłącz VPN na urządzeniu, z którego się logujesz.</strong> VPN zmienia adres IP tunera i może wpłynąć na działanie usług internetowych. Po zerwaniu połączenia wtyczka ponawia próbę, ale ruch może wrócić na zwykłe łącze. DNS i IPv6 mogą omijać tunel.</p>
+  <p class="vpn-notice"><strong>Przy korzystaniu z bezpłatnego RiseupVPN kanały IPTV mogą uruchamiać się dłużej.</strong> VPN zmienia adres IP tunera i może wpłynąć na działanie usług internetowych. Po zerwaniu połączenia wtyczka ponawia próbę, ale ruch może wrócić na zwykłe łącze. DNS i IPv6 mogą omijać tunel.</p>
+  <h2 id="aktualizacja">Aktualizacja z pilota</h2>
+  <p>Wtyczka sama sprawdza dostępność nowych wydań po starcie Enigmy2 i raz na dobę. Gdy pojawi się aktualizacja, zobaczysz powiadomienie na głównym ekranie AIO VPN.</p>
+  <p>Wybierz <strong>niebieski przycisk → Ustawienia → Aktualizacja z GitHuba</strong>. Przeczytaj opis zmian, naciśnij <strong>OK</strong> i potwierdź instalację. Nie musisz się logować ani odnawiać dostępu. Po zakończeniu nagrań uruchom ponownie interfejs Enigma2. Profile i ustawienia pozostaną na tunerze.</p>
+  <details id="pierwsza-aktualizacja"><summary>Mam już 1.0.0, ale w ustawieniach brakuje aktualizacji</summary>
+    <p>Pierwsza paczka 1.0.0 nie miała tej funkcji. Wystarczy raz ponownie zainstalować aktualną paczkę z tej strony albo skorzystać z poniższego polecenia. Numer wersji się nie zmienił.</p>
+    <p>Jeśli masz oryginalną wtyczkę zainstalowaną przez opkg lub dpkg, możesz dodać aktualizator bez logowania. W terminalu tunera jako root wklej całe polecenie. Pobiera ono jednorazowy skrypt AIO Team z GitHuba i weryfikuje jego sumę SHA-256 przed uruchomieniem.</p>
+    <p><code style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:all">(d=$(mktemp -d) &amp;&amp; cd "$d" &amp;&amp; wget -O start.py https://raw.githubusercontent.com/OliOli2013/aio-iptv-projekt/main/integrity/aio-vpn-updates/v1/start.py &amp;&amp; echo "4147d41f29875408ca1033a0ec52e454d6667d45c716c15dba4e91f6e494a92a  start.py" | sha256sum -c - &amp;&amp; python3 -I -B start.py)</code></p>
+    <p>Do potwierdzenia wpisz <strong>TAK</strong> i naciśnij Enter. Nie wyłączaj tunera w trakcie instalacji. Potem zrestartuj interfejs Enigma2. Kolejne aktualizacje wykonasz pilotem.</p>
+  </details>
   <div class="vpn-gallery">
     <figure>
       <img src="/assets/img/aio-vpn-1.0.0/profile.webp" width="1536" height="864" loading="lazy" alt="Profile RiseupVPN i możliwość dodania własnej konfiguracji">
@@ -117,8 +126,8 @@
     <p>Jeśli chcesz zgłosić problem, podaj model tunera, wersję systemu i treść komunikatu w <a href="post.html?id=5e1b5a66-6de7-5b8a-b447-8ec2a7cc1c74">dyskusji o AIO VPN</a>.</p>
   </details>
   <details><summary>Sumy kontrolne SHA-256</summary>
-    <p>IPK · 397 770 B<br><code>8bfd0c7c590132bda7b364f8bc910a8418a52f031318610e0f067f8d516b6dc6</code></p>
-    <p>DEB · 397 708 B<br><code>1c1a097433b8795dbd6716996ee5d4e6cb6cc8a076068bf104931c49e13bf0a2</code></p>
+    <p>IPK · 405 584 B<br><code>a23df8fc2d4ffe579a4ecf74a639a5961348a8eda69a506df3616a5a1e57b636</code></p>
+    <p>DEB · 405 512 B<br><code>0eb08de53c03cedefbb1619d5dabb19a721d252653328619c3b2cae40629ec5d</code></p>
   </details>
 </section>
 </main>
