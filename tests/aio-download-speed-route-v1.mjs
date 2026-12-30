@@ -11,7 +11,7 @@ const fake='data:text/javascript,'+encodeURIComponent([
   'export const authorizeRange=async(e,r,u,k,consume)=>e.resume?{allowed:true,range_chunk:true}:consume();'
 ].join('\n'));
 registerHooks({resolve(s,c,next){
-  if(c.parentURL?.endsWith('/_aio_guest_download_v1.js'))return {url:fake,shortCircuit:true};
+  if(c.parentURL?.endsWith('/_aio_guest_download_v1.js') && !s.endsWith('/_aio_private_files.js'))return {url:fake,shortCircuit:true};
   if(c.parentURL?.includes('/functions/pliki/') && s.startsWith('../_aio_') &&
     !['_aio_guest_download_v1','_aio_private_files','_aio_panel_public','_aio_free_plugins','_aio_post_link_projection'].some(n=>s.includes(n)))
     return {url:fake,shortCircuit:true};

@@ -221,6 +221,43 @@ test('distributed cooldown limits direct guest requests across catalog and files
  assert.equal((await attempt(env,17)).status,302);
  assert.equal((await attempt({},1)).status,503);
 });
+test('only constant labels and request types reach the guest journal, with no change in access',async()=>{
+ const {raw,env}=await guestFixture();
+ const vpn='/pliki/enigma2-plugin-extensions-aiovpn_1.0.0_all.';
+ const run=async(path,method='GET',headers={})=>{
+   const request=new Request('https://fixture.invalid'+path,{method,headers:{'CF-Connecting-IP':'192.0.2.1',...headers}});
+   const handler=path.startsWith('/api/')?catalog:file;
+   const response=await handler({request,env,next(){throw Error('static fallback')}});
+   assert.equal(response.status,method==='HEAD'?401:302);
+   assert.equal(await response.text(),'');
+   return raw.prepare("SELECT detail FROM aio_security_journal WHERE event='download_denied' ORDER BY rowid DESC LIMIT 1").get().detail;
+ };
+ assert.equal(await run(vpn+'ipk?token=omit-me','GET',{Range:'bytes=0-63'}),'Bez sesji • AIO VPN 1.0.0 IPK • GET z Range');
+ assert.equal(await run(vpn+'deb','HEAD'),'Bez sesji • AIO VPN 1.0.0 DEB • HEAD');
+ assert.equal(await run('/pliki/omit-me%0A.zip?id=omit-me'),'Bez sesji • Nierozpoznana ścieżka • GET');
+ assert.equal(await run('/pliki/other/poradnik-dane-oscam.pdf'),'Bez sesji • Nierozpoznana ścieżka • GET');
+ assert.equal(await run('/api/aio-member-download?id=multi-145&extra=omit-me'),'Bez sesji • katalog • System Multi-Click • GET');
+ assert.equal(await run('/api/aio-member-download?id=list-'+'a'.repeat(32)),'Bez sesji • katalog • Lista kanałów • GET');
+ assert.equal(await run('/api/aio-member-download?id=list-'+'a'.repeat(32)+'&editor=1','HEAD'),'Bez sesji • katalog • Edytor list • HEAD');
+ assert.equal(raw.prepare("SELECT count(*) n FROM aio_security_journal WHERE user_id IS NOT NULL OR event!='download_denied'").get().n,0);
+});
+test('known file labels survive both ordinary HEAD denials and a distributed wave',async t=>{
+ const {raw,env}=await guestFixture();
+ t.mock.method(Date,'now',()=>Date.UTC(2026,1,1));
+ const files=['poradnik-dane-oscam.pdf','AIO_Channel_Editor_1.1.3_FREE_PRO.apk','enigma2-plugin-extensions-aiovpn_1.0.0_all.deb'];
+ for(let i=0;i<21;i++){
+   const request=new Request('https://fixture.invalid/pliki/'+files[i%3]+'?private=omit-me',{method:'HEAD',headers:{'CF-Connecting-IP':'192.0.2.'+(1+i%3)}});
+   const response=await file({request,env,next(){throw Error('static fallback')}});
+   assert.equal(response.status,i<19?401:429);
+   const {detail}=raw.prepare("SELECT detail FROM aio_security_journal WHERE event='download_denied' ORDER BY rowid DESC LIMIT 1").get();
+   assert.doesNotMatch(detail,/Nierozpoznana|omit-me|[/?]/);
+   assert.match(detail,i<19?/^Bez sesji • .+ • HEAD$/:/^Bez sesji • .+ • HEAD • fala 429$/);
+   assert.ok(('[AIO:verified-bot] '+detail).length<=120);
+ }
+ const sql=readFileSync(new URL('../functions/api/aio-security-center.js',import.meta.url),'utf8').split('guest_activity:{sql:`')[1].split('`')[0];
+ const {denied,heads,limited}=raw.prepare(sql).get('2000','9999','9999','9999');
+ assert.deepEqual([denied,heads,limited],[21,21,2]);
+});
 test('owner summary counts unique matching addresses only AFTER the refusal and within 15 minutes',async()=>{
  const {raw}=await guestFixture();
  const src=readFileSync(new URL('../functions/api/aio-security-center.js',import.meta.url),'utf8');
