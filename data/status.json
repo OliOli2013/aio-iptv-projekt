@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T13:43:50.267183+00:00",
+  "generatedAt": "2027-01-02T12:19:31.406225+00:00",
   "items": [
     {
       "id": "e2-security-ipk",
@@ -8,7 +8,7 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:44.192994+00:00",
+      "checkedAt": "2027-01-02T12:19:26.901847+00:00",
       "message": "Usługa odpowiada prawidłowo • application/x-deb • 51326 B."
     },
     {
@@ -18,7 +18,7 @@
       "category": "Strona",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:44.669318+00:00",
+      "checkedAt": "2027-01-02T12:19:27.179325+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -28,7 +28,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:44.779497+00:00",
+      "checkedAt": "2027-01-02T12:19:27.295180+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 9934 B."
     },
     {
@@ -38,7 +38,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:44.877405+00:00",
+      "checkedAt": "2027-01-02T12:19:27.369953+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 10198 B."
     },
     {
@@ -48,7 +48,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:45.009347+00:00",
+      "checkedAt": "2027-01-02T12:19:27.457860+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 2782 B."
     },
     {
@@ -58,7 +58,7 @@
       "category": "Instalatory",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:45.252613+00:00",
+      "checkedAt": "2027-01-02T12:19:27.519077+00:00",
       "message": "Usługa odpowiada prawidłowo • text/plain • 14748 B."
     },
     {
@@ -68,8 +68,8 @@
       "category": "Listy kanałów",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:45.378035+00:00",
-      "message": "Usługa odpowiada prawidłowo • text/plain • 5217 B."
+      "checkedAt": "2027-01-02T12:19:27.599249+00:00",
+      "message": "Usługa odpowiada prawidłowo • text/plain • 5405 B."
     },
     {
       "id": "aio-ipk",
@@ -78,7 +78,7 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:45.467860+00:00",
+      "checkedAt": "2027-01-02T12:19:27.669593+00:00",
       "message": "Usługa odpowiada prawidłowo • application/octet-stream • 9814680 B."
     },
     {
@@ -87,9 +87,9 @@
       "url": "https://aio-iptv-projekt.pages.dev/pliki/enigma2-plugin-skins-aiohd-next_3.2.1-r3_all.ipk",
       "category": "Pliki",
       "status": "warning",
-      "httpStatus": 401,
-      "checkedAt": "2027-01-01T13:43:45.792890+00:00",
-      "message": "Serwer działa, ale blokuje test automatyczny (HTTP 401)."
+      "httpStatus": 429,
+      "checkedAt": "2027-01-02T12:19:27.855815+00:00",
+      "message": "Serwer działa, ale blokuje test automatyczny (HTTP 429)."
     },
     {
       "id": "iptv-ipk",
@@ -98,7 +98,7 @@
       "category": "Pliki",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:47.165905+00:00",
+      "checkedAt": "2027-01-02T12:19:28.703685+00:00",
       "message": "Usługa odpowiada prawidłowo • application/octet-stream • 1578330 B."
     },
     {
@@ -107,9 +107,9 @@
       "url": "https://aio-iptv-projekt.pages.dev/pliki/AIO_Panel_Remote_1.4.6_FREE_PRO.apk",
       "category": "Pliki",
       "status": "warning",
-      "httpStatus": 401,
-      "checkedAt": "2027-01-01T13:43:47.402474+00:00",
-      "message": "Serwer działa, ale blokuje test automatyczny (HTTP 401)."
+      "httpStatus": 429,
+      "checkedAt": "2027-01-02T12:19:28.868753+00:00",
+      "message": "Serwer działa, ale blokuje test automatyczny (HTTP 429)."
     },
     {
       "id": "h9sse-system",
@@ -118,7 +118,7 @@
       "category": "Systemy Multi-Click",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:48.379821+00:00",
+      "checkedAt": "2027-01-02T12:19:29.646221+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -128,7 +128,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:49.208991+00:00",
+      "checkedAt": "2027-01-02T12:19:30.509287+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -138,7 +138,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:49.790462+00:00",
+      "checkedAt": "2027-01-02T12:19:30.950071+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     },
     {
@@ -148,7 +148,7 @@
       "category": "Wsparcie",
       "status": "online",
       "httpStatus": 200,
-      "checkedAt": "2027-01-01T13:43:50.010320+00:00",
+      "checkedAt": "2027-01-02T12:19:31.197120+00:00",
       "message": "Usługa odpowiada prawidłowo • text/html."
     }
   ]
