@@ -1,0 +1,181 @@
+/* Home page service banner. The contact links and the offer also work without scripts. */
+.aio-service {
+  --service-pad: clamp(1.25rem, 2.45vw, 2.5rem);
+  --service-surface: #211b29;
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  grid-template-areas: "offer photo" "note note";
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid #695260;
+  background: var(--service-surface);
+  color: #fff8f1;
+  font-family: var(--ao-sans, Inter, system-ui, sans-serif);
+}
+.aio-service .aio-service__photo {
+  position: relative;
+  grid-area: photo;
+  min-width: 0;
+  margin-left: -10%;
+  background: var(--service-surface);
+  overflow: hidden;
+}
+.aio-service__photo img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.aio-service__photo::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: linear-gradient(90deg, var(--service-surface), transparent 25%),
+              linear-gradient(180deg, var(--service-surface), transparent 18% 82%, var(--service-surface));
+}
+.aio-service__body {
+  position: relative;
+  grid-area: offer;
+  padding: clamp(1.5rem, 2.1vw, 2rem) 0 clamp(1.5rem, 2.1vw, 2rem) var(--service-pad);
+}
+.aio-service p, .aio-service h2 {margin: 0;}
+.aio-service svg {flex: none; display: block;}
+.aio-service .aio-service__label {
+  display: flex;
+  align-items: center;
+  color: #ffc19d;
+  font-size: .78rem;
+  font-weight: 750;
+  line-height: 1.4;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.aio-service__label svg, .aio-service__options svg {margin-right: .55rem;}
+.aio-service__label span {margin: 0 .45rem;}
+.aio-service #aio-service-title {
+  font-size: clamp(1.6rem, 2.18vw, 2.2rem);
+  font-weight: 780;
+  letter-spacing: -.038em;
+  line-height: 1.16;
+  color: #fff8f1;
+  margin: .55rem 0 .95rem;
+  text-wrap: balance;
+}
+.aio-service__options {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -.25rem 0 .5rem;
+  color: #a4f0dc;
+  font-weight: 700;
+  font-size: clamp(.9rem, 1.12vw, 1.05rem);
+  line-height: 1.4;
+}
+.aio-service__options span {display: flex; align-items: center; padding: .25rem 1.5rem .25rem 0;}
+.aio-service__options span:last-child {padding-right: 0;}
+.aio-service .aio-service__scope,
+.aio-service .aio-service__tasks,
+.aio-service .aio-service__price,
+.aio-service .aio-service__invite {
+  font-size: clamp(.94rem, 1.13vw, 1.05rem);
+  line-height: 1.5;
+  color: #e6deea;
+  max-width: 69ch;
+}
+.aio-service .aio-service__tasks {list-style: none; margin: .7rem 0 0; padding: 0;}
+.aio-service__scope strong, .aio-service__tasks strong {color: #fff8f1;}
+.aio-service__tasks li {position: relative; padding-left: 1.5rem; margin: .24rem 0 0;}
+.aio-service__tasks li::before {
+  content: "";
+  position: absolute;
+  top: .39em;
+  left: .19rem;
+  width: .32em;
+  height: .64em;
+  border: solid #a4f0dc;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.aio-service .aio-service__price {margin-top: .9rem;}
+.aio-service__price strong {color: #ffc19d;}
+.aio-service .aio-service__invite {margin: .2rem 0 .65rem; font-weight: 650; color: #fff8f1;}
+.aio-service__contact {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 32rem;
+  gap: .6rem;
+}
+.aio-service__contact a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 2.9rem;
+  padding: .65rem 1.12rem;
+  border: 1px solid #776374;
+  border-radius: .55rem;
+  background: #31293d;
+  color: #fff9f3;
+  font-size: .93rem;
+  line-height: 1.25;
+  font-weight: 700;
+  text-decoration: none;
+}
+.aio-service__contact svg {margin-right: .52rem;}
+.aio-service__contact a:first-child {color: #241827; background: #ffbc92; border-color: #ffccac;}
+.aio-service__contact a:hover {color: #fff; background: #433751; border-color: #ffc19d;}
+.aio-service__contact a:first-child:hover {background: #ffdbbf; color: #241827;}
+.aio-service__contact a:focus-visible {outline: 3px solid #a4f0dc; outline-offset: 3px;}
+.aio-service__contact a.aio-service__admin {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  text-align: left;
+  padding: .65rem .85rem;
+  line-height: 1.35;
+  font-size: .92rem;
+}
+.aio-service__contact .aio-service__admin svg {margin: 0 .75rem 0 0; color: #a4f0dc;}
+.aio-service__admin small {display: block; margin-top: .15rem; color: #e6deea; font-size: .77rem; font-weight: 450;}
+.aio-service .aio-service__note {
+  grid-area: note;
+  display: flex;
+  align-items: flex-start;
+  padding: .9rem var(--service-pad);
+  background: #191622;
+  border-top: 1px solid #514251;
+  font-size: .86rem;
+  line-height: 1.55;
+  color: #d6cddd;
+}
+.aio-service__note svg {color: #ffbf97; margin-right: .7rem;}
+.aio-service__note strong {color: #fff4ea;}
+@media (min-width: 48rem) {
+  .aio-service__note span {text-wrap: balance;}
+}
+@media (max-width: 66rem) {
+  .aio-service {grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);}
+  .aio-service__contact a {padding: .65rem .7rem;}
+  .aio-service__options span {padding-right: .9rem;}
+}
+@media (max-width: 48rem) {
+  .aio-service {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "photo" "offer" "note";
+    --service-pad: clamp(1rem, 4vw, 1.5rem);
+  }
+  .aio-service .aio-service__photo {margin: 0; height: clamp(8rem, 43vw, 18rem);}
+  .aio-service__photo img {height: 100%; object-fit: cover; object-position: center;}
+  .aio-service__photo::after {background: linear-gradient(transparent 77%, var(--service-surface));}
+  .aio-service__body {padding: .75rem var(--service-pad) 1.25rem;}
+  .aio-service__contact {gap: .45rem;}
+  .aio-service__contact a {padding: .65rem .15rem;}
+  .aio-service .aio-service__note {font-size: .82rem;}
+}
+@media (max-width: 31rem) {
+  .aio-service__options {flex-direction: column;}
+  .aio-service__contact a {flex-direction: column; font-size: clamp(.76rem, 3.46vw, .9rem);}
+  .aio-service__contact svg {margin: 0 0 .32rem;}
+  .aio-service .aio-service__label {font-size: .74rem;}
+  .aio-service__note svg {margin-right: .55rem;}
+}
